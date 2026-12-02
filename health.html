@@ -209,6 +209,10 @@ table.tr td.Y{background:var(--ybg);color:#8a5a00;font-weight:700}
 @media (min-width:1800px){ #main > .page{zoom:1.3} }
 
 .vsYr .yrbtn{margin:4px 4px 0 0}.vsT th.vsCur,.vsT td.vsCur{outline:3px solid #0f6a8b;outline-offset:-3px}
+
+/* v6.16 手機：整頁不准被捲走（只讓內容區自己捲），避免上方「☰ 項目」列跑不見 */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+@media print{html,body{height:auto!important;overflow:visible!important}}
 </style>
 </head>
 <body>
@@ -347,8 +351,8 @@ table.tr td.Y{background:var(--ybg);color:#8a5a00;font-weight:700}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '6.15';
-const WHATS_NEW = '看診摘要頁上方可以直接選年份；「報告紅字＋歷年」改成所有年份並排（最多 5 年），不會因為選了舊的一年就看不到新的年份。';
+const APP_VER = '6.17';
+const WHATS_NEW = '在「我在哪一期」等頁面，點表格跳到下面的說明後，上方會出現「↩ 回到剛剛的位置」按鈕，一按就回去，不用自己滑。（另含 v6.16：手機上方列固定不會跑掉）';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -5785,6 +5789,47 @@ Object.assign(SRC, {
     });
   }
   const _rb = renderBodyMap; renderBodyMap = function(){ const r = _rb.apply(this, arguments); try{ decorate(); }catch(e){ console.log('bmInfo', e); } return r; };
+})();
+
+/* ---------- v6.16：頁面被鍵盤或捲動推上去時，自動把上方列拉回來 ---------- */
+(function(){
+  const typing = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+  const fix = () => { if (!typing() && (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop)){ window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } };
+  window.addEventListener('scroll', () => { clearTimeout(fix._t); fix._t = setTimeout(fix, 120); }, {passive:true});
+  document.addEventListener('focusout', () => setTimeout(fix, 300));
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(fix, 300));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(fix, 200); });
+})();
+
+/* ---------- v6.17：頁面內「點了跳下去」之後，出現「↩ 回到剛剛的位置」按鈕 ---------- */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = '#jumpBack{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(12px);z-index:960;opacity:0;pointer-events:none;background:#1f2d3a;color:#fff;border:0;border-radius:22px;padding:10px 18px;font-size:17px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer;transition:all .25s;white-space:nowrap}'
+    + 'body:has(#backBar) #jumpBack{bottom:100px}#jumpBack.on{opacity:1;pointer-events:auto;transform:translateX(-50%)}#jumpBack small{font-weight:400;opacity:.8;margin-left:6px;font-size:13px}'
+    + '.jbFlash{animation:jbF 1.4s ease-out}@keyframes jbF{0%{box-shadow:0 0 0 4px #ffd34d}100%{box-shadow:0 0 0 0 rgba(255,211,77,0)}}';
+  document.head.appendChild(css);
+  const main = document.getElementById('main'); if (!main) return;
+  const btn = document.createElement('button'); btn.id = 'jumpBack'; document.body.appendChild(btn);
+  let rec = null, saved = null, savedPg = '';
+  const pgId = () => { const p = document.querySelector('.page.on'); return p ? p.id : ''; };
+  function hide(){ btn.classList.remove('on'); saved = null; }
+  btn.onclick = () => { if (saved === null) return; main.scrollTo({top:saved, behavior:'smooth'}); hide(); };
+  document.addEventListener('click', e => {
+    if (e.target.closest('#jumpBack')) return;
+    if (!e.target.closest('#main') || e.target.closest('input,select,textarea')) return;
+    rec = {top: main.scrollTop, pg: pgId(), t: Date.now()};
+  }, true);
+  main.addEventListener('scroll', () => {
+    if (rec && Date.now() - rec.t < 1500 && rec.pg === pgId() && Math.abs(main.scrollTop - rec.top) > 250){
+      saved = rec.top; savedPg = rec.pg; rec = null;
+      btn.innerHTML = '↩ 回到剛剛的位置' + (saved < 80 ? '<small>（最上面）</small>' : '');
+      btn.classList.add('on');
+    } else if (saved !== null && Math.abs(main.scrollTop - saved) < 60){ hide(); }
+  }, {passive:true});
+  const _go = go; go = function(){ hide(); rec = null; return _go.apply(this, arguments); };
+  // 被跳到的卡片閃一下，知道是哪一張
+  const _siv = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function(){ try{ if (this.closest && this.closest('#main') && this.classList && (this.classList.contains('card') || /^stc-|^lab-|^og-/.test(this.id || ''))){ this.classList.remove('jbFlash'); void this.offsetWidth; this.classList.add('jbFlash'); } }catch(e){} return _siv.apply(this, arguments); };
 })();
 
 /* ---------- 啟動 ---------- */
