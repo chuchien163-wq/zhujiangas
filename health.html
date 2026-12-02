@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '1.3';
-const WHATS_NEW = 'v1.3：總覽燈號修正——健檢沒驗到的器官（例如口腔、食道）不會再因為生活習慣沒問題就亮綠燈，改成「還沒有資料」；使用教學新增「我該怎麼吃出健康？」「看衛教影片」';
+const APP_VER = '1.4';
+const WHATS_NEW = 'v1.4：歷年彙整最上面新增「📊 每年健檢共幾項」（每年填了幾項、幾項超出參考值，可直接跳去看那一年）；使用教學「我想…」新增這一項';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -6480,10 +6480,11 @@ Object.assign(SRC, {
 
   const B = (label, js) => '<button class="gdGo" onclick="' + js + '">' + label + ' →</button>';
   const Q = (title, body) => '<details class="gdQ"><summary>' + title + '</summary><div class="gdB">' + body + '</div></details>';
-  const pwa = '<ol><li><b>iPhone</b>：用 <b>Safari</b> 開系統網址 → 下方 <b>分享 ⬆️</b> → 往下滑點 <b>「加入主畫面」</b> → 右上 <b>「加入」</b></li>'
-    + '<li><b>Android</b>：用 <b>Chrome</b> 開系統網址 → 右上 <b>⋮</b> → <b>「加到主畫面」</b>或<b>「安裝應用程式」</b> → 安裝</li>'
-    + '<li><b>電腦</b>（Chrome／Edge）：網址列右邊的 <b>安裝圖示 ⊕</b> → 安裝</li></ol>'
-    + '<div class="tip">裝好後像 App 一樣全螢幕開，<b>沒網路也能開</b>（資料本來就存在你的手機裡）。</div>';
+  const pwa = '<div class="tip">⚠️ 同事用 <b>LINE 傳來的連結</b>，會在 LINE 裡面打開，<b>沒辦法加到桌面</b>。請先按右上（或右下）<b>⋯</b> →「<b>用預設瀏覽器開啟</b>」（iPhone 選 Safari、Android 選 Chrome），再照下面做。</div>'
+    + '<b>🍎 iPhone（一定要用 Safari）</b><ol><li>用 <b>Safari</b> 開系統網址</li><li>點畫面最下方中間的 <b>分享 ⬆️</b>（方框加向上箭頭）</li><li>往下滑，點「<b>加入主畫面</b>」（沒看到就拉到最下面「編輯動作」把它加進來）</li><li>名稱會是「<b>健康管理</b>」，按右上「<b>加入</b>」</li><li>回到手機桌面，<b>最後一頁</b>會多一個「健康管理」圖示</li><li>想換位置：<b>長按圖示</b> →「編輯主畫面」→ 拖到第一頁 → 按右上「完成」</li></ol>'
+    + '<b>🤖 Android（用 Chrome）</b><ol><li>用 <b>Chrome</b> 開系統網址</li><li>點右上角 <b>⋮</b>（三個點）</li><li>點「<b>加到主畫面</b>」或「<b>安裝應用程式</b>」→「<b>安裝</b>」（有的會再問一次「新增」或「自動新增」，選新增）</li><li>回到桌面找「<b>健康管理</b>」圖示</li><li><b>桌面沒看到？</b>它可能只在「所有應用程式」裡（桌面往上滑），找到「健康管理」→ <b>長按</b> → 拖到桌面放開（或選「新增至主畫面」）</li><li>三星手機：桌面空白處長按 →「設定」→ 打開「<b>新增應用程式至主畫面</b>」這類選項（各版本字樣略有不同），以後安裝的就會自動放桌面</li></ol>'
+    + '<b>💻 電腦</b>（Chrome／Edge）<ol><li>網址列最右邊的<b>安裝圖示 ⊕</b> →「安裝」，桌面和開始選單都會有捷徑</li></ol>'
+    + '<div class="tip">裝好後點桌面圖示，就像 App 一樣全螢幕打開，<b>沒網路也能開</b>（資料本來就存在你的手機裡）。手機上的資料和電腦上的不會互通，要搬請用「備份・還原」。</div>';
 
   function gdVidList(){ if (typeof ORG_VIDEO === 'undefined') return ''; const seen = {};
     return '<ul style="margin:4px 0 10px;padding-left:22px">' + Object.keys(ORG_VIDEO).map(k => { const c = ORG_CHAR[k]; const raw = ORG_VIDEO[k], vs = Array.isArray(raw[0]) ? raw : [raw];
@@ -6509,7 +6510,7 @@ Object.assign(SRC, {
     + Q('📋 看醫生時列印給醫師', '<ol><li>到「<b>看診摘要・複驗提醒</b>」</li><li>上方可以選要比較哪幾年</li><li>按頁面上的列印按鈕 → 選「<b>另存為 PDF</b>」或直接列印（手機用分享）</li></ol><div class="tip">一頁 A4，醫師一眼看到你的紅字、歷年變化、用藥和家族史。也可以一次下載複驗提醒到手機行事曆。</div>' + B('帶我去', "gdGo('visit')"))
     + Q('🧬 填家族史、病史、用藥', '<ol><li>到「<b>生活習慣調查</b>」</li><li>點「🧬 家族史」「🏥 病史」「💊 用藥」展開勾選</li></ol><div class="tip">家族史會自動算進疾病風險地圖、癌症篩檢建議；用藥會影響判斷（例如有吃降血壓藥，血壓正常也不會說你沒事）。</div>' + B('帶我去', "gdGo('habit')"))
     + Q('📱 換手機／換電腦，把資料搬過去', '<ol><li>在<b>舊</b>裝置：左側「<b>備份・還原</b>」→ 按「<b>⬇️ 下載備份檔</b>」</li><li>把這個檔案傳到新裝置（LINE 傳給自己、Email、雲端硬碟都可以）</li><li>在<b>新</b>裝置打開系統 → 「備份・還原」→ 選那個檔案 → 按「<b>⬆️ 匯入</b>」</li></ol><div class="tip">⚠️ 備份檔<b>不含報告櫃裡的 PDF／照片</b>，那些要自己另外存。建議每年填完健檢就備份一次。</div>' + B('帶我去', "gdGo('backup')"))
-    + Q('📲 把系統裝到手機桌面', pwa)
+    + Q('📲 把系統放到手機桌面（像 App 一樣）', pwa)
     + Q('👨‍👩‍👧 幫家人一起記', '<ol><li>到「<b>個人檔案</b>」，用「新增一個人」再建一個（例如爸爸）</li><li>上方會列出所有人，按名字旁的「<b>切換</b>」就換成那個人</li><li>每個人的資料分開，不會混在一起</li></ol>' + B('帶我去', "gdGo('profile')"))
 
     + '<h3 class="gdH">❓ 常見問題</h3>'
@@ -6586,6 +6587,40 @@ Object.assign(SRC, {
     const exam = (c.keys || []).filter(k => k.indexOf('risk:') !== 0), b = document.querySelector('.bmBadge'); if (!b) return r;
     b.textContent = exam.length ? '⚪ 目前燈號：健檢還沒有這項數字' : '⚪ 目前燈號：一般健檢沒有檢查這裡（下面只看生活習慣）';
     return r; };
+})();
+
+/* ---------- v1.4：歷年彙整最上面加「每年健檢共幾項」總表；使用教學「我想…」加一項 ---------- */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = '#yrCnt table{width:100%;border-collapse:collapse;font-size:16px}#yrCnt th,#yrCnt td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}#yrCnt th{background:#f3f8fb;font-size:15px;color:var(--sub)}'
+    + '#yrCnt td.n{font-size:20px;font-weight:800}#yrCnt td.bad{color:#b3261e;font-weight:800}#yrCnt tr.cur td{background:#eef7fb}#yrCnt .btn{font-size:14px;padding:5px 12px}'
+    + '@media (max-width:820px){#yrCnt table,#yrCnt tbody,#yrCnt tr,#yrCnt td{display:block;width:100%}#yrCnt thead{display:none}#yrCnt tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 4px}#yrCnt td{border:0;padding:4px 10px;display:flex;justify-content:space-between;align-items:center}#yrCnt td::before{content:attr(data-l);color:var(--sub);font-size:14px;font-weight:400}}';
+  document.head.appendChild(css);
+  const cnt = v => Object.keys(v || {}).filter(k => v[k] !== '' && v[k] !== undefined && v[k] !== null && k !== 'exd').length;
+  function bad(v, sex){ let n = 0; Object.keys(v || {}).forEach(k => { try { const f = flagOf(k, v[k], sex); if (f === 'H' || f === 'L') n++; } catch(e){} }); return n; }
+  window.yrGo = function(y){ setYear(y); go('input'); };
+  function draw(){
+    const tg = document.getElementById('trendAlert'); if (!tg) return; let box = document.getElementById('yrCnt');
+    if (!box){ box = document.createElement('div'); box.id = 'yrCnt'; box.className = 'card'; tg.parentNode.insertBefore(box, tg); }
+    const p = prof(); if (!p){ box.style.display = 'none'; return; } box.style.display = '';
+    const ys = Object.keys(p.years).map(Number).sort((a, b) => b - a);
+    if (!ys.length){ box.innerHTML = '<b>📊 每年健檢共幾項</b><div class="res n" style="margin-top:6px">還沒有任何年度的數值。</div>'; return; }
+    box.innerHTML = '<b style="font-size:18px">📊 每年健檢共幾項</b> <small style="color:var(--sub)">（填了幾項、其中幾項超出參考值；按「看這年」可以直接去看、修改那一年）</small>'
+      + '<table style="margin-top:8px"><thead><tr><th>年度</th><th>健檢日</th><th>共幾項</th><th>超出參考值</th><th></th></tr></thead><tbody>'
+      + ys.map(y => { const v = p.years[y] || {}, n = cnt(v), b = bad(v, p.sex);
+        return '<tr' + (String(y) === String(p.cur) ? ' class="cur"' : '') + '><td data-l="年度"><b>' + y + ' 年</b>' + (String(y) === String(p.cur) ? ' <span class="tag g">目前</span>' : '') + '</td><td data-l="健檢日">' + (v.exd ? esc(v.exd) : '—') + '</td><td data-l="共幾項" class="n">' + n + ' 項</td><td data-l="超出參考值" class="' + (b ? 'bad' : '') + '">' + (b ? '⚠️ ' + b + ' 項' : '✅ 0 項') + '</td><td data-l=""><button class="btn ghost" onclick="yrGo(' + y + ')">看這年 →</button></td></tr>'; }).join('')
+      + '</tbody></table>';
+  }
+  window.yrCntDraw = draw;
+  const _rt = renderTrend; renderTrend = function(){ const r = _rt.apply(this, arguments); draw(); return r; };
+  // 使用教學「我想…」
+  const g = document.getElementById('p-guide');
+  if (g && typeof gdGo === 'function'){
+    const anchor = [...g.querySelectorAll('details.gdQ')].find(d => /看我哪裡亮紅燈/.test(d.textContent));
+    const html = '<details class="gdQ"><summary>📊 看每年健檢做了幾項、幾項超標</summary><div class="gdB"><ol><li>到左側「<b>歷年彙整</b>」</li><li>最上面「<b>📊 每年健檢共幾項</b>」：每一年填了幾項、幾項超出參考值、健檢日，一眼比較</li><li>按「<b>看這年 →</b>」直接跳去看、修改那一年的數值</li><li>下面的大表是每個項目歷年數字並排，紅底偏高、藍底偏低，連續 2 年紅字會特別提醒</li></ol><div class="tip">某一年項目特別少？可能是那年沒加做某些檢查，或還沒抄完。</div><button class="gdGo" onclick="gdGo(\'trend\',\'yr\')">帶我去 →</button></div></details>';
+    if (anchor) anchor.insertAdjacentHTML('afterend', html);
+  }
+  const _gd = gdGo; gdGo = function(pg, what){ _gd.apply(this, arguments); if (what === 'yr') setTimeout(() => { const el = document.getElementById('yrCnt'); if (el){ el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.add('edFlash'); setTimeout(() => el.classList.remove('edFlash'), 1800); } }, 150); };
 })();
 
 /* ---------- 啟動 ---------- */
