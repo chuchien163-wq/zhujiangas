@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '6.28';
-const WHATS_NEW = '填寫健檢數值變短了：每一組（血液、血糖、腎功能…）收成一條，標題就看得到已填幾項、幾項異常，點開才填；抽血前狀況、自訂項目、其他檢查也都可收放。左側選單字放大、括號改成小字第二行；「心血管・新陳代謝」';
+const APP_VER = '6.29';
+const WHATS_NEW = '飲食搜尋變聰明：找不到整道菜時（例如麻辣泡菜豆腐），會自動拆成食材讓你分別點；新增麻辣泡菜豆腐、麻婆豆腐、泡菜炒豆腐。（另含 v6.28：填寫健檢數值可收放、選單字放大）';
 const LS_DB = 'zjHealth_demo';
 const LS_OLD = 'zjHealth_demo_v1';
 /* ===== 示範資料（虛構人物「竹建」，只在示範版第一次開啟時寫入） ===== */
@@ -6297,6 +6297,60 @@ Object.assign(SRC, {
   // 換年度、切頁回來都重畫一次
   const _go = go; go = function(pg){ const r = _go.apply(this, arguments); if (pg === 'input'){ paint(); if (updPre) updPre(); } return r; };
   setTimeout(paint, 0);
+})();
+
+/* ---------- v6.29：飲食搜尋找不到整道菜 → 自動拆成食材給你點；新增家常豆腐料理組合 ---------- */
+(function(){
+  if (typeof COMBOS !== 'undefined'){
+    COMBOS.push(
+      ['家常菜','麻辣泡菜豆腐', [['R4700901',150],['R4400301',60],['M1100101',10],['P1004201',10],['P0100801',1]], '一般家常做法估算：板豆腐 150g、韓式泡菜 60g、油 2 小匙、辣豆瓣醬 2 小匙'],
+      ['家常菜','麻婆豆腐', [['R4700901',150],['I03104',40],['M1100101',10],['P1004201',10],['P0100801',1],['E23001',5]], '一般家常做法估算：板豆腐 150g、豬絞肉 40g、油 2 小匙、辣豆瓣醬 2 小匙'],
+      ['家常菜','泡菜炒豆腐（不辣）', [['R4700901',150],['R4400301',60],['M1100101',10]], '板豆腐 150g、韓式泡菜 60g、油 2 小匙']
+    );
+  }
+  const hasW = w => FOODS.some(f => f[2].indexOf(w) >= 0 || (f[3] && f[3].indexOf(w) >= 0));
+  const STOP = /^[的和與加配炒煮滷炸烤蒸燉拌燙]$/;
+  const PREF = {'豆腐':'R4700901','泡菜':'R4400301','白肉':'I0302201'};   // 拆字後最常見的那一種排第一
+  function tokens(q){
+    const s = q.replace(/[\s、,，+＋()（）]/g, '');
+    const ltr = () => { const out = []; let i = 0; while (i < s.length){ let got = ''; for (let L = Math.min(6, s.length - i); L >= 2; L--){ const w = s.substr(i, L); if (hasW(w)){ got = w; break; } } if (got){ out.push(got); i += got.length; } else i++; } return out; };
+    const rtl = () => { const out = []; let j = s.length; while (j > 0){ let got = ''; for (let L = Math.min(6, j); L >= 2; L--){ const w = s.substr(j - L, L); if (hasW(w)){ got = w; break; } } if (got){ out.unshift(got); j -= got.length; } else j--; } return out; };
+    const cov = a => a.join('').length, A = ltr(), B = rtl();
+    const best = cov(A) > cov(B) ? A : B;   // 一樣長時用「從後面拆」：中文菜名通常主食材在最後（麻辣豆腐、蒜泥白肉）
+    return best.filter(w => !STOP.test(w));
+  }
+  // 「一句話」也一樣：整道找不到 → 拆成食材估算
+  if (typeof qkResolve === 'function'){
+    const _qr = qkResolve;
+    qkResolve = function(seg){
+      const r = _qr.apply(this, arguments); if (r && r.parts && r.parts.length) return r;
+      const raw = String(seg || '').replace(/[0-9０-９一二兩三四五六七八九十半]+\s*(碗|份|盤|個|顆|杯|片|塊|條|串|g|克|公克)/g, '');
+      const ts = tokens(raw); if (!ts.length) return r;
+      const parts = []; ts.forEach(t => { const f = PREF[t] && FOOD[PREF[t]] ? FOOD[PREF[t]] : qkBestFood(t); if (f && !parts.some(p => p[0] === f[0])) parts.push([f[0], Math.round(qkDefaultG(f, null, null))]); });
+      if (!parts.length) return r;
+      return {seg: r.seg || seg, how:'整道找不到，拆成食材估（' + ts.join('、') + '）', parts, est:true};
+    };
+  }
+  const rowHtml = f => '<div class="fRow" onclick="pickFood(\'' + f[0] + '\')"><b>' + esc(f[2]) + '</b> <small style="color:var(--n)">' + esc(f[1]) + '</small><div class="fMeta">每100g：' + fmt(f[4],'大卡') + ' 大卡・蛋白質 ' + fmt(f[5],'g') + 'g・鈉 ' + fmt(f[11],'mg') + 'mg</div></div>';
+  const _sf = searchFood;
+  searchFood = function(q){
+    const r = _sf.apply(this, arguments);
+    const box = document.getElementById('fRes'); q = String(q || '').trim();
+    if (!box || !q || !/找不到「/.test(box.textContent) || box.querySelector('.fRow')) return r;
+    const ts = tokens(q);
+    if (!ts.length) return r;
+    let h = '<div class="dNote" style="margin-bottom:6px">資料庫沒有整道「<b>' + esc(q) + '</b>」，幫你拆成 <b>' + ts.map(esc).join('、') + '</b>，把用到的食材<b>分別點進去</b>，再改公克數就好。</div>';
+    const cs = COMBOS.map((c, i) => [c, i]).filter(x => ts.filter(t => x[0][1].indexOf(t) >= 0).length >= Math.min(2, ts.length));
+    if (cs.length) h += '<div class="fMeta" style="margin:6px 0 2px;font-weight:700">🍜 相近的整道菜</div>' + cs.slice(0, 5).map(x => '<div class="fRow smart" onclick="addCombo(' + x[1] + ')"><b>🍜 ' + x[0][1] + '</b> <span class="tag n" style="font-size:12px">' + x[0][0] + '</span><div class="fMeta">' + x[0][2].map(y => (FOOD[y[0]] ? FOOD[y[0]][2] : y[0]) + ' ' + y[1] + 'g').join('、') + '</div></div>').join('');
+    ts.forEach(t => {
+      const hits = FOODS.filter(f => f[2].indexOf(t) >= 0 || (f[3] && f[3].indexOf(t) >= 0))
+        .sort((a, b) => (a[2].indexOf(t) >= 0 ? 0 : 1) - (b[2].indexOf(t) >= 0 ? 0 : 1) || /平均值/.test(b[2]) - /平均值/.test(a[2]) || a[2].length - b[2].length).slice(0, 4);
+      if (PREF[t] && FOOD[PREF[t]]){ const pf = FOOD[PREF[t]]; const k = hits.indexOf(pf); if (k >= 0) hits.splice(k, 1); else hits.pop(); hits.unshift(pf); }
+      h += '<div class="fMeta" style="margin:8px 0 2px;font-weight:700">🔎 「' + esc(t) + '」</div>' + hits.map(rowHtml).join('');
+    });
+    box.innerHTML = h;
+    return r;
+  };
 })();
 
 /* ===== 示範版專用：導覽＋示範資料（只在 health_demo.html） ===== */
