@@ -207,6 +207,8 @@ table.tr td.Y{background:var(--ybg);color:#8a5a00;font-weight:700}
 @media (min-width:1200px){ #main > .page{zoom:1.15} #side .mi{font-size:18px} #topbar h1{font-size:22px} }
 @media (min-width:1500px){ #main > .page{zoom:1.22} }
 @media (min-width:1800px){ #main > .page{zoom:1.3} }
+
+.vsYr .yrbtn{margin:4px 4px 0 0}.vsT th.vsCur,.vsT td.vsCur{outline:3px solid #0f6a8b;outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -345,8 +347,8 @@ table.tr td.Y{background:var(--ybg);color:#8a5a00;font-weight:700}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '6.14';
-const WHATS_NEW = '總覽點器官後，「影響我的數據」裡異常的項目會直接在下面說明：這是什麼、偏高／偏低可能原因、會影響什麼、怎麼做；正常的項目按「?」也看得到。（另含 v6.13：匯入選年份、全部勾選、儲存按鈕與動畫）';
+const APP_VER = '6.15';
+const WHATS_NEW = '看診摘要頁上方可以直接選年份；「報告紅字＋歷年」改成所有年份並排（最多 5 年），不會因為選了舊的一年就看不到新的年份。';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -4076,16 +4078,17 @@ function renderVisit(){
   const el = document.getElementById('visitBody'); if (!el) return; refreshS(); const p = prof();
   if (!p){ el.innerHTML = '<div class="card">請先建立個人檔案。</div>'; return; }
   const v = p.years[p.cur] || {}, rs = STG.map(stEval), ab = rs.filter(r => r.i !== null && r.d.steps[r.i][1] !== 'g');
-  const age = ageAtExam(p), ys = Object.keys(p.years).map(Number).filter(y => y <= p.cur).sort((a, b) => b - a).slice(0, 3);
+  const age = ageAtExam(p), ys = Object.keys(p.years).map(Number).sort((a, b) => b - a).slice(0, 5);
   const reds = redItems(v, p.sex);
-  let h = '<div class="noPrint card" style="border-left:6px solid var(--pri)"><b>📋 看診時把這頁給醫師看</b>　按下面按鈕 → 選「另存為 PDF」或直接列印（手機：分享 → 列印，或存成 PDF）。<br><button class="btn" style="margin-top:8px" onclick="window.print()">🖨 列印／存 PDF</button> <a href="#vsRe" style="margin-left:10px">📅 跳到複驗提醒</a></div>';
+  let h = '<div class="noPrint card vsYr"><b>📅 要看哪一年的健檢？</b> ' + yrbarHtml().replace('<span style="color:var(--sub)">年度：</span>', '') + '<div class="dNote" style="margin-top:4px">選哪一年，紅字和分期就照那一年判斷；下面「歷年」會把所有年份並排（最多 5 年，粗框是你選的那年）。</div></div>'
+    + '<div class="noPrint card" style="border-left:6px solid var(--pri)"><b>📋 看診時把這頁給醫師看</b>　按下面按鈕 → 選「另存為 PDF」或直接列印（手機：分享 → 列印，或存成 PDF）。<br><button class="btn" style="margin-top:8px" onclick="window.print()">🖨 列印／存 PDF</button> <a href="#vsRe" style="margin-left:10px">📅 跳到複驗提醒</a></div>';
   h += '<div class="vsSheet"><div class="vsHead"><div><b style="font-size:22px">健康檢查看診摘要</b></div><div>' + esc(p.nick || '') + '・' + ({m:'男',f:'女'}[p.sex] || '性別未填') + (isFinite(age) ? '・' + age + ' 歲' : '') + (p.blood ? '・' + esc(p.blood) + ' 型' : '')
     + '　健檢：' + p.cur + ' 年' + (v.exd ? '（' + v.exd + '）' : '') + '　製表：' + todayStr() + '</div></div>';
   h += '<h4>① 目前分期（依國健署／醫學會標準自動判讀，僅供參考）</h4>';
   h += ab.length ? '<table class="vsT"><tr><th>項目</th><th>分期</th><th>確定程度</th><th>依據</th></tr>' + ab.map(r => '<tr><td>' + r.d.ic + ' ' + r.d.nm + '</td><td><b>' + r.d.steps[r.i][0] + '</b></td><td>' + (ST_CONF[r.conf] || ST_CONF.na)[0] + '</td><td>' + vsKey(r.d.id, v) + '</td></tr>').join('') + '</table>' : '<div>目前各項都在正常範圍。</div>';
   if (reds.length){
-    h += '<h4>② 報告紅字＋歷年</h4><table class="vsT"><tr><th>項目</th><th>參考值</th>' + ys.map(y => '<th>' + y + ' 年</th>').join('') + '</tr>'
-      + reds.map(r => '<tr><td>' + ITEM[r.k][1] + ' <small>' + ITEM[r.k][2] + '</small></td><td>' + refTxt(ITEM[r.k], p.sex) + '</td>' + ys.map(y => { const x = (p.years[y] || {})[r.k], f = flagOf(r.k, x, p.sex); return '<td' + (f === 'H' || f === 'L' ? ' class="vsHL"' : '') + '>' + (x === undefined || x === '' ? '—' : esc(x) + (f === 'H' ? ' ↑' : f === 'L' ? ' ↓' : '')) + '</td>'; }).join('') + '</tr>').join('') + '</table>';
+    h += '<h4>② 報告紅字＋歷年</h4><table class="vsT"><tr><th>項目</th><th>參考值</th>' + ys.map(y => '<th' + (y === p.cur ? ' class="vsCur"' : '') + '>' + y + ' 年' + (y === p.cur ? '（本次）' : '') + '</th>').join('') + '</tr>'
+      + reds.map(r => '<tr><td>' + ITEM[r.k][1] + ' <small>' + ITEM[r.k][2] + '</small></td><td>' + refTxt(ITEM[r.k], p.sex) + '</td>' + ys.map(y => { const x = (p.years[y] || {})[r.k], f = flagOf(r.k, x, p.sex); return '<td class="' + (f === 'H' || f === 'L' ? 'vsHL' : '') + (y === p.cur ? ' vsCur' : '') + '">' + (x === undefined || x === '' ? '—' : esc(x) + (f === 'H' ? ' ↑' : f === 'L' ? ' ↓' : '')) + '</td>'; }).join('') + '</tr>').join('') + '</table>';
   }
   const ex = [], w = hbpWin(), s7 = slpAvg(7), ew = exWeek();
   if (w) ex.push('居家血壓 722：' + w.start + '～' + w.end + '，' + w.days + ' 天 ' + w.n + ' 次，平均 <b>' + w.s + '/' + w.d + '</b>');
