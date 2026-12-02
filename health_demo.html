@@ -345,8 +345,8 @@ table.tr td.Y{background:var(--ybg);color:#8a5a00;font-weight:700}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '6.12';
-const WHATS_NEW = '電腦版字體放大：螢幕越寬字越大，看起來不吃力（手機版不變）。（另含 v6.11：飲食總結圖表化、單餐超量提醒、不吃早餐模式）';
+const APP_VER = '6.14';
+const WHATS_NEW = '總覽點器官後，「影響我的數據」裡異常的項目會直接在下面說明：這是什麼、偏高／偏低可能原因、會影響什麼、怎麼做；正常的項目按「?」也看得到。（另含 v6.13：匯入選年份、全部勾選、儲存按鈕與動畫）';
 const LS_DB = 'zjHealth_demo';
 const LS_OLD = 'zjHealth_demo_v1';
 /* ===== 示範資料（虛構人物「竹建」，只在示範版第一次開啟時寫入） ===== */
@@ -2959,8 +2959,21 @@ async function impXlsxRows(buf){
 }
 let impFound = null, impX = [], impPeople = null, impFrom = '';
 function impPick(i, from){ impFrom = from || impFrom; const p = impPeople[i]; impShow(p.found, impFrom, p.x, i); }
+let impYSel = null, impTY = null, impLast = null;
+function impRe(){ if (impLast) impShow.apply(null, impLast); }
+function impAll(mode){ document.querySelectorAll('#impRes .impRow input[type=checkbox]').forEach(cb => { cb.checked = mode === 2 ? !cb.closest('.impRow').classList.contains('same') : !!mode; }); impCount(); }
+function impCount(){ const a = document.querySelectorAll('#impRes .impRow input[type=checkbox]'), c = [...a].filter(x => x.checked).length; const e = document.getElementById('impCnt'); if (e) e.textContent = '已勾 ' + c + ' / ' + a.length + ' 項'; }
+function impAllBtns(){ return '<div class="impAll"><button type="button" onclick="impAll(1)">☑ 全部勾選</button><button type="button" onclick="impAll(0)">☐ 全部取消</button><button type="button" onclick="impAll(2)">只勾有變動的</button><span id="impCnt"></span></div>'; }
+function impYearBox(ty, fy, v){
+  const p = prof(); const set = new Set(Object.keys(p ? p.years : {}).map(Number)); if (fy) set.add(fy); if (ty) set.add(+ty); for (let i = 0; i < 12; i++) set.add(rocYear() - i);
+  const ys = [...set].filter(x => x > 0).sort((a, b) => b - a), filled = Object.keys(v || {}).filter(k => k !== 'exd' && v[k] !== '' && v[k] !== undefined && v[k] !== null).length;
+  return '<div class="impYear"><label>📅 要帶入哪一年？</label><select onchange="impYSel=+this.value;impRe()">' + ys.map(y => '<option value="' + y + '"' + (y === +ty ? ' selected' : '') + '>' + y + ' 年' + (set.has(y) && p && p.years[y] ? '（已有資料）' : '') + '</option>').join('') + '</select>'
+    + (fy ? '<span class="impYNote">檔案裡的健檢日期是 <b>' + fy + ' 年</b>' + (fy !== +ty ? '，<b style="color:var(--r)">跟你選的不一樣，請確認</b>' : '') + '</span>' : '<span class="impYNote" style="color:var(--r)">檔案裡沒找到健檢日期，<b>請自己選對年份</b>（預設是目前顯示的 ' + ty + ' 年）</span>')
+    + (filled ? '<div class="impYWarn">⚠️ ' + ty + ' 年已經有 ' + filled + ' 項資料：勾選的項目會<b>蓋掉</b>原本的值，沒勾的維持原樣。「原本」那一欄可以對照。</div>' : '<div class="impYNote">' + ty + ' 年目前是空的，會建立這一年。</div>') + '</div>'
+    + '<div class="impHead" style="margin-top:6px">請對照報告確認，有錯的取消勾選：</div>';
+}
 async function impFile(inp){
-  const f = inp.files && inp.files[0], msg = document.getElementById('impMsg'); if (!f) return; msg.textContent = '讀取中…';
+  const f = inp.files && inp.files[0], msg = document.getElementById('impMsg'); if (!f) return; msg.textContent = '讀取中…'; impYSel = null;
   try{
     let rows;
     if (/\.xlsx$/i.test(f.name)) rows = await impXlsxRows(await f.arrayBuffer());
@@ -2970,17 +2983,18 @@ async function impFile(inp){
   }catch(e){ msg.textContent = '讀不到資料：' + e.message; }
   inp.value = '';
 }
-function impPaste(){ const t = document.getElementById('impTxt').value; if (!t.trim()){ document.getElementById('impMsg').textContent = '請先貼上文字'; return; } impPeople = null; const rows = impTextRows(t), w = impWide(rows); if (w){ impPeople = w; impPick(0, '貼上的文字'); } else impShow(impScan(rows), '貼上的文字'); }
+function impPaste(){ impYSel = null; const t = document.getElementById('impTxt').value; if (!t.trim()){ document.getElementById('impMsg').textContent = '請先貼上文字'; return; } impPeople = null; const rows = impTextRows(t), w = impWide(rows); if (w){ impPeople = w; impPick(0, '貼上的文字'); } else impShow(impScan(rows), '貼上的文字'); }
 function impShow(found, from, extras, pi){
   impFound = found; impX = extras || []; const p = prof(); const msg = document.getElementById('impMsg'), box = document.getElementById('impRes');
-  const xd = impX.find(x => x.key === 'exd'), ty = xd ? +xd.val.slice(0, 4) - 1911 : (p ? p.cur : ''), v = (p && p.years[ty]) || {};
+  const xd = impX.find(x => x.key === 'exd'), fy = xd ? +xd.val.slice(0, 4) - 1911 : null, ty = impYSel !== null ? impYSel : (fy || (p ? p.cur : '')), v = (p && p.years[ty]) || {};
+  impTY = ty; impLast = [found, from, extras, pi];
   const keys = Object.keys(ITEM).filter(k => found[k]);
   if (!keys.length && !impX.length){ msg.textContent = '在「' + from + '」裡沒有對到任何項目。檔案裡要有項目名稱（例如「空腹血糖」或「Glucose AC」），數字放在名稱旁邊或下面。'; box.innerHTML = ''; return; }
   const UP = {neg:'陰性', tr:'微量', pos:'陽性'};
   msg.textContent = '';
   const who = impPeople && impPeople.length > 1 ? '<div class="impWho">這個檔案有 <b>' + impPeople.length + '</b> 個人，選要帶入的是誰：<select onchange="impPick(+this.value)">' + impPeople.map((q, i) => '<option value="' + i + '"' + (i === pi ? ' selected' : '') + '>' + esc(q.name || ('第 ' + (i + 1) + ' 筆')) + '</option>').join('') + '</select></div>' : '';
-  box.innerHTML = who + '<div class="impHead">從「' + esc(from) + '」' + (impPeople && impPeople[pi] && impPeople[pi].name ? '（' + esc(impPeople[pi].name) + '）' : '') + '對到 <b>' + keys.length + '</b> 項數值' + (impX.length ? '＋ <b>' + impX.length + '</b> 項其他資料' : '') + '，要帶入 <b>' + ty + ' 年</b>' + (p && ty !== p.cur ? '（會自動建立／切換到這一年）' : '') + '。請對照報告確認，有錯的取消勾選：</div>'
-    + '<div class="impTbl">' + keys.map(k => { const it = ITEM[k], nv = found[k].v, old = v[k] === undefined ? '' : String(v[k]), same = old === nv, f = k === 'uprot' ? '' : flagOf(k, nv, S.sex);
+  box.innerHTML = who + '<div class="impHead">從「' + esc(from) + '」' + (impPeople && impPeople[pi] && impPeople[pi].name ? '（' + esc(impPeople[pi].name) + '）' : '') + '對到 <b>' + keys.length + '</b> 項數值' + (impX.length ? '＋ <b>' + impX.length + '</b> 項其他資料' : '') + '。</div>' + impYearBox(ty, fy, v) + impAllBtns()
+    + '<div class="impTbl" onchange="impCount()">' + keys.map(k => { const it = ITEM[k], nv = found[k].v, old = v[k] === undefined ? '' : String(v[k]), same = old === nv, f = k === 'uprot' ? '' : flagOf(k, nv, S.sex);
       return '<label class="impRow' + (same ? ' same' : '') + '"><input type="checkbox" data-ik="' + k + '" ' + (same ? '' : 'checked') + '><span class="nm">' + it[1] + '<small>' + it[2] + '</small></span><span class="nv">' + esc(k === 'uprot' ? UP[nv] : nv) + ' <small>' + (it[3] || '') + '</small>' + (f === 'H' ? ' <span class="tag r">H</span>' : f === 'L' ? ' <span class="tag y">L</span>' : '') + '</span><span class="old">' + (old ? (same ? '相同' : '原本 ' + esc(k === 'uprot' ? (UP[old] || old) : old)) : '原本空白') + '</span><span class="src">' + esc(String(found[k].src).slice(0, 60)) + '</span></label>'; }).join('')
     + impX.map((x, i) => '<label class="impRow xrow"><input type="checkbox" data-ix="' + i + '" checked><span class="nm">' + x.label + '<small>檢查／問卷</small></span><span class="nv">' + esc(x.show) + '</span><span class="old"></span><span class="src">' + esc(String(x.key === 'note' ? x.val : x.src).slice(0, 90)) + '</span></label>').join('') + '</div>'
     + '<div class="impMiss">沒對到（維持原樣）：' + Object.keys(ITEM).filter(k => !found[k]).map(k => ITEM[k][1]).join('、') + '</div>'
@@ -2988,9 +3002,9 @@ function impShow(found, from, extras, pi){
 }
 function impApply(){
   const p = prof(); if (!p || !impFound) return; let n = 0;
-  const xd = impX.find(x => x.key === 'exd'), useX = i => { const cb = document.querySelector('#impRes input[data-ix="' + i + '"]'); return cb && cb.checked; };
-  const xi = impX.indexOf(xd);
-  if (xd && useX(xi)){ const y = +xd.val.slice(0, 4) - 1911; if (!p.years[y]) p.years[y] = {}; p.cur = y; }
+  const useX = i => { const cb = document.querySelector('#impRes input[data-ix="' + i + '"]'); return cb && cb.checked; };
+  const y = +impTY; if (!y){ document.getElementById('impMsg').textContent = '請先選要帶入哪一年。'; return; }
+  if (!p.years[y]) p.years[y] = {}; p.cur = y;
   const v = curVals();
   document.querySelectorAll('#impRes input[data-ik]').forEach(cb => { if (cb.checked){ v[cb.dataset.ik] = impFound[cb.dataset.ik].v; n++; } });
   impX.forEach((x, i) => { if (!useX(i)) return; n++;
@@ -2998,7 +3012,8 @@ function impApply(){
     else if (x.key === 'note'){ const old = v.note || ''; if (old.indexOf(x.val.split('\n')[0]) < 0) v.note = (old ? old + '\n' : '') + x.val; }
     else v[x.key] = x.val; });
   saveDB(); refreshAll(); impFound = null; impX = [];
-  document.getElementById('impRes').innerHTML = ''; document.getElementById('impMsg').innerHTML = '✅ 已帶入 <b>' + n + '</b> 項到 <b>' + p.cur + ' 年</b>。往下看每一項的 H／L 標示，或到「🏠 總覽」看結果。';
+  document.getElementById('impRes').innerHTML = ''; document.getElementById('impMsg').innerHTML = '✅ 已帶入 <b>' + n + '</b> 項到 <b>' + p.cur + ' 年</b>，並已存好。下面顯示的就是 ' + p.cur + ' 年的資料，可以直接修改（改了會自動存）。';
+  impYSel = null; if (typeof saveFx === 'function') saveFx('已帶入 ' + n + ' 項到 ' + p.cur + ' 年');
 }
 function impCancel(){ impFound = null; document.getElementById('impRes').innerHTML = ''; document.getElementById('impMsg').textContent = '已取消，沒有改任何資料。'; }
 (function(){
@@ -5675,6 +5690,123 @@ Object.assign(SRC, {
         setTimeout(() => { n.textContent = to + '%'; }, dur + 400); }
     }));
   };
+})();
+
+/* ---------- v6.13：匯入選年份＋全部勾選、儲存按鈕＋動畫、填寫頁大大顯示「現在是哪一年」 ---------- */
+(function(){
+  const css = document.createElement('style');
+  css.textContent =
+    '.impYear{background:#fff8e6;border:2px solid #f0b400;border-radius:12px;padding:10px 12px;margin:10px 0 4px;font-size:16px;line-height:1.6}'
+  + '.impYear label{font-weight:800;font-size:17px;margin-right:8px}.impYear select{font-size:18px;font-weight:700;padding:6px 10px;border-radius:8px;border:2px solid #f0b400}'
+  + '.impYNote{display:inline-block;margin-left:10px;color:#555}.impYWarn{margin-top:6px;color:#8a4b00}'
+  + '.impAll{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.impAll button{border:1px solid var(--pri);background:#fff;color:var(--pri);border-radius:18px;padding:6px 14px;font-size:15px;cursor:pointer;font-weight:700}.impAll button:hover{background:#eef6f9}#impCnt{color:var(--sub);font-size:15px;margin-left:4px}'
+  + '#inYear{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,#0f6a8b,#1b8fb5);color:#fff;border-radius:14px;padding:10px 16px;margin:0 0 12px;font-size:18px}#inYear b{font-size:26px;letter-spacing:1px}#inYear small{opacity:.9;font-size:14px}'
+  + '#saveFab{position:fixed;right:22px;bottom:22px;z-index:950;display:none;align-items:center;gap:8px;background:#13804a;color:#fff;border:0;border-radius:30px;padding:14px 22px;font-size:18px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer}'
+  + '#saveFab:hover{background:#0f6b3d}#saveFab.show{display:flex}#saveFab .aut{font-size:12px;font-weight:400;opacity:.9;display:block}'
+  + 'body:has(#backBar) #saveFab{bottom:96px}'
+  + '#autoPill{position:fixed;right:24px;bottom:84px;z-index:951;background:#e6f6ec;color:#13703b;border:1px solid #9bd3b1;border-radius:16px;padding:4px 12px;font-size:14px;opacity:0;transform:translateY(6px);transition:all .3s;pointer-events:none}#autoPill.on{opacity:1;transform:none}'
+  + 'body:has(#backBar) #autoPill{bottom:158px}'
+  + '#saveOv{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(15,40,30,.28);opacity:0;pointer-events:none;transition:opacity .25s}#saveOv.on{opacity:1}'
+  + '#saveOv .box{background:#fff;border-radius:22px;padding:26px 34px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.3);transform:scale(.7);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}#saveOv.on .box{transform:scale(1)}'
+  + '#saveOv svg{width:96px;height:96px}#saveOv .c{fill:none;stroke:#13804a;stroke-width:6;stroke-dasharray:283;stroke-dashoffset:283}#saveOv .k{fill:none;stroke:#13804a;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80}'
+  + '#saveOv.on .c{animation:svDraw .5s ease-out forwards}#saveOv.on .k{animation:svDraw .35s .45s ease-out forwards}@keyframes svDraw{to{stroke-dashoffset:0}}'
+  + '#saveOv .t1{font-size:24px;font-weight:800;color:#13804a;margin-top:8px}#saveOv .t2{font-size:16px;color:#444;margin-top:4px}'
+  + '@media (max-width:820px){#saveFab{right:12px;bottom:14px;padding:12px 18px;font-size:17px}#autoPill{right:12px;bottom:72px}body:has(#backBar) #saveFab{bottom:86px}body:has(#backBar) #autoPill{bottom:144px}#inYear{font-size:16px}#inYear b{font-size:22px}}'
+  + '@media (prefers-reduced-motion:reduce){#saveOv .c,#saveOv .k{animation:none;stroke-dashoffset:0}}';
+  document.head.appendChild(css);
+
+  function filledN(v){ return Object.keys(v || {}).filter(k => v[k] !== '' && v[k] !== undefined && v[k] !== null && k !== 'exd').length; }
+
+  // 存檔動畫
+  window.saveFx = function(msg){
+    let o = document.getElementById('saveOv');
+    if (!o){ o = document.createElement('div'); o.id = 'saveOv'; document.body.appendChild(o); o.onclick = () => o.classList.remove('on'); }
+    const p = prof(); const v = curVals() || {};
+    o.innerHTML = '<div class="box"><svg viewBox="0 0 100 100"><circle class="c" cx="50" cy="50" r="45"/><path class="k" d="M28 52 L44 67 L73 36"/></svg>'
+      + '<div class="t1">已儲存 ✓</div><div class="t2">' + esc(msg || ((p ? p.nick + '・' : '') + (p ? p.cur + ' 年・' : '') + '已填 ' + filledN(v) + ' 項')) + '</div><div class="t2" style="font-size:13px;color:#888">存在這台裝置的瀏覽器裡</div></div>';
+    o.classList.remove('on'); void o.offsetWidth; o.classList.add('on');
+    clearTimeout(o._t); o._t = setTimeout(() => o.classList.remove('on'), 1800);
+  };
+  window.saveNow = function(){ try{ saveDB(); }catch(e){} saveFx(); };
+
+  // 儲存按鈕（填寫數值、生活習慣調查、個人檔案頁才出現）
+  const SAVE_PAGES = ['input', 'habit'];
+  const fab = document.createElement('button'); fab.id = 'saveFab'; fab.onclick = saveNow;
+  fab.innerHTML = '💾 <span>儲存<span class="aut">每改一格也會自動存</span></span>';
+  const pill = document.createElement('div'); pill.id = 'autoPill'; pill.textContent = '✓ 已自動儲存';
+  function mountFab(){ if (!document.getElementById('saveFab')) document.body.appendChild(fab); if (!document.getElementById('autoPill')) document.body.appendChild(pill); }
+  function curPage(){ const pg = document.querySelector('.page.on'); return pg ? pg.id.replace(/^p-/, '') : ''; }
+  function updFab(){ mountFab(); fab.classList.toggle('show', SAVE_PAGES.indexOf(curPage()) >= 0 && !!prof()); }
+  let pt = null;
+  function autoSaved(){ mountFab(); pill.classList.add('on'); clearTimeout(pt); pt = setTimeout(() => pill.classList.remove('on'), 1400); }
+  document.addEventListener('change', e => { if (e.target && e.target.dataset && e.target.dataset.k) autoSaved(); });
+  if (typeof habSet === 'function'){ const _hs = habSet; habSet = function(){ const r = _hs.apply(this, arguments); autoSaved(); return r; }; }
+
+  // 填寫頁上方：大大顯示「現在顯示／填寫的是幾年」
+  function inYear(){
+    const host = document.getElementById('yrbarInput'); if (!host) return; const p = prof();
+    let b = document.getElementById('inYear');
+    if (!p){ if (b) b.remove(); return; }
+    if (!b){ b = document.createElement('div'); b.id = 'inYear'; host.parentNode.insertBefore(b, host); }
+    const v = p.years[p.cur] || {};
+    b.innerHTML = '✍️ 現在顯示、正在填寫的是 <b>' + p.cur + ' 年</b><small>（' + esc(p.nick) + '・已填 ' + filledN(v) + ' 項' + (v.exd ? '・健檢日 ' + esc(v.exd) : '') + '）</small><small style="margin-left:auto">要看別年 → 按下面的年份按鈕</small>';
+  }
+  const _ra = refreshAll; refreshAll = function(){ _ra.apply(this, arguments); try{ inYear(); updFab(); }catch(e){} };
+  const _go = go; go = function(){ const r = _go.apply(this, arguments); try{ updFab(); if (curPage() === 'input') inYear(); }catch(e){} return r; };
+  const _is = impShow; impShow = function(){ const r = _is.apply(this, arguments); try{ impCount(); }catch(e){} return r; };
+  document.addEventListener('change', () => { if (curPage() === 'input') try{ inYear(); }catch(e){} });
+  window.addEventListener('load', () => setTimeout(() => { try{ inYear(); updFab(); }catch(e){} }, 400));
+})();
+
+/* ---------- v6.14：總覽器官卡「影響我的數據」——異常的項目直接在下面解釋（是什麼、可能原因、會影響什麼、怎麼做） ---------- */
+(function(){
+  // 補 LAB 沒有的項目：[是什麼, 偏高, 偏低, 建議]
+  const LAB2 = {
+    sbp:['心臟用力把血打出去時，血管承受的壓力（上面那個數字）。','<b>高血壓</b>：血管長期被高壓衝擊會變硬變窄，增加中風、心肌梗塞、心衰竭、腎臟病的風險。緊張、剛喝咖啡、沒休息就量也會偏高。','少見；如果站起來會頭暈、眼前發黑，要告訴醫師。','用「居家血壓 722」量法（連續 7 天、早晚各量 2 次）確認，平均 ≥ 130/80 請看家醫科或心臟科。'],
+    dbp:['心臟放鬆時，血管裡仍然維持的壓力（下面那個數字）。','跟收縮壓一樣是高血壓的指標；年輕人常常是下面這個先升高。','少見；合併頭暈、無力要告訴醫師。','用「居家血壓 722」量法確認。'],
+    waist:['肚臍高度量一圈的長度，代表<b>內臟脂肪</b>多不多。','內臟脂肪多 → 胰島素阻抗、脂肪肝、血壓血糖血脂上升；男 ≥ 90、女 ≥ 80 cm 是代謝症候群的一項（國健署）。','—','少吃精緻澱粉和含糖飲料、每週運動 150 分鐘；腰圍是最容易自己追蹤的指標。'],
+    x_ggt:['肝臟和膽道的酵素，對<b>喝酒</b>特別敏感。','喝酒、脂肪肝、膽道阻塞，某些藥物也會讓它升高。','偏低沒有臨床意義。','偏高先停酒 4～6 週再複驗；合併 GOT／GPT 高或超音波脂肪肝，看胃腸肝膽科。'],
+    x_alb:['血液裡最多的蛋白質，由肝臟製造，負責維持血管裡的水分、運送營養和藥物。','多半是抽血前喝水太少（脫水）。','營養不良、蛋白質吃不夠、肝臟製造不足、腎臟漏蛋白（看尿蛋白）、慢性發炎 → 容易水腫、傷口好得慢、肌肉流失。','偏低請家醫科查原因（肝、腎、營養）。'],
+    x_psa:['攝護腺製造的一種蛋白質（只有男性）。','攝護腺肥大、發炎，攝護腺癌也會升高；<b>騎腳踏車、射精、肛門指診後</b>幾天內抽血也會暫時偏高。','—','偏高不等於癌症：避開上述情況後複驗，持續偏高看泌尿科。'],
+    x_cea:['一種「腫瘤標記」，大腸直腸癌追蹤常用。','<b>吸菸者常輕微偏高</b>；發炎、肝病、大腸直腸癌等也會升高。','—','腫瘤標記不能單獨用來診斷癌症；偏高請看家醫科或腸胃科，決定要不要做大腸鏡等檢查。'],
+    x_ubld:['尿液裡有沒有血（紅血球）。','陽性常見原因：<b>泌尿道感染、結石</b>、女性經期前後、劇烈運動後；少數是腎臟病或泌尿道腫瘤。','—','複驗一次並做尿沉渣鏡檢（女性避開經期）；合併腰痛、發燒、解尿痛，看泌尿科。'],
+    x_uglu:['尿液裡有沒有糖。','血糖太高、超過腎臟能回收的量就會漏到尿裡（典型是糖尿病）；少數是腎臟回收能力較差；吃某些降血糖藥（SGLT2 抑制劑）本來就會尿糖陽性。','—','配合空腹血糖、糖化血色素一起看；血糖也高請看新陳代謝科。'],
+    x_usg:['尿液的濃度。','喝水太少、流汗多（脫水），尿比較濃。','喝很多水時會偏低；持續偏低又很會尿，要告訴醫師。','偏高 → 多喝水，特別是有結石病史的人。'],
+    x_uph:['尿液的酸鹼度。','偏鹼：吃很多蔬果、素食，或某些細菌造成的泌尿道感染。','偏酸：肉吃得多、尿酸高、痛風，比較容易形成尿酸結石。','單看這項意義不大，配合其他尿液項目和飲食看。']
+  };
+  // 鹼性磷酸酶偏低：補得更具體（原本只寫「少見；營養不良、甲狀腺低下」）
+  if (typeof LAB !== 'undefined' && LAB.alp) LAB.alp[2] = '<b>缺鋅或缺鎂</b>（這個酵素要靠鋅和鎂才能作用）、營養不良、甲狀腺功能低下、停經後補充雌激素；少見的是遺傳性「低磷酸酯酶症」（骨頭痛、容易骨折、牙齒提早掉）。只驗到一次、輕微偏低又沒有症狀，多半沒有大礙。';
+  if (typeof LAB !== 'undefined' && LAB.alp) LAB.alp[3] = '偏高：配合膽紅素、GOT／GPT 一起看。偏低：先複驗一次；持續偏低請家醫科加驗鋅、鎂、甲狀腺（TSH）；有骨頭痛或反覆骨折，看新陳代謝科。';
+  function todo(t, dir){ const m = /^偏高：(.*?)偏低：(.*)$/.exec(t); return m ? (dir === 'L' ? m[2] : m[1]) : t; }
+  function info(k){ return (typeof LAB !== 'undefined' && LAB[k]) || LAB2[k] || null; }
+  window.bmLab = function(k){ go('lab'); setTimeout(() => { const e = document.getElementById('lab-' + k); if (e){ e.scrollIntoView({behavior:'smooth', block:'start'}); e.classList.add('edFlash'); setTimeout(() => e.classList.remove('edFlash'), 1600); } }, 200); };
+  window.bmInfoT = function(btn){ const tr = btn.closest('tr'), nx = tr && tr.nextElementSibling; if (nx && nx.classList.contains('bmInfo')){ nx.hidden = !nx.hidden; btn.classList.toggle('on', !nx.hidden); } };
+
+  const css = document.createElement('style');
+  css.textContent = '.bmQ{border:1px solid #c8d6e0;background:#fff;color:var(--pri);border-radius:50%;width:24px;height:24px;font-size:13px;font-weight:800;cursor:pointer;margin-left:6px;vertical-align:middle;line-height:1}.bmQ.on{background:var(--pri);color:#fff}'
+    + '.bmTbl tr.bmInfo td{padding:0 4px 10px 30px;border-bottom:1px solid #eef1f4}'
+    + '.bmIBox{background:#fbf7ec;border-left:4px solid #e0a800;border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.65;color:#333}.bmTbl tr.bmInfo.r .bmIBox{background:#fdf0ef;border-left-color:#d63b3b}.bmTbl tr.bmInfo.n .bmIBox,.bmTbl tr.bmInfo.g .bmIBox{background:#f3f7fa;border-left-color:#8fb3c9}'
+    + '.bmIBox div{margin:2px 0}.bmIBox .k{font-weight:800;margin-right:4px}.bmIBox a{color:var(--pri);cursor:pointer;text-decoration:underline;font-size:14px}';
+  document.head.appendChild(css);
+
+  function decorate(){
+    document.querySelectorAll('.bmTbl tr').forEach(tr => {
+      if (tr.classList.contains('bmInfo') || tr.dataset.inf) return; tr.dataset.inf = '1';
+      const b = tr.querySelector('button.bmEd'); const m = b && /bmEditK\('([^']+)'\)/.exec(b.getAttribute('onclick') || ''); if (!m) return;
+      const k = m[1], L = info(k); if (!L) return;
+      const vtxt = (tr.querySelector('td.v') || {}).textContent || '', lv = (tr.className.match(/\b(r|y|g|n|i)\b/) || [])[1] || 'n';
+      const abn = lv === 'r' || lv === 'y';
+      const dir = /↓|偏低/.test(vtxt) ? 'L' : /↑|偏高|陽/.test(vtxt) ? 'H' : (abn ? 'H' : '');
+      const why = dir === 'L' ? L[2] : dir === 'H' ? L[1] : '';
+      const nm = tr.querySelector('td.nm'); if (nm) nm.insertAdjacentHTML('beforeend', '<button class="bmQ' + (abn ? ' on' : '') + '" title="這是什麼" onclick="bmInfoT(this)">?</button>');
+      const box = '<div class="bmIBox"><div><span class="k">📖 這是什麼</span>' + L[0] + '</div>'
+        + (why && why !== '—' ? '<div><span class="k">' + (dir === 'L' ? '🔻 為什麼會偏低、會影響什麼' : '🔺 為什麼會' + (/陽/.test(vtxt) ? '陽性' : '偏高') + '、會影響什麼') + '</span>' + why + '</div>' : '')
+        + (abn && L[3] ? '<div><span class="k">👉 怎麼做</span>' + todo(L[3], dir) + '</div>' : '')
+        + (typeof LAB !== 'undefined' && LAB[k] ? '<a onclick="bmLab(\'' + k + '\')">看「🔬 檢驗項目說明」完整內容 →</a>' : '') + '</div>';
+      tr.insertAdjacentHTML('afterend', '<tr class="bmInfo ' + lv + '"' + (abn ? '' : ' hidden') + '><td colspan="5">' + box + '</td></tr>');
+    });
+  }
+  const _rb = renderBodyMap; renderBodyMap = function(){ const r = _rb.apply(this, arguments); try{ decorate(); }catch(e){ console.log('bmInfo', e); } return r; };
 })();
 
 /* ===== 示範版專用：導覽＋示範資料（只在 health_demo.html） ===== */

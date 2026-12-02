@@ -345,8 +345,8 @@ table.tr td.Y{background:var(--ybg);color:#8a5a00;font-weight:700}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '6.13';
-const WHATS_NEW = '從 Excel 帶入時可以自己選「帶入哪一年」，並有全部勾選／全部取消；填寫頁上方大大顯示現在是哪一年；新增「💾 儲存」按鈕和存好的打勾動畫（每改一格也會自動存）。';
+const APP_VER = '6.14';
+const WHATS_NEW = '總覽點器官後，「影響我的數據」裡異常的項目會直接在下面說明：這是什麼、偏高／偏低可能原因、會影響什麼、怎麼做；正常的項目按「?」也看得到。（另含 v6.13：匯入選年份、全部勾選、儲存按鈕與動畫）';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -5731,6 +5731,57 @@ Object.assign(SRC, {
   const _is = impShow; impShow = function(){ const r = _is.apply(this, arguments); try{ impCount(); }catch(e){} return r; };
   document.addEventListener('change', () => { if (curPage() === 'input') try{ inYear(); }catch(e){} });
   window.addEventListener('load', () => setTimeout(() => { try{ inYear(); updFab(); }catch(e){} }, 400));
+})();
+
+/* ---------- v6.14：總覽器官卡「影響我的數據」——異常的項目直接在下面解釋（是什麼、可能原因、會影響什麼、怎麼做） ---------- */
+(function(){
+  // 補 LAB 沒有的項目：[是什麼, 偏高, 偏低, 建議]
+  const LAB2 = {
+    sbp:['心臟用力把血打出去時，血管承受的壓力（上面那個數字）。','<b>高血壓</b>：血管長期被高壓衝擊會變硬變窄，增加中風、心肌梗塞、心衰竭、腎臟病的風險。緊張、剛喝咖啡、沒休息就量也會偏高。','少見；如果站起來會頭暈、眼前發黑，要告訴醫師。','用「居家血壓 722」量法（連續 7 天、早晚各量 2 次）確認，平均 ≥ 130/80 請看家醫科或心臟科。'],
+    dbp:['心臟放鬆時，血管裡仍然維持的壓力（下面那個數字）。','跟收縮壓一樣是高血壓的指標；年輕人常常是下面這個先升高。','少見；合併頭暈、無力要告訴醫師。','用「居家血壓 722」量法確認。'],
+    waist:['肚臍高度量一圈的長度，代表<b>內臟脂肪</b>多不多。','內臟脂肪多 → 胰島素阻抗、脂肪肝、血壓血糖血脂上升；男 ≥ 90、女 ≥ 80 cm 是代謝症候群的一項（國健署）。','—','少吃精緻澱粉和含糖飲料、每週運動 150 分鐘；腰圍是最容易自己追蹤的指標。'],
+    x_ggt:['肝臟和膽道的酵素，對<b>喝酒</b>特別敏感。','喝酒、脂肪肝、膽道阻塞，某些藥物也會讓它升高。','偏低沒有臨床意義。','偏高先停酒 4～6 週再複驗；合併 GOT／GPT 高或超音波脂肪肝，看胃腸肝膽科。'],
+    x_alb:['血液裡最多的蛋白質，由肝臟製造，負責維持血管裡的水分、運送營養和藥物。','多半是抽血前喝水太少（脫水）。','營養不良、蛋白質吃不夠、肝臟製造不足、腎臟漏蛋白（看尿蛋白）、慢性發炎 → 容易水腫、傷口好得慢、肌肉流失。','偏低請家醫科查原因（肝、腎、營養）。'],
+    x_psa:['攝護腺製造的一種蛋白質（只有男性）。','攝護腺肥大、發炎，攝護腺癌也會升高；<b>騎腳踏車、射精、肛門指診後</b>幾天內抽血也會暫時偏高。','—','偏高不等於癌症：避開上述情況後複驗，持續偏高看泌尿科。'],
+    x_cea:['一種「腫瘤標記」，大腸直腸癌追蹤常用。','<b>吸菸者常輕微偏高</b>；發炎、肝病、大腸直腸癌等也會升高。','—','腫瘤標記不能單獨用來診斷癌症；偏高請看家醫科或腸胃科，決定要不要做大腸鏡等檢查。'],
+    x_ubld:['尿液裡有沒有血（紅血球）。','陽性常見原因：<b>泌尿道感染、結石</b>、女性經期前後、劇烈運動後；少數是腎臟病或泌尿道腫瘤。','—','複驗一次並做尿沉渣鏡檢（女性避開經期）；合併腰痛、發燒、解尿痛，看泌尿科。'],
+    x_uglu:['尿液裡有沒有糖。','血糖太高、超過腎臟能回收的量就會漏到尿裡（典型是糖尿病）；少數是腎臟回收能力較差；吃某些降血糖藥（SGLT2 抑制劑）本來就會尿糖陽性。','—','配合空腹血糖、糖化血色素一起看；血糖也高請看新陳代謝科。'],
+    x_usg:['尿液的濃度。','喝水太少、流汗多（脫水），尿比較濃。','喝很多水時會偏低；持續偏低又很會尿，要告訴醫師。','偏高 → 多喝水，特別是有結石病史的人。'],
+    x_uph:['尿液的酸鹼度。','偏鹼：吃很多蔬果、素食，或某些細菌造成的泌尿道感染。','偏酸：肉吃得多、尿酸高、痛風，比較容易形成尿酸結石。','單看這項意義不大，配合其他尿液項目和飲食看。']
+  };
+  // 鹼性磷酸酶偏低：補得更具體（原本只寫「少見；營養不良、甲狀腺低下」）
+  if (typeof LAB !== 'undefined' && LAB.alp) LAB.alp[2] = '<b>缺鋅或缺鎂</b>（這個酵素要靠鋅和鎂才能作用）、營養不良、甲狀腺功能低下、停經後補充雌激素；少見的是遺傳性「低磷酸酯酶症」（骨頭痛、容易骨折、牙齒提早掉）。只驗到一次、輕微偏低又沒有症狀，多半沒有大礙。';
+  if (typeof LAB !== 'undefined' && LAB.alp) LAB.alp[3] = '偏高：配合膽紅素、GOT／GPT 一起看。偏低：先複驗一次；持續偏低請家醫科加驗鋅、鎂、甲狀腺（TSH）；有骨頭痛或反覆骨折，看新陳代謝科。';
+  function todo(t, dir){ const m = /^偏高：(.*?)偏低：(.*)$/.exec(t); return m ? (dir === 'L' ? m[2] : m[1]) : t; }
+  function info(k){ return (typeof LAB !== 'undefined' && LAB[k]) || LAB2[k] || null; }
+  window.bmLab = function(k){ go('lab'); setTimeout(() => { const e = document.getElementById('lab-' + k); if (e){ e.scrollIntoView({behavior:'smooth', block:'start'}); e.classList.add('edFlash'); setTimeout(() => e.classList.remove('edFlash'), 1600); } }, 200); };
+  window.bmInfoT = function(btn){ const tr = btn.closest('tr'), nx = tr && tr.nextElementSibling; if (nx && nx.classList.contains('bmInfo')){ nx.hidden = !nx.hidden; btn.classList.toggle('on', !nx.hidden); } };
+
+  const css = document.createElement('style');
+  css.textContent = '.bmQ{border:1px solid #c8d6e0;background:#fff;color:var(--pri);border-radius:50%;width:24px;height:24px;font-size:13px;font-weight:800;cursor:pointer;margin-left:6px;vertical-align:middle;line-height:1}.bmQ.on{background:var(--pri);color:#fff}'
+    + '.bmTbl tr.bmInfo td{padding:0 4px 10px 30px;border-bottom:1px solid #eef1f4}'
+    + '.bmIBox{background:#fbf7ec;border-left:4px solid #e0a800;border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.65;color:#333}.bmTbl tr.bmInfo.r .bmIBox{background:#fdf0ef;border-left-color:#d63b3b}.bmTbl tr.bmInfo.n .bmIBox,.bmTbl tr.bmInfo.g .bmIBox{background:#f3f7fa;border-left-color:#8fb3c9}'
+    + '.bmIBox div{margin:2px 0}.bmIBox .k{font-weight:800;margin-right:4px}.bmIBox a{color:var(--pri);cursor:pointer;text-decoration:underline;font-size:14px}';
+  document.head.appendChild(css);
+
+  function decorate(){
+    document.querySelectorAll('.bmTbl tr').forEach(tr => {
+      if (tr.classList.contains('bmInfo') || tr.dataset.inf) return; tr.dataset.inf = '1';
+      const b = tr.querySelector('button.bmEd'); const m = b && /bmEditK\('([^']+)'\)/.exec(b.getAttribute('onclick') || ''); if (!m) return;
+      const k = m[1], L = info(k); if (!L) return;
+      const vtxt = (tr.querySelector('td.v') || {}).textContent || '', lv = (tr.className.match(/\b(r|y|g|n|i)\b/) || [])[1] || 'n';
+      const abn = lv === 'r' || lv === 'y';
+      const dir = /↓|偏低/.test(vtxt) ? 'L' : /↑|偏高|陽/.test(vtxt) ? 'H' : (abn ? 'H' : '');
+      const why = dir === 'L' ? L[2] : dir === 'H' ? L[1] : '';
+      const nm = tr.querySelector('td.nm'); if (nm) nm.insertAdjacentHTML('beforeend', '<button class="bmQ' + (abn ? ' on' : '') + '" title="這是什麼" onclick="bmInfoT(this)">?</button>');
+      const box = '<div class="bmIBox"><div><span class="k">📖 這是什麼</span>' + L[0] + '</div>'
+        + (why && why !== '—' ? '<div><span class="k">' + (dir === 'L' ? '🔻 為什麼會偏低、會影響什麼' : '🔺 為什麼會' + (/陽/.test(vtxt) ? '陽性' : '偏高') + '、會影響什麼') + '</span>' + why + '</div>' : '')
+        + (abn && L[3] ? '<div><span class="k">👉 怎麼做</span>' + todo(L[3], dir) + '</div>' : '')
+        + (typeof LAB !== 'undefined' && LAB[k] ? '<a onclick="bmLab(\'' + k + '\')">看「🔬 檢驗項目說明」完整內容 →</a>' : '') + '</div>';
+      tr.insertAdjacentHTML('afterend', '<tr class="bmInfo ' + lv + '"' + (abn ? '' : ' hidden') + '><td colspan="5">' + box + '</td></tr>');
+    });
+  }
+  const _rb = renderBodyMap; renderBodyMap = function(){ const r = _rb.apply(this, arguments); try{ decorate(); }catch(e){ console.log('bmInfo', e); } return r; };
 })();
 
 /* ---------- 啟動 ---------- */
