@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '6.18';
-const WHATS_NEW = '新增「🏠 首頁」目錄，點了就跳到該頁；系統改名「竹建員工個人健康管理系統」；選單改成：基本資料、分析及建議、各科健檢解讀、日常紀錄與管理。（另含 v6.17：跳下去後可一鍵回到剛剛的位置）';
+const APP_VER = '6.19';
+const WHATS_NEW = '首頁目錄改成樹狀圖，點任一格就跳過去；選單的「🩺 各科健檢解讀」可以整組收起來、再打開。（另含 v6.18：系統改名、選單改分類）';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -5894,6 +5894,84 @@ Object.assign(SRC, {
   const _go = go; go = function(id){ const r = _go.apply(this, arguments); if (id === 'index') try{ renderIndex(); }catch(e){ console.log('idx', e); } const t = document.querySelector('#side .sTop'); if (t) t.classList.toggle('on', id === 'index'); return r; };
   const _ra = refreshAll; refreshAll = function(){ _ra.apply(this, arguments); const pgOn = document.querySelector('.page.on'); if (pgOn && pgOn.id === 'p-index') try{ renderIndex(); }catch(e){} };
   const h1 = document.querySelector('#topbar h1'); if (h1){ h1.textContent = '🩺 竹建員工個人健康管理系統'; h1.onclick = () => go('index'); }
+})();
+
+/* ---------- v6.19：首頁目錄改成樹狀圖 ---------- */
+(function(){
+  const C = '#9db8c6';
+  const css = document.createElement('style');
+  css.textContent =
+    '#idxBody .idxTop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:linear-gradient(90deg,#0f6a8b,#1b8fb5);color:#fff;border-radius:14px;padding:10px 16px;font-size:16px;margin-bottom:16px}#idxBody .idxTop b{font-size:20px}'
+  + '#idxBody .idxTop .chip{background:rgba(255,255,255,.18);border-radius:14px;padding:3px 10px;font-size:14px;cursor:pointer;white-space:nowrap}#idxBody .idxTop .chip.no{background:#ffd34d;color:#1f2d3a;font-weight:700}'
+  + '.tree{font-size:16px;padding:4px 0 10px}'
+  + '.tree .br{display:flex;flex-direction:column;align-items:flex-start}'
+  + '.tree .kids{display:flex;flex-direction:column;margin-left:18px;margin-top:4px;position:relative;align-self:stretch}'
+  + '.tree .kid{position:relative;padding:4px 0 4px 22px}'
+  + '.tree .kid::before{content:"";position:absolute;left:0;top:24px;width:22px;border-top:2px solid ' + C + '}'
+  + '.tree .kid::after{content:"";position:absolute;left:0;top:-4px;bottom:0;border-left:2px solid ' + C + '}'
+  + '.tree .kid:last-child::after{bottom:auto;height:28px}'
+  + '.tree .nd{border-radius:12px;padding:8px 14px;font-weight:800;line-height:1.3}'
+  + '.tree .nd small{display:block;font-size:12px;font-weight:400;opacity:.85}'
+  + '.tree .root{background:#0f6a8b;color:#fff;font-size:18px;padding:12px 18px;cursor:pointer;text-align:center}'
+  + '.tree .l1{background:#fff;border:2px solid var(--gc);color:#1d2a35}'
+  + '.tree .l2{background:#fff;border:2px solid var(--gc);color:#1d2a35;font-size:15px}'
+  + '.tree .lf{display:flex;align-items:center;gap:8px;background:var(--gt);border:1px solid var(--gc);border-radius:20px;padding:6px 12px 6px 10px;font-size:15px;font-weight:600;color:#1d2a35;cursor:pointer;text-align:left;min-height:40px}'
+  + '.tree .lf:hover{filter:brightness(.95);box-shadow:0 2px 8px rgba(0,0,0,.12)}.tree .lf .go{color:var(--gc);font-weight:900;margin-left:auto}'
+  + '.tree .g-me{--gc:#2a7fb0;--gt:#eaf4fa}.tree .g-res{--gc:#7a5bc4;--gt:#f2eefb}.tree .g-org{--gc:#d1495b;--gt:#fdeef0}.tree .g-diet{--gc:#2a9d55;--gt:#eaf7ef}'
+  + '.tree .lf .d{display:block;font-weight:400;font-size:12.5px;color:#667}'
+  + '@media (min-width:1000px){'
+  +   '.tree>.br{align-items:center}.tree .root br{display:none}'
+  +   '.tree>.br>.kids{flex-direction:row;margin:24px 0 0;align-items:flex-start}'
+  +   '.tree>.br>.kids::before{content:"";position:absolute;left:50%;top:-24px;height:12px;border-left:2px solid ' + C + '}'
+  +   '.tree>.br>.kids>.kid{flex:1 1 0;min-width:0;padding:24px 8px 0}'
+  +   '.tree>.br>.kids>.kid::before{top:12px;left:0;right:0;width:auto}'
+  +   '.tree>.br>.kids>.kid:first-child::before{left:36px}.tree>.br>.kids>.kid:last-child::before{right:auto;width:38px}'
+  +   '.tree>.br>.kids>.kid::after{left:36px;top:12px;bottom:auto;height:12px}'
+  +   '.tree>.br>.kids>.kid>.br>.nd{margin-left:0}.tree>.br>.kids>.kid:nth-child(3){flex-grow:1.3}.tree .lf{font-size:14.5px;white-space:nowrap}.tree .lf .d{display:none}'
+  + '}@media (min-width:1000px) and (max-width:1599px){#main>#p-index{zoom:1}.tree .lf{white-space:normal}.tree .lf{padding:6px 10px 6px 8px}'
+  + '}';
+  document.head.appendChild(css);
+
+  const DESC = {profile:'暱稱、生日、性別', home:'人體圖亮燈', input:'照報告抄／Excel 匯入', habit:'點選約 3 分鐘', stage:'各項在哪一期', plan:'最該先改的事', sim:'改善後的燈號', visit:'給醫師、複驗提醒', backup:'換手機前備份'};
+  const pg = id => PAGES.find(x => x[0] === id);
+  const leaf = id => { const p = pg(id); if (!p) return ''; return '<div class="kid"><button class="lf"' + (DESC[id] ? ' title="' + DESC[id] + '"' : '') + ' onclick="go(\'' + id + '\')"><span>' + p[1] + '</span><span>' + p[2] + (DESC[id] ? ' <span class="d">' + DESC[id] + '</span>' : '') + '</span><span class="go">›</span></button></div>'; };
+  const G = id => SIDE_GRP.find(g => g[0] === id);
+  const branch = (cls, lvl, title, sub, kidsHtml) => '<div class="br ' + cls + '"><div class="nd ' + lvl + '">' + title + (sub ? '<small>' + sub + '</small>' : '') + '</div><div class="kids">' + kidsHtml + '</div></div>';
+  const grp = (id, cls, lvl) => { const g = G(id); if (!g) return ''; return branch(cls, lvl, g[1] + ' ' + g[2], g[3], g[4].map(leaf).join('')); };
+
+  window.renderIndex = function(){
+    const el = document.getElementById('idxBody'); if (!el) return; const p = prof();
+    const v = p ? (p.years[p.cur] || {}) : {}; const nV = Object.keys(v).filter(k => k !== 'exd' && v[k] !== '' && v[k] != null).length;
+    const nH = p && p.risk && p.risk.habT ? Object.keys(p.risk.habT).length : 0;
+    const chip = (ok, txt, to) => '<span class="chip' + (ok ? '' : ' no') + '" onclick="go(\'' + to + '\')">' + (ok ? '✅ ' : '👉 ') + txt + '</span>';
+    let h = '<div class="idxTop">' + (p ? '👋 <b>' + esc(p.nick) + '</b><span>目前看的是 ' + p.cur + ' 年</span>' : '👋 <b>歡迎</b><span>第一次使用請先建立個人檔案</span>')
+      + chip(!!p, '個人檔案', 'profile') + chip(!!nV, nV ? '健檢數值 ' + nV + ' 項' : '填健檢數值', 'input') + chip(!!nH, nH ? '生活習慣 ' + nH + ' 類' : '生活習慣調查', 'habit') + '</div>';
+    const organ = branch('g-org', 'l1', '🩺 各科健檢解讀', '依身體系統，標示該看的科別', ['cv','gi','kid','bone','all'].map(id => '<div class="kid">' + grp(id, 'g-org', 'l2') + '</div>').join(''));
+    const kids = ['<div class="kid">' + grp('me', 'g-me', 'l1') + '</div>', '<div class="kid">' + grp('res', 'g-res', 'l1') + '</div>', '<div class="kid">' + organ + '</div>', '<div class="kid">' + grp('diet', 'g-diet', 'l1') + '</div>'].join('');
+    h += '<div class="tree"><div class="br"><div class="nd root" onclick="go(\'home\')">🏠 竹建員工<br>個人健康管理系統<small>點任一格就跳到那一頁</small></div><div class="kids">' + kids + '</div></div></div>';
+    h += '<div class="foot">本系統為衛教與自我管理用，實際診斷以醫師判讀為準。資料只存在你自己的裝置，公司看不到。</div>';
+    el.innerHTML = h;
+  };
+})();
+
+/* ---------- v6.19：選單「🩺 各科健檢解讀」可整組收合 ---------- */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = '#side .sPar.tg{display:flex;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 4px;cursor:pointer;font-size:15px;color:#1d2a35;letter-spacing:0;font-family:inherit}#side .sPar.tg i{margin-left:auto;font-style:normal;transition:transform .2s;color:var(--sub)}#side .orgWrap.closed{display:none}#side .sPar.tg.closed i{transform:rotate(-90deg)}#side .orgWrap{padding-left:6px}';
+  document.head.appendChild(css);
+  window.orgToggle = function(){ const o = sideOpen(), w = document.querySelector('#side .orgWrap'), b = document.querySelector('#side .sPar.tg'); if (!w) return; const close = !w.classList.contains('closed'); w.classList.toggle('closed', close); b.classList.toggle('closed', close); o.org = close ? 0 : 1; lsSet('zjHealth_side', o); };
+  const _bs = buildSide; buildSide = function(){
+    _bs();
+    const sd = document.getElementById('side'); if (!sd) return;
+    const par = sd.querySelector('.sPar'); const gs = ['cv','gi','kid','bone','all'].map(g => sd.querySelector('.sg[data-g="' + g + '"]')).filter(Boolean);
+    if (!par || !gs.length) return;
+    const cur = (document.querySelector('.page.on') || {id:''}).id.replace('p-', '');
+    const inside = SIDE_GRP.filter(g => ['cv','gi','kid','bone','all'].indexOf(g[0]) >= 0).some(g => g[4].indexOf(cur) >= 0);
+    const closed = sideOpen().org === 0 && !inside;
+    const btn = document.createElement('button'); btn.className = 'sPar tg' + (closed ? ' closed' : ''); btn.onclick = orgToggle; btn.innerHTML = '<span>🩺 各科健檢解讀</span><i>▾</i>';
+    const wrap = document.createElement('div'); wrap.className = 'orgWrap' + (closed ? ' closed' : '');
+    par.replaceWith(btn); btn.after(wrap); gs.forEach(g => wrap.appendChild(g));
+  };
 })();
 
 /* ---------- 啟動 ---------- */
