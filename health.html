@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>竹建個人健康管理</title>
+<title>竹建員工個人健康管理系統</title>
 <link rel="manifest" href="health.webmanifest">
 <meta name="theme-color" content="#0f6e8c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -218,7 +218,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 <body>
 <div id="topbar">
   <button id="menuBtn" onclick="document.body.classList.toggle('menuOpen')">☰ 項目</button>
-  <h1>🩺 個人健康管理</h1><span class="ver" id="verTxt"></span>
+  <h1>🩺 竹建員工個人健康管理系統</h1><span class="ver" id="verTxt"></span>
   <button id="who" onclick="go('profile')"></button>
   <button id="dietBtn" onclick="toggleDiet()">🍽 飲食・喝水</button>
   
@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '6.17';
-const WHATS_NEW = '在「我在哪一期」等頁面，點表格跳到下面的說明後，上方會出現「↩ 回到剛剛的位置」按鈕，一按就回去，不用自己滑。（另含 v6.16：手機上方列固定不會跑掉）';
+const APP_VER = '6.18';
+const WHATS_NEW = '新增「🏠 首頁」目錄，點了就跳到該頁；系統改名「竹建員工個人健康管理系統」；選單改成：基本資料、分析及建議、各科健檢解讀、日常紀錄與管理。（另含 v6.17：跳下去後可一鍵回到剛剛的位置）';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -945,7 +945,7 @@ function refreshAll(){
   if (pg && pg.id === 'p-cabinet') renderCab();
 }
 function go(pg){
-  if (!prof() && pg !== 'profile' && pg !== 'life' && pg !== 'backup') pg = 'profile';
+  if (!prof() && pg !== 'profile' && pg !== 'life' && pg !== 'backup' && pg !== 'index') pg = 'profile';
   document.querySelectorAll('.page').forEach(x => x.classList.toggle('on', x.id === 'p-' + pg));
   document.querySelectorAll('.mi').forEach(x => x.classList.toggle('on', x.dataset.p === pg));
   document.body.classList.remove('menuOpen'); if (pg === 'dietsum' || pg === 'symptom') document.body.classList.remove('dietOpen');
@@ -4110,7 +4110,7 @@ function renderVisit(){
   const qs = vsQ(rs);
   h += '<h4>④ 想問醫師</h4><ol class="vsL">' + qs.map(x => '<li>' + x + '</li>').join('') + '</ol>'
     + '<textarea class="vsMyQ" placeholder="自己想問的，一行一題（例：我最近常頭暈、晚上會醒來好幾次…）" oninput="setVisitQ(this.value)">' + esc(p.visitQ || '') + '</textarea>' + vsMyQHtml(p.visitQ, qs.length + 1)
-    + '<div class="vsFoot">本表由個人健康管理系統依健檢數值自動整理，分期為衛教參考，實際診斷以醫師判讀為準。</div></div>';
+    + '<div class="vsFoot">本表由竹建員工個人健康管理系統依健檢數值自動整理，分期為衛教參考，實際診斷以醫師判讀為準。</div></div>';
   h += '<div class="noPrint" id="vsRe">' + reHtml() + '</div>';
   el.innerHTML = h;
 }
@@ -5832,6 +5832,70 @@ Object.assign(SRC, {
   Element.prototype.scrollIntoView = function(){ try{ if (this.closest && this.closest('#main') && this.classList && (this.classList.contains('card') || /^stc-|^lab-|^og-/.test(this.id || ''))){ this.classList.remove('jbFlash'); void this.offsetWidth; this.classList.add('jbFlash'); } }catch(e){} return _siv.apply(this, arguments); };
 })();
 
+/* ---------- v6.18：首頁（目錄）＋選單改名：基本資料／分析及建議／各科健檢解讀 ---------- */
+(function(){
+  // 選單分組改名
+  const ren = {me:'基本資料', res:'分析及建議', diet:'日常紀錄與管理'};
+  SIDE_GRP.forEach(g => { if (ren[g[0]]) g[2] = ren[g[0]]; });
+  const ORGAN_GRPS = ['cv','gi','kid','bone','all'];
+  const GRP_DESC = {me:'先建立個人檔案、填健檢數字和生活習慣，其他頁都會自動算好。', res:'看懂自己在哪一期、接下來三個月做什麼、看醫生時帶什麼。', diet:'每天記三餐、喝水、睡眠、運動；報告收納和備份也在這裡。'};
+  const PAGE_DESC = {profile:'暱稱、出生年月日、性別', home:'人體圖亮燈，點器官看原因', input:'照報告抄或 Excel 匯入', habit:'點選作答，約 3 分鐘',
+    stage:'各項目前在哪一期', plan:'挑出最該先改的事', sim:'拉一拉，看改善後的燈號', visit:'列印給醫師、複驗提醒',
+    meal:'記三餐', act:'睡眠、喝水、運動', dietsum:'今天吃得對不對', symptom:'不舒服可能跟什麼有關', trend:'歷年數字並排', cabinet:'收報告 PDF、照片', life:'生活改善與原因', backup:'換手機前一定要備份'};
+
+  // 首頁頁面
+  const sec = document.createElement('section'); sec.className = 'page'; sec.id = 'p-index';
+  sec.innerHTML = '<h2>🏠 竹建員工個人健康管理系統</h2><div id="idxBody"></div>';
+  const main = document.getElementById('main'); main.insertBefore(sec, main.firstChild);
+  PAGES.unshift(['index','🏠','首頁']);
+
+  const css = document.createElement('style');
+  css.textContent = '#idxBody .idxHi{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:linear-gradient(90deg,#0f6a8b,#1b8fb5);color:#fff;border-radius:16px;padding:14px 18px;font-size:17px;margin-bottom:14px}#idxBody .idxHi b{font-size:22px}#idxBody .idxHi button{margin-left:auto;background:#fff;color:#0f6a8b;border:0;border-radius:20px;padding:8px 16px;font-size:16px;font-weight:700;cursor:pointer}'
+    + '.idxSteps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.idxStep{background:#fff;border:2px dashed #9cc3d4;border-radius:14px;padding:12px;cursor:pointer;font-size:16px}.idxStep b{display:block;font-size:18px;color:var(--pri)}.idxStep.done{border-style:solid;border-color:#9bd3b1;background:#f2fbf5}'
+    + '.idxSec{font-size:19px;font-weight:800;margin:18px 0 8px;color:#1d2a35}.idxSec small{font-size:14px;font-weight:400;color:var(--sub);margin-left:8px}'
+    + '.idxGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}'
+    + '.idxCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}.idxCard h3{margin:0;font-size:19px}.idxCard .dept{font-size:14px;color:var(--sub);margin:2px 0 4px}.idxCard .gd{font-size:15px;color:#555;margin:2px 0 8px;line-height:1.5}'
+    + '.idxLinks{display:flex;flex-direction:column;gap:6px}.idxLinks button{display:flex;align-items:center;gap:10px;text-align:left;background:#f6f9fb;border:1px solid #e1e8ee;border-radius:10px;padding:9px 12px;font-size:16px;cursor:pointer;color:#1d2a35}.idxLinks button:hover{background:#eaf4f8;border-color:#9cc3d4}.idxLinks .i{font-size:20px;width:26px;text-align:center}.idxLinks .t{font-weight:700}.idxLinks .d{display:block;font-size:13px;color:var(--sub);font-weight:400}.idxLinks .go{margin-left:auto;color:var(--pri);font-weight:800}'
+    + '#side .sTop{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer;font-size:16px;font-weight:700}#side .sTop.on{background:#e4f2f7;border-color:#0f6a8b}'
+    + '#side .sPar{font-size:13px;color:var(--sub);font-weight:700;margin:14px 4px 4px;letter-spacing:1px}'
+    + '#topbar h1{cursor:pointer}'
+    + '@media (max-width:820px){.idxSteps{grid-template-columns:1fr}.idxGrid{grid-template-columns:1fr}}';
+  document.head.appendChild(css);
+
+  function pg(id){ return PAGES.find(x => x[0] === id); }
+  function links(ids){ return '<div class="idxLinks">' + ids.map(id => { const p = pg(id); if (!p) return ''; return '<button onclick="go(\'' + id + '\')"><span class="i">' + p[1] + '</span><span><span class="t">' + p[2] + '</span>' + (PAGE_DESC[id] ? '<span class="d">' + PAGE_DESC[id] + '</span>' : '') + '</span><span class="go">›</span></button>'; }).join('') + '</div>'; }
+  function card(g){ return '<div class="idxCard"><h3>' + g[1] + ' ' + g[2] + '</h3>' + (g[3] ? '<div class="dept">' + g[3] + '</div>' : '') + (GRP_DESC[g[0]] ? '<div class="gd">' + GRP_DESC[g[0]] + '</div>' : '') + links(g[4]) + '</div>'; }
+  window.renderIndex = function(){
+    const el = document.getElementById('idxBody'); if (!el) return; const p = prof();
+    const v = p ? (p.years[p.cur] || {}) : {}; const nV = Object.keys(v).filter(k => k !== 'exd' && v[k] !== '' && v[k] != null).length;
+    const r = p ? (p.risk || {}) : {}; const nH = r.habT ? Object.keys(r.habT).length : 0;
+    let h = p ? '<div class="idxHi">👋 <span><b>' + esc(p.nick) + '</b>　目前看的是 ' + p.cur + ' 年</span><button onclick="go(\'home\')">看我的人體圖 →</button></div>'
+              : '<div class="idxHi">👋 歡迎！第一次使用，請先建立個人檔案<button onclick="go(\'profile\')">開始 →</button></div>';
+    h += '<div class="idxSteps">'
+      + '<div class="idxStep' + (p ? ' done' : '') + '" onclick="go(\'profile\')"><b>' + (p ? '✅' : '①') + ' 建立個人檔案</b>不用真名，資料只存在這台裝置</div>'
+      + '<div class="idxStep' + (nV ? ' done' : '') + '" onclick="go(\'input\')"><b>' + (nV ? '✅' : '②') + ' 填健檢數值</b>' + (nV ? '已填 ' + nV + ' 項' : '照報告抄，或用 Excel 匯入') + '</div>'
+      + '<div class="idxStep' + (nH ? ' done' : '') + '" onclick="go(\'habit\')"><b>' + (nH ? '✅' : '③') + ' 生活習慣調查</b>' + (nH ? '已填 ' + nH + ' 類' : '點選作答，約 3 分鐘') + '</div></div>';
+    const G = id => SIDE_GRP.find(g => g[0] === id);
+    h += '<div class="idxSec">📌 基本資料・分析・日常紀錄</div><div class="idxGrid">' + card(G('me')) + card(G('res')) + card(G('diet')) + '</div>';
+    h += '<div class="idxSec">🩺 各科健檢解讀<small>依身體系統分類，標題下是該看的科別</small></div><div class="idxGrid">' + ORGAN_GRPS.map(id => G(id)).filter(Boolean).map(card).join('') + '</div>';
+    h += '<div class="foot">本系統為衛教與自我管理用，實際診斷以醫師判讀為準。資料只存在你自己的裝置，公司看不到。</div>';
+    el.innerHTML = h;
+  };
+
+  // 選單：最上面放「首頁」，第 3～7 組上面加「各科健檢解讀」小標
+  const _bs = buildSide; buildSide = function(){
+    _bs();
+    const sd = document.getElementById('side'); if (!sd) return;
+    const cur = (document.querySelector('.page.on') || {id:''}).id;
+    sd.querySelectorAll('.sg[data-g="etc"]').forEach(e => { if (!e.querySelector('.mi:not([data-p="index"])')) e.remove(); else { const b = e.querySelector('.mi[data-p="index"]'); if (b) b.remove(); } });
+    sd.insertAdjacentHTML('afterbegin', '<button class="sTop mi' + (cur === 'p-index' ? ' on' : '') + '" data-p="index" onclick="go(\'index\')"><span class="ic">🏠</span><span>首頁（目錄）</span></button>');
+    const first = sd.querySelector('.sg[data-g="cv"]'); if (first) first.insertAdjacentHTML('beforebegin', '<div class="sPar">🩺 各科健檢解讀</div>');
+  };
+  const _go = go; go = function(id){ const r = _go.apply(this, arguments); if (id === 'index') try{ renderIndex(); }catch(e){ console.log('idx', e); } const t = document.querySelector('#side .sTop'); if (t) t.classList.toggle('on', id === 'index'); return r; };
+  const _ra = refreshAll; refreshAll = function(){ _ra.apply(this, arguments); const pgOn = document.querySelector('.page.on'); if (pgOn && pgOn.id === 'p-index') try{ renderIndex(); }catch(e){} };
+  const h1 = document.querySelector('#topbar h1'); if (h1){ h1.textContent = '🩺 竹建員工個人健康管理系統'; h1.onclick = () => go('index'); }
+})();
+
 /* ---------- 啟動 ---------- */
 function onEdit(e){
   const k = e.target.dataset && e.target.dataset.k; if (!k) return;
@@ -5842,7 +5906,7 @@ document.addEventListener('input', onEdit);
 document.addEventListener('change', onEdit);
 buildSide(); buildMods(); buildLife();
 document.getElementById('verTxt').textContent = 'v' + APP_VER;
-refreshAll(); go(prof() ? 'home' : 'profile');
+refreshAll(); go('index');
 checkVersion(); setInterval(checkVersion, 600000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
 </script>
