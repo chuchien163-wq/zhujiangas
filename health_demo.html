@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '6.29';
-const WHATS_NEW = '飲食搜尋變聰明：找不到整道菜時（例如麻辣泡菜豆腐），會自動拆成食材讓你分別點；新增麻辣泡菜豆腐、麻婆豆腐、泡菜炒豆腐。（另含 v6.28：填寫健檢數值可收放、選單字放大）';
+const APP_VER = '6.30';
+const WHATS_NEW = '匯入健檢檔案時，報告上有、系統沒有的項目會自動列出來，勾了就自動新增成自訂項目並帶入數值和參考值，不用再手動新增；明年匯入會自動對上。（另含 v6.29：飲食搜尋會拆食材）';
 const LS_DB = 'zjHealth_demo';
 const LS_OLD = 'zjHealth_demo_v1';
 /* ===== 示範資料（虛構人物「竹建」，只在示範版第一次開啟時寫入） ===== */
@@ -6349,6 +6349,103 @@ Object.assign(SRC, {
       h += '<div class="fMeta" style="margin:8px 0 2px;font-weight:700">🔎 「' + esc(t) + '」</div>' + hits.map(rowHtml).join('');
     });
     box.innerHTML = h;
+    return r;
+  };
+})();
+
+/* ---------- v6.30：匯入時「報告上有、系統沒有」的項目 → 列出來，勾了自動變成自訂項目並帶入數值（下次匯入自動對上） ---------- */
+(function(){
+  const SKIP = /姓名|名字|Name|身分|身份|證號|ID|生日|出生|性別|Sex|Gender|年齡|Age|電話|手機|地址|編號|序號|病歷|員工|工號|部門|單位名稱|公司|套餐|方案|日期|Date|時間|參考值|參考範圍|Ref|單位|Unit|項目|檢驗結果|結果|備註|說明|建議|結論|總評|醫師|醫生|簽名|頁|超音波|X\s*光|心電圖|ECG|EKG|幽門|潛血|吸菸|抽菸|喝酒|飲酒|檳榔|眼科|ABI|骨質|自覺|病史|家族|身高|體重|BMI|腰圍|血壓|脈搏|心跳/i;
+  const QUAL = /^(陰性|陽性|negative|positive|neg|pos|正常|異常|\(?[-+±]\)?|\+{1,4}|[1-4]\+|trace|微量)$/i;
+  const unitLike = s => { s = String(s || '').trim(); return s.length <= 14 && /[a-zA-Zμµ%]/.test(s) && /^[a-zA-Zμµ%\/\^0-9.·×\s\-()]+$/.test(s) && !/^(H|L|N|neg|pos)$/i.test(s); };
+  function refOf(s){ s = String(s === undefined || s === null ? '' : s).normalize('NFKC').trim();
+    let m = /^(\d+(?:\.\d+)?)\s*[-~～]\s*(\d+(?:\.\d+)?)$/.exec(s); if (m) return {lo:m[1], hi:m[2], t:s};
+    m = /^[<≦≤]=?\s*(\d+(?:\.\d+)?)$/.exec(s); if (m) return {lo:'', hi:m[1], t:s};
+    m = /^[>≧≥]=?\s*(\d+(?:\.\d+)?)$/.exec(s); if (m) return {lo:m[1], hi:'', t:s};
+    return null; }
+  const isLabel = s => { s = String(s === undefined || s === null ? '' : s).trim(); return s.length >= 2 && s.length <= 40 && /[㐀-鿿A-Za-z]/.test(s) && impNum(s) === null && !refOf(s) && !QUAL.test(s) && !unitLike(s); };
+  const known = nm => { const n = impNorm(nm); return !!impMatchLabel(nm) || Object.values(ITEM).some(it => impNorm(it[1]) === n); };
+  const cleanV = v => String(v).replace(/^[<>≦≧]/, '');
+
+  // 直式報告（一列一個項目）
+  function scanUnk(rows){
+    const out = [], seen = {};
+    rows.forEach(r => {
+      if (r.some(c => impMatchLabel(c))) return;
+      const i = r.findIndex(c => isLabel(c)); if (i < 0) return;
+      let nm = String(r[i]).trim(); if (SKIP.test(nm) || seen[nm]) return;
+      let val = null, q = false, unit = '', ref = null, j = i + 1;
+      if (j < r.length && isLabel(r[j]) && /[A-Za-z]/.test(String(r[j])) && !/[A-Za-z]/.test(nm)) { nm += ' ' + String(r[j]).trim(); j++; }
+      for (; j < r.length; j++){ const c = r[j]; if (c === '' || c === null || c === undefined) continue;
+        if (val === null){ const n = impNum(c); if (n !== null){ val = n; continue; } if (QUAL.test(String(c).trim())){ val = String(c).trim(); q = true; continue; } if (isLabel(c)) break; continue; }
+        if (!unit && unitLike(c)){ unit = String(c).trim(); continue; }
+        if (!ref){ const rf = refOf(c); if (rf){ ref = rf; continue; } }
+      }
+      if (val === null || known(nm)) return;
+      seen[nm] = 1; out.push({nm, v: val, q, unit, ref, src: r.filter(x => x !== '' && x !== null && x !== undefined).join('｜')});
+    });
+    return out;
+  }
+  // 橫式報告（第一列是項目名稱）：每一欄
+  function wideUnk(head, r){
+    const out = [];
+    head.forEach((h, c) => { const nm = String(h || '').trim(); if (!isLabel(nm) || SKIP.test(nm) || known(nm)) return;
+      const raw = r[c]; if (raw === '' || raw === null || raw === undefined) return;
+      const n = impNum(raw), qs = String(raw).trim();
+      if (n === null && !QUAL.test(qs)) return;
+      const um = /[（(]\s*([^（）()]+)\s*[）)]\s*$/.exec(nm), unit = um && unitLike(um[1]) ? um[1] : '';
+      out.push({nm: unit ? nm.replace(um[0], '').trim() : nm, v: n !== null ? n : qs, q: n === null, unit, ref: null, src: nm + '：' + raw}); });
+    return out;
+  }
+  const tag = (o, u) => { try { Object.defineProperty(o, '__unk', {value: u, enumerable: false, configurable: true, writable: true}); } catch(e){} return o; };
+
+  const _scan = impScan;
+  impScan = function(rows){ const r = _scan.apply(this, arguments); return tag(r, scanUnk(rows || [])); };
+  const _wide = impWide;
+  impWide = function(rows){
+    const ppl = _wide.apply(this, arguments); if (!ppl) return ppl;
+    let hi = -1; for (let i = 0; i < Math.min(rows.length, 10); i++){ if (rows[i].filter(c => impMatchLabel(c)).length >= 5){ hi = i; break; } }
+    if (hi < 0) return ppl;
+    const body = rows.slice(hi + 1).filter(r => r.filter(x => x !== '' && x !== null && x !== undefined).length >= 5);
+    ppl.forEach((p, i) => { if (body[i]) tag(p.found, wideUnk(rows[hi], body[i])); });
+    return ppl;
+  };
+
+  let unkNow = [];
+  const _show = impShow;
+  impShow = function(found){
+    const r = _show.apply(this, arguments);
+    unkNow = (found && found.__unk) || [];
+    const box = document.getElementById('impRes'); if (!box || !unkNow.length) return r;
+    const p = prof(), cs = (p && p.custom) || [];
+    const h = '<div class="impUnk" onchange="impCount()"><div class="impHead" style="margin-top:12px">📋 報告上有、系統還沒有的項目：<b>' + unkNow.length + '</b> 項　<small style="color:var(--sub);font-weight:400">勾了會自動新增成「我自訂的項目」並帶入數值，參考值也一起帶；明年再匯入就會自動對上。</small></div>'
+      + unkNow.map((u, i) => { const ok = !!(u.unit || u.ref || u.q) || !!cs.find(c => c.nm === u.nm);
+        return '<label class="impRow xrow"><input type="checkbox" data-iu="' + i + '"' + (ok ? ' checked' : '') + '><span class="nm">' + esc(u.nm) + '<small>新增為自訂項目</small></span><span class="nv">' + esc(u.v) + (u.unit ? ' <small>' + esc(u.unit) + '</small>' : '') + '</span><span class="old">' + (u.ref ? '參考值 ' + esc(u.ref.t) : '') + '</span><span class="src">' + esc(String(u.src).slice(0, 90)) + '</span></label>'; }).join('')
+      + '<div class="dNote" style="margin-top:4px">沒勾的不會帶入。看起來不像檢驗項目的（例如頁碼、年齡）預設不勾，請自己確認。</div></div>';
+    const miss = box.querySelector('.impMiss');
+    if (miss) miss.insertAdjacentHTML('beforebegin', h); else box.insertAdjacentHTML('beforeend', h);
+    if (typeof impCount === 'function') impCount();
+    return r;
+  };
+
+  const _apply = impApply;
+  impApply = function(){
+    const pick = [...document.querySelectorAll('#impRes input[data-iu]')].filter(cb => cb.checked).map(cb => unkNow[+cb.dataset.iu]).filter(Boolean);
+    const before = impFound;
+    const r = _apply.apply(this, arguments);
+    if (!pick.length || impFound === before) return r;   // 沒有成功帶入（例如沒選年份）就不動
+    const p = prof(); if (!p) return r;
+    const v = curVals(); p.custom = p.custom || []; const xr = xref(); let n = 0;
+    pick.forEach((u, i) => {
+      let c = p.custom.find(x => x.nm === u.nm);
+      if (!c){ c = {k: 'u_' + Date.now().toString(36) + i, nm: u.nm, unit: u.unit || '', q: !!u.q}; p.custom.push(c); }
+      if (u.ref && !c.q){ xr[c.k] = xr[c.k] || {}; if (u.ref.lo !== '') xr[c.k].lo = u.ref.lo; if (u.ref.hi !== '') xr[c.k].hi = u.ref.hi; }
+      v[c.k] = c.q ? u.v : cleanV(u.v); n++;
+    });
+    saveDB(); refreshAll();
+    const m = document.getElementById('impMsg'); if (m){ m.innerHTML = m.innerHTML.replace(/已帶入 <b>(\d+)<\/b> 項/, (x, k) => '已帶入 <b>' + (+k + n) + '</b> 項'); m.insertAdjacentHTML('beforeend', '<br>📋 其中 <b>' + n + '</b> 項是報告上有、系統原本沒有的，已自動新增在「其他檢驗 → 我自訂的項目」。'); }
+    if (typeof saveFx === 'function') saveFx('已新增 ' + n + ' 個自訂項目');
+    unkNow = [];
     return r;
   };
 })();
