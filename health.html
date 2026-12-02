@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '6.25';
-const WHATS_NEW = '新增影片：腎臟卡片多一支「你好，我是你身體的清潔工」；大腦、肝臟也各有「主人你好」短片';
+const APP_VER = '6.28';
+const WHATS_NEW = '填寫健檢數值變短了：每一組（血液、血糖、腎功能…）收成一條，標題就看得到已填幾項、幾項異常，點開才填；抽血前狀況、自訂項目、其他檢查也都可收放。左側選單字放大、括號改成小字第二行；「心血管・新陳代謝」';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -6088,6 +6088,190 @@ Object.assign(SRC, {
   const run = () => { const pg = document.querySelector('.page.on'); if (pg) foldify(pg); };
   if (main) new MutationObserver(() => { clearTimeout(t); t = setTimeout(run, 60); }).observe(main, {childList:true, subtree:true});
   window.addEventListener('load', () => setTimeout(run, 500));
+})();
+
+/* ---------- v6.26：生活習慣調查改成「一類一張、點開才作答」＋分類選單跳下去後可以跳回來 ---------- */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = '.hqCat>h3{cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:0!important}.hqCat>h3::after{content:"▸ 點我作答";margin-left:auto;font-size:13px;font-weight:600;color:var(--sub);white-space:nowrap}'
+    + '.hqCat.op>h3::after{content:"▾ 收起"}.hqCat>h3:hover{color:var(--pri)}.hqCat:not(.op) .hqBd{display:none}.hqCat.op .hqSum{display:none}'
+    + '.hqSum{margin-top:6px;font-size:14px;color:var(--sub);line-height:1.8}.hqSum .hsChip{font-size:13px}.hqBd{margin-top:10px}'
+    + '.hqFt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.hqFt .btn{font-size:16px}'
+    + '.hqCat.op{border:2px solid var(--pri);box-shadow:0 4px 16px rgba(10,90,130,.12)}'
+    + '@media (max-width:820px){.hqCat>h3::after{content:"▸";font-size:18px}.hqCat.op>h3::after{content:"▾"}}'
+    + '@media print{.hqCat .hqBd{display:block!important}.hqFt{display:none}}'
+    + '@media (max-width:820px){body:has(#saveFab.show) #jumpBack{bottom:96px}body:has(#backBar):has(#saveFab.show) #jumpBack{bottom:170px}}';
+  document.head.appendChild(css);
+
+  const open = new Set(); let inited = false;
+  const cats = () => { const p = prof(); return p ? HQ.filter(c => !c.show || c.show(p)) : []; };
+  window.hqToggle = function(id){ if (open.has(id)) open.delete(id); else { open.clear(); open.add(id); } renderHabit(); };
+  window.hqNext = function(id){
+    const cs = cats(), i = cs.findIndex(c => c.id === id); open.delete(id);
+    const nx = cs.slice(i + 1).find(c => !hTouched(c.id)) || cs[i + 1];
+    if (nx) open.add(nx.id); renderHabit();
+    const t = document.getElementById(nx ? 'hq-' + nx.id : 'habRes'); if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+  };
+  window.hqTop = function(){ const m = document.getElementById('main'); const n = document.querySelector('#habBody .ogNav'); if (n) n.scrollIntoView({behavior:'smooth', block:'center'}); else if (m) m.scrollTo({top:0, behavior:'smooth'}); };
+
+  const _rh = renderHabit;
+  renderHabit = function(){
+    _rh();
+    const cs = cats(); if (!cs.length) return;
+    if (!inited){ inited = true; const f = cs.find(c => !hTouched(c.id)); if (f) open.add(f.id); }
+    cs.forEach((c, i) => {
+      const card = document.getElementById('hq-' + c.id); if (!card) return;
+      const h3 = card.querySelector('h3'); if (!h3) return;
+      const bd = document.createElement('div'); bd.className = 'hqBd';
+      while (h3.nextSibling) bd.appendChild(h3.nextSibling);
+      const tmp = document.createElement('div'); tmp.innerHTML = habSummary([c.id]);
+      const chips = [...tmp.querySelectorAll('.hsChip')].map(x => x.outerHTML), none = tmp.querySelector('.hsNone');
+      const sum = document.createElement('div'); sum.className = 'hqSum';
+      sum.innerHTML = chips.length ? chips.slice(0, 6).join('') + (chips.length > 6 ? ' …等 ' + chips.length + ' 項' : '') : (none ? none.outerHTML : '');
+      const last = i === cs.length - 1;
+      bd.insertAdjacentHTML('beforeend', '<div class="hqFt"><button class="btn" onclick="hqNext(\'' + c.id + '\')">' + (last ? '✔ 填好了，看結果 ▾' : '✔ 填好了，下一類 ▸') + '</button><button class="btn ghost" onclick="hqTop()">⬆ 回分類選單</button></div>');
+      card.appendChild(sum); card.appendChild(bd);
+      h3.setAttribute('onclick', 'hqToggle(\'' + c.id + '\')');
+      card.classList.toggle('op', open.has(c.id));
+    });
+  };
+
+  // 分類選單／其他頁「去修改」跳到某一類：自動展開那一類
+  const _ge = goEdit;
+  goEdit = function(t){
+    const a = String(t).split('#');
+    if (a[0] === 'habit' && /^hq-/.test(a[1] || '')){ open.clear(); open.add(a[1].slice(3)); inited = true;
+      const on = document.querySelector('.page.on');
+      if (on && on.id === 'p-habit'){ renderHabit(); const el = document.getElementById(a[1]); if (el){ el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.add('edFlash'); setTimeout(() => el.classList.remove('edFlash'), 1600); } return; }
+    }
+    return _ge.apply(this, arguments);
+  };
+  // 同一頁內跳 → 不要把「↩ 回到剛剛的位置」按鈕清掉
+  const _go = go;
+  go = function(pg){ const on = document.querySelector('.page.on'); if (on && on.id === 'p-' + pg && pg === 'habit'){ renderHabit(); return; } return _go.apply(this, arguments); };
+})();
+
+/* ---------- v6.27：左側選單排版：括號說明改成第二行小字、字放大、上下對齊；心血管・新陳代謝 ---------- */
+(function(){
+  const g = SIDE_GRP.find(x => x[0] === 'cv'); if (g) g[2] = '心血管・新陳代謝';
+  const css = document.createElement('style');
+  css.textContent = '#side .mi,#side .sTop{display:flex;align-items:center;gap:12px;font-size:18px;line-height:1.3;padding:12px 14px;min-height:54px}'
+    + '#side .mi .ic,#side .sTop .ic{flex:0 0 26px;text-align:center;font-size:20px;line-height:1}'
+    + '#side .mi>span:nth-child(2),#side .sTop>span:nth-child(2){flex:1;min-width:0;text-align:left}'
+    + '#side .mi .dot{flex:0 0 auto;margin-left:auto}'
+    + '.miSub{display:block;font-size:14px;font-weight:400;color:var(--sub);margin-top:2px;line-height:1.3}'
+    + '#side .sgH{font-size:18px;padding:12px 4px 10px;line-height:1.3;align-items:flex-start}#side .sgH>span{white-space:normal;flex:1}'
+    + '#side .sgH .sgA{margin-top:4px}#side .sgH .miSub{margin-left:28px}#side .sgH small{font-size:14px;margin:4px 0 0 28px;line-height:1.35}'
+    + '#side .sPar.tg{font-size:18px!important;font-weight:800;padding:12px 4px}'
+    + '#side .sgB{padding-top:6px}#side .sgB .mi{margin-bottom:8px}'
+    + '@media (min-width:1200px){#side .mi,#side .sTop{font-size:19px}#side .sgH{font-size:19px}.miSub{font-size:15px}#side .sgH small{font-size:15px}}';
+  document.head.appendChild(css);
+  const split = el => { if (!el || el.querySelector('.miSub')) return; const t = el.textContent.trim(), m = /^(.+?)[（(](.+)[）)]$/.exec(t);
+    if (m) el.innerHTML = esc(m[1]) + '<span class="miSub">' + esc(m[2]) + '</span>'; };
+  function fix(){
+    const sd = document.getElementById('side'); if (!sd) return;
+    sd.querySelectorAll('.mi>span:nth-child(2),.sTop>span:nth-child(2)').forEach(split);
+    sd.querySelectorAll('.sgH>span:first-child').forEach(s => { if (s.querySelector('.miSub')) return; const m = /^(.+?)[（(](.+)[）)]$/.exec(s.textContent.trim()); if (m) s.innerHTML = esc(m[1]) + '<span class="miSub">' + esc(m[2]) + '</span>'; });
+  }
+  const _bs = buildSide; buildSide = function(){ const r = _bs.apply(this, arguments); fix(); return r; };
+  window.sideFix = fix;
+})();
+
+/* ---------- v6.28：填寫健檢數值改成「一組一組收放」（抽血前狀況、各檢驗分組、自訂項目、其他檢查） ---------- */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = '#itemForm .grp.gH{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;margin:10px 0 0;padding:14px 14px;border:1px solid var(--line);border-radius:12px;background:#f7fafc;font-size:19px}'
+    + '#itemForm .grp.gH{position:relative;padding-right:40px}#itemForm .grp.gH::after{position:absolute;right:14px;top:50%;transform:translateY(-50%)}#itemForm .grp.gH .gSub{font-size:14px;font-weight:400;color:var(--sub)}@media (min-width:821px){#itemForm .grp.gH{padding-right:110px}}'
+    + '#itemForm .grp.gH:hover{background:#eef5f9}#itemForm .grp.gH.op{background:#e4f2f7;border-color:#0f6a8b;border-radius:12px 12px 0 0}'
+    + '#itemForm .grp.gH .gCnt{font-size:14px;font-weight:600;color:var(--sub)}#itemForm .grp.gH .gBad{font-size:14px;font-weight:700;color:#b3261e;background:#fdecea;border-radius:10px;padding:2px 8px}'
+    + '#itemForm .grp.gH::after{content:"▸ 點我填寫";margin-left:auto;font-size:13px;font-weight:600;color:var(--sub);white-space:nowrap}#itemForm .grp.gH.op::after{content:"▾ 收起"}'
+    + '#itemForm .itemrow.gHide{display:none!important}#itemForm .gEnd{display:flex;gap:8px;justify-content:flex-end;padding:8px 0 4px;border-bottom:2px solid #0f6a8b;margin-bottom:6px}'
+    + '.gAll{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.gAll .btn{font-size:15px;padding:6px 14px}'
+    + '.fCard>h3{cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:0!important}.fCard>h3::after{content:"▸ 點我展開";margin-left:auto;font-size:13px;font-weight:600;color:var(--sub);white-space:nowrap}'
+    + '.fCard.op>h3::after{content:"▾ 收起"}.fCard:not(.op)>:not(h3){display:none!important}.fCard>h3 .fCnt{font-size:14px;font-weight:700;color:#13703b;background:#e6f6ec;border-radius:10px;padding:2px 8px}'
+    + '@media (max-width:820px){#itemForm .grp.gH::after,.fCard>h3::after{content:"▸";font-size:18px}#itemForm .grp.gH.op::after,.fCard.op>h3::after{content:"▾"}#itemForm .grp.gH{font-size:18px}}'
+    + '@media print{#itemForm .itemrow.gHide{display:grid!important}.fCard>*{display:block!important}.gEnd,.gAll{display:none!important}}';
+  document.head.appendChild(css);
+
+  const openG = new Set(); let inited = false;
+  const gName = el => el.textContent.replace(/\s*(已填|⚠️).*$/, '').trim();
+  const rowVis = r => r.style.display !== 'none' && !r.hidden;
+  const rowFilled = r => { const i = r.querySelector('[data-k]'); return i && String(i.value || '').trim() !== ''; };
+  function groups(){
+    const F = document.getElementById('itemForm'); if (!F) return [];
+    const gs = []; let cur = null;
+    [...F.children].forEach(e => { if (e.classList.contains('grp')){ cur = {h: e, rows: []}; gs.push(cur); } else if (cur && e.classList.contains('itemrow')) cur.rows.push(e); });
+    return gs;
+  }
+  function paint(){
+    const F = document.getElementById('itemForm'); if (!F) return; const gs = groups(); if (!gs.length) return;
+    if (!F.querySelector('.gAll')) F.insertAdjacentHTML('afterbegin', '<div class="gAll"><button class="btn ghost" onclick="itemGAll(1)">▾ 全部展開</button><button class="btn ghost" onclick="itemGAll(0)">▸ 全部收起</button></div>');
+    if (!inited){ inited = true; if (!gs.some(g => g.rows.some(rowFilled))) openG.add(gName(gs[0].h)); }
+    F.querySelectorAll('.gEnd').forEach(e => e.remove());
+    gs.forEach(g => {
+      const nm = g.h.dataset.nm || gName(g.h); g.h.dataset.nm = nm;
+      const vis = g.rows.filter(rowVis), fill = vis.filter(rowFilled).length, bad = vis.filter(r => r.querySelector('.hl.H,.hl.L')).length;
+      const op = openG.has(nm);
+      g.h.classList.add('gH'); g.h.classList.toggle('op', op);
+      const pm = /^(.+?)（(.+)）$/.exec(nm); g.h.innerHTML = (pm ? esc(pm[1]) + ' <span class="gSub">' + esc(pm[2]) + '</span>' : esc(nm)) + ' <span class="gCnt">已填 ' + fill + ' / ' + vis.length + '</span>' + (bad ? ' <span class="gBad">⚠️ ' + bad + ' 項異常</span>' : '');
+      g.h.onclick = () => { if (openG.has(nm)) openG.delete(nm); else openG.add(nm); paint(); };
+      g.rows.forEach(r => r.classList.toggle('gHide', !op));
+      if (op && g.rows.length){ const last = g.rows[g.rows.length - 1]; last.insertAdjacentHTML('afterend', '<div class="gEnd"><button class="btn ghost" data-nm="' + esc(nm) + '" onclick="itemGClose(this.dataset.nm)">▴ 收起這組</button></div>'); }
+    });
+  }
+  window.itemGAll = function(on){ groups().forEach(g => { const nm = g.h.dataset.nm || gName(g.h); if (on) openG.add(nm); else openG.delete(nm); }); paint(); };
+  window.itemGClose = function(nm){ openG.delete(nm); paint(); const h = [...document.querySelectorAll('#itemForm .grp')].find(e => e.dataset.nm === nm); if (h) h.scrollIntoView({behavior:'smooth', block:'center'}); };
+  window.itemGPaint = paint;
+
+  // 數值一改，組標題的「已填／異常」跟著更新
+  let tmr = null; const later = () => { clearTimeout(tmr); tmr = setTimeout(paint, 120); };
+  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#itemForm')) later(); }, true);
+  document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#itemForm')) later(); }, true);
+  const F0 = document.getElementById('itemForm');
+  if (F0) new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.classList.contains('itemrow') || n.classList.contains('grp'))))) later(); }).observe(F0, {childList:true});
+  const _ri = refreshAll; refreshAll = function(){ const r = _ri.apply(this, arguments); later(); return r; };
+
+  // 其他卡片：抽血前狀況、自訂項目 → 點標題展開
+  const fOpen = {};
+  function cardFold(card, key, cntFn){
+    if (!card) return () => {};
+    const upd = () => { const h3 = card.querySelector(':scope>h3'); if (!h3) return; card.classList.add('fCard'); card.classList.toggle('op', !!fOpen[key]);
+      let c = h3.querySelector('.fCnt'); const n = cntFn ? cntFn() : ''; if (!n){ if (c) c.remove(); return; } if (!c){ c = document.createElement('span'); c.className = 'fCnt'; h3.appendChild(c); } c.textContent = n; };
+    card.addEventListener('click', e => { const h = e.target.closest('h3'); if (!h || h.parentNode !== card) return; fOpen[key] = !fOpen[key]; card.classList.toggle('op', fOpen[key]); });
+    card.addEventListener('change', () => setTimeout(upd, 0));
+    upd(); return upd;
+  }
+  const pre = document.querySelector('#p-input .preBox');
+  const updPre = cardFold(pre, 'pre', () => { const n = pre.querySelectorAll('input[type=checkbox]:checked').length; return n ? '已勾 ' + n + ' 項' : ''; });
+  const _rp = renderPre; renderPre = function(){ const r = _rp.apply(this, arguments); updPre(); return r; };
+  cardFold(document.getElementById('cuCard'), 'cu', null);
+
+  // 其他檢查結果：預設全部收起，只開你點的那組
+  const exOpen = new Set();
+  document.addEventListener('toggle', e => { const d = e.target; if (d && d.classList && d.classList.contains('exGrp') && d._byUser !== false) { if (d.open) exOpen.add(d.id); else exOpen.delete(d.id); } }, true);
+  const _bif = buildImgForm;
+  buildImgForm = function(){ const r = _bif.apply(this, arguments); document.querySelectorAll('#imgForm details.exGrp').forEach(d => { d._byUser = false; d.open = exOpen.has(d.id); setTimeout(() => { d._byUser = true; }, 0); }); return r; };
+
+  // 從別頁「去修改」跳到某一欄：自動打開那一組
+  const _ge = goEdit;
+  goEdit = function(t){
+    const a = String(t).split('#');
+    if (a[0] === 'input' && a[1]){
+      if (/^exg-/.test(a[1])) exOpen.add(a[1]);
+      if (a[1] === 'cuCard') fOpen.cu = true;
+    }
+    const r = _ge.apply(this, arguments);
+    if (a[0] === 'input' && a[1]){
+      const el = document.getElementById(a[1]); const row = el && el.closest && el.closest('.itemrow');
+      if (row){ const g = groups().find(x => x.rows.indexOf(row) >= 0); if (g){ openG.add(g.h.dataset.nm || gName(g.h)); paint(); } }
+      if (el && el.closest && el.closest('.preBox')){ fOpen.pre = true; updPre(); }
+      const cu = document.getElementById('cuCard'); if (cu && fOpen.cu) cu.classList.add('op');
+    }
+    return r;
+  };
+  // 換年度、切頁回來都重畫一次
+  const _go = go; go = function(pg){ const r = _go.apply(this, arguments); if (pg === 'input'){ paint(); if (updPre) updPre(); } return r; };
+  setTimeout(paint, 0);
 })();
 
 /* ---------- 啟動 ---------- */
