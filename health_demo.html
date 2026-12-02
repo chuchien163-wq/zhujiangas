@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '6.21';
-const WHATS_NEW = '上方新增「🏠 首頁」按鈕，任何一頁一鍵回首頁；每次進「總覽」都從全身開始，不會停在上次點的器官（再點一次同一個器官也會取消）。（另含 v6.20：首頁分類大按鈕）';
+const APP_VER = '6.22';
+const WHATS_NEW = '「基本資料」順序改成：個人檔案 → 填寫健檢數值 → 生活習慣調查 → 總覽；第一次建好個人檔案後，會直接帶你到「填寫健檢數值」。（另含 v6.21：上方🏠首頁按鈕）';
 const LS_DB = 'zjHealth_demo';
 const LS_OLD = 'zjHealth_demo_v1';
 /* ===== 示範資料（虛構人物「竹建」，只在示範版第一次開啟時寫入） ===== */
@@ -912,7 +912,7 @@ function saveProfile(){
   if (/^[A-Z][12]\d{8}$/i.test(nick) || /09\d{8}/.test(nick)){ msg.textContent = '不要用身分證字號或手機當 ID 喔！'; return; }
   if (editingId){ Object.assign(DB.profiles[editingId], {nick, by, bm, bd, blood, sex, act, stone, docLimit}); }
   else { const id = 'p' + Date.now(); DB.profiles[id] = {nick, by, bm, bd, blood, sex, act, stone, docLimit, years:{[rocYear()]:{}}, cur:rocYear(), diary:{}}; DB.active = id; }
-  saveDB(); editProfile(null); refreshAll(); go('home');
+  const isNew = !editingId; saveDB(); editProfile(null); refreshAll(); go(isNew ? 'input' : 'home');
 }
 function useProfile(id){ DB.active = id; saveDB(); refreshAll(); go('home'); }
 function delProfile(id){
@@ -5124,7 +5124,7 @@ Object.assign(SRC, {
 
 /* ===== 1. 選單分組 ===== */
 const SIDE_GRP = [
-  ['me','📋','我的資料','',['profile','home','input','habit']],
+  ['me','📋','我的資料','',['profile','input','habit','home']],
   ['res','🎯','我的結果','',['stage','plan','sim','visit']],
   ['cv','❤️','心血管・代謝','新陳代謝科・心臟內科',['body','bp','hbp','sugar','mets','lipid']],
   ['gi','🫃','消化（胃腸肝膽胰）','胃腸肝膽科',['liver','gi','organ']],
