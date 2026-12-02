@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '1.0';
-const WHATS_NEW = '正式版 v1.0：新增「📖 使用教學」（第一次使用 3 步驟、我想…點了直接帶你去、常見問題）；燈號說明（綠燈正常、黃燈要注意、紅燈要處理、沒亮＝沒資料）；匯入時報告上有、系統沒有的項目會自動新增';
+const APP_VER = '1.1';
+const WHATS_NEW = 'v1.1：修正影片放錯器官——「你好，我是你身體的清潔工」是講肝臟，從腎臟移到肝臟；上方工具列新增「📖 使用教學」按鈕';
 const LS_DB = 'zjHealth_demo';
 const LS_OLD = 'zjHealth_demo_v1';
 /* ===== 示範資料（虛構人物「竹建」，只在示範版第一次開啟時寫入） ===== */
@@ -3255,8 +3255,8 @@ const ORG_VIDEO = {
   stomach:['食物的分解廠－胃','https://www.youtube.com/watch?v=RSjt_CruB7E'],
   small:['人體的消化工廠－腸','https://www.youtube.com/watch?v=eXw8e_e6AL4'],
   colon:['人體的消化工廠－腸','https://www.youtube.com/watch?v=eXw8e_e6AL4'],
-  kid:[['人體的淨水器－腎臟','https://www.youtube.com/watch?v=gbVPr3_eI2A'],['你好，我是你身體的清潔工（腎臟）','https://www.youtube.com/shorts/kQ91RyfRckc','科學早班機・YouTube（短片）']],
-  liver:[['主人你好，我是你的肝臟，你真的在乎我嗎？','https://www.youtube.com/watch?v=n8VkNaug3aE','科學早班機・YouTube（短片）']]
+  kid:['人體的淨水器－腎臟','https://www.youtube.com/watch?v=gbVPr3_eI2A'],
+  liver:[['主人你好，我是你的肝臟，你真的在乎我嗎？','https://www.youtube.com/watch?v=n8VkNaug3aE','科學早班機・YouTube（短片）'],['你好，我是你身體的清潔工（肝臟）','https://www.youtube.com/shorts/kQ91RyfRckc','科學早班機・YouTube（短片）']]
 };
 const _rbmVid = renderBodyMap; renderBodyMap = function(){ _rbmVid(); if (!bmSel) return;
   const c = charOf(bmSel), key = Object.keys(ORG_VIDEO).find(k => ORG_CHAR[k] === c); if (!key) return;
@@ -6575,6 +6575,18 @@ Object.assign(SRC, {
   const _go2 = go; go = function(pg){ const r = _go2.apply(this, arguments); if (pg === 'index') index(); return r; };
   const _ra = refreshAll; refreshAll = function(){ const r = _ra.apply(this, arguments); side(); index(); return r; };
   setTimeout(() => { side(); index(); }, 0);
+})();
+
+/* ---------- v1.0：上方工具列加「📖 使用教學」按鈕（首頁旁邊） ---------- */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = '#guideBtn{background:#ffe9a8;color:#6b4a00;border:1px solid #f5c84c;border-radius:18px;padding:6px 14px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;flex:0 0 auto}#guideBtn:hover{background:#ffdf86}#guideBtn.on{background:#fff;color:#0f6a8b;border-color:#fff}'
+    + '@media (max-width:820px){#guideBtn{padding:4px 10px}#guideBtn .t{display:none}#who{max-width:28vw}}';
+  document.head.appendChild(css);
+  const hb = document.getElementById('homeBtn');
+  if (hb && !document.getElementById('guideBtn')){ const b = document.createElement('button'); b.id = 'guideBtn'; b.title = '使用教學'; b.innerHTML = '📖<span class="t"> 使用教學</span>'; b.onclick = () => go('guide'); hb.insertAdjacentElement('afterend', b); }
+  const _go = go; go = function(pg){ const r = _go.apply(this, arguments); const g = document.getElementById('guideBtn'); if (g) g.classList.toggle('on', pg === 'guide');
+    if (pg === 'guide'){ const h = document.getElementById('homeBtn'); if (h) h.classList.remove('on'); } return r; };
 })();
 
 /* ===== 示範版專用：導覽＋示範資料（只在 health_demo.html） ===== */
