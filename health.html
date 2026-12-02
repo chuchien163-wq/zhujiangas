@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '6.20';
-const WHATS_NEW = '首頁改成「分類標題＋大按鈕」：基本資料、分析及建議、各科健檢解讀、日常紀錄與管理，每類可點標題收起／展開；左邊選單「各科健檢解讀」修正為直排並可收合。';
+const APP_VER = '6.21';
+const WHATS_NEW = '上方新增「🏠 首頁」按鈕，任何一頁一鍵回首頁；每次進「總覽」都從全身開始，不會停在上次點的器官（再點一次同一個器官也會取消）。（另含 v6.20：首頁分類大按鈕）';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -6026,6 +6026,25 @@ Object.assign(SRC, {
     h += '</div><div class="foot">本系統為衛教與自我管理用，實際診斷以醫師判讀為準。資料只存在你自己的裝置，公司看不到。</div>';
     el.innerHTML = h;
   };
+})();
+
+/* ---------- v6.21：上方「🏠 首頁」按鈕；進總覽時不保留上次點的器官 ---------- */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = '#homeBtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:18px;padding:6px 14px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}#homeBtn:hover{background:rgba(255,255,255,.28)}#homeBtn.on{background:#fff;color:#0f6a8b}'
+    + '@media (max-width:820px){#homeBtn{padding:4px 10px;font-size:15px}#homeBtn .t{display:none}#menuBtn{white-space:nowrap;flex:0 0 auto}#who{max-width:34vw}}';
+  document.head.appendChild(css);
+  const tb = document.getElementById('topbar'), who = document.getElementById('who');
+  if (tb && who && !document.getElementById('homeBtn')){ const b = document.createElement('button'); b.id = 'homeBtn'; b.title = '回首頁（目錄）'; b.innerHTML = '🏠<span class="t"> 首頁</span>'; b.onclick = () => go('index'); tb.insertBefore(b, who); }
+  const _go = go; go = function(id){
+    if (id === 'home'){ bmSel = null; }
+    const r = _go.apply(this, arguments);
+    if (id === 'home') try{ renderBodyMap(); }catch(e){}
+    const hb = document.getElementById('homeBtn'); if (hb) hb.classList.toggle('on', id === 'index');
+    return r;
+  };
+  // 再點一次同一個器官 = 取消選取，回到全身清單
+  const _bp = bmPick; bmPick = function(id){ if (id && id === bmSel) id = null; return _bp(id); };
 })();
 
 /* ---------- 啟動 ---------- */
