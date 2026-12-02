@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '6.23';
-const WHATS_NEW = '衛教長文改成可收放：「為什麼…？」「…嗎？」這類說明先收起來，點標題才展開，頁面清爽很多。（另含 v6.22：基本資料順序調整）';
+const APP_VER = '6.25';
+const WHATS_NEW = '新增影片：腎臟卡片多一支「你好，我是你身體的清潔工」；大腦、肝臟也各有「主人你好」短片';
 const LS_DB = 'zjHealth_demo';
 const LS_OLD = 'zjHealth_demo_v1';
 /* ===== 示範資料（虛構人物「竹建」，只在示範版第一次開啟時寫入） ===== */
@@ -3249,18 +3249,19 @@ function renderCmp(){
 
 /* ---------- 器官卡片：📺 看影片（大愛電視《發現》人體奧秘系列，只放連結、點了才開 YouTube） ---------- */
 const ORG_VIDEO = {
-  brain:['大腦地圖','https://www.youtube.com/watch?v=NwWEii9nDQo'],
+  brain:[['大腦地圖','https://www.youtube.com/watch?v=NwWEii9nDQo'],['主人你好，我是你的大腦，你真的了解我嗎？','https://www.youtube.com/watch?v=pCMs2KoP1A0','科學早班機・YouTube（短片）']],
   heart:['人體的幫浦－心臟','https://www.youtube.com/watch?v=2Kela-mnK38'],
   lung:['呼吸之間－肺臟','https://www.youtube.com/watch?v=XZFKl9sIbIU'],
   stomach:['食物的分解廠－胃','https://www.youtube.com/watch?v=RSjt_CruB7E'],
   small:['人體的消化工廠－腸','https://www.youtube.com/watch?v=eXw8e_e6AL4'],
   colon:['人體的消化工廠－腸','https://www.youtube.com/watch?v=eXw8e_e6AL4'],
-  kid:['人體的淨水器－腎臟','https://www.youtube.com/watch?v=gbVPr3_eI2A']
+  kid:[['人體的淨水器－腎臟','https://www.youtube.com/watch?v=gbVPr3_eI2A'],['你好，我是你身體的清潔工（腎臟）','https://www.youtube.com/shorts/kQ91RyfRckc','科學早班機・YouTube（短片）']],
+  liver:[['主人你好，我是你的肝臟，你真的在乎我嗎？','https://www.youtube.com/watch?v=n8VkNaug3aE','科學早班機・YouTube（短片）']]
 };
 const _rbmVid = renderBodyMap; renderBodyMap = function(){ _rbmVid(); if (!bmSel) return;
   const c = charOf(bmSel), key = Object.keys(ORG_VIDEO).find(k => ORG_CHAR[k] === c); if (!key) return;
-  const v = ORG_VIDEO[key], bar = document.querySelector('.bmCard .btn') ; if (!bar) return;
-  bar.parentNode.insertAdjacentHTML('beforebegin', '<a class="bmVid" href="' + v[1] + '" target="_blank" rel="noopener">📺 看影片：' + v[0] + '<small>大愛電視《發現》人體奧秘系列・YouTube</small></a>'); };
+  const raw = ORG_VIDEO[key], vs = Array.isArray(raw[0]) ? raw : [raw], bar = document.querySelector('.bmCard .btn') ; if (!bar) return;
+  bar.parentNode.insertAdjacentHTML('beforebegin', vs.map(v => '<a class="bmVid" href="' + v[1] + '" target="_blank" rel="noopener">📺 看影片：' + v[0] + '<small>' + (v[2] || '大愛電視《發現》人體奧秘系列・YouTube') + '</small></a>').join('')); };
 (function(){ const st = document.createElement('style');
   st.textContent = '.bmVid{display:block;margin-top:10px;padding:10px 14px;border-radius:12px;background:#fff4f4;border:1.5px solid #f2b8b5;color:#b3261e;font-weight:700;text-decoration:none;font-size:16px}.bmVid small{display:block;font-weight:400;color:var(--sub);font-size:13px}.bmVid:hover{background:#ffe9e8}';
   document.head.appendChild(st); })();
