@@ -305,12 +305,17 @@ table.ttrack td{vertical-align:middle}
 #gate .btn{margin-top:12px;font-size:18px;padding:12px}
 #gate .ghint{color:#6b7a90;font-size:14px}
 #gate .gro{color:#2f6fb3;font-size:15px;text-align:center;margin-top:4px}
+.dlwrap{position:relative;display:block;flex:1;min-width:0}
+.dlwrap>input{width:100%;box-sizing:border-box;padding-right:40px !important}
+.dlwrap .dlbtn{position:absolute;right:1px;top:1px;bottom:1px;width:36px;display:flex;align-items:center;justify-content:center;color:#2f6fb3;font-size:14px;background:#eef4fb;border-left:1px solid var(--line);border-radius:0 8px 8px 0;pointer-events:none}
+.dlwrap select.dlpick{position:absolute !important;right:0;top:0;bottom:0;width:38px !important;height:100%;opacity:0;flex:none !important;padding:0 !important;margin:0;border:0;cursor:pointer;font-size:16px;-webkit-appearance:menulist}
+@media (max-width:760px){.dcell .dlwrap{flex:1 1 calc(100% - 26px)}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v5.5</span>
+    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v5.6</span>
     <div class="period">
       <span>統計期間</span>
       <select id="pY"></select><span>年</span>
@@ -349,9 +354,9 @@ table.ttrack td{vertical-align:middle}
 "use strict";
 /* ====== 設定：部署 GAS 後把 /exec 網址貼在這裡 ====== */
 // 網頁版本：每次改網頁都要一起改（舊版提醒靠它比對 GitHub 上的最新檔）
-var WEB_VER = "5.5";
+var WEB_VER = "5.6";
 // 本次更新內容（每次改版都要改，舊版提醒會顯示）
-var WHATS_NEW = "改成開網頁先登入一次就好（登入畫面當首頁），之後刪除、存檔都不會再問密碼；修正登入後刪除還說密碼錯誤的問題（需後端 GAS v2.7）";
+var WHATS_NEW = "修正 iPhone／iPad 下拉選單叫不出來：工程日誌的機具、工別、管材、施工項目、填寫人，以及編輯工程的管種，欄位右邊都多了 ▼，點一下就能選（也照樣可以手打）";
 var API_URL = "https://script.google.com/macros/s/AKfycbzH46DNlo1DatqaOw0vYq-Pl6eeCtc5tJgZuu4ftqthOh6f-QoyoqUSgLVgp0whLDDS/exec";
 var LS_API = "pipeline_api_v1", LS_UI = "pipeline_ui_v1", SS_PW = "pipeline_me_v1"; // v5.0 個人帳號：存 {id,name,pw}
 var TIMEOUT_MS = 25000;
@@ -1791,6 +1796,30 @@ function showGate(msg) {
 }
 function hideGate() { var g = $("#gate"); if (g) g.style.display = "none"; }
 
+/* ---------- v5.6 下拉選單：iPhone Safari 的 datalist 不會跳出清單，改在每個有選單的欄位右邊加 ▼（原生 select，iOS 會跳出滾輪） ---------- */
+function dlEnhance(root) {
+  (root || document).querySelectorAll("input[list]:not([data-dlx])").forEach(function (inp) {
+    var dl = document.getElementById(inp.getAttribute("list"));
+    if (!dl || !dl.options.length) return;
+    inp.setAttribute("data-dlx", "1");
+    var wrap = document.createElement("span"); wrap.className = "dlwrap";
+    inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+    var sel = document.createElement("select"); sel.className = "dlpick"; sel.setAttribute("aria-label", "選擇");
+    sel.innerHTML = '<option value="">▼ 選擇…</option>' + Array.prototype.map.call(dl.options, function (o) { return '<option value="' + esc(o.value) + '">' + esc(o.value) + "</option>"; }).join("");
+    var btn = document.createElement("span"); btn.className = "dlbtn"; btn.textContent = "▼";
+    wrap.appendChild(btn); wrap.appendChild(sel);
+    sel.addEventListener("change", function () {
+      if (!sel.value) return;
+      inp.value = sel.value; sel.value = "";
+      inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
+}
+(function () {
+  var t = null;
+  new MutationObserver(function () { if (t) return; t = setTimeout(function () { t = null; dlEnhance(document); }, 0); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
 /* ---------- Modal ---------- */
 function modal(html, small) {
   var m = $("#modal"); m.className = "modal" + (small ? " small" : ""); m.innerHTML = html;
@@ -2310,17 +2339,17 @@ function drawDocForm() {
   var V = UI.docView, c = caseByUid(UI.docUid), d = V.d, isLog = V.kind === "log";
   var row = function (arr, n) { arr = arr || []; while (arr.length < n) arr.push({}); return arr; };
   var h = '<div class="mh"><button class="btn sm" onclick="docBack()">‹ 返回</button>' + (isLog ? "📒 工程日誌" : "✅ 施工檢驗表") + "｜" + esc(c["工程編號"] + " " + c["工程名稱"]) + '<span style="flex:1"></span><button class="btn sm" onclick="closeModal2()">✕</button></div><div class="mb docform">';
-  h += '<div class="form"><div class="f"><label>日期 <span class="req">*</span></label><input id="dfDate" type="date" value="' + esc(V.date) + '"></div><div class="f"><label>' + (isLog ? "填寫人" : "檢驗員") + '</label><input id="dfWho" list="dlWho" autocomplete="off" value="' + esc(V.who || (V.uid ? "" : ME_NAME) || "") + '" placeholder="點一下選，或直接打"></div>' + dlHtml("dlWho", (DB.users || []).map(function (u) { return u["姓名"]; }));
+  h += '<div class="form"><div class="f"><label>日期 <span class="req">*</span></label><input id="dfDate" type="date" value="' + esc(V.date) + '"></div><div class="f"><label>' + (isLog ? "填寫人" : "檢驗員") + '</label><input id="dfWho" list="dlWho" autocomplete="off" value="' + esc(V.who || (V.uid ? "" : ME_NAME) || "") + '" placeholder="按 ▼ 選，或直接打"></div>' + dlHtml("dlWho", (DB.users || []).map(function (u) { return u["姓名"]; }));
   if (isLog) {
     h += '<div class="f"><label>路權證號</label><input data-k="路權證號" value="' + esc(d["路權證號"] || "") + '"></div><div class="f"><label>路權核定期間</label><input data-k="路權核定期間" value="' + esc(d["路權核定期間"] || "") + '" placeholder="115/11/01～115/11/30"></div>' +
       '<div class="f"><label>預定開工日期</label><input data-k="預定開工日期" type="date" value="' + esc(d["預定開工日期"] || "") + '"></div><div class="f"><label>預定完工日期</label><input data-k="預定完工日期" type="date" value="' + esc(d["預定完工日期"] || "") + '"></div></div>';
     var pair = function (key, lb1, lb2, dl) {
       var a = row(d[key], 6); return '<div class="dgrid">' + a.map(function (x, i) { return '<div class="dcell"><span class="dn">' + (i + 1) + '</span><input data-g="' + key + '" data-i="' + i + '" data-f="n" value="' + esc(x.n || "") + '" placeholder="' + lb1 + '"' + (dl ? ' list="' + dl + '" autocomplete="off"' : "") + '><input class="q" data-g="' + key + '" data-i="' + i + '" data-f="q" value="' + esc(x.q || "") + '" placeholder="' + lb2 + '"></div>'; }).join("") + "</div>";
     };
-    h += '<h4 class="dh">一、工地人員及機具使用情形</h4><div class="dsub">出工工別／本日數量</div>' + pair("workers", "出工工別（點一下選）", "人數", "dlWorker") + '<div class="dsub">機具名稱／本日數量</div>' + pair("machines", "機具名稱（點一下選）", "數量", "dlMach") + dlHtml("dlWorker", DL_WORKER) + dlHtml("dlMach", DL_MACHINE);
+    h += '<h4 class="dh">一、工地人員及機具使用情形</h4><div class="dsub">出工工別／本日數量</div>' + pair("workers", "出工工別（按 ▼ 選或直接打）", "人數", "dlWorker") + '<div class="dsub">機具名稱／本日數量</div>' + pair("machines", "機具名稱（按 ▼ 選或直接打）", "數量", "dlMach") + dlHtml("dlWorker", DL_WORKER) + dlHtml("dlMach", DL_MACHINE);
     h += '<h4 class="dh">二、管材使用數量</h4><div class="dgrid">' + row(d.pipes, 6).map(function (x, i) { return '<div class="dcell"><span class="dn">' + (i + 1) + '</span><input data-g="pipes" data-i="' + i + '" data-f="n" value="' + esc(x.n || "") + '" placeholder="名稱（例：110mm PE管）" list="dlPipe"><input class="q" data-g="pipes" data-i="' + i + '" data-f="a" value="' + esc(x.a || "") + '" placeholder="輸配量"><input class="q" data-g="pipes" data-i="' + i + '" data-f="b" value="' + esc(x.b || "") + '" placeholder="表外量"><input class="q" data-g="pipes" data-i="' + i + '" data-f="c" value="' + esc(x.c || "") + '" placeholder="表內量"></div>'; }).join("") + "</div>";
     h += '<datalist id="dlPipe">' + PIPE_TYPES.map(function (t) { return '<option value="' + esc(t) + '">'; }).join("") + "</datalist>";
-    h += '<h4 class="dh">三、重要施工項目完成數量</h4><div class="dgrid">' + row(d.items, 6).map(function (x, i) { return '<div class="dcell"><span class="dn">' + (i + 1) + '</span><input data-g="items" data-i="' + i + '" data-f="n" value="' + esc(x.n || "") + '" placeholder="名稱（點一下選）" list="dlItem" autocomplete="off"><select data-g="items" data-i="' + i + '" data-f="t"><option value="">類型</option>' + ["輸配", "表外", "表內"].map(function (o) { return "<option" + (x.t === o ? " selected" : "") + ">" + o + "</option>"; }).join("") + '</select><input class="q" data-g="items" data-i="' + i + '" data-f="q" value="' + esc(x.q || "") + '" placeholder="數量"></div>'; }).join("") + "</div>";
+    h += '<h4 class="dh">三、重要施工項目完成數量</h4><div class="dgrid">' + row(d.items, 6).map(function (x, i) { return '<div class="dcell"><span class="dn">' + (i + 1) + '</span><input data-g="items" data-i="' + i + '" data-f="n" value="' + esc(x.n || "") + '" placeholder="名稱（按 ▼ 選或直接打）" list="dlItem" autocomplete="off"><select data-g="items" data-i="' + i + '" data-f="t"><option value="">類型</option>' + ["輸配", "表外", "表內"].map(function (o) { return "<option" + (x.t === o ? " selected" : "") + ">" + o + "</option>"; }).join("") + '</select><input class="q" data-g="items" data-i="' + i + '" data-f="q" value="' + esc(x.q || "") + '" placeholder="數量"></div>'; }).join("") + "</div>";
     h += '' + dlHtml("dlItem", DL_ITEM) + '<h4 class="dh">四、現場檢驗及環境維護等事務</h4><div class="dcks">' + LOG_CK.map(function (k, i) { return '<label><input type="checkbox" data-ck="' + k + '"' + ((d.ck || {})[k] ? " checked" : "") + "> (" + "一二三四五六七八"[i] + ") " + k + "</label>"; }).join("") + "</div>";
     h += '<h4 class="dh">五、額外工程辦理事項</h4><div class="form"><div class="f"><label>CLSM（M³）</label><input data-k="CLSM" value="' + esc(d.CLSM || "") + '"></div><div class="f"><label>水洗孔（孔）</label><input data-k="WASH" value="' + esc(d.WASH || "") + '"></div></div>';
     h += '<h4 class="dh">六、重要事項紀錄</h4><div class="form"><div class="f"><label>OF（M）</label><input data-k="OF" value="' + esc(d.OF || "") + '"></div><div class="f"><label>DP（M）</label><input data-k="DP" value="' + esc(d.DP || "") + '"></div></div>';
