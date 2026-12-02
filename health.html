@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '1.4';
-const WHATS_NEW = 'v1.4：歷年彙整最上面新增「📊 每年健檢共幾項」（每年填了幾項、幾項超出參考值，可直接跳去看那一年）；使用教學「我想…」新增這一項';
+const APP_VER = '1.5';
+const WHATS_NEW = 'v1.5：新增「🩸 居家血糖紀錄」；「⏰ 每天提醒我記錄」可下載到手機行事曆；上方新增「⬅ 上一頁」（手機返回鍵也能用）；今日飲食總結每一項都列出「太多／太少會怎樣」，維生素礦物質加上上限攝取量';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -1265,15 +1265,39 @@ function microTarget(m){ const p = prof(); const sex = p ? p.sex : 'f'; return s
 const EFFECT = {
   kcal:{over:'多出來的熱量會變成脂肪。每天多吃約 500 大卡，一週大約胖 0.5 公斤。', under:'長期吃太少，身體會分解肌肉來補能量；減重時每天也不要低於 1200 大卡。'},
   prot:{over:'動物性蛋白質吃太多，尿液偏酸、尿酸和尿鈣增加，容易形成結石，也加重腎臟負擔。', under:'肌肉的原料不夠，肌肉會慢慢流失（肌少症），體力下降、容易跌倒，免疫力也會變差。'},
-  fat:{over:'脂肪每克 9 大卡，是醣和蛋白質的兩倍以上，最容易讓熱量超標、變胖。', under:''},
-  sat:{over:'飽和脂肪會讓肝臟做出更多壞膽固醇（LDL），血管斑塊變多，心肌梗塞、中風風險上升。', under:''},
+  fat:{over:'脂肪每克 9 大卡，是醣和蛋白質的兩倍以上，最容易讓熱量超標、變胖。', under:'油脂太少，維生素 A、D、E、K 吸收變差，必需脂肪酸不夠，皮膚乾、容易餓。'},
+  sat:{over:'飽和脂肪會讓肝臟做出更多壞膽固醇（LDL），血管斑塊變多，心肌梗塞、中風風險上升。', under:'飽和脂肪不需要特別吃，少一點沒關係。'},
   carb:{over:'血糖衝高、胰臟加班；多出來的醣會在肝臟變成三酸甘油酯和脂肪肝。', under:'醣類太少時，身體會拿蛋白質（肌肉）當燃料。'},
-  fiber:{over:'', under:'便秘、飯後血糖衝更快、容易餓。國人九成以上纖維都不夠。'},
-  sugar:{over:'糖（尤其是含糖飲料）吸收最快，血糖、三酸甘油酯、尿酸、脂肪肝一起上升。', under:''},
-  na:{over:'鈉讓身體留水，血壓升高、增加中風和心臟病風險；鈉還會讓尿裡的鈣變多，增加結石機率。', under:''},
-  ca:{over:'', under:'骨頭的鈣被拿去用，骨質疏鬆；鈣太少反而讓草酸被大量吸收，更容易結石。'},
-  water:{over:'', under:'尿液濃縮，礦物質結晶析出，是結石最主要的原因；也容易疲倦、便秘。'}
+  fiber:{over:'一下子吃很多纖維、水又喝太少，會脹氣、肚子不舒服；要慢慢增加並多喝水。', under:'便秘、飯後血糖衝更快、容易餓。國人九成以上纖維都不夠。'},
+  sugar:{over:'糖（尤其是含糖飲料）吸收最快，血糖、三酸甘油酯、尿酸、脂肪肝一起上升。', under:'糖少沒關係，身體會把澱粉轉成血糖，不需要特別吃糖。'},
+  na:{over:'鈉讓身體留水，血壓升高、增加中風和心臟病風險；鈉還會讓尿裡的鈣變多，增加結石機率。', under:'一般飲食很少不夠；大熱天戶外工作大量流汗、只喝白開水，可能頭暈、抽筋、無力。'},
+  ca:{over:'一般飲食很難過量；鈣片吃太多（每天超過 2500 mg 上限）可能便秘、增加腎結石風險。', under:'骨頭的鈣被拿去用，骨質疏鬆；鈣太少反而讓草酸被大量吸收，更容易結石。'},
+  water:{over:'短時間內大量灌水（幾小時喝好幾公升）可能稀釋血鈉；心臟、腎臟病人要照醫師指示限水。', under:'尿液濃縮，礦物質結晶析出，是結石最主要的原因；也容易疲倦、便秘。'}
 };
+// 上限攝取量（UL）：國人膳食營養素參考攝取量第八版，19 歲以上成人；null＝未訂上限
+const MICRO_UL = {va:[3000,'長期過量（多半是魚肝油、豬肝或保健品）：頭痛、肝臟受損、骨質變差；懷孕初期過量可能影響胎兒。蔬菜裡的 β-胡蘿蔔素不會這樣。'],
+  vc:[2000,'吃太多（多半是保健品）：拉肚子、胃不舒服；容易長草酸鈣結石的人風險變高。'],
+  ve:[1000,'高劑量保健品：出血風險增加，有吃抗凝血藥、阿斯匹靈的人要特別小心。'],
+  b1:[null,'沒有訂上限，多的會從尿液排出。'], b2:[null,'沒有訂上限，多的從尿排出（尿變很黃是正常的）。'],
+  b6:[80,'長期高劑量保健品：手腳麻、刺痛（神經受損），停用後才會慢慢恢復。'],
+  b12:[null,'沒有訂上限，一般飲食和保健品都不會過量。'],
+  fol:[1000,'保健品吃太多：可能把「缺 B12」的貧血蓋住，讓神經受損拖到太晚才發現。'],
+  mg:[700,'多半來自保健品、胃藥（制酸劑）、瀉藥：拉肚子；腎功能差的人鎂會排不掉、堆積在體內。'],
+  fe:[40,'鐵劑吃太多：便秘、噁心、胃痛；長期過量會堆積在肝臟。'],
+  zn:[35,'鋅片吃太多：噁心，還會讓銅吸收變差，造成貧血、抵抗力下降。'],
+  vd:[50,'保健品吃太多：血鈣太高，噁心、口渴、尿多，增加腎結石、腎臟受損風險。曬太陽不會過量。'],
+  ph:[4000,'一般人少見；腎功能差的人磷排不掉，會讓骨頭流失、血管鈣化，要少吃加工食品、可樂。'],
+  nia:[35,'高劑量保健品：臉潮紅、發熱發癢，再高會傷肝、讓血糖變高。'],
+  k:[null,'腎功能正常的人吃蔬果不會過多；腎功能差的人鉀排不掉，太高會心律不整，要照醫師指示。']};
+function microEff(m, val, pc){
+  const u = MICRO_UL[m[0]] || [null, ''], over = u[0] !== null && val > u[0];
+  let h = '';
+  if (pc !== null && pc >= 100) h += '<div class="efx ok">✓ 今天足夠' + (over ? '' : '。') + '</div>';
+  if (over) h += '<div class="efx on"><b>⚠️ 已超過上限 ' + u[0] + ' ' + m[2] + '</b></div>';
+  h += '<div class="efx' + (over ? ' on' : '') + '"><b>⬆ 太多：</b>' + (u[0] !== null ? '（上限 ' + u[0] + ' ' + m[2] + '）' : '') + u[1] + '</div>';
+  if (m[6]) h += '<div class="efx' + (pc !== null && pc < 100 ? ' on' : '') + '"><b>⬇ 太少：</b>' + m[6] + '</div>';
+  return h;
+}
 function allEntries(day){ return MEALS.map(m => (day && day.m[m[0]] || []).map((e, i) => ({e, meal:m[0], i}))).flat(); }
 function dayTotals(day){
   const t = {}; NUT.concat(MICRO).forEach(n => t[n[0]] = 0); const missing = new Set();
@@ -1479,30 +1503,30 @@ function renderDietSum(){
     + '<br><small>另外常被問到的<b>鉻</b>：參與醣類代謝，來源是全穀（糙米、燕麥）、肉類、堅果、青花菜等，均衡吃通常就夠；美國糖尿病學會不建議靠高劑量鉻補充品控制血糖。資料庫沒有鉻的數據，所以這裡不計算。</small></div>';
   // 三大營養
   const rows = NUT.filter(n => n[0] !== 'chol').map(n => [n[0], n[1], n[2], t[n[0]]]).concat([['water','水','cc',day.water || 0]]);
-  h += '<h3>熱量與三大營養素</h3><table class="tr"><thead><tr><th>項目</th><th>今天</th><th>目標</th><th>狀態</th><th>主要來自</th><th>會怎樣</th></tr></thead><tbody>';
+  h += '<h3>熱量與三大營養素</h3><table class="tr"><thead><tr><th>項目</th><th>今天</th><th>目標</th><th>狀態</th><th>主要來自</th><th>太多／太少會怎樣</th></tr></thead><tbody>';
   rows.forEach(r => {
     const k = r[0], tg = T[k]; const s = statusOf(k, r[3], T);
-    const eff = s === 'over' ? EFFECT[k].over : s === 'under' ? EFFECT[k].under : '';
+    const E = EFFECT[k] || {}; const eff = (E.over ? '<div class="efx' + (s === 'over' ? ' on' : '') + '"><b>⬆ 太多：</b>' + E.over + '</div>' : '') + (E.under ? '<div class="efx' + (s === 'under' ? ' on' : '') + '"><b>⬇ 太少：</b>' + E.under + '</div>' : '');
     const lab = !tg ? '—' : s === 'over' ? (tg.soft ? '偏多' : '超出') : s === 'under' ? '不足' : '✓ 達標';
     const cls = s === 'over' ? (tg && tg.soft ? 'Y' : 'H') : s === 'under' ? 'L' : '';
     const src = k === 'water' ? '喝水紀錄' : topFoods(day, k, 2).map(x => esc(x.name) + ' ' + fmt(x.v, r[2])).join('<br>') || '—';
-    h += '<tr><td class="nm">' + r[1] + (HL[k] ? '<br><small style="color:var(--r)">⭐ ' + HL[k].join('；') + '</small>' : '') + '</td><td data-l="今天">' + fmt(r[3], r[2]) + ' ' + r[2] + (missing.has(k) ? ' <small>(可能低估)</small>' : '') + '</td><td data-l="目標">' + (tg ? tg.show + '<br><small style="color:var(--n)">' + tg.basis + '</small>' : '依醫師指示') + '</td><td data-l="狀態" class="' + cls + '">' + lab + '</td><td data-l="主要來自" style="font-size:14px">' + src + '</td><td data-l="會怎樣" style="text-align:left">' + (eff || (s === 'ok' ? '很好，繼續保持。' : '')) + '</td></tr>';
+    h += '<tr><td class="nm">' + r[1] + (HL[k] ? '<br><small style="color:var(--r)">⭐ ' + HL[k].join('；') + '</small>' : '') + '</td><td data-l="今天">' + fmt(r[3], r[2]) + ' ' + r[2] + (missing.has(k) ? ' <small>(可能低估)</small>' : '') + '</td><td data-l="目標">' + (tg ? tg.show + '<br><small style="color:var(--n)">' + tg.basis + '</small>' : '依醫師指示') + '</td><td data-l="狀態" class="' + cls + '">' + lab + '</td><td data-l="主要來自" style="font-size:14px">' + src + '</td><td data-l="太多／太少會怎樣" style="text-align:left">' + (s === 'ok' ? '<div class="efx ok">✓ 今天剛好，繼續保持。</div>' : '') + eff + '</td></tr>';
   });
   h += '</tbody></table>';
   // 維生素礦物質
-  h += '<h3>維生素與礦物質</h3><table class="tr"><thead><tr><th>項目</th><th>今天</th><th>建議量</th><th>達成</th><th>主要來自</th><th>不夠會怎樣</th></tr></thead><tbody>';
+  h += '<h3>維生素與礦物質</h3><table class="tr"><thead><tr><th>項目</th><th>今天</th><th>建議量</th><th>達成</th><th>主要來自</th><th>太多／太少會怎樣</th></tr></thead><tbody>';
   MICRO.forEach(m => {
     const k = m[0], val = t[k], tg = microTarget(m);
     const pc = tg ? Math.round(val / tg * 100) : null;
     const cls = tg === null ? '' : pc >= 100 ? '' : pc >= 60 ? 'Y' : 'L';
     const src = topFoods(day, k, 2).map(x => esc(x.name)).join('、') || '—';
-    h += '<tr><td class="nm">' + m[1] + (HL[k] ? '<br><small style="color:var(--r)">⭐ ' + HL[k].join('；') + '</small>' : '') + '</td><td data-l="今天">' + fmt(val, m[2]) + ' ' + m[2] + (missing.has(k) ? ' <small>(可能低估)</small>' : '') + '</td><td data-l="建議量">' + (tg === null ? '—（腎功能正常者多吃蔬果）' : tg + ' ' + m[2]) + '</td><td data-l="達成" class="' + cls + '">' + (pc === null ? '—' : pc >= 100 ? '✓ ' + pc + '%' : pc + '%') + '</td><td data-l="主要來自" style="font-size:14px">' + src + '</td><td data-l="不夠會怎樣" style="text-align:left">' + (pc !== null && pc < 100 ? m[6] : (pc !== null ? '足夠。' : '')) + '</td></tr>';
+    h += '<tr><td class="nm">' + m[1] + (HL[k] ? '<br><small style="color:var(--r)">⭐ ' + HL[k].join('；') + '</small>' : '') + '</td><td data-l="今天">' + fmt(val, m[2]) + ' ' + m[2] + (missing.has(k) ? ' <small>(可能低估)</small>' : '') + '</td><td data-l="建議量">' + (tg === null ? '—（腎功能正常者多吃蔬果）' : tg + ' ' + m[2]) + '</td><td data-l="達成" class="' + cls + '">' + (pc === null ? '—' : pc >= 100 ? '✓ ' + pc + '%' : pc + '%') + '</td><td data-l="主要來自" style="font-size:14px">' + src + '</td><td data-l="太多／太少會怎樣" style="text-align:left">' + microEff(m, val, pc) + '</td></tr>';
   });
   h += '</tbody></table>';
   // 活動
   const st = +day.steps || 0, wk = weekExercise();
   h += '<h3>活動</h3><div class="card">🚶 今天 <b>' + st.toLocaleString() + '</b> 步（目標 7,000，最佳 ' + T.steps.best + '）' + (st >= 7000 ? ' ✓' : '') + '<br>🏃 近 7 天運動 <b>' + wk.eq + '</b> / 150 分鐘' + (wk.eq >= 150 ? ' ✓ 達標' : '，還差 ' + (150 - wk.eq) + ' 分鐘') + '<div class="dNote">' + T.steps.basis + '；' + T.exWeek.basis + '（世界衛生組織建議）。</div></div>';
-  h += '<div class="src" style="margin-top:10px">目標依據：國人膳食營養素參考攝取量（蛋白質每公斤 1.1 g；維生素礦物質為 19–50 歲成人建議量）、衛福部每日飲食指南（三大營養素比例）、衛福部鈉 2400 mg、國健署飲水建議（男 2400／女 2100 cc）、台大醫院泌尿道結石護理指導（每日 2000～3000 cc）、刺胳針公共衛生研究（每日 7000 步）、世界衛生組織（每週 150 分鐘）。</div>';
+  h += '<div class="src" style="margin-top:10px">上限攝取量（太多會怎樣的「上限」）：國人膳食營養素參考攝取量第八版（19 歲以上成人）。目標依據：國人膳食營養素參考攝取量（蛋白質每公斤 1.1 g；維生素礦物質為 19–50 歲成人建議量）、衛福部每日飲食指南（三大營養素比例）、衛福部鈉 2400 mg、國健署飲水建議（男 2400／女 2100 cc）、台大醫院泌尿道結石護理指導（每日 2000～3000 cc）、刺胳針公共衛生研究（每日 7000 步）、世界衛生組織（每週 150 分鐘）。</div>';
   el.innerHTML = h;
 }
 function setAct(a){ const p = prof(); if (!p) return; p.act = a; saveDB(); renderDietSum(); renderDiet(); }
@@ -5637,18 +5661,18 @@ Object.assign(SRC, {
         + '<div class="dsTrack">' + marks + '<div class="dsFill" style="background:' + COL[si.cls] + '" data-w="' + x(val) + '"></div></div>'
         + '<div class="dsMore">' + (HL[k] ? '<div style="color:var(--r)">⭐ ' + HL[k].join('；') + '</div>' : '')
         + (missing.has(k) ? '<div>※ 有些食物資料庫沒有這項數據，實際可能更多。</div>' : '') + '<b>目標：</b>' + (tg ? tg.show : '依醫師指示') + '<br><b>主要來自：</b>' + src
-        + (eff ? '<br><b>' + (si.cls === 'under' ? (isToday() ? '整天都不夠的話：' : '不夠會怎樣：') : '超過會怎樣：') + '</b>' + eff : si.cls === 'ok' ? '<br>很好，繼續保持。' : '')
+        + (si.cls === 'ok' ? '<div class="efx ok">✓ 今天剛好，繼續保持。</div>' : '') + ((EFFECT[k] || {}).over ? '<div class="efx' + (si.cls === 'over' || si.cls === 'soft' ? ' on' : '') + '"><b>⬆ 太多會怎樣：</b>' + EFFECT[k].over + '</div>' : '') + ((EFFECT[k] || {}).under ? '<div class="efx' + (si.cls === 'under' ? ' on' : '') + '"><b>⬇ 太少會怎樣：</b>' + (si.cls === 'under' && isToday() ? '（整天都不夠的話）' : '') + EFFECT[k].under + '</div>' : '')
         + (tg && tg.basis ? '<div class="src">依據：' + tg.basis + '</div>' : '') + '</div></div>';
     });
     h += '</div></div></div>';
     // 維生素礦物質小卡
-    h += '<div class="card"><h3 style="margin:0 0 2px">維生素・礦物質</h3><div class="dsHint">條是「今天吃到建議量的幾 %」，點一格看不夠會怎樣。</div><div class="dsMini">';
+    h += '<div class="card"><h3 style="margin:0 0 2px">維生素・礦物質</h3><div class="dsHint">條是「今天吃到建議量的幾 %」，點一格看太多／太少會怎樣。</div><div class="dsMini">';
     MICRO.forEach(m => {
       const k = m[0], val = t[k] || 0, tg = microTarget(m), q = tg ? Math.round(val / tg * 100) : null;
       const c = q === null ? '#aaa' : q >= 100 ? '#2a9d55' : q >= 60 ? '#e0a800' : '#5b9bd5';
       h += '<div class="dsMiniI" onclick="this.classList.toggle(\'open\')"><div class="h"><b>' + m[1] + (HL[k] ? ' ⭐' : '') + '</b><span>' + (q === null ? '—' : q + '%') + '</span></div>'
         + '<div class="t"><div style="background:' + c + '" data-w="' + (q === null ? 0 : Math.min(100, q)) + '"></div></div>'
-        + '<div class="x">今天 ' + fmt(val, m[2]) + ' ' + m[2] + (tg ? '／建議 ' + tg + ' ' + m[2] : '') + (missing.has(k) ? '（可能低估）' : '') + '<br>主要來自：' + (topFoods(day, k, 2).map(f => esc(f.name)).join('、') || '—') + (m[6] ? '<br>不夠會怎樣：' + m[6] : '') + '</div></div>';
+        + '<div class="x">今天 ' + fmt(val, m[2]) + ' ' + m[2] + (tg ? '／建議 ' + tg + ' ' + m[2] : '') + (missing.has(k) ? '（可能低估）' : '') + '<br>主要來自：' + (topFoods(day, k, 2).map(f => esc(f.name)).join('、') || '—') + microEff(m, val, q) + '</div></div>';
     });
     h += '</div></div>';
     // 活動
@@ -6621,6 +6645,167 @@ Object.assign(SRC, {
     if (anchor) anchor.insertAdjacentHTML('afterend', html);
   }
   const _gd = gdGo; gdGo = function(pg, what){ _gd.apply(this, arguments); if (what === 'yr') setTimeout(() => { const el = document.getElementById('yrCnt'); if (el){ el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.add('edFlash'); setTimeout(() => el.classList.remove('edFlash'), 1800); } }, 150); };
+})();
+
+/* ---------- v1.5：🩸 居家血糖紀錄、⏰ 記錄提醒（.ics 行事曆＋打開時提醒）、⬅ 回上一頁、飲食總結「太多／太少」樣式 ---------- */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = '.efx{font-size:14px;line-height:1.55;color:var(--sub);margin:2px 0;padding:3px 8px;border-radius:8px}.efx b{color:inherit}'
+    + '.efx.on{color:#8a1c14;background:#fdecea;font-weight:600}.efx.ok{color:#13703b;background:#e6f6ec;font-weight:700}'
+    + '#backBtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:18px;padding:6px 12px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto}#backBtn:hover{background:rgba(255,255,255,.28)}#backBtn[hidden]{display:none}'
+    + '@media (max-width:820px){#backBtn{padding:4px 9px}#backBtn .t{display:none}#who{max-width:24vw}}'
+    + '.bgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.bgSlot{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}'
+    + '.bgSlot b{display:block;font-size:16px;margin-bottom:6px}.bgSlot small{color:var(--sub);font-size:13px;display:block;margin-bottom:6px}.bgIn{width:110px;font-size:20px;padding:8px;border:1px solid var(--line);border-radius:8px;text-align:center}'
+    + '.bgTag{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:12px;font-size:14px;font-weight:700}.bgTag.g{background:#e6f6ec;color:#13703b}.bgTag.y{background:#fff5dc;color:#8a5a00}.bgTag.r{background:#fdecea;color:#a52722}.bgTag.n{background:#eef2f5;color:#55636e}'
+    + '.bgLow{border:2px solid #d93025;background:#fdecea;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:16px;line-height:1.7}'
+    + '.bgT td.g{background:#eef8f1}.bgT td.y{background:#fff8e6}.bgT td.r{background:#fdecea;font-weight:700}'
+    + '.remCard .remRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line);font-size:16px}.remCard input[type=time]{font-size:17px;padding:4px 6px}'
+    + '.remCard ol{margin:6px 0;padding-left:22px;font-size:15px;line-height:1.7}#nudge{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:#0f6a8b;color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;font-size:16px;width:min(560px,92vw)}#nudge button{font-size:15px}';
+  document.head.appendChild(css);
+
+  /* ===== ⬅ 回上一頁（也支援手機的返回手勢） ===== */
+  let depth = 0, fromPop = false;
+  const curPg = () => ((document.querySelector('.page.on') || {}).id || 'p-index').replace('p-', '');
+  try { history.replaceState({zjPg: curPg()}, ''); } catch(e){}
+  const tb = document.getElementById('topbar'), hb = document.getElementById('homeBtn');
+  if (tb && hb && !document.getElementById('backBtn')){ const b = document.createElement('button'); b.id = 'backBtn'; b.title = '回上一頁'; b.hidden = true; b.innerHTML = '⬅<span class="t"> 上一頁</span>'; b.onclick = () => history.back(); hb.insertAdjacentElement('beforebegin', b); }
+  const showBack = () => { const b = document.getElementById('backBtn'); if (b) b.hidden = depth <= 0; };
+  const _gob = go;
+  go = function(pg){
+    const before = curPg(); const r = _gob.apply(this, arguments); const after = curPg();
+    if (!fromPop && after !== before){ try { history.pushState({zjPg: after}, ''); depth++; } catch(e){} }
+    showBack(); return r;
+  };
+  window.addEventListener('popstate', e => {
+    const pg = e.state && e.state.zjPg; if (!pg) return;
+    depth = Math.max(0, depth - 1); fromPop = true; try { go(pg); } finally { fromPop = false; } showBack();
+  });
+
+  /* ===== 🩸 居家血糖紀錄 ===== */
+  const SLOTS = [['f','🌅 空腹','早上起床、還沒吃東西（至少 8 小時沒進食）','pre'],['b2','早餐後 2 小時','從吃第一口開始算 2 小時','post'],
+    ['l0','午餐前','','pre'],['l2','午餐後 2 小時','從吃第一口開始算 2 小時','post'],['d0','晚餐前','','pre'],['d2','晚餐後 2 小時','從吃第一口開始算 2 小時','post'],['bed','🌙 睡前','','bed']];
+  const isDM = () => { try { return !!rk().medDM; } catch(e){ return false; } };
+  // 一般人：國健署空腹標準 70–99、前期 100–125、≥126；飯後 2 小時 <140、140–199、≥200。糖尿病：餐前 80–130、餐後 2 小時 80–160。低於 70＝低血糖
+  function bgLv(v, type){
+    const x = parseFloat(v); if (!isFinite(x)) return null;
+    if (x < 70) return ['r','低血糖'];
+    if (isDM()){
+      if (type === 'pre') return x < 80 ? ['y','偏低'] : x <= 130 ? ['g','達標'] : x < 180 ? ['y','偏高'] : ['r','太高'];
+      if (type === 'post') return x <= 160 ? ['g','達標'] : x < 200 ? ['y','偏高'] : ['r','太高'];
+      return ['n','參考'];
+    }
+    if (type === 'pre') return x <= 99 ? ['g','正常'] : x <= 125 ? ['y','偏高（前期範圍）'] : ['r','高（糖尿病範圍）'];
+    if (type === 'post') return x < 140 ? ['g','正常'] : x < 200 ? ['y','偏高（前期範圍）'] : ['r','高（糖尿病範圍）'];
+    return ['n','參考'];
+  }
+  window.bgOf = function(){ const p = prof(); if (!p) return {}; if (!p.bgLog || typeof p.bgLog !== 'object') p.bgLog = {}; return p.bgLog; };
+  const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  let bgDate = dayKey(new Date());
+  window.bgSet = function(k, v){ const h = bgOf(); v = String(v || '').trim(); if (!h[bgDate]) h[bgDate] = {}; if (v) h[bgDate][k] = v; else delete h[bgDate][k]; if (!Object.keys(h[bgDate]).length) delete h[bgDate]; saveDB(); renderBg(); };
+  window.bgGo = function(n){ const d = new Date(bgDate + 'T00:00:00'); d.setDate(d.getDate() + n); bgDate = dayKey(d); renderBg(); };
+  window.bgPick = function(d){ bgDate = d; renderBg(); };
+  function avg(type, days){ const h = bgOf(), now = new Date(); const xs = [];
+    for (let i = 0; i < days; i++){ const d = new Date(now); d.setDate(d.getDate() - i); const r = h[dayKey(d)]; if (!r) continue; SLOTS.filter(s => s[3] === type).forEach(s => { const x = parseFloat(r[s[0]]); if (isFinite(x)) xs.push(x); }); }
+    return xs.length ? [Math.round(xs.reduce((a, b) => a + b, 0) / xs.length), xs.length] : null; }
+  window.renderBg = function(){
+    const el = document.getElementById('bgBody'); if (!el) return;
+    if (!prof()){ el.innerHTML = '<div class="card">請先建立個人檔案。</div>'; return; }
+    const h = bgOf(), day = h[bgDate] || {}, today = dayKey(new Date());
+    let lows = [];
+    let top = '<div class="card"><div class="hbpDate"><button class="btn ghost" onclick="bgGo(-1)">◀ 前一天</button><input type="date" value="' + bgDate + '" onchange="bgPick(this.value)"><button class="btn ghost" onclick="bgGo(1)">後一天 ▶</button>'
+      + (bgDate !== today ? '<button class="btn ghost" onclick="bgPick(\'' + today + '\')">回今天</button>' : '') + '</div>'
+      + '<div class="stSm" style="margin-bottom:8px">判斷標準：' + (isDM() ? '<b>糖尿病控制目標</b>（你在生活習慣調查勾了「吃降血糖藥」）：餐前 80–130、飯後 2 小時 80–160 mg/dL' : '<b>一般人標準</b>：空腹／餐前 70–99 正常、100–125 偏高；飯後 2 小時 &lt;140 正常、140–199 偏高') + '。低於 70 都算低血糖。</div>'
+      + '<div class="bgGrid">' + SLOTS.map(s => { const lv = bgLv(day[s[0]], s[3]); if (lv && lv[1] === '低血糖') lows.push(s[1]);
+        return '<div class="bgSlot"><b>' + s[1] + '</b>' + (s[2] ? '<small>' + s[2] + '</small>' : '') + '<input class="bgIn" inputmode="numeric" placeholder="mg/dL" value="' + esc(day[s[0]] || '') + '" onchange="bgSet(\'' + s[0] + '\', this.value)">'
+          + (lv ? '<span class="bgTag ' + lv[0] + '">' + lv[1] + '</span>' : '') + '</div>'; }).join('') + '</div>'
+      + '<div class="stSm" style="margin-top:8px">不用每格都填，有量的再填。輸入完點別處就會自動存。</div></div>';
+    if (lows.length) top += '<div class="bgLow">🚨 <b>' + lows.join('、') + ' 低於 70：低血糖</b>（可能心悸、手抖、冒冷汗、頭暈）<br><b>「15 法則」</b>：馬上吃 <b>15 公克糖</b>（方糖 3 顆、果汁或含糖汽水約 150 cc、蜂蜜 1 湯匙）→ <b>15 分鐘後再量</b>；還是低於 70 就再吃一次；第二次之後仍低於 70 → <b>立刻就醫</b>。有吃降血糖藥或打胰島素的人，請告訴醫師調整。</div>';
+    const a1 = avg('pre', 7), a2 = avg('post', 7);
+    let sum = '<div class="card"><b>📊 最近 7 天平均</b><div style="margin-top:6px;font-size:17px;line-height:1.9">'
+      + '空腹／餐前：' + (a1 ? '<b style="font-size:22px">' + a1[0] + '</b> mg/dL（' + a1[1] + ' 次）<span class="bgTag ' + bgLv(a1[0], 'pre')[0] + '">' + bgLv(a1[0], 'pre')[1] + '</span>' : '還沒有紀錄') + '<br>'
+      + '飯後 2 小時：' + (a2 ? '<b style="font-size:22px">' + a2[0] + '</b> mg/dL（' + a2[1] + ' 次）<span class="bgTag ' + bgLv(a2[0], 'post')[0] + '">' + bgLv(a2[0], 'post')[1] + '</span>' : '還沒有紀錄') + '</div>'
+      + '<div class="stSm">⚠️ 血糖機量的是指尖血，和醫院抽靜脈血會有差距；<b>居家量一次不能診斷糖尿病</b>。如果空腹常常 ≥126、或飯後常常 ≥200，請帶這份紀錄去新陳代謝科，醫師會安排抽血（空腹血糖、糖化血色素）確認。</div></div>';
+    const ks = Object.keys(h).filter(k => Object.keys(h[k] || {}).length).sort().reverse().slice(0, 14);
+    let tbl = '';
+    if (ks.length){
+      tbl = '<div class="card"><b>🗓 最近 14 天</b><div style="overflow-x:auto"><table class="stTbl bgT"><thead><tr><th>日期</th>' + SLOTS.map(s => '<th>' + s[1].replace(/^[^一-鿿]+/, '') + '</th>').join('') + '</tr></thead><tbody>'
+        + ks.map(k => '<tr onclick="bgPick(\'' + k + '\')" style="cursor:pointer"><td data-l="日期">' + k.slice(5).replace('-', '/') + '</td>' + SLOTS.map(s => { const v = h[k][s[0]], lv = bgLv(v, s[3]); return '<td data-l="' + s[1].replace(/^[^一-鿿]+/, '') + '" class="' + (lv ? lv[0] : '') + '">' + (v ? esc(v) : '—') + '</td>'; }).join('') + '</tr>').join('')
+        + '</tbody></table></div><div class="stSm">點某一天可以回去修改。看醫生時可以把這頁截圖給醫師看。</div></div>';
+    }
+    el.innerHTML = top + sum + tbl + remCardHtml(true)
+      + '<div class="src">📚 資料來源：<a href="https://mohw.gov.tw/cp-2704-63861-1.html" target="_blank" rel="noopener">衛福部國健署：空腹血糖標準值 70–99 mg/dL</a>；<a href="https://taipei.tzuchi.com.tw/wp-content/uploads/2023/05/認識糖尿病前期.pdf" target="_blank" rel="noopener">台北慈濟醫院：糖尿病前期定義（空腹 100–125、飯後 2 小時 140–199）</a>；<a href="https://806.mnd.gov.tw/at-view/uploads/2022/Meta-08.pdf" target="_blank" rel="noopener">國軍左營總醫院：成年人糖尿病治療目標（餐前 80–130、餐後 2 小時 80–160）</a>；<a href="https://www.femh.org.tw/NRPUnload/2021324143040.pdf" target="_blank" rel="noopener">亞東醫院：低血糖（70 以下）與 15 公克糖處理</a></div>';
+  };
+  const sec = document.createElement('section'); sec.className = 'page'; sec.id = 'p-bg';
+  sec.innerHTML = '<h2>🩸 居家血糖紀錄</h2><div class="dmInfo"><b>📌 為什麼要記：</b>健檢通常只驗「空腹」一次，飯後血糖看不到。家裡有血糖機的話，記錄空腹和飯後 2 小時，可以看出<b>吃什麼會讓血糖衝高</b>，回診時醫師也能依紀錄調整。沒有血糖機的人不用勉強。</div><div id="bgBody"></div>';
+  document.getElementById('main').appendChild(sec);
+  const pi = PAGES.findIndex(x => x[0] === 'meal'); PAGES.splice(pi + 1, 0, ['bg','🩸','居家血糖紀錄']);
+  const dg = SIDE_GRP.find(g => g[0] === 'diet'); if (dg){ const k = dg[4].indexOf('meal'); dg[4].splice(k + 1, 0, 'bg'); }
+  const cg = SIDE_GRP.find(g => g[0] === 'cv'); if (cg){ const k = cg[4].indexOf('sugar'); cg[4].splice(k + 1, 0, 'bg'); }
+  if (typeof PAGE_DESC === 'object' && PAGE_DESC) PAGE_DESC.bg = '空腹、飯後 2 小時自己量';
+  const _gbg = go; go = function(pg){ const r = _gbg.apply(this, arguments); if (pg === 'bg') renderBg(); if (pg === 'meal') remMeal(); return r; };
+  // 血糖頁上方放入口
+  const _bm = buildMods; buildMods = function(){ const r = _bm.apply(this, arguments); const pg = document.getElementById('p-sugar'); if (pg && !pg.querySelector('.bgEntry')){ const h2 = pg.querySelector('h2'); const c = '<div class="card bgEntry" style="border-left:6px solid var(--pri);cursor:pointer" onclick="go(\'bg\')"><b>🩸 居家血糖紀錄 →</b> 家裡有血糖機？記空腹和飯後 2 小時，看出吃什麼會讓血糖衝高。</div>'; if (h2) h2.insertAdjacentHTML('afterend', c); else pg.insertAdjacentHTML('afterbegin', c); } return r; };
+
+  /* ===== ⏰ 記錄提醒：下載到手機行事曆（.ics，每天重複，時間到會跳通知） ===== */
+  const REM_KEY = 'zjHealth_rem';
+  const REM_DEF = {b:['08:30',1,'🌅 記早餐'], l:['12:45',1,'☀️ 記午餐'], d:['19:30',1,'🌙 記晚餐'], s:['21:30',0,'📊 看今日飲食總結'], g:['07:00',0,'🩸 量空腹血糖']};
+  const remGet = () => { let o = {}; try { o = JSON.parse(localStorage.getItem(REM_KEY) || '{}') || {}; } catch(e){} const r = {}; Object.keys(REM_DEF).forEach(k => r[k] = Array.isArray(o[k]) ? [o[k][0] || REM_DEF[k][0], o[k][1] ? 1 : 0] : [REM_DEF[k][0], REM_DEF[k][1]]); return r; };
+  const remPut = r => { try { localStorage.setItem(REM_KEY, JSON.stringify(r)); } catch(e){} };
+  window.remSet = function(k, i, v){ const r = remGet(); r[k][i] = i === 1 ? (v ? 1 : 0) : v; remPut(r); };
+  function remCardHtml(withBg){
+    const r = remGet(), ks = withBg ? ['g','b','l','d','s'] : ['b','l','d','s','g'];
+    return '<div class="card remCard"><b style="font-size:18px">⏰ 每天提醒我記錄</b> <small style="color:var(--sub)">（勾選要提醒的項目、改時間，再按下載，加到手機行事曆後每天時間到會跳通知）</small>'
+      + ks.map(k => '<div class="remRow"><label style="display:flex;gap:8px;align-items:center;min-width:200px"><input type="checkbox"' + (r[k][1] ? ' checked' : '') + ' onchange="remSet(\'' + k + '\',1,this.checked)"> ' + REM_DEF[k][2] + '</label><input type="time" value="' + r[k][0] + '" onchange="remSet(\'' + k + '\',0,this.value)"></div>').join('')
+      + '<div style="margin-top:10px"><button class="btn" onclick="remIcs()">📅 下載提醒到行事曆（.ics）</button></div>'
+      + '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">📲 下載後怎麼加到手機？</summary><ol>'
+      + '<li><b>iPhone</b>：用 Safari 按下載 → 跳出行事曆畫面 → 按「<b>加入全部</b>」→ 選要放的行事曆 → 完成</li>'
+      + '<li><b>Android（三星等內建日曆）</b>：下載完點通知列的檔案 → 選「日曆」開啟 → 儲存</li>'
+      + '<li><b>Google 日曆</b>（手機 App 不能直接匯入，要用電腦）：把檔案傳到電腦 → 開 <a href="https://calendar.google.com/calendar/r/settings/export" target="_blank" rel="noopener">Google 日曆 ⚙設定 → 匯入及匯出</a> →「從電腦選取檔案」→ 選要放的日曆 →「匯入」，手機的 Google 日曆就會同步</li>'
+      + '<li>想改時間：先到行事曆刪掉舊的「健康管理」提醒，再重新下載一次</li></ol></details>'
+      + '<div class="stSm">另外：每天晚上 8 點後打開系統，如果今天還沒記飲食，畫面下方也會提醒你。</div></div>';
+  }
+  window.remCardHtml = remCardHtml;
+  window.remIcs = function(){
+    const r = remGet(), on = Object.keys(REM_DEF).filter(k => r[k][1]);
+    if (!on.length){ alertMsg('請至少勾選一項提醒'); return; }
+    const t = new Date(); t.setDate(t.getDate() + 1); const ds = t.getFullYear() + String(t.getMonth() + 1).padStart(2, '0') + String(t.getDate()).padStart(2, '0');
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//zjHealth//reminder//ZH','CALSCALE:GREGORIAN'];
+    on.forEach(k => { const hm = r[k][0].replace(':', ''), end = (() => { const [hh, mm] = r[k][0].split(':').map(Number); const m2 = hh * 60 + mm + 5; return String(Math.floor(m2 / 60) % 24).padStart(2, '0') + String(m2 % 60).padStart(2, '0'); })();
+      L.push('BEGIN:VEVENT','UID:zjrem-' + k + '@zjhealth','DTSTAMP:' + stamp,'DTSTART:' + ds + 'T' + hm + '00','DTEND:' + ds + 'T' + end + '00','RRULE:FREQ=DAILY',
+        'SUMMARY:' + (REM_DEF[k][2] + '（打開「健康管理」記錄）').replace(/([,;\\])/g, '\\$1'),'DESCRIPTION:','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:' + REM_DEF[k][2].replace(/([,;\\])/g, '\\$1'),'TRIGGER:PT0M','END:VALARM','END:VEVENT'); });
+    L.push('END:VCALENDAR');
+    const txt = L.map(icsFold).join('\r\n') + '\r\n';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'text/calendar;charset=utf-8'})); a.download = '健康管理_每日提醒.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+  const alertMsg = m => { const d = document.createElement('div'); d.id = 'nudge'; d.innerHTML = '<span style="flex:1">' + m + '</span><button class="btn ghost" style="background:#fff">好</button>'; d.querySelector('button').onclick = () => d.remove(); const o = document.getElementById('nudge'); if (o) o.remove(); document.body.appendChild(d); setTimeout(() => d.remove(), 4000); };
+  function remMeal(){ const hold = document.getElementById('hold-meal'); if (!hold) return; let box = document.getElementById('remMealBox');
+    if (!box){ box = document.createElement('div'); box.id = 'remMealBox'; hold.parentNode.insertBefore(box, hold.nextSibling); } box.innerHTML = remCardHtml(false); }
+  window.remMeal = remMeal;
+  // 打開時提醒：晚上 8 點後、今天還沒記任何食物（一天只提醒一次）
+  function nudge(){
+    try {
+      const p = prof(); if (!p) return; const now = new Date(); if (now.getHours() < 20) return;
+      const k = 'zjHealth_nudge', today = dayKey(now); if (localStorage.getItem(k) === today) return;
+      const d = (p.diary || {})[today]; const n = d && d.m ? Object.values(d.m).reduce((a, x) => a + (x ? x.length : 0), 0) : 0; if (n) return;
+      localStorage.setItem(k, today);
+      const el = document.createElement('div'); el.id = 'nudge';
+      el.innerHTML = '<span style="flex:1">🍽 今天還沒記飲食喔，現在花 1 分鐘補記？</span><button class="btn" style="background:#fff;color:#0f6a8b">去記錄</button><button class="btn ghost" style="background:transparent;color:#fff;border-color:#fff">晚點</button>';
+      el.querySelectorAll('button')[0].onclick = () => { el.remove(); go('meal'); };
+      el.querySelectorAll('button')[1].onclick = () => el.remove();
+      const o = document.getElementById('nudge'); if (o) o.remove(); document.body.appendChild(el);
+    } catch(e){}
+  }
+  setTimeout(nudge, 1500);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(nudge, 800); });
+
+  // 使用教學「我想…」加兩項
+  (function(){ const g = document.getElementById('p-guide'); if (!g) return;
+    const after = [...g.querySelectorAll('details.gdQ')].find(d => /記今天吃了什麼/.test(d.textContent)); if (!after) return;
+    after.insertAdjacentHTML('afterend',
+      '<details class="gdQ"><summary>⏰ 設定每天提醒我記錄</summary><div class="gdB"><ol><li>到「<b>每日飲食紀錄</b>」，往下找「<b>⏰ 每天提醒我記錄</b>」</li><li>勾要提醒的（早餐、午餐、晚餐、飲食總結、空腹血糖），改成你習慣的時間</li><li>按「<b>📅 下載提醒到行事曆</b>」→ iPhone 按「加入全部」；Android 用內建日曆開啟；Google 日曆要用電腦匯入</li></ol><div class="tip">加好之後每天時間到，手機會像鬧鐘一樣跳通知。另外晚上 8 點後打開系統、今天還沒記，畫面下方也會提醒你。</div><button class="gdGo" onclick="gdGo(\'meal\')">帶我去 →</button></div></details>'
+      + '<details class="gdQ"><summary>🩸 記錄居家血糖（有血糖機的人）</summary><div class="gdB"><ol><li>到左側「<b>居家血糖紀錄</b>」（在「日常紀錄與管理」和「心血管・新陳代謝」都找得到）</li><li>有量的時段填數字就好：空腹、三餐前、飯後 2 小時、睡前</li><li>系統自動標正常／偏高／低血糖，並算最近 7 天平均</li></ol><div class="tip">血糖機量一次<b>不能診斷</b>糖尿病。空腹常常 ≥126 或飯後常常 ≥200，帶紀錄去新陳代謝科。低於 70 是低血糖，頁面會教你「15 法則」。</div><button class="gdGo" onclick="gdGo(\'bg\')">帶我去 →</button></div></details>');
+  })();
 })();
 
 /* ---------- 啟動 ---------- */
