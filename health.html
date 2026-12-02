@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '1.2';
-const WHATS_NEW = 'v1.2：「你好，我是你身體的清潔工」影片放回腎臟（影片標籤是 #腎臟）；肝臟保留「主人你好，我是你的肝臟」；上方工具列有「📖 使用教學」';
+const APP_VER = '1.3';
+const WHATS_NEW = 'v1.3：總覽燈號修正——健檢沒驗到的器官（例如口腔、食道）不會再因為生活習慣沒問題就亮綠燈，改成「還沒有資料」；使用教學新增「我該怎麼吃出健康？」「看衛教影片」';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -6471,7 +6471,7 @@ Object.assign(SRC, {
     + '#p-guide details.gdQ>summary::-webkit-details-marker{display:none}#p-guide details.gdQ>summary::after{content:"▸";margin-left:auto;color:var(--sub)}#p-guide details.gdQ[open]>summary::after{content:"▾"}'
     + '#p-guide details.gdQ>summary:hover{background:#f3f8fb}#p-guide details.gdQ[open]>summary{background:#e4f2f7}'
     + '#p-guide .gdB{padding:6px 18px 16px;font-size:17px;line-height:1.75}#p-guide .gdB ol{margin:6px 0 10px;padding-left:24px}#p-guide .gdB li{margin:3px 0}'
-    + '#p-guide .gdB .tip{background:#fff8e1;border-left:4px solid #e0a800;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:16px}'
+    + '#p-guide .gdB .tip b,#p-guide .gdB li b{padding:0;margin:0;background:none;border:0;display:inline}#p-guide .gdB .tip{display:block!important;background:#fff8e1;border-left:4px solid #e0a800;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:16px}'
     + '#p-guide .gdTop{background:linear-gradient(90deg,#0f6a8b,#1b8fb5);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:16px;font-size:17px;line-height:1.7}'
     + '#idxBody .gdIdx{display:flex;align-items:center;gap:12px;width:100%;background:#fff8e1;border:2px solid #e0a800;border-radius:14px;padding:14px 18px;margin:0 0 14px;font-size:18px;font-weight:800;cursor:pointer;text-align:left;color:#6b4a00}'
     + '#idxBody .gdIdx small{display:block;font-weight:400;font-size:15px;color:#7a6a3a}#idxBody .gdIdx:hover{background:#fff1c2}'
@@ -6485,6 +6485,10 @@ Object.assign(SRC, {
     + '<li><b>電腦</b>（Chrome／Edge）：網址列右邊的 <b>安裝圖示 ⊕</b> → 安裝</li></ol>'
     + '<div class="tip">裝好後像 App 一樣全螢幕開，<b>沒網路也能開</b>（資料本來就存在你的手機裡）。</div>';
 
+  function gdVidList(){ if (typeof ORG_VIDEO === 'undefined') return ''; const seen = {};
+    return '<ul style="margin:4px 0 10px;padding-left:22px">' + Object.keys(ORG_VIDEO).map(k => { const c = ORG_CHAR[k]; const raw = ORG_VIDEO[k], vs = Array.isArray(raw[0]) ? raw : [raw];
+      const items = vs.filter(v => !seen[v[1]] && (seen[v[1]] = 1)); if (!items.length) return '';
+      return '<li><b>' + (c ? c.ic + ' ' + c.nm : k) + '</b>：' + items.map(v => '<a href="' + v[1] + '" target="_blank" rel="noopener">' + esc(v[0]) + '</a>').join('、') + '</li>'; }).join('') + '</ul>'; }
   const html = '<h2>📖 使用教學</h2>'
     + '<div class="gdTop">第一次用？照下面 <b>3 步驟</b>走一遍就好，約 10 分鐘。之後想做什麼，到「<b>我想…</b>」點一下，會直接帶你去那一頁。<br>🔒 所有資料只存在<b>你自己的手機或電腦</b>，不會上傳，公司、主管都看不到。</div>'
     + '<h3 class="gdH">🚀 第一次使用 3 步驟</h3><div class="gdSteps">'
@@ -6500,6 +6504,8 @@ Object.assign(SRC, {
     + Q('🚦 看我哪裡亮紅燈、為什麼', '<ol><li>到「<b>總覽</b>」，人體圖上的器官會亮燈</li><li>點器官，或點右邊「全身燈號表」任一列，會說明<b>為什麼亮、是哪些數字</b></li><li>想看更深入的，左側「各科健檢解讀」點進對應的科別</li></ol>' + (window.lightLegendHtml ? lightLegendHtml() : '') + B('帶我去', "gdGo('home','lgd')"))
     + Q('🎯 知道我該先改什麼', '<ol><li>「<b>我在哪一期</b>」：每一項目前在哪個階段（正常、前期、已達標準）</li><li>「<b>三個月改善計畫</b>」：系統挑出最該先改的事，每天打勾</li><li>「<b>如果我改善了</b>」：拉一拉滑桿，假設體重、腰圍、血壓等數字變好，馬上看到分級和燈號會怎麼變</li></ol>' + B('看改善計畫', "gdGo('plan')"))
     + Q('🍽 記今天吃了什麼', '<ol><li>點右上角「<b>🍽 飲食紀錄</b>」（任何頁面都有），或到左側「每日飲食紀錄」</li><li>選早餐／午餐／晚餐 → 按「<b>＋ 新增</b>」</li><li>最快的是「<b>⚡ 一句話</b>」：直接打「白飯半碗、滷雞腿、燙青菜」</li><li>找不到的菜用「<b>🔍 搜尋</b>」，會自動拆成食材讓你選</li></ol><div class="tip">記完到「今日飲食總結」看圖表：熱量、蛋白質、鈉、糖有沒有超標。不吃早餐的可以開「不吃早餐」模式。</div>' + B('帶我去', "gdGo('meal')"))
+    + Q('🥗 我該怎麼吃出健康？', '<ol><li><b>先看自己哪裡亮燈</b>：到「總覽」點亮燈的器官，或左側「各科健檢解讀」各頁的「✅ 可以這樣做」，那是<b>針對你的數字</b>給的飲食建議（例如血糖高 → 少含糖飲料、白飯換一半糙米）</li><li><b>每個人都適用的原則</b>（衛福部每日飲食指南）：每天至少 <b>3 份蔬菜</b>（煮熟約 1 碗半）、<b>2 份水果</b>（2 個拳頭大）；鈉 <b>≤2400 mg</b>（約鹽 6 g）；少喝含糖飲料</li><li><b>記 2～3 天飲食</b>，到「今日飲食總結」跟建議量比一比：哪些超出、哪些不夠。標 ⭐ 的是跟你健檢結果有關、要特別注意的</li><li>想知道<b>為什麼</b>要這樣吃，看「生活改善（含原因）」，每一條都寫了身體裡發生什麼事</li></ol><div class="tip">不用一次全改。先挑「今日飲食總結」裡最紅的一項，改兩週再看下一項。</div>' + B('看今日飲食總結', "gdGo('dietsum')") + ' ' + B('看生活改善', "gdGo('life')"))
+    + Q('📺 看衛教影片', '<ol><li>到「<b>總覽</b>」，點人體圖上的器官</li><li>右邊說明卡最下面有粉紅色「<b>📺 看影片</b>」，點了會另開 YouTube</li></ol><div class="tip">目前有影片的器官（點下面直接看）：</div>' + gdVidList() + B('去總覽', "gdGo('home')"))
     + Q('📋 看醫生時列印給醫師', '<ol><li>到「<b>看診摘要・複驗提醒</b>」</li><li>上方可以選要比較哪幾年</li><li>按頁面上的列印按鈕 → 選「<b>另存為 PDF</b>」或直接列印（手機用分享）</li></ol><div class="tip">一頁 A4，醫師一眼看到你的紅字、歷年變化、用藥和家族史。也可以一次下載複驗提醒到手機行事曆。</div>' + B('帶我去', "gdGo('visit')"))
     + Q('🧬 填家族史、病史、用藥', '<ol><li>到「<b>生活習慣調查</b>」</li><li>點「🧬 家族史」「🏥 病史」「💊 用藥」展開勾選</li></ol><div class="tip">家族史會自動算進疾病風險地圖、癌症篩檢建議；用藥會影響判斷（例如有吃降血壓藥，血壓正常也不會說你沒事）。</div>' + B('帶我去', "gdGo('habit')"))
     + Q('📱 換手機／換電腦，把資料搬過去', '<ol><li>在<b>舊</b>裝置：左側「<b>備份・還原</b>」→ 按「<b>⬇️ 下載備份檔</b>」</li><li>把這個檔案傳到新裝置（LINE 傳給自己、Email、雲端硬碟都可以）</li><li>在<b>新</b>裝置打開系統 → 「備份・還原」→ 選那個檔案 → 按「<b>⬆️ 匯入</b>」</li></ol><div class="tip">⚠️ 備份檔<b>不含報告櫃裡的 PDF／照片</b>，那些要自己另外存。建議每年填完健檢就備份一次。</div>' + B('帶我去', "gdGo('backup')"))
@@ -6512,7 +6518,7 @@ Object.assign(SRC, {
     + Q('我的資料公司或主管看得到嗎？', '<b>看不到。</b>這個系統<b>沒有後台、沒有伺服器</b>，資料只存在你自己的手機或電腦，不會上傳到任何地方，也不會給 AI 分析。<div class="tip">也因為這樣，資料要自己備份；系統管理者也救不回來。</div>')
     + Q('手機和電腦的資料為什麼不一樣？', '兩台裝置的資料是<b>各自獨立</b>的，不會自動同步。要搬過去就用「備份 → 匯入」（見上面「換手機」）。')
     + Q('報告上沒有某個項目，要填嗎？', '<b>沒驗就空著</b>，不影響其他判斷，那一項就不會亮燈。「其他檢驗」「自費加選」是報告上有才填。')
-    + Q('亮紅燈是不是代表我生病了？', '<b>不一定。</b>紅燈代表數字已達疾病標準或明顯超標，<b>建議就醫或複檢確認</b>。單次健檢可能受感冒、熬夜、沒空腹影響，可以到「填寫健檢數值」勾選「抽血前 2 週有沒有這些狀況」，系統會告訴你哪些紅字可能只是暫時的。<div class="tip">本系統是衛教自我檢測，<b>實際診斷以醫師判讀為準</b>。</div>' + B('看燈號說明', "gdGo('home','lgd')"));
+    + Q('亮紅燈是不是代表我生病了？', '<b>不一定。</b>紅燈代表數字已達疾病標準或明顯超標，<b>建議就醫或複檢確認</b>。單次健檢可能受感冒、熬夜、沒空腹影響，可以到「填寫健檢數值」勾選「抽血前 2 週有沒有這些狀況」，系統會告訴你哪些紅字可能只是暫時的。<div class="tip">本系統是衛教自我檢測，<b>實際診斷以醫師判讀為準</b>。</div>' + B('去勾抽血前 2 週狀況', "gdGo('input','pre')") + ' ' + B('看燈號說明', "gdGo('home','lgd')"));
 
   const sec = document.createElement('section'); sec.className = 'page'; sec.id = 'p-guide'; sec.innerHTML = html;
   const main = document.getElementById('main'); const idx = document.getElementById('p-index');
@@ -6526,6 +6532,7 @@ Object.assign(SRC, {
       if (what === 'imp'){ el = document.querySelector('#p-input .impCard'); const d = el && el.querySelector('details'); if (d) d.open = true; }
       else if (what === 'form'){ el = document.getElementById('itemForm'); }
       else if (what === 'lgd'){ el = document.getElementById('lgdHome'); }
+      else if (what === 'pre'){ el = document.querySelector('#p-input .preBox'); if (el && !el.classList.contains('op')){ const t = el.querySelector(':scope>h3'); if (t) t.click(); } }
       if (!el) return;
       el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.add('edFlash'); setTimeout(() => el.classList.remove('edFlash'), 1800);
     }, 120);
@@ -6562,6 +6569,23 @@ Object.assign(SRC, {
   if (hb && !document.getElementById('guideBtn')){ const b = document.createElement('button'); b.id = 'guideBtn'; b.title = '使用教學'; b.innerHTML = '📖<span class="t"> 使用教學</span>'; b.onclick = () => go('guide'); hb.insertAdjacentElement('afterend', b); }
   const _go = go; go = function(pg){ const r = _go.apply(this, arguments); const g = document.getElementById('guideBtn'); if (g) g.classList.toggle('on', pg === 'guide');
     if (pg === 'guide'){ const h = document.getElementById('homeBtn'); if (h) h.classList.remove('on'); } return r; };
+})();
+
+/* ---------- v1.3：總覽燈號修正——健檢沒有這個器官的資料時，不能只因為「生活習慣沒問題」就亮綠燈 ---------- */
+(function(){
+  const _lc = lvChar;
+  lvChar = function(c){
+    const lv = _lc(c);
+    if (lv !== 'g' || !c) return lv;
+    const exam = (c.keys || []).filter(k => k.indexOf('risk:') !== 0);
+    return exam.some(hasKey) ? 'g' : 'n';   // 綠燈一定要有健檢數字撐腰；只有問卷資料 → 還不知道
+  };
+  const _rb = renderBodyMap;
+  renderBodyMap = function(){ const r = _rb.apply(this, arguments); if (!bmSel) return r;
+    const c = charOf(bmSel); if (!c || lvChar(c) !== 'n') return r;
+    const exam = (c.keys || []).filter(k => k.indexOf('risk:') !== 0), b = document.querySelector('.bmBadge'); if (!b) return r;
+    b.textContent = exam.length ? '⚪ 目前燈號：健檢還沒有這項數字' : '⚪ 目前燈號：一般健檢沒有檢查這裡（下面只看生活習慣）';
+    return r; };
 })();
 
 /* ---------- 啟動 ---------- */
