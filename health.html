@@ -340,7 +340,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
     <h2>💾 備份・還原・清除</h2>
     <div class="card"><b>備份</b>：把所有人的數值下載成一個檔案（不含報告櫃的檔案），換手機時可以還原。<br>
       <button class="btn" style="margin-top:8px" onclick="exportData()">⬇️ 下載備份檔</button></div>
-    <div class="card"><b>還原／匯入</b>：選擇備份檔，會加進這台裝置（同名的人會合併）。<br>
+    <div class="card"><b>還原／匯入</b>：選擇備份檔，會加進這台裝置（同名的人會合併；同一天兩台都有記的飲食會一餐一餐合併，不會蓋掉）。<br>
       <input id="impFile" type="file" accept=".json,application/json" style="margin-top:8px"> <button class="btn" onclick="importData()">⬆️ 匯入</button>
       <div id="impMsg" style="margin-top:8px"></div></div>
     <div class="card"><b>清除</b>：刪除這台裝置上所有健康資料和報告櫃（無法復原）。<br>
@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '1.8';
-const WHATS_NEW = 'v1.8：衛教影片新增 13 支（肝臟、腎臟、眼睛、牙齒、甲狀腺、食道、內視鏡、白血球等），新增「眼睛・牙齒」「甲狀腺」「女性」分類；衛教影片頁最下面加上健康醫療網延伸閱讀；健康問答多了 47 題常見問題（量血壓、中風、糖尿病前期、公費篩檢、抗生素、吃藥時間、頭痛、眼睛、皮膚等，都附出處）；痛風看診科別補上風濕免疫科';
+const APP_VER = '1.9';
+const WHATS_NEW = 'v1.9：①健康問答一次只給最符合的 1 個答案，重點精簡成幾行，出處收起來、想看再點；其他相關題目列在下面 ②健康問答新增刷牙流血、牙痛、乾眼、眼屎、口臭、腳臭、狐臭、頭皮味、放屁脹氣、消化不良、便秘、魚油、B 群、維生素 D、鋅、益生菌、糖化血色素、胰島素阻抗、血糖飲食、吃飽想睡、不吃早餐、耳石脫落等 26 題 ③居家血壓、居家血糖合併成「🏠 居家紀錄」，放在「日常紀錄與管理」 ④「睡眠・喝水・運動」改名「睡眠・喝水」，步數改到「🏃 運動管理」記 ⑤首頁拿掉「幾頁」的數字 ⑥衛教影片「耳朵・眩暈」新增耳石脫落影片';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -1042,13 +1042,60 @@ function exportData(){
   a.download = '健康資料備份_' + new Date().toISOString().slice(0,10) + '.json'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
+/* v1.8.1：一餐一餐合併（兩台裝置交叉匯入不會掉資料、重複匯入不會變兩份） */
+const mgIsObj = v => v && typeof v === 'object' && !Array.isArray(v);
+const mgEmpty = v => v === undefined || v === null || v === '';
+function mgArr(a, b){ // 多重集合聯集：同一筆在兩邊各出現幾次，取比較多的那邊，不會重複
+  a = Array.isArray(a) ? a : []; b = Array.isArray(b) ? b : [];
+  const cnt = {}; a.forEach(x => { const k = JSON.stringify(x); cnt[k] = (cnt[k] || 0) + 1; });
+  const out = a.slice(); b.forEach(x => { const k = JSON.stringify(x); if (cnt[k] > 0) cnt[k]--; else out.push(x); });
+  return out;
+}
+function mgFill(a, b){ // 本機有值就留本機；本機沒有才用匯入的；兩邊都是物件就往下合併
+  if (Array.isArray(a) || Array.isArray(b)) return mgArr(a, b);
+  if (mgIsObj(a) && mgIsObj(b)){ const o = Object.assign({}, a); Object.keys(b).forEach(k => { o[k] = mgFill(a[k], b[k]); }); return o; }
+  return mgEmpty(a) ? b : a;
+}
+function mgDay(a, b){
+  if (!mgIsObj(a)) return b; if (!mgIsObj(b)) return a;
+  const o = Object.assign({}, a);
+  Object.keys(b).forEach(k => {
+    if (k === 'm'){ const ma = a.m || {}, mb = b.m || {}, mm = Object.assign({}, ma); Object.keys(mb).forEach(x => { mm[x] = mgArr(ma[x], mb[x]); }); o.m = mm; }
+    else if (['water','steps','exMod','exVig'].includes(k) && isFinite(+a[k]) && isFinite(+b[k]) && !mgEmpty(a[k]) && !mgEmpty(b[k])) o[k] = Math.max(+a[k], +b[k]);
+    else o[k] = mgFill(a[k], b[k]);
+  });
+  return o;
+}
+function mgDayHasMeal(d){ return mgIsObj(d) && mgIsObj(d.m) && Object.keys(d.m).some(x => Array.isArray(d.m[x]) && d.m[x].length); }
+function mergePreview(inc){ // 回傳兩邊同一天都有記飲食的日期
+  const days = [];
+  Object.keys(inc.profiles || {}).forEach(id => { const ip = inc.profiles[id]; if (!ip || !ip.nick) return;
+    const hit = Object.keys(DB.profiles).find(x => DB.profiles[x].nick === ip.nick); if (!hit) return;
+    const la = DB.profiles[hit].diary || {}; Object.keys(ip.diary || {}).forEach(d => { if (mgDayHasMeal(la[d]) && mgDayHasMeal(ip.diary[d]) && JSON.stringify(mgDay(la[d], ip.diary[d]).m) !== JSON.stringify(la[d].m)) days.push(d); }); });
+  return days.sort();
+}
+const MG_KEEP = ['nick','years','diary','risk','cur'];
 function mergeDB(inc){
   let n = 0, first = '';
   Object.keys(inc.profiles || {}).forEach(id => {
     const ip = inc.profiles[id]; if (!ip || !ip.nick) return;
     const hit = Object.keys(DB.profiles).find(x => DB.profiles[x].nick === ip.nick);
-    if (hit){ const p = DB.profiles[hit]; ['by','bm','bd','blood','sex','act','stone','docLimit'].forEach(k => { if (ip[k] !== undefined && ip[k] !== '') p[k] = ip[k]; }); p.diary = Object.assign({}, p.diary || {}, ip.diary || {}); if (ip.risk) p.risk = Object.assign({}, p.risk || {}, ip.risk); Object.keys(ip.years || {}).forEach(y => { p.years[y] = Object.assign({}, p.years[y] || {}, ip.years[y]); }); if (ip.cur) p.cur = Number(ip.cur); first = first || hit; }
-    else { const nid = 'p' + Date.now() + n; DB.profiles[nid] = {nick:ip.nick, by:ip.by || '', bm:ip.bm || '', bd:ip.bd || '', blood:ip.blood || '', sex:ip.sex || '', act:ip.act || 'l', stone:!!ip.stone, docLimit:!!ip.docLimit, years:ip.years || {}, diary:ip.diary || {}, risk:ip.risk || {}, cur:Number(ip.cur) || rocYear()}; first = first || nid; }
+    if (hit){
+      const p = DB.profiles[hit];
+      ['by','bm','bd','blood','sex','act','stone','docLimit'].forEach(k => { if (ip[k] !== undefined && ip[k] !== '') p[k] = ip[k]; });
+      const dg = Object.assign({}, p.diary || {}); Object.keys(ip.diary || {}).forEach(d => { dg[d] = mgDay(dg[d], ip.diary[d]); }); p.diary = dg;
+      if (ip.risk) p.risk = Object.assign({}, p.risk || {}, ip.risk);
+      if (!p.years) p.years = {}; Object.keys(ip.years || {}).forEach(y => { p.years[y] = Object.assign({}, p.years[y] || {}, ip.years[y]); });
+      if (ip.cur) p.cur = Number(ip.cur);
+      // 其他：體重、居家血壓、血糖、成就、看診問題、自訂食物、計畫…（本機有的保留，本機沒有的補進來）
+      Object.keys(ip).forEach(k => { if (MG_KEEP.includes(k) || ['by','bm','bd','blood','sex','act','stone','docLimit'].includes(k)) return;
+        if (k === 'visitQ' && typeof ip[k] === 'string' && typeof p[k] === 'string' && p[k] && ip[k] && p[k] !== ip[k]){
+          const ls = p[k].split('\n'); ip[k].split('\n').forEach(l => { if (l.trim() && !ls.includes(l)) ls.push(l); }); p[k] = ls.join('\n'); return; }
+        p[k] = mgFill(p[k], ip[k]); });
+      first = first || hit;
+    }
+    else { const nid = 'p' + Date.now() + n; const np = JSON.parse(JSON.stringify(ip));
+      DB.profiles[nid] = Object.assign(np, {nick:ip.nick, by:ip.by || '', bm:ip.bm || '', bd:ip.bd || '', blood:ip.blood || '', sex:ip.sex || '', act:ip.act || 'l', stone:!!ip.stone, docLimit:!!ip.docLimit, years:ip.years || {}, diary:ip.diary || {}, risk:ip.risk || {}, cur:Number(ip.cur) || rocYear()}); first = first || nid; }
     n++;
   });
   if (first) DB.active = first;
@@ -1061,8 +1108,10 @@ function importData(){
   rd.onload = () => {
     try{
       const o = JSON.parse(rd.result); if (!o || o.app !== 'zjHealth' || !o.db) throw new Error('不是這個系統的備份檔');
+      const both = mergePreview(o.db);
+      if (both.length && !confirmBox('這 ' + both.length + ' 天兩台裝置都有飲食紀錄：\n' + both.slice(0, 8).map(d => d.slice(5).replace('-', '/')).join('、') + (both.length > 8 ? '…' : '') + '\n\n會一餐一餐合併（兩邊的都保留，完全一樣的不會變兩份）。要繼續嗎？')){ msg.innerHTML = '已取消匯入，資料沒有變動。'; fi.value = ''; return; }
       const n = mergeDB(o.db); fi.value = '';
-      msg.innerHTML = '<span style="color:var(--g)">✔ 匯入 ' + n + ' 個人的資料</span>'; refreshAll();
+      msg.innerHTML = '<span style="color:var(--g)">✔ 匯入 ' + n + ' 個人的資料' + (both.length ? '（' + both.length + ' 天的飲食已合併）' : '') + '</span>'; refreshAll();
     }catch(e){ msg.innerHTML = '<span style="color:var(--r)">匯入失敗：' + esc(e.message) + '</span>'; }
   };
   rd.readAsText(fi.files[0]);
@@ -3965,8 +4014,8 @@ function slpCard(){
     const wcard = [...box.querySelectorAll(':scope > .dCard')].find(c => /💧/.test((c.querySelector('.dTitle') || {}).textContent || ''));
     const tmp = document.createElement('div'); tmp.innerHTML = slpCard(); const card = tmp.firstChild;
     if (wcard) box.insertBefore(card, wcard); else box.appendChild(card); };
-  const k = PAGES.findIndex(x => x[0] === 'act'); if (k >= 0) PAGES[k] = ['act','😴','睡眠・喝水・運動'];
-  const sec = document.getElementById('p-act'); if (sec){ sec.querySelector('h2').textContent = '😴 睡眠・喝水・運動'; const ld = sec.querySelector('.lead'); if (ld) ld.textContent = '每天記一次：昨晚睡多久、喝了幾杯水、走幾步、運動幾分鐘。近 7 天平均會自動算，三個月改善計畫也會直接讀這裡的紀錄。'; }
+  const k = PAGES.findIndex(x => x[0] === 'act'); if (k >= 0) PAGES[k] = ['act','😴','睡眠・喝水'];
+  const sec = document.getElementById('p-act'); if (sec){ sec.querySelector('h2').textContent = '😴 睡眠・喝水'; const ld = sec.querySelector('.lead'); if (ld) ld.textContent = '每天記一次：昨晚睡多久、喝了幾杯水。近 7 天平均會自動算，三個月改善計畫也會直接讀這裡的紀錄。步數和運動請到「🏃 運動管理」記。'; }
 })();
 
 /* ===== 三個月改善計畫 ===== */
@@ -3997,7 +4046,7 @@ const PLAN_ACT = [
     c => '每週中等強度 150 分鐘（快走、騎車、游泳；高強度 1 分鐘算 2 分鐘）',
     ['每天快走 15–20 分鐘，飯後走最好（先做到每週 100 分鐘）','加到每週 150 分鐘，例：每週 5 天 × 30 分鐘','維持 150 分鐘，每週再加 2 次肌力（深蹲、彈力帶）'],
     w => { let m = 0, any = false; planDays(w).forEach(d => { if (d && (d.exMod || d.exVig)){ any = true; m += (+d.exMod || 0) + 2 * (+d.exVig || 0); } }); const goal = w <= 4 ? 100 : 150;
-      return any ? {t:'本週運動 ' + m + ' / ' + goal + ' 分鐘', ok: m >= goal} : {t:'本週還沒記運動（到睡眠・喝水・運動頁填）', ok:false}; }, ['plHpa','stDmMayo']],
+      return any ? {t:'本週運動 ' + m + ' / ' + goal + ' 分鐘', ok: m >= goal} : {t:'本週還沒記運動（到「運動管理」頁填）', ok:false}; }, ['plHpa','stDmMayo']],
   ['salt','🧂','減鹽：每天鈉 2400 mg 以下', c => { let s = 0; const why = []; if (c.lv.bp >= 1){ s += c.lv.bp >= 2 ? 3 : 2; why.push('血壓' + (c.lv.bp >= 2 ? '已達高血壓' : '偏高') + '：鈉會讓身體留水、血壓上升'); }
       if (c.lv.ckd >= 1){ s += 2; why.push('腎臟病：鹽多加重腎臟負擔'); } if (c.stone){ s += 1; why.push('結石：鈉讓尿鈣變多'); } return s ? {s, why} : null; },
     c => '每天鈉 ≤2400 mg（約鹽 6 g），用飲食紀錄自動算',
@@ -4067,7 +4116,7 @@ function renderPlan(){
   if (!pl.start){ // 尚未開始：建議清單
     const cs = planCands(); if (planSel === null) planSel = cs.slice(0, 3).map(x => x.a[0]);
     let h = '<div class="dmInfo"><b>📌 怎麼產生的：</b>把「📍 我在哪一期」的結果，和你的生活習慣（運動、睡眠、喝水、菸酒、吃飯速度）交叉比對，<b>越多異常指向同一件事，排越前面</b>。預設勾前 3 件，可以自己改。為什麼是 12 週：HbA1c 代表 2–3 個月的平均，12 週後複驗剛好看得出成果。</div>';
-    if (!cs.length) h += '<div class="card res g">目前沒有需要改善的項目 🎉（或資料還不夠：先到「✍️ 填寫健檢數值」補齊，到「😴 睡眠・喝水・運動」記幾天）</div>';
+    if (!cs.length) h += '<div class="card res g">目前沒有需要改善的項目 🎉（或資料還不夠：先到「✍️ 填寫健檢數值」補齊，到「😴 睡眠・喝水」「🏃 運動管理」記幾天）</div>';
     else h += cs.map((x, k) => { const on = planSel.indexOf(x.a[0]) >= 0;
       return '<div class="card plCand' + (on ? ' on' : '') + '" onclick="planToggle(\'' + x.a[0] + '\')"><div class="plH"><span class="plBox">' + (on ? '☑' : '☐') + '</span><span class="ic">' + x.a[1] + '</span><b>' + x.a[2] + '</b>' + (k < 3 ? ' <span class="tag r">優先 ' + (k + 1) + '</span>' : '') + '</div>'
         + '<div class="plWhy">為什麼：' + x.why.join('；') + '</div><div class="plGoal">🎯 ' + x.goal + '</div></div>'; }).join('');
@@ -4454,7 +4503,7 @@ const HQ = [
   ['vdFish','吃魚、蛋黃、香菇','s',[['rare','很少'],['some','有時'],['often','常吃（魚每週 2 次以上）']]],
   ['vdCover','出門全包、擦防曬、撐傘','c'],['sun','常在戶外曬太陽、不戴太陽眼鏡（白內障相關）','c']]},
  {id:'water', ic:'💧', nm:'水分', q:[
-  ['waterCup','一天喝幾杯水（1 杯 240 cc）','s',[['lt4','不到 4 杯'],['4','4–7 杯'],['8','8 杯以上']],{hint:'每天實際喝多少，可在「😴 睡眠・喝水・運動」頁記錄'}]]},
+  ['waterCup','一天喝幾杯水（1 杯 240 cc）','s',[['lt4','不到 4 杯'],['4','4–7 杯'],['8','8 杯以上']],{hint:'每天實際喝多少，可在「😴 睡眠・喝水」頁記錄'}]]},
  {id:'move', ic:'🏃', nm:'活動', q:[
   ['exFreq','每週運動幾次（每次 30 分鐘、會喘但還能說話）','s',[['0','幾乎不運動'],['1','1–2 次'],['3','3–4 次'],['5','5 次以上']]],
   ['sitH','一天坐著幾小時（上班＋通勤＋在家）','s',[['lt4','4 小時內'],['4','4–8 小時'],['8','8 小時以上']]],
@@ -4573,7 +4622,7 @@ const HAB_ACT = [
  {id:'sleep', plan:'sleep', ic:'😴', nm:'睡滿 7 小時、別太晚睡', f(c, h){ const hb = [], sh = h('slpH'), bt = h('bedT'); if (sh === 'lt5' || sh === '5' || sh === '6') hb.push('平均睡 ' + habOptTxt('slpH', sh) + ' 小時'); if (bt === '1' || bt === '2') hb.push(habOptTxt('bedT', bt) + '才睡'); if (h('slpFresh') === 'n') hb.push('睡醒常沒精神');
     if (!hb.length) return null; let s = hb.length + (sh === 'lt5' || sh === '5' ? 1 : 0); const w = ['你：' + hb.join('、')];
     if (c.lv.dm >= 1){ s += 1; w.push('睡不夠會讓胰島素更不敏感'); } if (c.lv.bp >= 1){ s += 1; w.push('睡不夠血壓較高'); } if (c.lv.obe >= 2){ s += 1; w.push('睡不夠食慾變大'); } return {s, why:w}; },
-  how:['固定起床時間（假日也一樣），每週往前調 30 分鐘上床','睡前 1 小時不滑手機；下午 2 點後不喝咖啡、茶','在「😴 睡眠・喝水・運動」頁記睡眠，看 7 天平均'],
+  how:['固定起床時間（假日也一樣），每週往前調 30 分鐘上床','睡前 1 小時不滑手機；下午 2 點後不喝咖啡、茶','在「😴 睡眠・喝水」頁記睡眠，看 7 天平均'],
   when:'只要連續 <b>7 天</b>睡不夠，血糖調節就會變差；晚睡的人即使睡夠，糖尿病風險仍較高（韓國研究：中年男性約 3 倍）。作息穩住後，下次驗 HbA1c 就能比較。', src:['slpDM','lateSlp','slp79']},
  {id:'osa', plan:null, ic:'😪', nm:'打呼又白天想睡：去做睡眠檢查', f(c, h){ if (!h('snore')) return null; const hb = ['打呼很大聲']; if (h('daySleepy')) hb.push('白天很睏'); if (h('slpFresh') === 'n') hb.push('睡醒沒精神');
     let s = hb.length > 1 ? 3 : 1; const w = ['你：' + hb.join('、')]; if (c.lv.bp >= 2){ s += 2; w.push('血壓在高血壓範圍：睡眠呼吸中止會讓血壓難控制'); } if (c.lv.obe >= 2){ s += 1; w.push('體重過重：脖子周圍脂肪會壓迫呼吸道'); } return {s, why:w}; },
@@ -4602,7 +4651,7 @@ const HAB_ACT = [
  {id:'water', plan:'water', ic:'💧', nm:'喝足水', f(c, h){ if (h('docLimit')) return null; if (h('waterCup') !== 'lt4') return null; let s = 1; const w = ['你：一天喝不到 4 杯水'];
     if (c.n('ua') > 7){ s += 2; w.push('尿酸偏高：水幫腎臟把尿酸沖出去'); } if (c.stone){ s += 2; w.push('有結石紀錄'); } return {s, why:w}; },
   how:['水壺放桌上，每 1–2 小時喝一杯（240 cc）','看尿液顏色，保持淡黃色','有心臟、腎臟病被限水的人，照醫師指示'],
-  when:'每天喝多少在「😴 睡眠・喝水・運動」頁記，連續 7 天達標再看。', src:['ckd2']},
+  when:'每天喝多少在「😴 睡眠・喝水」頁記，連續 7 天達標再看。', src:['ckd2']},
  {id:'smoke', plan:'smoke', ic:'🚭', nm:'戒菸', f(c, h){ if (h('smoke') !== 'now') return null; let s = 4; const w = ['你：目前有吸菸']; if (c.lv.bp >= 1 || c.lv.dm >= 1 || c.lv.lip >= 1){ s += 1; w.push('有三高異常：吸菸讓血管傷害加乘'); } return {s, why:w}; },
   how:['打國健署免付費戒菸專線 0800-636363','掛戒菸門診（健保有補助）','訂戒菸日，告訴家人同事'],
   when:'戒得越早越好；戒超過 15 年，肺癌風險已大幅下降。', src:['lung25']},
@@ -5960,7 +6009,7 @@ Object.assign(SRC, {
   const GRP_DESC = {me:'先建立個人檔案、填健檢數字和生活習慣，其他頁都會自動算好。', res:'看懂自己在哪一期、接下來三個月做什麼、看醫生時帶什麼。', diet:'每天記三餐、喝水、睡眠、運動；報告收納和備份也在這裡。'};
   const PAGE_DESC = {profile:'暱稱、出生年月日、性別', home:'人體圖亮燈，點器官看原因', input:'照報告抄或 Excel 匯入', habit:'點選作答，約 3 分鐘',
     stage:'各項目前在哪一期', plan:'挑出最該先改的事', sim:'拉一拉，看改善後的燈號', visit:'列印給醫師、複驗提醒',
-    meal:'記三餐', act:'睡眠、喝水、運動', dietsum:'今天吃得對不對', symptom:'不舒服可能跟什麼有關', trend:'歷年數字並排', cabinet:'收報告 PDF、照片', life:'生活改善與原因', backup:'換手機前一定要備份'};
+    meal:'記三餐', act:'睡眠、喝水', dietsum:'今天吃得對不對', symptom:'不舒服可能跟什麼有關', trend:'歷年數字並排', cabinet:'收報告 PDF、照片', life:'生活改善與原因', backup:'換手機前一定要備份'};
 
   // 首頁頁面
   const sec = document.createElement('section'); sec.className = 'page'; sec.id = 'p-index';
@@ -6117,15 +6166,15 @@ Object.assign(SRC, {
 
   const DESC = {profile:'暱稱、生日、性別', home:'人體圖亮燈，點器官看原因', input:'照報告抄，或用 Excel 匯入', habit:'點選作答，約 3 分鐘',
     stage:'各項目前在哪一期', plan:'挑出最該先改的事', sim:'拉一拉，看改善後的燈號', visit:'列印給醫師、複驗提醒',
-    meal:'記三餐', act:'睡眠、喝水、運動', dietsum:'今天吃得對不對', symptom:'不舒服可能跟什麼有關', trend:'歷年數字並排比較', cabinet:'收報告 PDF、照片', life:'生活改善與原因', backup:'換手機前一定要備份',
-    lab:'每個檢驗項目是什麼', map:'哪些疾病跟你有關', risk10:'國健署 10 年風險評估'};
+    meal:'記三餐', act:'睡眠、喝水', dietsum:'今天吃得對不對', symptom:'不舒服可能跟什麼有關', trend:'歷年數字並排比較', cabinet:'收報告 PDF、照片', life:'生活改善與原因', backup:'換手機前一定要備份',
+    lab:'每個檢驗項目是什麼', map:'哪些疾病跟你有關', risk10:'國健署 10 年風險評估', exer:'運動、步數、體重腰圍', rec:'居家血壓、血糖、體重，看診給醫師看'};
   const KEYS = {me:1, res:1, org:1, diet:1};
   const st = () => Object.assign({}, KEYS, lsGet('zjHealth_home', {}));
   window.hxT = k => { const o = st(); o[k] = o[k] ? 0 : 1; lsSet('zjHealth_home', o); renderIndex(); };
   window.hxAll = v => { const o = {}; Object.keys(KEYS).forEach(k => o[k] = v); lsSet('zjHealth_home', o); renderIndex(); };
   const pg = id => PAGES.find(x => x[0] === id), G = id => SIDE_GRP.find(g => g[0] === id);
   const btn = id => { const p = pg(id); if (!p) return ''; return '<button class="bt" onclick="go(\'' + id + '\')"><span class="i">' + p[1] + '</span><span><b>' + p[2] + '</b>' + (DESC[id] ? '<span class="d">' + DESC[id] + '</span>' : '') + '</span><span class="go">›</span></button>'; };
-  const sec = (key, cls, icon, name, sub, n, body) => { const op = st()[key]; return '<div class="sec ' + cls + (op ? '' : ' col') + '"><button class="sh" onclick="hxT(\'' + key + '\')">' + icon + ' ' + name + (sub ? ' <small>' + sub + '</small>' : '') + '<span class="n">' + n + ' 頁</span><span class="ar">▾</span></button><div class="sb">' + body + '</div></div>'; };
+  const sec = (key, cls, icon, name, sub, n, body) => { const op = st()[key]; return '<div class="sec ' + cls + (op ? '' : ' col') + '"><button class="sh" onclick="hxT(\'' + key + '\')">' + icon + ' ' + name + (sub ? ' <small>' + sub + '</small>' : '') + '<span class="ar">▾</span></button><div class="sb">' + body + '</div></div>'; };
 
   window.renderIndex = function(){
     const el = document.getElementById('idxBody'); if (!el) return; const p = prof();
@@ -6898,7 +6947,7 @@ Object.assign(SRC, {
     const after = [...g.querySelectorAll('details.gdQ')].find(d => /記今天吃了什麼/.test(d.textContent)); if (!after) return;
     after.insertAdjacentHTML('afterend',
       '<details class="gdQ"><summary>⏰ 設定每天提醒我記錄</summary><div class="gdB"><ol><li>到「<b>每日飲食紀錄</b>」，往下找「<b>⏰ 每天提醒我記錄</b>」</li><li>勾要提醒的（早餐、午餐、晚餐、飲食總結、空腹血糖），改成你習慣的時間</li><li>按「<b>📅 下載提醒到行事曆</b>」→ iPhone 按「加入全部」；Android 用內建日曆開啟；Google 日曆要用電腦匯入</li></ol><div class="tip">加好之後每天時間到，手機會像鬧鐘一樣跳通知。另外晚上 8 點後打開系統、今天還沒記，畫面下方也會提醒你。</div><button class="gdGo" onclick="gdGo(\'meal\')">帶我去 →</button></div></details>'
-      + '<details class="gdQ"><summary>🩸 記錄居家血糖（有血糖機的人）</summary><div class="gdB"><ol><li>到左側「<b>居家血糖紀錄</b>」（在「日常紀錄與管理」和「心血管・新陳代謝」都找得到）</li><li>有量的時段填數字就好：空腹、三餐前、飯後 2 小時、睡前</li><li>系統自動標正常／偏高／低血糖，並算最近 7 天平均</li></ol><div class="tip">血糖機量一次<b>不能診斷</b>糖尿病。空腹常常 ≥126 或飯後常常 ≥200，帶紀錄去新陳代謝科。低於 70 是低血糖，頁面會教你「15 法則」。</div><button class="gdGo" onclick="gdGo(\'bg\')">帶我去 →</button></div></details>');
+      + '<details class="gdQ"><summary>🩸 記錄居家血糖（有血糖機的人）</summary><div class="gdB"><ol><li>到左側「日常紀錄與管理」→「<b>🏠 居家紀錄</b>」→ 點「🩸 居家血糖」卡（「🍬 血糖」頁上方也有入口）</li><li>有量的時段填數字就好：空腹、三餐前、飯後 2 小時、睡前</li><li>系統自動標正常／偏高／低血糖，並算最近 7 天平均</li></ol><div class="tip">血糖機量一次<b>不能診斷</b>糖尿病。空腹常常 ≥126 或飯後常常 ≥200，帶紀錄去新陳代謝科。低於 70 是低血糖，頁面會教你「15 法則」。</div><button class="gdGo" onclick="gdGo(\'bg\')">帶我去 →</button></div></details>');
   })();
 })();
 
@@ -7036,7 +7085,7 @@ Object.assign(SRC, {
   };
   window.exDate0 = function(){ exDate = todayStr(); renderEx(); };
   const secEx = document.createElement('section'); secEx.className = 'page'; secEx.id = 'p-exer';
-  secEx.innerHTML = '<h2>🏃 運動管理</h2><p class="lead" style="margin-top:0">點運動種類、填分鐘就好，強度系統幫你判斷。做完的成果（體重、腰圍）也記在這裡。</p><div id="exBody"></div>';
+  secEx.innerHTML = '<h2>🏃 運動管理</h2><p class="lead" style="margin-top:0">點運動種類、填分鐘就好，強度系統幫你判斷。每天走幾步也記在這裡。做完的成果（體重、腰圍）也記在這裡。</p><div id="exBody"></div>';
   document.getElementById('main').appendChild(secEx);
 
   /* ========== 2. 居家紀錄總覽 ========== */
@@ -7058,11 +7107,11 @@ Object.assign(SRC, {
       + '</div><div class="stSm" style="margin-top:10px">看醫生時打開這頁給醫師看。點任一張卡可以到那個紀錄頁。</div>';
   };
   const secRec = document.createElement('section'); secRec.className = 'page'; secRec.id = 'p-rec';
-  secRec.innerHTML = '<h2>🩺 居家紀錄總覽</h2><div id="recBody"></div>';
+  secRec.innerHTML = '<h2>🏠 居家紀錄（血壓・血糖・體重）</h2><div id="recBody"></div>';
   document.getElementById('main').appendChild(secRec);
 
   // 頁面清單、選單
-  const ai = PAGES.findIndex(x => x[0] === 'act'); PAGES.splice(ai + 1, 0, ['exer','🏃','運動管理'], ['rec','🩺','居家紀錄總覽']);
+  const ai = PAGES.findIndex(x => x[0] === 'act'); PAGES.splice(ai + 1, 0, ['exer','🏃','運動管理'], ['rec','🏠','居家紀錄']);
   const dg = SIDE_GRP.find(g => g[0] === 'diet'); if (dg){ const k = dg[4].indexOf('act'); dg[4].splice(k + 1, 0, 'exer'); const k2 = dg[4].indexOf('bg'); dg[4].splice((k2 >= 0 ? k2 : k + 1) + 1, 0, 'rec'); }
   const _goX = go; go = function(pg){ const r = _goX.apply(this, arguments); if (pg === 'exer') renderEx(); if (pg === 'rec') renderRec(); if (pg === 'input') inputTags(); return r; };
 
@@ -7193,7 +7242,7 @@ Object.assign(SRC, {
     g.querySelectorAll('.gdB').forEach(b => { b.innerHTML = b.innerHTML.replace('勾選「抽血前 2 週有沒有這些狀況」', '最下面的「🤔 紅字會不會只是暫時的？」勾一勾'); });
     const after = [...g.querySelectorAll('details.gdQ')].find(d => /設定每天提醒/.test(d.textContent)) || [...g.querySelectorAll('details.gdQ')].find(d => /記今天吃了什麼/.test(d.textContent));
     if (after) after.insertAdjacentHTML('afterend', '<details class="gdQ"><summary>🏃 記運動、體重腰圍</summary><div class="gdB"><ol><li>到左側「<b>運動管理</b>」</li><li>點運動種類（快走、跑步、深蹲、瑜珈…），填分鐘，按「＋ 加入」</li><li>強度系統自動判斷；有氧每週 150 分鐘、肌力每週 2 天會自動算</li><li>一週量一次體重、腰圍，記在同一頁下面，會畫成變化圖</li></ol><button class="gdGo" onclick="gdGo(\'exer\')">帶我去 →</button></div></details>'
-      + '<details class="gdQ"><summary>🩺 看醫生前，一頁看完居家紀錄</summary><div class="gdB">到左側「<b>居家紀錄總覽</b>」：血壓、血糖、體重三張卡，看診時直接給醫師看，點卡片可以到各自的紀錄頁。<br><button class="gdGo" onclick="gdGo(\'rec\')">帶我去 →</button></div></details>');
+      + '<details class="gdQ"><summary>🩺 看醫生前，一頁看完居家紀錄</summary><div class="gdB">到左側「日常紀錄與管理」→「<b>🏠 居家紀錄</b>」：血壓、血糖、體重三張卡，看診時直接給醫師看，點卡片可以到各自的紀錄頁。<br><button class="gdGo" onclick="gdGo(\'rec\')">帶我去 →</button></div></details>');
   })();
 })();
 
@@ -7274,7 +7323,7 @@ Object.assign(SRC, {
     ['👀','眼睛・牙齒',      [].concat(ov('eye'), ov('mouth'))],
     ['🦋','甲狀腺',          ov('thyroid')],
     ['🎀','女性',            ((typeof prof === 'function' && prof() && prof().sex === 'm') ? [] : [].concat(ov('uterus'), ov('breast')))],
-    ['👂','耳朵',            [EAR]],
+    ['👂','耳朵・眩暈',      [EAR, ['天旋地轉的真相？不是暈船，是耳石脫落！','https://youtube.com/shorts/JAaX1WdRkbI','@cch・耳鼻喉暨頭頸部范君揚醫師（YouTube 短片）']]],
     ['🍽','吃喝・生活習慣',  [].concat(window.DIET_VID || [], ov('liver').filter(v => /酒精/.test(v[0])))]
   ].map(c => { const seen = {}; c[2] = c[2].filter(v => !seen[v[1]] && (seen[v[1]] = 1)); return c; }).filter(c => c[2].length);
 
@@ -7669,7 +7718,9 @@ window.QA_FAQ = [
   + '#qaLog{flex:1;overflow:auto;padding:12px;background:#f4f8fa}.qaMe{margin:8px 0 8px auto;max-width:85%;background:#0e6e8c;color:#fff;padding:8px 12px;border-radius:14px 14px 2px 14px;font-size:16px;width:fit-content}'
   + '.qaBot{margin:8px 0;max-width:94%;background:#fff;border:1px solid var(--line,#dde5ea);padding:10px 12px;border-radius:14px 14px 14px 2px;font-size:15.5px;line-height:1.65}'
   + '.qaA{border-top:1px dashed #dde5ea;margin-top:8px;padding-top:8px}.qaA:first-of-type{border-top:0;margin-top:4px;padding-top:0}.qaA h4{margin:0 0 4px;font-size:16.5px}.qaA .mine{background:#fff5dc;border-radius:8px;padding:4px 8px;margin:4px 0;font-size:15px}'
-  + '.qaA .src{font-size:12.5px;color:#6b7a85;margin-top:4px}.qaA .go{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}.qaA .go button{font-size:14.5px;background:#e4f2f7;border:1px solid #b9dbe7;color:#0e5a73;border-radius:10px;padding:5px 10px;cursor:pointer;font-weight:700}'
+  + '.qaA .src{font-size:13px;color:#6b7a85;margin-top:6px}.qaA .src summary{cursor:pointer;font-size:13.5px;color:#4a6472;list-style:none}.qaA .src summary::-webkit-details-marker{display:none}.qaA .src[open] summary{margin-bottom:3px}'
+  + '.qaMore{margin-top:10px;padding-top:8px;border-top:1px dashed #dde5ea;font-size:14px;color:#6b7a85;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.qaMore button{font-size:14px;background:#f4f7f9;border:1px solid #d6e0e6;color:#33505e;border-radius:10px;padding:4px 9px;cursor:pointer;text-align:left}'
+  + '.qaA ul.qk{margin:4px 0 2px;padding-left:20px}.qaA ul.qk li{margin:2px 0}.qaA .warn{background:#fdecea;border-radius:8px;padding:4px 8px;margin-top:5px;font-size:15px}.qaA .go{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}.qaA .go button{font-size:14.5px;background:#e4f2f7;border:1px solid #b9dbe7;color:#0e5a73;border-radius:10px;padding:5px 10px;cursor:pointer;font-weight:700}'
   + '.qaChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.qaChips button{font-size:14px;background:#fff;border:1px solid #b9dbe7;color:#0e5a73;border-radius:16px;padding:5px 10px;cursor:pointer}'
   + '#qaIn{display:flex;gap:6px;padding:10px;border-top:1px solid #dde5ea;background:#fff}#qaIn input{flex:1;font-size:17px;padding:10px 12px;border:1px solid #b9c9d2;border-radius:12px}#qaIn button{font-size:16px;font-weight:800;background:#0e6e8c;color:#fff;border:0;border-radius:12px;padding:0 16px;cursor:pointer}'
   + '.qaHit{outline:3px solid #e3a008;outline-offset:3px;transition:outline-color 2s}'
@@ -7726,7 +7777,7 @@ window.QA_FAQ = [
     const out = KB.map(d => { let sc = 0; g.forEach(x => { if (d.gt.has(x)) sc += 3; else if (d.gb.has(x)) sc += 0.6; });
       if (raw.length >= 2 && (d.kw + d.t).toLowerCase().indexOf(raw) >= 0) sc += 6;
       const ql = qq.toLowerCase(), qw = ql.match(/[a-z0-9]+/g) || []; let th = 0; d.tok.forEach(t => { if (/^[a-z0-9]+$/.test(t) ? qw.indexOf(t) >= 0 : ql.indexOf(t) >= 0){ sc += 3 + Math.min(t.length, 5); th++; } });
-      if (d.type === 'lab' && /偏高|太高|高/.test(q)) sc += 0.5; if (d.type === 'page') sc *= 0.85; if (d.type === 'faq' && th) sc += 2 + 2 * th; if (d.type === 'vid' && !/影片|看/.test(q)) sc *= 0.5;
+      if (d.type === 'lab' && /偏高|太高|高/.test(q)) sc += 0.5; if (d.type === 'lab' && th && /高|低|偏|吃什麼|少吃|注意/.test(q)) sc += 6; if (d.type === 'page') sc *= 0.85; if (d.type === 'faq' && th) sc += 2 + 2 * th; if (d.type === 'vid' && !/影片|看/.test(q)) sc *= 0.5;
       return [sc, d]; }).filter(x => x[0] >= 3).sort((a, b) => b[0] - a[0]);
     const top = out.length ? out[0][0] : 0; const seen = {}; return out.filter(x => x[0] >= top * 0.55).filter(x => { const key = x[1].t; if (seen[key]) return false; seen[key] = 1; return true; }).slice(0, 3).map(x => x[1]); }
 
@@ -7736,9 +7787,9 @@ window.QA_FAQ = [
   function ans(d){ let h = '<div class="qaA"><h4>' + d.t + '</h4>';
     if (d.type === 'lab'){ const p = prof(), v = curVals() || {}, f = flagOf(d.k, v[d.k], p && p.sex);
       h += mine(d) + '<div>' + cut(d.L[0], 90) + '</div>' + (f === 'L' ? '<div>⬇️ <b>偏低：</b>' + cut(d.L[2], 110) + '</div>' : '<div>⬆️ <b>偏高：</b>' + cut(d.L[1], 110) + '</div>') + '<div>✅ <b>怎麼辦：</b>' + cut(d.L[3], 120) + '</div>'
-        + '<div class="src">📚 臺北市政府、TVBS 健康2.0、勤益科大等（見「檢驗項目說明」頁出處）</div><div class="go"><button onclick="qaGoLab(\'' + d.k + '\')">看完整說明 →</button></div>'; }
-    else if (d.type === 'nut') h += '<div>' + d.html + '</div>' + (d.src ? '<div class="src">📚 ' + d.src + '</div>' : '') + '<div class="go">' + d.go.map(x => '<button onclick="qaGo(\'' + x[1] + '\')">' + x[0] + ' →</button>').join('') + '</div>';
-    else if (d.type === 'faq') h += (d.mine ? d.mine() : '') + '<div>' + d.html + '</div>' + '<div class="src">📚 ' + d.src.map(s => s[1] ? '<a href="' + s[1] + '" target="_blank" rel="noopener">' + s[0] + '</a>' : esc(s[0])).join('<br>📚 ') + '</div>' + (d.go ? '<div class="go">' + d.go.map(x => '<button onclick="qaGo(\'' + x[1] + '\')">' + x[0] + ' →</button>').join('') + '</div>' : '');
+        + '<details class="src"><summary>📚 出處</summary>臺北市政府、TVBS 健康2.0、勤益科大等（見「檢驗項目說明」頁出處）</details><div class="go"><button onclick="qaGoLab(\'' + d.k + '\')">看完整說明 →</button></div>'; }
+    else if (d.type === 'nut') h += '<div>' + d.html + '</div>' + (d.src ? '<details class="src"><summary>📚 出處</summary>' + d.src + '</details>' : '') + '<div class="go">' + d.go.map(x => '<button onclick="qaGo(\'' + x[1] + '\')">' + x[0] + ' →</button>').join('') + '</div>';
+    else if (d.type === 'faq') h += (d.mine ? d.mine() : '') + '<div>' + d.html + '</div>' + '<details class="src"><summary>📚 出處（' + d.src.length + '）</summary>' + d.src.map(s => s[1] ? '<a href="' + s[1] + '" target="_blank" rel="noopener">' + s[0] + '</a>' : esc(s[0])).join('<br>') + '</details>' + (d.go ? '<div class="go">' + d.go.map(x => '<button onclick="qaGo(\'' + x[1] + '\')">' + x[0] + ' →</button>').join('') + '</div>' : '');
     else if (d.pre) h += '<div>' + d.body + '</div><div class="go"><button onclick="qaBox(0);gdGo(\'pre\')">帶我去勾 →</button></div>';
     else if (d.type === 'guide') h += '<div>' + cut(d.body, 180) + '</div><div class="go">' + (d.gog.length ? d.gog.map(x => '<button onclick="qaBox(0);gdGo(' + x[1] + ')">' + esc(x[0]) + ' →</button>').join('') : '') + '<button onclick="qaGuide(' + JSON.stringify(d.t.slice(3)).replace(/"/g, '&quot;') + ')">看使用教學 →</button></div>';
     else if (d.type === 'vid') h += '<div class="go"><button onclick="window.open(\'' + d.url + '\',\'_blank\',\'noopener\')">▶ 看影片</button></div><div class="src">' + esc(d.ch) + '</div>';
@@ -7757,9 +7808,11 @@ window.QA_FAQ = [
   window.qaAsk = function(q){ q = String(q || '').trim(); if (!q) return; const log = document.getElementById('qaLog');
     log.insertAdjacentHTML('beforeend', '<div class="qaMe">' + esc(q) + '</div>');
     const r = search(q);
-    log.insertAdjacentHTML('beforeend', r.length ? '<div class="qaBot">' + (r.length > 1 ? '找到這些，最相關的在最上面：' : '') + r.map(ans).join('') + '</div>'
+    window._qaR = r;
+    log.insertAdjacentHTML('beforeend', r.length ? '<div class="qaBot">' + ans(r[0]) + (r.length > 1 ? '<div class="qaMore">其他相關：' + r.slice(1).map((x, i) => '<button onclick="qaMoreShow(' + (i + 1) + ',this)">' + esc(x.t) + '</button>').join('') + '</div>' : '') + '</div>'
       : '<div class="qaBot">🤔 這題我找不到。我只會回答系統裡有的內容：<b>健檢項目</b>（例如 LDL、尿酸、eGFR）、<b>營養素</b>（例如鈉、鈣、維生素 D）、<b>系統怎麼用</b>、<b>衛教影片</b>。換個說法試試，或直接問醫師。</div>');
     log.lastElementChild.scrollIntoView({block:'start', behavior:'smooth'}); };
+  window.qaMoreShow = function(i, b){ const d = (window._qaR || [])[i]; if (!d) return; const w = b.closest('.qaMore'); w.insertAdjacentHTML('beforebegin', ans(d)); b.remove(); if (!w.querySelector('button')) w.remove(); };
   window.qaGo = function(pg){ qaBox(0); go(pg); };
   window.qaGoLab = function(k){ qaBox(0); go('lab'); setTimeout(() => { const el = document.getElementById('lab-' + k); if (!el) return; if (window.k6Open) k6Open(el);
     el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.add('qaHit'); setTimeout(() => el.classList.remove('qaHit'), 2500); }, 120); };
@@ -7829,6 +7882,159 @@ window.QA_FAQ = [
       + '<div class="stSm" style="margin-top:8px">外部媒體網站，內容僅供參考；身體不適請就醫。</div></div></details>'); };
 })();
 
+/* ---------- v1.9：選單整理（居家紀錄合一、睡眠・喝水、步數併入運動管理）＋健康問答知識擴充（隱藏，只在搜尋時出現；每條有出處） ---------- */
+(function(){
+  // ① 居家血壓、居家血糖不再單獨列在選單，統一從「🩺 居家紀錄」進入（放在日常紀錄與管理）
+  SIDE_GRP.forEach(g => ['hbp','bg'].forEach(id => { const i = g[4].indexOf(id); if (i >= 0) g[4].splice(i, 1); }));
+  const dg = SIDE_GRP.find(g => g[0] === 'diet');
+  if (dg){ const r = dg[4].indexOf('rec'); if (r >= 0) dg[4].splice(r, 1); const e = dg[4].indexOf('exer'); dg[4].splice(e >= 0 ? e + 1 : dg[4].length, 0, 'rec'); }
+  const HIDE = ['hbp','bg'];
+  const _bs = buildSide; buildSide = function(){ const r = _bs.apply(this, arguments);
+    HIDE.forEach(id => document.querySelectorAll('#side .mi[data-p="' + id + '"]').forEach(b => b.remove()));
+    const etc = document.querySelector('#side .sg[data-g="etc"]'); if (etc && !etc.querySelector('.mi')) etc.remove(); return r; };
+  const _g19 = go; go = function(pg){ const r = _g19.apply(this, arguments);
+    if (HIDE.indexOf(pg) >= 0){ const b = document.querySelector('#side .mi[data-p="rec"]'); if (b) b.classList.add('on'); }
+    return r; };
+  // ② 「睡眠・喝水」頁不再記步數，改成一顆按鈕到「運動管理」
+  const _rd19 = renderDiet; renderDiet = function(){ const r = _rd19.apply(this, arguments);
+    document.querySelectorAll('#diet .dCard').forEach(c => { if (c.querySelector('input[onchange*="steps"]')) c.innerHTML = '<div class="dTitle">🚶 步數・運動</div><button class="btn" style="width:100%" onclick="go(\'exer\')">🏃 到「運動管理」記步數和運動</button>'; });
+    return r; };
+  if (typeof buildSide === 'function') try { buildSide(); } catch(e){}
+  if (typeof renderIndex === 'function') try { renderIndex(); } catch(e){}
+
+  // ③ 健康問答：精簡格式（一句結論＋最多 3 個重點＋就醫警訊）
+  const Q = (t, kw, one, pts, warn, src, o) => Object.assign({ t, kw,
+    html:'<b>' + one + '</b>' + (pts && pts.length ? '<ul class="qk">' + pts.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') + (warn ? '<div class="warn">🚨 ' + warn + '</div>' : ''), src }, o || {});
+  const U = '（使用者提供全文）';
+  const F = window.QA_FAQ || (window.QA_FAQ = []);
+  [
+  Q('🪥 刷牙會流血怎麼辦？', '刷牙流血 牙齦出血 牙齦 流血 牙周病 牙周',
+    '最常見是牙菌斑讓牙齦發炎，好好清潔通常會改善。',
+    ['軟毛牙刷輕輕刷，一天至少 2 次，每天用牙線','每 6 個月給牙醫洗牙、檢查','吸菸會讓出血更嚴重；吃抗凝血藥的人不要自己停藥，先問醫師'],
+    '出血量多、一直不停、治療後還是流血，或合併說不出原因的症狀 → 看牙醫或家醫科',
+    [['✔ MedlinePlus〈Gums - bleeding〉','https://medlineplus.gov/ency/article/003062.htm']]),
+  Q('🦷 牙痛可以先吃止痛藥嗎？', '牙痛 蛀牙 止痛藥 普拿疼 消炎藥 牙齦腫 智齒',
+    '止痛藥只能暫時壓住痛，要看牙醫才能處理原因。',
+    ['乙醯胺酚（如普拿疼）照說明書劑量吃','布洛芬這類消炎止痛藥（NSAIDs）較傷胃，腎功能不好的人先問醫師','不要自己吃家裡剩的抗生素；痛超過一兩天或越來越痛就去看牙醫'],
+    '臉頰或下巴腫起來、發燒、嘴巴張不開、吞嚥或呼吸困難 → 盡快就醫（急診）',
+    [['△ 品悅牙醫、舒適美牙醫診所衛教文章' + U,'']]),
+  Q('👁 是乾眼症嗎？熱敷、人工淚液怎麼用', '乾眼症 乾眼 人工淚液 熱敷 怕光 眼睛刺 眼藥水',
+    '偶爾乾是用眼太久；常常乾、刺、怕光，可能是乾眼症，要給眼科看。',
+    ['熱敷眼皮：約 40°C、每次 5–10 分鐘','人工淚液一天要點很多次的人，選不含防腐劑的','看螢幕記得多眨眼、定時看遠方'],
+    '眼睛紅痛、視力模糊、怕光越來越嚴重 → 看眼科',
+    [['△ 台全眼科、川揚眼科衛教文章' + U,'']]),
+  Q('👁 眼屎變多、顏色不一樣？', '眼屎 眼睛分泌物 分泌物 結膜炎 黃綠 黏黏 眼睛癢',
+    '早上一點點眼屎是正常的；量突然變多或顏色變了才要注意。',
+    ['水水的：常見於病毒感染；牽絲、白白黏黏：常見於過敏','黃綠色膿狀：常見於細菌感染','不要用手揉，不要自己沖洗或亂點藥水'],
+    '黃綠色膿、眼睛紅痛、視力模糊 → 看眼科',
+    [['△ 朝沐眼科等眼科診所衛教文章' + U,'']]),
+  Q('💧 眼睛乾又嘴巴乾很久？（乾燥症）', '乾燥症 口乾 眼乾 口乾舌燥 修格蘭 唾液 淚液',
+    '眼乾加口乾超過 3 個月，要想到乾燥症，掛風濕免疫科。',
+    ['乾燥症是免疫系統攻擊淚腺、唾液腺','確診後是否可申請重大傷病，由醫師判斷','平時多喝水、用人工淚液；口乾容易蛀牙，口腔要特別清潔'],
+    '', [['△ 優活健康網〈乾燥症〉' + U,'']]),
+  Q('😮‍💨 口臭怎麼辦？', '口臭 嘴巴臭 口氣 舌苔 漱口水 口乾',
+    '口臭大多來自嘴巴本身，先把牙齒、舌頭、牙縫清乾淨。',
+    ['飯後刷牙也刷舌頭，每天用牙線，多喝水','漱口水、口香糖只能暫時蓋住味道','自己聞不準，可以請家人幫忙確認'],
+    '清潔好了還是臭 → 先看牙醫，必要時牙醫會轉介其他科。有糖尿病的人若口氣出現水果味（像去光水），又很渴、尿多、噁心嘔吐或意識不清 → 可能是酮酸中毒，馬上掛急診',
+    [['✔ Mayo Clinic〈Bad breath〉','https://www.mayoclinic.org/diseases-conditions/bad-breath/symptoms-causes/syc-20350922'],['✔ MedlinePlus〈Diabetic ketoacidosis〉','https://medlineplus.gov/ency/article/000320.htm']]),
+  Q('🦶 腳很臭怎麼改善？', '腳臭 腳汗 腳 香港腳 鞋子臭 襪子 灰指甲',
+    '腳臭是汗被細菌分解，保持乾燥最有效。',
+    ['洗完腳把趾縫擦乾，第 4、5 趾之間最容易漏','鞋子 2–3 雙輪流穿，脫下來晾乾、鞋墊拿出來','止汗劑睡前擦、隔天早上洗掉；有糖尿病的人吹腳只能用冷風'],
+    '脫皮又癢（香港腳）、指甲變厚變色（灰指甲）、腳底有小凹洞 → 看皮膚科，不要自己亂擦抗生素',
+    [['△ 康健雜誌〈腳臭〉','https://www.commonhealth.com.tw/article/94523']]),
+  Q('💨 一直放屁、脹氣正常嗎？', '放屁 屁 脹氣 打嗝 肚子脹 屁很臭 腸胃氣',
+    '會放屁是正常的：平均一天 8–14 次，25 次以內都算正常。',
+    ['氣體主要來自吃東西吞進的空氣，和大腸細菌分解食物','嚼口香糖、喝汽水、吃太快、抽菸，會吞進更多空氣','喝牛奶就脹，可能是乳糖不耐，可以改喝無乳糖牛奶'],
+    '脹氣合併腹痛、便秘或腹瀉、體重莫名下降，或症狀突然改變 → 看腸胃科',
+    [['✔ NIDDK〈Symptoms & Causes of Gas in the Digestive Tract〉','https://www.niddk.nih.gov/health-information/digestive-diseases/gas-digestive-tract/symptoms-causes']]),
+  Q('🍽 消化不良、胃脹胃悶怎麼辦？', '消化不良 胃脹 胃悶 上腹痛 吃飽很撐 噁心 胃不舒服',
+    '偶爾發生，先調整吃法：吃慢一點、份量少一點、少油炸。',
+    ['細嚼慢嚥、少量多餐','咖啡、酒、辛辣、油炸容易讓症狀更明顯','阿斯匹靈、布洛芬這類止痛藥也可能傷胃，長期吃要問醫師'],
+    '吞嚥困難或吞嚥痛、一直吐或吐血、黑便、體重莫名下降 → 盡快就醫；胸口、下巴、手臂痛或喘 → 可能是心臟問題，打 119',
+    [['✔ NIDDK〈Indigestion (Dyspepsia)〉','https://niddk.nih.gov/health-information/digestive-diseases/indigestion-dyspepsia/all-content'],['✔ Mayo Clinic〈Indigestion〉','https://www.mayoclinic.org/diseases-conditions/indigestion/symptoms-causes/syc-20352211']]),
+  Q('🚽 便秘怎麼辦？', '便秘 大便 排便 大不出來 解便困難 纖維 大便硬',
+    '多吃纖維、多喝水、多活動，是最基本也最有效的方法。',
+    ['纖維要配足夠的水，不然大便可能更硬','鐵劑、含鋁或鈣的胃藥、部分血壓藥（鈣離子阻斷劑）會讓便秘更嚴重','自己調整後沒改善，或家族有大腸直腸癌 → 看醫師'],
+    '便血、肛門出血、一直肚子痛、排不出氣、嘔吐、發燒、腰痛、體重莫名下降 → 馬上看醫師',
+    [['✔ NIDDK〈Symptoms & Causes of Constipation〉','https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/symptoms-causes']]),
+  Q('🐟 魚油怎麼挑？可以跟藥一起吃嗎？', '魚油 omega-3 omega3 EPA DHA 抗凝血 阿斯匹靈 印加果油 亞麻仁 魚油濃度',
+    '看標示上 EPA＋DHA 加起來幾毫克，不是看魚油總重。',
+    ['印加果油、亞麻仁、核桃是 ALA，身體轉成 EPA、DHA 的量很少','保健品的 EPA＋DHA，美國 FDA 建議一天不超過 5 公克','常見副作用：口氣有魚味、火燒心、噁心、腹瀉'],
+    '有吃 warfarin 等抗凝血藥、或快要開刀 → 吃魚油前先問醫師（大量可能增加出血）',
+    [['✔ NIH ODS〈Omega-3 Fatty Acids〉','https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer/']]),
+  Q('🤰 懷孕要補 DHA 嗎？', '懷孕 孕婦 DHA 魚油 藻油 哺乳 吃魚 汞 孕期',
+    '先從吃魚補：懷孕、哺乳期每週吃 2–3 份低汞魚。',
+    ['1 份約 4 盎司，大約一個手掌大小','選鮭魚、沙丁魚這類 DHA 多、汞少的魚；避開鯊魚、旗魚等大型魚','孕期吃 DHA 補充品對寶寶有沒有幫助，研究還不確定，要吃先問婦產科'],
+    '', [['✔ 美國 FDA〈Advice about Eating Fish〉','https://www.fda.gov/food/consumers/advice-about-eating-fish'],['✔ NIH ODS〈Omega-3 Fatty Acids〉','https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer/']], {sex:'f'}),
+  Q('💊 B 群要不要吃？B12 要注意什麼？', 'B群 維生素B B12 維他命B 吃素 全素 疲倦 手腳麻',
+    '飲食均衡的人不一定要補；吃全素、50 歲以上、吃 metformin 的人要注意 B12。',
+    ['B12 天然只存在動物性食物，全素要靠強化食品或補充品','年紀大胃酸少，從食物吸收的 B12 變少','降血糖藥 metformin 可能讓 B12 吸收變少'],
+    '手腳麻刺、走路不穩、容易累又臉色蒼白 → 看醫師，抽血驗 B12',
+    [['✔ NIH ODS〈Vitamin B12〉','https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/']]),
+  Q('☀️ 維生素 D 一天要多少？', '維生素D 維他命D 曬太陽 骨頭 鈣 vitamin D',
+    '國健署建議：1–50 歲每天 10 微克（400 IU），51 歲以上 15 微克（600 IU）。',
+    ['每天上限 50 微克（2,000 IU），飲食加補充品一起算','來源：曬太陽、鮭魚等魚類、蛋黃、日曬過的菇類','是脂溶性，隨餐吃比較好吸收'],
+    '', [['△ 早安健康（引國健署《國人膳食營養素參考攝取量》第八版）','https://edh.tw/articles/ztaRIFp']]),
+  Q('🧪 鋅一天要多少？補太多有什麼副作用', '鋅 補鋅 鋅錠 掉髮 抗生素 zinc',
+    '國健署建議成人每天男 15 毫克、女 12 毫克，上限 35 毫克（飲食加補充品）。',
+    ['吃太多會噁心、頭暈、頭痛、胃不舒服、嘔吐','鋅會影響四環黴素類、喹諾酮類抗生素的吸收，要和藥錯開，問藥師怎麼吃','牡蠣、肉類、海鮮含量多；豆類、全穀的植酸會讓吸收變少'],
+    '', [['△ TVBS 健康2.0（引國健署 DRIs 第八版）','https://health.tvbs.com.tw/medical/366803'],['✔ NIH ODS〈Zinc〉','https://ods.od.nih.gov/factsheets/Zinc-Consumer/'],['✔ MSD 默沙東診療手冊〈Zinc Supplements〉','https://www.merckmanuals.com/en-ca/professional/special-subjects/dietary-supplements/zinc-supplements']]),
+  Q('🧴 保健食品怎麼看才不被騙？', '保健食品 營養品 精胺酸 瑪卡 鉻 苦瓜胜肽 廣告 誇大 健康食品 小綠人',
+    '食品不能宣稱治病；寫「治療、保證有效」的廣告就要小心。',
+    ['飲食均衡的人，不一定需要精胺酸、瑪卡、鉻這類產品','有慢性病、正在吃藥、懷孕哺乳，吃之前先問醫師或藥師','不要因為吃保健食品就自己停藥、減藥'],
+    '', [['✔ 食品安全衛生管理法第 28 條：標示、宣傳或廣告不得不實、誇張或易生誤解（臺中市食安處問答集）','https://www.fds.taichung.gov.tw/media/1219041/包裝食品營養宣稱應遵行事項問答集-113926修正.pdf']]),
+  Q('🦠 益生菌怎麼吃？會變瘦嗎？', '益生菌 乳酸菌 優格 抗生素 腸道 變瘦 減肥 菌株',
+    '不同菌株效果不同，大多數用途證據都還不足；目前沒有證據能減肥。',
+    ['選有標示菌種、菌株、菌數的產品，照標示吃','比較有證據的是急性腹瀉、抗生素引起的腹瀉','正在吃抗生素，問醫師或藥師怎麼錯開時間；不要配熱水、熱咖啡'],
+    '免疫力很差、重病的人和早產兒，吃益生菌可能有嚴重感染風險 → 先問醫師',
+    [['✔ NCCIH〈Things To Know About Probiotics〉','https://www.nccih.nih.gov/health/tips/things-to-know-about-probiotics'],['✔ NIH ODS〈Probiotics〉','https://ods.od.nih.gov/factsheets/Probiotics-Consumer/']]),
+  Q('🍒 蔓越莓能治泌尿道感染嗎？', '蔓越莓 泌尿道感染 尿道炎 膀胱炎 頻尿 解尿痛 PACs',
+    '不能治療；已經感染要看醫師。蔓越莓頂多對「預防再發」有一點幫助，研究結果不一致。',
+    ['多喝水、不要憋尿','有吃 warfarin 等抗凝血藥的人，吃蔓越莓產品前先問醫師'],
+    '頻尿、解尿灼熱痛、血尿，或發燒加腰痛 → 看泌尿科或婦產科',
+    [['✔ NCCIH〈Cranberry〉','https://www.nccih.nih.gov/health/cranberry']]),
+  Q('🩸 糖化血色素（HbA1c）怎麼看？', '糖化血色素 HbA1c A1C 糖化 5.7 6.5 空腹 平均血糖',
+    '<5.7% 正常，5.7–6.4% 糖尿病前期，≥6.5% 達糖尿病標準（沒症狀要另一天再驗確認）。',
+    ['反映過去約 3 個月的平均血糖','單驗這一項不用空腹','貧血等血液狀況可能讓結果不準，由醫師判讀'],
+    '', [['✔ NIDDK〈The A1C Test & Diabetes〉','https://www.niddk.nih.gov/health-information/diagnostic-tests/a1c-test'],['✔ MedlinePlus〈Hemoglobin A1C test〉','https://medlineplus.gov/ency/article/003640.htm']]),
+  Q('🩸 胰島素阻抗是什麼？', '胰島素阻抗 胰島素 HOMA HOMA-IR 黑色棘皮 脖子黑 代謝',
+    '身體對胰島素反應變差；通常沒有症狀，空腹血糖正常也可能已經有。',
+    ['線索：脖子後面、腋下皮膚變黑（黑色棘皮症）、腰圍大','體重過重、少動、家族有糖尿病、35 歲以上，風險較高','減重、規律運動可以改善'],
+    '', [['✔ NIDDK〈Insulin Resistance & Prediabetes〉','https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance']]),
+  Q('🍱 血糖高要怎麼吃？（GI、無糖）', '血糖高 怎麼吃 GI 升糖指數 低GI 無糖 地瓜 水果 澱粉 主食',
+    '重點是整餐份量，可參考國健署「我的餐盤」；地瓜、南瓜、玉米、芋頭、紅豆綠豆都算主食。',
+    ['GI ≤55 算低、56–69 中、≥70 高；低 GI 吃多，血糖一樣會升','包裝寫「無糖」是每 100 公克含糖 ≤0.5 公克，還是可能有很多澱粉','飲料改無糖、主食不要重複（吃了飯就不要再加地瓜）'],
+    '有吃降血糖藥或打胰島素，不要自己突然少吃澱粉或跳餐，先和醫師討論',
+    [['✔ Mayo Clinic〈Low-glycemic index diet〉','https://www.mayoclinic.org/diseases-conditions/diabetes/in-depth/glycemic-index/art-20048478'],['✔ MedlinePlus〈Glycemic index and diabetes〉','https://medlineplus.gov/ency/patientinstructions/000941.htm'],['△ 食力（包裝食品營養宣稱應遵行事項：無糖定義）','https://www.foodnext.net/news/newsnow/paper/5357373798']]),
+  Q('😪 吃飽就想睡正常嗎？', '吃飽想睡 飯後想睡 想睡 嗜睡 餐後 疲倦 食物昏迷',
+    '大多正常，大餐後 1–2 小時最明顯；吃少一點、飯後走一走會好些。',
+    ['午餐份量減少、少喝酒','睡不夠的人更明顯','很睏的時候不要開車或操作機械'],
+    '白天常控制不住睡著、打鼾或睡覺會停止呼吸、飯後頭暈快昏倒、飯後幾小時手抖冒冷汗、很渴又尿多 → 看家醫科',
+    [['✔ Cleveland Clinic〈Food Coma〉','https://my.clevelandclinic.org/health/diseases/food-coma']]),
+  Q('🍳 不吃早餐會怎樣？', '不吃早餐 早餐 沒吃早餐 跳過早餐 斷食 早餐不吃',
+    '偶爾沒吃沒關係；常常不吃的人，研究發現第二型糖尿病風險約高 21%（有關聯，不代表一定會得）。',
+    ['沒吃早餐中午最容易吃太多，至少喝杯無糖豆漿或吃顆蛋','真的習慣不吃，可以在「飲食紀錄」點「我習慣不吃早餐」，系統改幫你看午餐','📺 <a href="https://youtube.com/shorts/cbsSqeJGzuA" target="_blank" rel="noopener">影片：不吃早餐，身體會怎樣</a>'],
+    '有吃降血糖藥或打胰島素的人，不要自己跳過早餐，先問醫師',
+    [['✔ Bi 2015 統合分析（不吃早餐與第二型糖尿病）','https://pubmed.ncbi.nlm.nih.gov/25686619/'],['✔ Ballon 2019 統合分析','https://pubmed.ncbi.nlm.nih.gov/30418612/']], {go:[['去飲食紀錄','meal']]}),
+  Q('🌀 翻身、躺下就天旋地轉？（耳石脫落）', '耳石 耳石脫落 BPPV 天旋地轉 眩暈 翻身頭暈 起床頭暈 頭暈',
+    '躺下、翻身、抬頭時突然轉幾秒到 1 分鐘，很可能是耳石脫落，看耳鼻喉科。',
+    ['醫師在門診做「耳石復位術」就能處理；吃藥只能減輕頭暈噁心','不要照網路影片自己做：耳石掉的位置不同，做法也不同','常復發又缺維生素 D 的人，醫師評估後補 D 和鈣可以減少復發'],
+    '頭暈合併劇烈頭痛、講話不清、臉歪、一邊手腳無力、看東西兩個影子、突然聽不到 → 不是耳石問題，馬上掛急診',
+    [['△ 早安健康（衛福部桃園醫院耳鼻喉科衛教）','https://www.edh.tw/article/36264'],['△ 元氣網〈部桃醫師：耳石脫落不同類型要對症治療〉','https://health.udn.com/health/story/5999/8604916'],['✔ Jeong 2020《Neurology》隨機試驗：補維生素 D 與鈣減少復發','https://pubmed.ncbi.nlm.nih.gov/32759193/'],['△ 樂樂耳鼻喉科〈耳石脫落是什麼〉（就醫警訊）' + U,'']],
+    {go:[['看耳石脫落影片','vid']]}),
+  Q('🦨 狐臭、腋下多汗怎麼辦？', '狐臭 腋臭 體味 腋下 多汗 止汗劑 汗臭 耳垢 腋下臭',
+    '狐臭和體質遺傳有關，不是不愛乾淨；輕微的靠保持乾爽和止汗劑就能改善。',
+    ['流汗後盡快換衣服、穿透氣棉質衣、修剪腋毛、用溫和抗菌清潔用品','含氯化鋁的止汗劑：睡前薄擦、隔天早上洗掉，加強保濕','耳垢是濕的人比較容易有狐臭（同一個基因 ABCC11）'],
+    '一天要換好幾次衣服、止汗劑沒用、影響工作社交、腋下反覆紅腫發炎 → 看皮膚科（肉毒、微波、手術各有優缺點，由醫師評估）',
+    [['✔ 衛福部臺南醫院新聞稿〈醫師分享5招改善腋下多汗與狐臭〉2025/8/28' + U,''],['✔ BMC Genetics 2009：狐臭與濕耳垢型 ABCC11 基因','https://pubmed.ncbi.nlm.nih.gov/19650936/']]),
+  Q('💆 頭皮有味道怎麼辦？', '頭皮臭 頭皮味 頭皮很臭 頭皮好臭 頭皮有味道 頭髮有味道 頭髮臭 油頭 安全帽 枕頭 洗頭',
+    '多半是油脂悶住被細菌分解，洗乾淨、吹乾最重要。',
+    ['用指腹按摩、不要用指甲抓；洗髮精沖乾淨，潤髮乳不要抹到頭皮','洗完一定要吹乾頭皮（低溫或涼風），不要用毛巾一直包著','枕頭套、安全帽內襯要定期洗'],
+    '合併癢、紅、脫屑、掉髮 → 看皮膚科',
+    [['△ 古寶無患子、塩萃、一家人髮肌保養網站衛教文章（產品網站，只取一般清潔建議）' + U,'']])
+  ].forEach(x => F.push(x));
+  const eye = F.find(x => /眼睛乾澀疲勞/.test(x.t)); if (eye) eye.kw += ' 眼睛好乾 好乾 很乾 眼睛乾';
+})();
 /* ---------- 啟動 ---------- */
 function onEdit(e){
   const k = e.target.dataset && e.target.dataset.k; if (!k) return;
