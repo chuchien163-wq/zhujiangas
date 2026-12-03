@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '1.7';
-const WHATS_NEW = 'v1.7：新增「🔍 健康問答」（首頁、左邊選單、右下角都能問）；總覽改版：年度移到最上面、燈號說明收在右邊；上方按鈕字放大';
+const APP_VER = '1.8';
+const WHATS_NEW = 'v1.8：衛教影片新增 13 支（肝臟、腎臟、眼睛、牙齒、甲狀腺、食道、內視鏡、白血球等），新增「眼睛・牙齒」「甲狀腺」「女性」分類；衛教影片頁最下面加上健康醫療網延伸閱讀；健康問答多了 47 題常見問題（量血壓、中風、糖尿病前期、公費篩檢、抗生素、吃藥時間、頭痛、眼睛、皮膚等，都附出處）；痛風看診科別補上風濕免疫科';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -2948,6 +2948,71 @@ async function impUnzip(buf){
   }
   return files;
 }
+/* ---------- 讀舊版 Excel 97-2003（.xls，BIFF8）：只讀儲存格的值，跟 .xlsx 讀出來的格式一樣 ---------- */
+function impXlsRows(buf){
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  const U16 = o => dv.getUint16(o, true), U32 = o => dv.getUint32(o, true), I32 = o => dv.getInt32(o, true);
+  if (U32(0) !== 0xE011CFD0 || U32(4) !== 0xE11AB1A1) throw new Error('不是 Excel 97-2003 格式的檔案');
+  const ss = 1 << U16(30), mss = 1 << U16(32), nFat = U32(44), dir0 = U32(48), mfat0 = U32(60), nMfat = U32(64), difat0 = U32(68), nDifat = U32(72);
+  const sec = s => 512 + s * ss;                       // 第 s 個 sector 在檔案裡的位置（header 固定 512 bytes）
+  const difat = []; for (let i = 0; i < 109; i++){ const v = U32(76 + i * 4); if (v < 0xFFFFFFFA) difat.push(v); }
+  for (let s = difat0, n = 0; n < nDifat && s < 0xFFFFFFFA; n++){ const o = sec(s); for (let i = 0; i < ss / 4 - 1; i++){ const v = U32(o + i * 4); if (v < 0xFFFFFFFA) difat.push(v); } s = U32(o + ss - 4); }
+  const fat = []; difat.slice(0, nFat).forEach(s => { const o = sec(s); for (let i = 0; i < ss / 4; i++) fat.push(U32(o + i * 4)); });
+  const chain = (s, t) => { const out = []; let g = 0; while (s < 0xFFFFFFFA && g++ < 1e6){ out.push(s); s = t[s]; } return out; };
+  const readChain = (s, size) => { const c = chain(s, fat), out = new Uint8Array(c.length * ss); c.forEach((x, i) => out.set(u8.subarray(sec(x), sec(x) + ss), i * ss)); return size != null ? out.subarray(0, size) : out; };
+  const dir = readChain(dir0), dd = new DataView(dir.buffer, dir.byteOffset, dir.byteLength), ents = [];
+  for (let o = 0; o + 128 <= dir.length; o += 128){ const nl = dd.getUint16(o + 64, true); let nm = ''; for (let i = 0; i < nl / 2 - 1; i++) nm += String.fromCharCode(dd.getUint16(o + i * 2, true));
+    ents.push({nm, type:dir[o + 66], start:dd.getUint32(o + 116, true), size:dd.getUint32(o + 120, true)}); }
+  const wb = ents.find(e => e.type === 2 && /^(workbook|book)$/i.test(e.nm)); if (!wb) throw new Error('檔案裡找不到工作簿');
+  let W;
+  if (wb.size >= 4096) W = readChain(wb.start, wb.size);
+  else { const root = ents[0], ms = readChain(root.start), mfat = []; chain(mfat0, fat).slice(0, nMfat).forEach(s => { const o = sec(s); for (let i = 0; i < ss / 4; i++) mfat.push(U32(o + i * 4)); });
+    const c = chain(wb.start, mfat); W = new Uint8Array(c.length * mss); c.forEach((x, i) => W.set(ms.subarray(x * mss, x * mss + mss), i * mss)); W = W.subarray(0, wb.size); }
+  const wv = new DataView(W.buffer, W.byteOffset, W.byteLength), w16 = o => wv.getUint16(o, true), w32 = o => wv.getUint32(o, true);
+  // 讀 BIFF8 的 unicode 字串；遇到 CONTINUE 會換段、重讀一次「是否雙位元組」旗標
+  function rdStr(segs, st, lenBytes){
+    let [si, p] = st; const take = n => { const s = segs[si]; const r = [s, p]; p += n; return r; };
+    const nxt = () => { if (p >= segs[si].length){ si++; p = 0; } };
+    nxt(); const cch = lenBytes === 1 ? segs[si][p] : segs[si][p] | (segs[si][p + 1] << 8); p += lenBytes;
+    nxt(); let fl = segs[si][p++]; const rich = fl & 8 ? (segs[si][p] | (segs[si][p + 1] << 8)) : 0; if (fl & 8) p += 2; let ext = 0; if (fl & 4){ ext = segs[si][p] | (segs[si][p + 1] << 8) | (segs[si][p + 2] << 16) | (segs[si][p + 3] << 24); p += 4; }
+    let out = '', left = cch;
+    while (left > 0){ if (p >= segs[si].length){ si++; p = 0; fl = segs[si][p++]; }
+      const s = segs[si], wide = fl & 1, can = Math.min(left, Math.floor((s.length - p) / (wide ? 2 : 1)));
+      for (let i = 0; i < can; i++){ out += String.fromCharCode(wide ? s[p] | (s[p + 1] << 8) : s[p]); p += wide ? 2 : 1; } left -= can; if (can === 0 && left > 0){ si++; p = 0; fl = segs[si][p++]; } }
+    let skip = rich * 4 + ext; while (skip > 0){ const r = segs[si].length - p; if (skip <= r){ p += skip; skip = 0; } else { skip -= r; si++; p = 0; } }
+    return [out, [si, p]];
+  }
+  const recs = []; for (let o = 0; o + 4 <= W.length; ){ const t = w16(o), l = w16(o + 2); recs.push([t, o + 4, l]); o += 4 + l; }
+  const body = r => W.subarray(r[1], r[1] + r[2]);
+  let sst = []; const sheets = [];
+  for (let i = 0; i < recs.length; i++){ const r = recs[i];
+    if (r[0] === 0x0085){ const b = body(r); sheets.push({off:b[0] | (b[1] << 8) | (b[2] << 16) | (b[3] << 24), hidden:b[4] & 3, type:b[5]}); }
+    if (r[0] === 0x00FC){ const segs = [body(r)]; let j = i + 1; while (j < recs.length && recs[j][0] === 0x003C) segs.push(body(recs[j++]));
+      const n = segs[0][4] | (segs[0][5] << 8) | (segs[0][6] << 16) | (segs[0][7] << 24); let st = [0, 8];
+      for (let k = 0; k < n; k++){ if (st[0] >= segs.length) break; const res = rdStr(segs, st, 2); sst.push(res[0]); st = res[1]; } }
+  }
+  const rk = v => { let n = v & 2 ? (v >> 2) : (() => { const b = new DataView(new ArrayBuffer(8)); b.setUint32(4, v & 0xFFFFFFFC, true); return b.getFloat64(0, true); })(); return v & 1 ? n / 100 : n; };
+  const num = x => String(Math.round(x * 1e10) / 1e10);
+  const rows = [];
+  sheets.filter(s => s.type === 0).forEach(s => { const grid = [];
+    const put = (r, c, v) => { (grid[r] = grid[r] || [])[c] = v; };
+    let i = recs.findIndex(r => r[1] - 4 === s.off); if (i < 0) return; let lastF = null;
+    for (i = i + 1; i < recs.length && recs[i][0] !== 0x000A; i++){ const r = recs[i], o = r[1];
+      switch (r[0]){
+        case 0x00FD: put(w16(o), w16(o + 2), sst[w32(o + 6)] || ''); break;                                         // LABELSST
+        case 0x0203: put(w16(o), w16(o + 2), num(wv.getFloat64(o + 6, true))); break;                              // NUMBER
+        case 0x027E: put(w16(o), w16(o + 2), num(rk(w32(o + 6)))); break;                                          // RK
+        case 0x00BD: { const row = w16(o), c0 = w16(o + 2), c1 = w16(o + r[2] - 2); for (let c = c0; c <= c1; c++) put(row, c, num(rk(w32(o + 4 + (c - c0) * 6 + 2)))); break; } // MULRK
+        case 0x0204: case 0x00D6: put(w16(o), w16(o + 2), rdStr([body(r)], [0, 6], 2)[0]); break;                 // LABEL / RSTRING
+        case 0x0006: { const row = w16(o), col = w16(o + 2);                                                         // FORMULA（取上次算好的結果）
+          if (w16(o + 12) === 0xFFFF){ const k = W[o + 6]; if (k === 0) lastF = [row, col]; else if (k === 1) put(row, col, W[o + 8] ? 'TRUE' : 'FALSE'); else put(row, col, ''); }
+          else put(row, col, num(wv.getFloat64(o + 6, true))); break; }
+        case 0x0207: if (lastF){ put(lastF[0], lastF[1], rdStr([body(r)], [0, 0], 2)[0]); lastF = null; } break;      // STRING（公式文字結果）
+      } }
+    grid.forEach(rw => { if (rw) rows.push(Array.from(rw, x => x === undefined ? '' : x)); });
+  });
+  return rows;
+}
 async function impXlsxRows(buf){
   const f = await impUnzip(buf), P = new DOMParser(), rows = [];
   const ss = f['xl/sharedStrings.xml'] ? [...P.parseFromString(f['xl/sharedStrings.xml'], 'application/xml').getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
@@ -2982,7 +3047,7 @@ async function impFile(inp){
   try{
     let rows;
     if (/\.xlsx$/i.test(f.name)) rows = await impXlsxRows(await f.arrayBuffer());
-    else if (/\.xls$/i.test(f.name)){ msg.textContent = '舊版 .xls 讀不了：請用 Excel 開啟 →「另存新檔」→ 選 .xlsx 或 CSV 再匯入。'; return; }
+    else if (/\.xls$/i.test(f.name)) rows = impXlsRows(await f.arrayBuffer());
     else rows = impTextRows(await f.text());
     const w = impWide(rows); if (w){ impPeople = w; impPick(0, f.name); } else impShow(impScan(rows), f.name);
   }catch(e){ msg.textContent = '讀不到資料：' + e.message; }
@@ -3031,7 +3096,7 @@ function impCancel(){ impFound = null; document.getElementById('impRes').innerHT
   document.head.appendChild(st);
   const h = '<div class="card impCard"><details><summary>📥 從檔案帶入數值（Excel／CSV／貼上文字）</summary>'
     + '<div class="dNote" style="margin-top:6px">系統會自己找檔案裡的項目名稱（中文、英文、縮寫都認得，例如「空腹血糖」「Glucose AC」「GPT／ALT」），不管是直的（名稱右邊是數字）還是橫的（健檢中心一人一列）都能對。健檢日期、超音波、心電圖、菸酒檳榔也會一起帶入。<b>檔案只在你的手機裡讀，不會上傳。</b>帶入前會先列出來給你確認。</div>'
-    + '<div class="impWays"><div><b>① 選檔案</b><div class="dNote">Excel（.xlsx）或 CSV。舊版 .xls 請先另存成 .xlsx。</div><input type="file" accept=".xlsx,.csv,.txt" onchange="impFile(this)" style="margin-top:8px;font-size:16px;max-width:100%"></div>'
+    + '<div class="impWays"><div><b>① 選檔案</b><div class="dNote">Excel（.xlsx、舊版 .xls 都可以）或 CSV。</div><input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="impFile(this)" style="margin-top:8px;font-size:16px;max-width:100%"></div>'
     + '<div><b>② 貼上文字</b><div class="dNote">從電子報告 PDF、網頁或 Excel 複製表格，貼在這裡。</div><textarea id="impTxt" placeholder="例如：&#10;空腹血糖  112  mg/dL  70-99&#10;GPT  45  IU/L"></textarea><button class="btn ghost" onclick="impPaste()" style="margin-top:6px">🔎 辨識</button></div></div>'
     + '<div id="impMsg"></div><div id="impRes"></div></details></div>';
   const pb = document.querySelector('#p-input .preBox'), h2 = document.querySelector('#p-input h2');
@@ -5129,7 +5194,7 @@ const SIDE_GRP = [
   ['res','🎯','我的結果','',['stage','plan','sim','visit']],
   ['cv','❤️','心血管・代謝','新陳代謝科・心臟內科',['body','bp','hbp','sugar','mets','lipid']],
   ['gi','🫃','消化（胃腸肝膽胰）','胃腸肝膽科',['liver','gi','organ']],
-  ['kid','🫘','腎・泌尿','腎臟科・泌尿科',['kidney','ua']],
+  ['kid','🫘','腎・泌尿','腎臟科・泌尿科・風濕免疫科',['kidney','ua']],
   ['bone','🦴','骨骼・內分泌','骨科・新陳代謝科',['vitd']],
   ['all','🗺','綜合風險・說明','家醫科',['map','risk10','lab']],
   ['diet','🍽','飲食・紀錄・管理','',['meal','act','dietsum','symptom','trend','cabinet','life','backup']]
@@ -7201,11 +7266,14 @@ Object.assign(SRC, {
   const CATS = () => [
     ['❤️','心臟・血管',      ov('heart')],
     ['🧠','大腦・神經',      ov('brain')],
-    ['🫃','消化（胃腸肝膽胰）', [].concat(ov('stomach'), ov('small'), ov('colon'), ov('liver').filter(v => !/酒精/.test(v[0])), ov('gall'), ov('panc'))],
+    ['🫃','消化（食道胃腸肝膽胰）', [].concat(ov('eso'), ov('stomach'), ov('small'), ov('colon'), ov('liver').filter(v => !/酒精/.test(v[0])), ov('gall'), ov('panc'))],
     ['🫘','腎臟・膀胱',      [].concat(ov('kid'), ov('bladder'))],
     ['🫁','肺',              ov('lung')],
     ['🦴','骨頭・關節・腰',  ov('bone')],
-    ['🛡','免疫・抵抗力',    [WBC, IMMU, PHAGE]],
+    ['🛡','免疫・抵抗力',    [WBC, window.WBC_LOW_VID, IMMU, PHAGE].filter(Boolean)],
+    ['👀','眼睛・牙齒',      [].concat(ov('eye'), ov('mouth'))],
+    ['🦋','甲狀腺',          ov('thyroid')],
+    ['🎀','女性',            ((typeof prof === 'function' && prof() && prof().sex === 'm') ? [] : [].concat(ov('uterus'), ov('breast')))],
     ['👂','耳朵',            [EAR]],
     ['🍽','吃喝・生活習慣',  [].concat(window.DIET_VID || [], ov('liver').filter(v => /酒精/.test(v[0])))]
   ].map(c => { const seen = {}; c[2] = c[2].filter(v => !seen[v[1]] && (seen[v[1]] = 1)); return c; }).filter(c => c[2].length);
@@ -7363,6 +7431,235 @@ Object.assign(SRC, {
   const _go = go; go = function(pg){ const r = _go.apply(this, arguments); if (pg === 'home'){ yr(); lgd(); } return r; };
   setTimeout(() => { yr(); lgd(); }, 60);
 })();
+/* ---------- 健康問答：常見問答（每條都有出處，2026-12-03 逐條開網頁核對） ---------- */
+window.QA_FAQ = [
+  { t:'🥩 每餐要吃多少蛋白質，才能預防肌少症？', kw:'蛋白質 肌少症 肌肉流失 每餐',
+    mine:function(){ const p = prof(), wl = (p && p.wtLog) || {}, ks = Object.keys(wl).filter(k => +wl[k].w).sort(); let w = ks.length ? +wl[ks[ks.length - 1]].w : +((curVals() || {}).w);
+      if (!w) return '<div class="mine">📋 填了體重（運動管理或健檢數值）就會幫你算</div>'; const day = Math.round(w * 1.2);
+      return '<div class="mine">📋 你 ' + w + ' kg × 1.2 ＝ 一天約 <b>' + day + ' 克</b>，三餐平均每餐約 <b>' + Math.max(25, Math.round(day / 3)) + ' 克</b></div>'; },
+    html:'<b>每餐 25–30 克，三餐平均分配</b>，不要集中在某一餐。<br>一天：國健署建議 65 歲以上每天吃到「<b>體重 × 1.2 克</b>」（60 公斤 → 72 克）。<br>🖐 每餐一個<b>手掌大</b>的蛋白質（約 2 份），例如：1 條秋刀魚＋1 顆蛋，或 1 杯豆漿＋3 湯匙絞肉。<br>💪 要搭配阻力運動（深蹲、扶椅子起立坐下），肌肉才長得出來。<br>⚠️ 腎功能不好的人要先問醫師，慢性腎臟病常要降到每公斤 0.8 克。',
+    src:[['早安健康〈肌少症飲食怎麼吃？〉2026-09-22（每餐至少 25–30 克、國健署體重×1.2）','https://edh.tw/articles/dGtUFUV'],
+         ['聯合報〈肌少症飲食關鍵！掌握4個營養素〉2026-02-17，衛福部臺北醫院營養師劉怡里（手掌大、2 份＝秋刀魚＋蛋）','https://udn.com/news/story/7266/9327696'],
+         ['元氣網 2025-12-28，台北榮總高齡醫學中心彭莉甯（慢性腎臟病每公斤 0.8 克）','https://health.udn.com/health/story/6037/9227717']],
+    go:[['看今天吃了幾克蛋白質','dietsum'],['去記運動','exer']] },
+  { t:'🥩 蛋白質一次吃太多，多的會浪費、不吸收嗎？', kw:'蛋白質 吸收 浪費 上限 多出來',
+    html:'<b>不會浪費。</b>以前常說「一餐超過 20–30 克就沒用」，2023 年《Cell Reports Medicine》研究發現：運動後吃 100 克蛋白質，身體的合成反應比吃 25 克<b>更大、持續更久（超過 12 小時）</b>，沒有找到上限。<br>⚠️ 研究對象是 18–40 歲、有運動的年輕人，長輩不一定一樣。<br>✅ 結論：多吃不會浪費，但還是建議<b>三餐平均吃</b>，讓肌肉整天都有原料（很多人早餐只吃饅頭，蛋白質明顯不夠）。',
+    src:[['Trommelen 等，Cell Reports Medicine 2023-12-19（PubMed 38118410）','https://pubmed.ncbi.nlm.nih.gov/38118410/']],
+    go:[['看今天吃了幾克蛋白質','dietsum']] },
+  { t:'🧋 一天糖最多吃多少？手搖飲一杯就超標？', kw:'糖 多少糖 吃糖 添加糖 外加糖 含糖飲料 手搖飲 珍奶 奶茶 飲料 方糖 全糖 半糖',
+    html:'國健署「國民飲食指標」：<b>添加糖不超過一天總熱量的 10%</b>。<br>• 一天吃 1500–1800 大卡 → 糖最多 <b>37.5–45 克</b>（7–9 顆方糖）<br>• 一天 2000 大卡 → 最多 <b>50 克</b><br>🧋 700 毫升全糖手搖飲：大杯全糖烏龍茶約 <b>57 克</b>、珍奶／烏龍奶茶 <b>60 克以上</b>、綠茶多多 <b>70 克以上</b> → <b>一杯就超過一整天</b>。<br>🌍 世界衛生組織更嚴：最好降到 5%（60 公斤成人約 <b>22.5 克</b>）。<br>✅ 怎麼選：①點<b>無糖</b>最好 ②包裝飲料看營養標示，挑糖少的 ③看成分表，「糖」排越後面越好。<br>ℹ️ 外加糖不包括牛奶、水果本身的糖，水果照吃。',
+    src:[['衛福部／國健署〈熱又渴！糖飲喝了更渴，傷「心」又傷身〉106-08-17（10%、37.5–45 克、大杯全糖烏龍 57.4 克）','https://www.mohw.gov.tw/fp-3547-37231-1.html'],
+         ['衛福部／國健署〈糖飲消暑？越喝越渴且熱量趁機上身〉107-06-25（2000 大卡→50 克、綠茶多多、珍奶）','https://www.mohw.gov.tw/cp-2704-42064-1.html'],
+         ['衛福部／國健署〈消暑一夏多喝水 遠離甜飲增健康〉105-07-22（WHO 5%、22.5 克）','https://www.mohw.gov.tw/cp-2704-18989-1.html']],
+    go:[['看今天吃了多少糖','dietsum'],['看飲食衛教影片','vid']] },
+  { t:'🧋 一杯全糖珍奶要走多久才消耗得掉？每天一杯會怎樣？', kw:'珍奶 珍珠奶茶 手搖飲 熱量 消耗 走多久 胖 發胖 卡路里 大卡',
+    mine:function(){ const p = prof(), wl = (p && p.wtLog) || {}, ks = Object.keys(wl).filter(k => +wl[k].w).sort(); let w = ks.length ? +wl[ks[ks.length - 1]].w : +((curVals() || {}).w); if (!w) return '';
+      const m = Math.round(550 / (165 * w / 60) * 30); return '<div class="mine">📋 用你 ' + w + ' kg 算：快走約 <b>' + m + ' 分鐘</b>（約 ' + (m / 60).toFixed(1) + ' 小時）</div>'; },
+    html:'國健署：一杯 700 毫升珍珠奶茶，熱量<b>最高約 550 大卡</b>（全糖光是糖就超過 60 克）。<br>🚶 以 60 公斤的人算（國健署運動消耗熱量表）：<b>快走約 100 分鐘</b>、慢走約 2.6 小時才消耗得掉。<br>📈 國健署提醒：含糖手搖飲<b>每天一杯，一個月就可能胖超過 2 公斤</b>；常喝還會誘發胰島素抗性，讓血壓、血糖、血脂升高。<br>✅ 改成無糖或微糖、去掉珍珠／奶蓋，熱量差很多。',
+    src:[['衛福部／國健署〈多喝白開水 消暑無負擔〉102-08-02（700 毫升珍奶最高 550 大卡）','https://www.mohw.gov.tw/cp-2704-23129-1.html'],
+         ['衛福部／國健署〈冬天喝溫開水 暖身又健康〉103-12-23（每天一杯，一個月可能胖超過 2 公斤；胰島素抗性）','https://www.mohw.gov.tw/cp-2704-21316-1.html'],
+         ['早安健康〈17種有氧運動消耗熱量表〉2025-11-18，資料來源國健署（60 公斤快走 30 分鐘 165 大卡、慢走 105 大卡）','https://edh.tw/article/16745']],
+    go:[['去記運動','exer'],['看飲食衛教影片','vid']] },
+  { t:'🫘 含糖飲料會傷腎嗎？哪些飲料要小心？', kw:'傷腎 洗腎 腎衰竭 腎功能 飲料 含糖飲料 運動飲料 果汁 加工肉 磷',
+    html:'<b>會。</b>含糖飲料讓人容易胖、得糖尿病、高血壓，這些都會慢慢傷腎；台灣超過 8 萬人洗腎，<b>近半數跟糖尿病有關</b>。<br>📊 國外研究：一週喝超過 7 次含糖飲料（約一天一杯），8 年後腎衰竭風險比不喝的人<b>高 61%</b>。<br>⚠️ 也要小心：<b>香腸、培根等加工肉</b>常加磷酸鹽，裡面的無機磷比天然食物的磷更容易被吸收，吃多了腎臟負擔大。<br>✅ 護腎第一步：<b>戒含糖飲料、改喝無糖</b>；想喝茶選「水多茶少」的淡茶（茶有草酸）。<br>❗ 已經有慢性腎臟病、心衰竭、肝硬化的人要<b>限水</b>，喝多少請照醫師說的。腎臟早期壞掉沒感覺，健檢的 eGFR、肌酸酐要看。',
+    src:[['聯合新聞網（常春月刊）〈減糖護腎關鍵 戒含糖飲料是第一步〉2026-02-08，台北慈濟醫院腎臟內科王奕淳','https://udn.com/news/story/7016/9313914'],
+         ['TVBS 健康2.0〈男子天天喝1飲料終生洗腎！〉2024-07-01，台北慈濟醫院王奕淳（8 萬人洗腎近半數糖尿病、限水、水多茶少）','https://health.tvbs.com.tw/medical/347895'],
+         ['早安健康 2023-06-08，腎臟科醫師洪永祥引述國外研究（一週超過 7 次，8 年腎衰竭風險高 61%）','https://edh.tw/articles/GsdKokN/2']],
+    go:[['看我的腎功能','kidney']] },
+  { t:'🚰 怎麼喝水才不傷腎？（腎臟科醫師的 10 個提醒）', kw:'喝水 傷腎 睡前 起床 運動後 運動完 狂喝 灌水 電解質 低血鈉 喝太多水 限水 頻尿 冷氣房 怎麼喝',
+    mine:function(){ const p = prof(), wl = (p && p.wtLog) || {}, ks = Object.keys(wl).filter(k => +wl[k].w).sort(); let w = ks.length ? +wl[ks[ks.length - 1]].w : +((curVals() || {}).w); if (!w) return ''; return '<div class="mine">📋 用你 ' + w + ' kg 算：一天總水分約 <b>' + Math.round(w * 30) + '–' + Math.round(w * 40) + ' 毫升</b>（含湯、水果、飲料）</div>'; },
+    html:'腎臟科醫師洪永祥的建議：<br>1️⃣ <b>量</b>：一天總水分約<b>體重 × 3–4%</b>（60 公斤 → 1800–2400 毫升，湯、水果、飲料都算）。<br>2️⃣ <b>平均喝</b>：不要一次灌，白天分多次；冷氣房、冬天不渴也要<b>每 2 小時喝一次</b>。<br>3️⃣ <b>起床先喝</b>：清晨血液最濃，起床前先喝約 250 毫升。<br>4️⃣ <b>晚上少喝</b>：晚餐後不超過全天 20%，睡前 3 小時不超過 150 毫升。<br>5️⃣ <b>大量流汗、拉肚子後</b>：不要狂灌白開水（會低血鈉），改喝低糖運動飲料或加一點鹽的水。<br>6️⃣ <b>不要用湯、飲料取代水</b>，飲料最多佔總水量 10%。<br>7️⃣ <b>不是越多越好</b>：一天灌 4–5 公升反而傷腎。<br>8️⃣ <b>頻尿不要靠少喝水</b>，先去看泌尿科或婦產科。<br>❗ 有心衰竭、肝硬化、尿量變少或洗腎的人要<b>限水</b>（約前一天尿量＋500–700 毫升），照醫師說的喝。',
+    src:[['大紀元〈水喝錯了也傷腎！盤點十大最常見錯誤習慣〉2025-09-21，腎臟專科醫師洪永祥講述（完整 10 點）','https://www.epochtimes.com/b5/25/9/18/n14597612.htm'],
+         ['早安健康〈這樣喝水竟超傷腎！名醫揭10種喝水錯誤習慣〉2025-06-26（運動後補電解質、睡前 150 毫升、每 2 小時）','https://www.edh.tw/article/38111']],
+    go:[['去記喝水','act']] },
+  { t:'❌ 天天喝礦泉水會洗腎？（假的）', kw:'礦泉水 瓶裝水 塑膠微粒 洗腎 謠言 鹼性水',
+    html:'<b>錯誤訊息。</b>台灣事實查核中心查證：網傳影片引用的研究，只是在開發「偵測塑膠微粒的新方法」，拿瓶裝水當測試，<b>沒有研究健康影響</b>，也沒說會洗腎；目前也<b>沒有塑膠微粒傷腎的有力證據</b>。<br>✅ 真正會讓人洗腎的高風險：<b>糖尿病、高血壓、抽菸、年紀大、家族史、止痛藥吃太多</b>，少數是高溫曝曬、農藥、水喝太少。<br>💡 煮沸過的自來水就是好水，不用特別買礦泉水、鹼性水。',
+    src:[['台灣事實查核中心 報告 #3028〈【錯誤】網傳影片「天天喝礦泉水，年紀輕輕就洗腎」？〉2024-05-20','https://tfc-taiwan.org.tw/articles/10610'],
+         ['大紀元 2025-09-21，腎臟專科醫師洪永祥（自來水過濾煮沸即可）','https://www.epochtimes.com/b5/25/9/18/n14597612.htm']],
+    go:[['看我的腎功能','kidney']] },
+  { t:'🍟 「世衛十大垃圾食物」是真的嗎？哪些要少吃？', kw:'垃圾食物 垃圾食品 世衛 十大 油炸 零食 洋芋片 加工食品 超加工 炸雞 泡麵',
+    html:'<b>那份清單不是世衛發的。</b>世界衛生組織已澄清：<b>從來沒有公布過「十大垃圾食物」名單</b>，網路上流傳的是假借名義。<br>✅ 不過「少吃高糖、高油、高鹽、超加工的東西」是對的。2025 年《Nature Metabolism》研究：健康年輕男性<b>連續 5 天</b>每天多吃 1500 大卡的零食（巧克力棒、洋芋片…），<b>肝臟脂肪明顯增加</b>，大腦對胰島素的反應變差，<b>恢復正常飲食一週後還沒完全回來</b>。<br>💡 偶爾吃沒關係，別連續天天吃；家裡不要囤零食，嘴饞改無糖茶、無調味堅果。',
+    src:[['VERA Files 事實查核 2021-03-28：WHO 菲律賓辦公室「WHO has never declared a list of 10 killer foods」','https://verafiles.org/articles/vera-files-fact-check-who-list-killer-foods-not-true'],
+         ['Helmholtz Munich 新聞稿 2025-02-27：Kullmann 等，Nature Metabolism 2025（29 名男性、5 天、肝脂肪、大腦胰島素）','https://www.helmholtz-munich.de/en/newsroom/news-all/artikel/obesity-starts-in-the-brain']],
+    go:[['看今天吃了什麼','dietsum']] },
+  { t:'🎂 一塊蛋糕多少熱量？怎麼挑比較不胖？', kw:'蛋糕 甜點 生日 母親節 鮮奶油 乳酪 千層 戚風',
+    html:'一塊約 100 克的蛋糕大約 <b>250–400 大卡，等於 1–2 碗白飯</b>。整顆算更驚人：國健署舉例 <b>6 吋黑森林約 2500 大卡、8 吋乳酪蛋糕約 5000 大卡</b>（60 公斤上班族一天才需要約 1800 大卡）。<br>🔴 最肥前 3：巧克力鮮奶油、重乳酪、千層。<br>🟢 比較好：<b>戚風蛋糕</b>（水果戚風、芋泥戚風）、海綿、蜂蜜蛋糕、輕乳酪；有新鮮水果的更好。<br>💡 吃了蛋糕，那天就別再吃其他甜點、麵包、白吐司；大家分著吃。糖尿病的人先問醫師／營養師。',
+    src:[['潮健康（LINE TODAY）〈一塊蛋糕熱量=2碗白飯？〉2024-05-08，張語希營養師','https://today.line.me/tw/v2/article/Ya2qy5M'],
+         ['衛福部〈孝順母親，讓她吃健康不吃「三高」〉100-05-02（6 吋黑森林 2500、8 吋乳酪 5000 大卡）','https://www.mohw.gov.tw/cp-2704-25363-1.html']],
+    go:[['看今天吃了什麼','dietsum']] },
+  { t:'💧 一天要喝多少水？含糖飲料可以解渴嗎？', kw:'喝水 白開水 水 解渴 口渴 喝多少 中暑',
+    html:'國健署建議：每天至少 <b>6–8 杯白開水</b>（每杯 240 毫升，約 1500–2000 毫升），<b>分次喝、慢慢喝</b>；到戶外、運動時要隨時補。<br>🧋 含糖飲料<b>不能解渴</b>，熱量和糖反而讓人更容易胖、增加代謝症候群和心血管疾病風險。<br>💡 喝不下白開水：加幾片檸檬，或用花草、茶葉泡無糖冷泡茶。',
+    src:[['衛福部／國健署〈熱又渴！糖飲喝了更渴，傷「心」又傷身〉106-08-17','https://www.mohw.gov.tw/fp-3547-37231-1.html']],
+    go:[['去記喝水','act']] },
+  { t:'🥛 牛奶的糖要不要算？原味乳和調味乳差在哪？', kw:'牛奶 鮮奶 乳品 原味乳 調味乳 乳糖 優酪乳 保久乳',
+    html:'原味乳的糖主要是<b>天然乳糖</b>，目前沒有證據顯示對健康有不好的影響，不算「外加糖」。<br>國健署建議每天 <b>1.5–2 杯</b>（每杯 240 毫升）原味乳，補鈣、蛋白質。<br>⚠️ <b>調味乳</b>（巧克力、果汁、咖啡口味）通常有外加糖，選原味比較好。',
+    src:[['衛福部／國健署〈熱又渴！糖飲喝了更渴，傷「心」又傷身〉106-08-17','https://www.mohw.gov.tw/fp-3547-37231-1.html']],
+    go:[['看今天吃了多少鈣','dietsum']] }
+];
+/* ---------- v1.8：健康問答知識庫擴充（隱藏，只在「健康問答」搜尋時出現；每條都有出處） ---------- */
+(function(){
+  const HN = (t, d) => ['△ 健康醫療網〈' + t + '〉' + d, ''];   // 使用者提供全文、未取得網址：只標題名＋日期
+  const F = window.QA_FAQ || (window.QA_FAQ = []);
+  const L = [
+  // ── 血壓・心血管 ──
+  { t:'🩺 在家怎麼量血壓才準？（722 原則）', kw:'量血壓 722 居家血壓 白袍高血壓 血壓計 早晚',
+    html:'<b>7</b>：連續 7 天量；<b>2</b>：早上起床後、晚上睡前各量一次；<b>2</b>：每次量 2 遍取平均。<br>18 歲以上建議<b>每年至少做一次</b>，沒量滿 7 天也沒關係，有量有記就有用。<br>在醫院量常因緊張偏高（白袍高血壓），在家量比較準。<br>醫師開了降壓藥，<b>不要因為血壓暫時正常就自己停藥</b>。',
+    src:[['✔ 國健署〈722 量血壓、3C 管理〉','https://mohw.gov.tw/cp-2704-87239-1.html'],['✔ 國健署〈722 原則〉','https://mohw.gov.tw/cp-2704-81625-1.html']] },
+  { t:'🩺 在家量血壓常超過 130/80 怎麼辦？', kw:'血壓 130 80 高血壓 居家血壓 看醫生 眼睛模糊',
+    html:'居家量測<b>反覆 ≥130/80 mmHg</b>，請帶著 722 的紀錄給醫師評估，決定先改生活習慣或用藥。<br>🚨 血壓很高又出現<b>突然看不清楚、胸痛、單側無力、說話不清</b> → 立刻就醫／119。',
+    src:[['△ 健康醫療網 2026-12-03，奇美醫院洪俊聲（居家血壓 ≥130/80 由醫師評估）','https://www.healthnews.com.tw/article/70564'],['✔ 國健署〈722 量血壓〉','https://mohw.gov.tw/cp-2704-87239-1.html']] },
+  { t:'🫀 三高、腎病會互相影響嗎？（心腎代謝）', kw:'糖心腎 心腎代謝 糖尿病 腎臟病 心臟衰竭 三高 互相影響',
+    html:'會。高血壓、高血糖、肥胖會同時傷心臟、腎臟和血管，一個壞了常拖累另一個，所以要<b>一起控制</b>。<br>已經確診糖尿病、腎病的人，醫師常用的目標是：血壓 <b>130/80 以下</b>、糖化血色素 <b>7% 以下</b>（這是病人的治療目標，不是健康人的正常值；實際目標以你的醫師為準）。',
+    src:[['△ 健康醫療網 2026-12-03，中國醫藥大學附設醫院呂尚謁（糖心腎症候群）','https://www.healthnews.com.tw/article/70550']] },
+  { t:'💔 心肌梗塞有哪些警訊？天冷要注意什麼？', kw:'心肌梗塞 心臟病 胸痛 胸悶 冒冷汗 天冷 寒流 猝死 心絞痛',
+    html:'🚨 <b>胸悶、胸痛、心悸、喘、噁心、冒冷汗、頭暈或昏倒</b> → 立刻打 <b>119</b>，記下發作時間，<b>不要自己騎車、開車去醫院</b>。<br>女性（尤其更年期）可能只有氣喘、背痛這類不典型症狀。<br>天冷血管收縮：起床、半夜上廁所先穿外套；有三高要規律吃藥、量血壓。<br>平時：三低一高飲食、每週運動 150 分鐘、睡 7–9 小時、戒菸少酒。',
+    src:[['✔ 國健署〈寒流心血管急症〉','https://www.mohw.gov.tw/cp-2704-57367-1.html'],['✔ 國健署〈天冷趨吉避凶〉','https://mohw.gov.tw/cp-2704-77797-1.html'],['△ 聯合報，新光醫院蔡適吉（勿自行騎車開車就醫）','https://udn.com/news/story/7266/9283381']] },
+  { t:'🧠 怎麼分辨中風？（微笑、舉手、說你好）', kw:'中風 腦中風 微笑 舉手 說你好 FAST 臉歪 手無力 口齒不清 天冷',
+    html:'<b>微笑</b>：嘴角歪、臉不對稱；<b>舉手</b>：雙手平舉有一邊垂下；<b>說你好</b>：講不清楚。<br>有任何一項 → 立刻打 <b>119</b>、<b>記下發作時間</b>。<br>❌ 不要放血、不要自己吃阿斯匹靈或舌下片、不要餵水餵藥；讓麻痺那側朝上側躺。<br>症狀一下子就消失也要就醫（可能是小中風）。',
+    src:[['✔ 國健署〈世界中風日：分秒必爭〉','https://mohw.gov.tw/cp-2704-88307-1.html'],['✔ 國健署〈微笑舉手說你好〉','https://mohw.gov.tw/cp-2704-74897-1.html']] },
+  // ── 血糖 ──
+  { t:'🩸 什麼是糖尿病前期？可以逆轉嗎？', kw:'糖尿病前期 前期 空腹血糖 100 125 糖化血色素 5.7 6.4 逆轉 胰島素阻抗',
+    html:'<b>空腹血糖 100–125</b>，或<b>糖化血色素 5.7–6.4%</b> ＝ 糖尿病前期（≥126／≥6.5% 才是糖尿病）。<br>✅ <b>可以逆轉</b>：國健署追蹤的前期個案，持續管理後有一部分糖化血色素回到正常。<br>做法：減重 5–7%、每週運動 150 分鐘＋肌力訓練、少含糖飲料和精緻澱粉、定期回診追蹤。',
+    src:[['✔ 國健署〈代謝症候群、糖尿病前期可逆轉：穩糖 5 招〉','https://mohw.gov.tw/cp-2704-84510-1.html'],['✔ 台北慈濟醫院〈認識糖尿病前期〉（數值定義）','https://taipei.tzuchi.com.tw/wp-content/uploads/2023/05/認識糖尿病前期.pdf']] },
+  { t:'🩸 自己在家要量血糖嗎？要量多少才對？', kw:'自我血糖監測 量血糖 血糖機 血糖波動 低血糖 HbA1c 連續血糖',
+    html:'沒有糖尿病的人<b>不必天天量</b>，看健檢的空腹血糖、糖化血色素就好。<br>已確診糖尿病：糖化血色素只代表<b>一段時間的平均</b>，自己量才看得到飯前飯後的起伏；<b>目標範圍由醫師依你的狀況訂</b>，不要套別人的數字。<br>🚨 <b>嚴重低血糖</b>可能短時間內意識不清 → 立刻處理、送醫。',
+    src:[HN('近八成糖友擔心HbA1c結果！調查揭2大控糖困境','2026-09-21'),['✔ 國健署〈穩糖 5 招〉','https://mohw.gov.tw/cp-2704-84510-1.html']] },
+  // ── 健檢・篩檢 ──
+  { t:'📋 公費健檢、癌症篩檢我可以做哪些？', kw:'成人健檢 成人預防保健 公費 免費健檢 癌症篩檢 幾歲 多久一次',
+    html:'<b>成人健檢</b>：30–39 歲每 5 年、40–64 歲每 3 年、65 歲以上每年一次。<br><b>乳房攝影</b>：40–74 歲女性每 2 年一次。<br><b>子宮頸抹片</b>：25–29 歲每 3 年、30 歲以上每年可做（建議至少 3 年一次）；35、45、65 歲各加一次 HPV 檢測。<br><b>幽門桿菌糞便檢測</b>：45–74 歲一生一次。<br>可用「健保快易通」App 查自己的資格。',
+    src:[['✔ 國健署〈成人預防保健下修至 30 歲〉','https://mohw.gov.tw/cp-2704-81240-1.html'],['✔ 國健署〈乳癌篩檢 40–74 歲〉','https://mohw.gov.tw/cp-2704-88006-1.html'],['✔ 國健署〈子宮頸癌篩檢擴大〉','https://mohw.gov.tw/cp-2704-82414-1.html'],['✔ 衛福部〈幽門桿菌公費檢測〉','https://mohw.gov.tw/cp-2704-85266-1.html']] },
+  { t:'🍽 健檢前要空腹多久？藥可以吃嗎？', kw:'健檢前 空腹 禁食 幾小時 喝水 吃藥 抗凝血 健檢須知',
+    html:'<b>以你健檢醫院給的「受檢須知」為準</b>（各家規定不同，抽血、腹部超音波、胃鏡要求也不同）。<br>平常吃的藥（降壓藥、降血糖藥、抗凝血劑、阿斯匹靈）<b>能不能吃、要不要停，一定先問開藥的醫師或健檢中心</b>，不要自己停。<br>健檢前幾天避免熬夜、喝酒、劇烈運動，數值比較準。',
+    src:[['△ 綜合各醫院受檢須知（以受檢醫院公告為準）',''],['△ 今日新聞〈健檢紅字怎麼分流〉（熬夜、喝酒、用藥會影響數值）','https://today.line.me/tw/v3/article/x2W30VG']] },
+  { t:'🔴 健檢紅字要看哪一科？', kw:'紅字 看哪科 掛哪科 健檢異常 報告 家醫科 回診',
+    html:'不知道掛哪科 → 先看<b>家醫科</b>，請醫師幫你排優先順序。<br>常見：血壓→心臟內科／家醫科；血糖→新陳代謝科；血脂→心臟內科／新陳代謝科；肝指數→肝膽腸胃科；腎功能、尿蛋白→腎臟科；尿酸、痛風發作→風濕免疫科或新陳代謝科（有結石看泌尿科）。<br>🚨 紅字合併胸痛、黃疸、血尿、單側無力、體重莫名下降 → 盡快就醫。',
+    src:[['△ 有醫靠〈健檢報告異常怎麼處理、掛哪一科〉','https://n.yam.com/Article/20260310212230'],['△ 今日新聞〈健檢紅字怎麼分流〉','https://today.line.me/tw/v3/article/x2W30VG']] },
+  { t:'🦠 幽門桿菌要檢查嗎？公費怎麼做？', kw:'幽門桿菌 幽門螺旋桿菌 胃癌 糞便抗原 除菌 公費 胃痛',
+    html:'胃癌約 8–9 成跟幽門桿菌有關。<b>45–74 歲一生一次公費糞便檢測</b>，不用胃鏡、不用空腹，可以跟大腸癌篩檢一起領管。<br>陽性 → 依醫師指示除菌，<b>藥要吃完，不要症狀好了就停</b>，之後要回診確認有沒有清乾淨。<br>預防：公筷母匙、不共杯、遠離菸檳酒。',
+    src:[['✔ 衛福部〈45–74 歲公費幽門桿菌檢測〉','https://mohw.gov.tw/cp-2704-85266-1.html'],['△ 聯合報，國泰醫院陳信佑（除菌勿自行停藥）','https://udn.com/news/story/7266/9642691']] },
+  { t:'🫃 胃癌有什麼早期警訊？', kw:'胃癌 胃痛 黑便 體重減輕 吞嚥困難 胃鏡 家族史',
+    html:'早期常沒症狀。出現<b>持續上腹痛、吃不下、體重莫名減輕、吞嚥困難、反覆嘔吐、黑便、不明貧血</b> → 盡快就醫。<br>有胃癌家族史、胃潰瘍、萎縮性胃炎、腸化生的人，就算除菌成功也要和醫師討論定期胃鏡。<br>少吃醃漬、煙燻、加工肉，多吃蔬果。',
+    src:[['△ 聯合報，國泰醫院陳信佑（胃癌警訊、高風險定期胃鏡）','https://udn.com/news/story/7266/9642691'],['✔ 衛福部〈保胃五招〉','https://mohw.gov.tw/cp-2704-85266-1.html']] },
+  { t:'🎀 乳癌篩檢要多久做一次？', kw:'乳癌 乳房攝影 乳房X光 篩檢 女性 腫塊', sex:'f',
+    html:'<b>40–74 歲女性每 2 年一次免費乳房攝影</b>，約 15 分鐘。定期篩檢可降低約 4 成乳癌死亡率。<br>避開月經前後乳房腫脹期；當天不要擦止汗劑、爽身粉。<br>摸到硬塊、乳頭異常分泌、皮膚凹陷 → 不用等篩檢，直接看乳房外科。',
+    src:[['✔ 國健署〈乳癌篩檢 40–74 歲每 2 年〉','https://mohw.gov.tw/cp-2704-88006-1.html'],['✔ 國健署〈乳攝 2 技巧 4 步驟〉','https://mohw.gov.tw/cp-2704-82698-1.html']] },
+  { t:'🎀 HPV 是什麼？跟哪些癌症有關？', kw:'HPV 人類乳突病毒 子宮頸癌 抹片 疫苗 口咽癌 菜花 HPV檢測',
+    html:'HPV 是很常見的病毒，<b>多數會自己清掉</b>，但持續感染可能造成<b>子宮頸癌，也和口咽癌、肛門癌、外生殖器癌有關，男女都會</b>。<br>女性：25 歲起做抹片；35、45、65 歲各有一次公費 HPV 檢測。停經後、很久沒性行為也還是要篩。<br>疫苗：公費對象是<b>國中生（男女都有）</b>，其他人可自費。<br>👄 脖子摸到腫塊一直沒消 → 看耳鼻喉科。',
+    src:[['✔ 國健署〈公費 HPV 疫苗擴大至國中男生〉','https://mohw.gov.tw/cp-2704-83470-1.html'],['✔ 國健署〈子宮頸癌篩檢擴大〉','https://mohw.gov.tw/cp-2704-82414-1.html'],HN('反覆感冒伴隨頸部腫塊確診「口咽癌」','2026-08-11')] },
+  { t:'🚹 尿變細、夜尿多是攝護腺肥大嗎？', kw:'攝護腺 攝護腺肥大 前列腺 頻尿 夜尿 尿不乾淨 尿流細 男性', sex:'m',
+    html:'50、60 歲後常見：<b>尿流變細、頻尿、夜尿、尿不乾淨、要用力尿</b> → 看<b>泌尿科</b>（也要排除攝護腺癌）。<br>❌ 不要長期憋尿或刻意少喝水，容易感染、結石；只要傍晚後少喝一點就能改善夜尿。<br>🚨 完全尿不出來 → 急診。',
+    src:[HN('攝護腺肥大是男性必經之路？排尿不順可能不是小問題','2026-09-30')] },
+  // ── 腎・泌尿 ──
+  { t:'🦶 痛風要看哪一科？', kw:'痛風 看哪科 尿酸 風濕免疫科 關節痛 大腳趾 紅腫',
+    html:'<b>關節紅腫熱痛發作 → 風濕免疫科或新陳代謝科</b>（不要自己亂吃止痛藥，會傷腎）。<br>有尿酸結石、腰痛血尿 → 泌尿科。<br>健檢只有尿酸高、沒發作過，可先看家醫科或新陳代謝科追蹤。',
+    src:[['△ 有醫靠〈尿酸過高該看哪一科〉','https://n.yam.com/Article/20260310212230']] },
+  { t:'🚺 泌尿道感染一直復發怎麼辦？', kw:'泌尿道感染 膀胱炎 尿道炎 頻尿 尿痛 反覆 女性 腎盂腎炎',
+    html:'<b>半年 2 次以上，或一年 3 次以上</b>＝反覆感染 → 就醫做尿液培養，<b>不要自己買抗生素吃</b>。<br>平時多喝水、不憋尿、上完廁所<b>由前往後擦</b>，性行為後喝水排尿。<br>🚨 <b>發燒＋腰痛</b>可能已感染到腎臟 → 馬上就醫。<br>蔓越莓、D-甘露糖等補充品<b>不能取代治療</b>。',
+    src:[HN('女性泌尿道感染為何總反覆發作？','2026-09-03')] },
+  // ── 用藥 ──
+  { t:'💊 抗生素可以自己停嗎？（四不一要）', kw:'抗生素 抗藥性 停藥 感冒 消炎藥 四不一要 吃完',
+    html:'<b>四不一要</b>：不主動要求、不自己買、不吃別人的、不隨便停藥；<b>要</b>照醫囑吃完。<br>感冒多半是病毒，抗生素沒用。沒吃完就停，殺不完的細菌會產生抗藥性。',
+    src:[['✔ 衛福部〈世界抗生素週：四不一要〉','https://mohw.gov.tw/cp-2704-80526-1.html'],['✔ 食藥署〈抗生素四不一要〉','https://mohw.gov.tw/cp-2704-83181-1.html']] },
+  { t:'💊 一天吃三次藥要怎麼排？忘記吃怎麼辦？', kw:'吃藥時間 每日三次 漏吃 忘記吃藥 補吃 飯前 飯後 空腹 輪班',
+    html:'一天 1 次約隔 24 小時、2 次約 12 小時、3 次約 8 小時（以藥袋和醫囑為準）。<br>飯前／空腹＝餐前 30 分鐘–1 小時或餐後 2 小時；飯後＝餐後 30 分鐘–1 小時內。<br>忘記吃：用「<b>一半原則</b>」——離下一次還超過間隔的一半就補吃，太接近就跳過，<b>絕對不要兩次一起吃</b>。<br>慢性病藥（血壓、巴金森等）不要自己停或改劑量，有疑問問藥師。',
+    src:[['△ 鏡週刊轉食藥署「藥博士」2026-11（每日 1/2/3 次間隔）','https://www.mirrormedia.mg/story/20261124hea03'],['△ 早安健康轉食藥署（對半原則）','https://edh.tw/articles/SpOYSlv']] },
+  // ── 生活習慣 ──
+  { t:'🍺 喝一點酒對心臟比較好嗎？', kw:'喝酒 飲酒 紅酒 小酌 心血管 酒精 喝酒臉紅 酒精不耐 肝',
+    html:'<b>不是</b>。國健署：飲酒<b>沒有安全量</b>，「少量喝酒保護心血管」已是過時觀念；少量也會提高口腔、食道、肝、乳癌等風險。<br>喝酒會臉紅（酒精不耐症，近半國人有）風險更高。<br>真的要喝：男性每天不超過 1 罐啤酒、女性半罐；懷孕、備孕不要喝。大量喝酒也可能傷腎。',
+    src:[['✔ 國健署〈少量飲酒保護心血管？小心癌症〉','https://mohw.gov.tw/cp-2704-49340-1.html'],['✔ 國健署〈喝酒臉紅、國民飲食指標上限〉','https://www.mohw.gov.tw/fp-4636-50933-1.html']] },
+  { t:'🪑 久坐辦公室要怎麼動？', kw:'久坐 坐太久 上班族 運動不足 150分鐘 起身 辦公室',
+    html:'每週至少 <b>150 分鐘中等強度</b>活動（可以拆開累積，一天 3 次各 10 分鐘也算）。<br>上班<b>至少每 30 分鐘起身走動</b>：倒水、拿文件、走樓梯。<br>有動總比沒動好，從輕鬆的開始慢慢加。',
+    src:[['✔ 國健署〈久坐與身體活動建議〉','https://mohw.gov.tw/cp-2704-77830-1.html'],['△ TVBS，北市信義區健康服務中心（每 30 分鐘起身）','https://health.tvbs.com.tw/regimen/354215']] },
+  { t:'😴 要睡多久才夠？', kw:'睡眠 睡多久 失眠 熬夜 睡不好 睡眠不足',
+    html:'成人每天 <b>7–9 小時</b>。睡不夠會讓血糖、血壓更難控制。<br>失眠、健忘、情緒低落持續好幾週，影響到工作生活 → 看身心科或睡眠門診。',
+    src:[['✔ 國健署〈天冷趨吉避凶：睡足 7–9 小時〉','https://mohw.gov.tw/cp-2704-77797-1.html'],HN('壓力不只影響情緒！醫揭腦健康警訊','2026-09-24')] },
+  { t:'🔊 睡覺聽粉紅噪音、白噪音有用嗎？', kw:'粉紅噪音 白噪音 助眠 睡眠 大腦 清垃圾',
+    html:'目前<b>證據很少</b>：那個研究只有 14 人，而且是在特定腦波出現時才播 0.05 秒，<b>不是整晚開著放</b>。研究者自己也說還不能照做。<br>想睡好，先固定作息、睡前少滑手機。',
+    src:[HN('睡覺聽「粉紅噪音」可幫大腦清垃圾？研究揭關鍵　但先別急著照做','2026-10-05')] },
+  { t:'🥵 中暑、熱傷害怎麼預防？', kw:'中暑 熱傷害 熱衰竭 高溫 戶外工作 補水 電解質 夏天',
+    html:'三字訣：<b>涼、補、心</b>——穿淺色透氣衣服、待陰涼處；<b>不要等口渴才喝水</b>，大量流汗補一點電解質；不要用酒或含糖飲料補水。<br>🚨 體溫升高、皮膚乾熱發紅、不流汗、頭痛想吐、意識不清 → 離開高溫、鬆開衣服、擦水搧風，<b>盡快送醫</b>。',
+    src:[['✔ 國健署〈預防熱傷害涼補心〉','https://mohw.gov.tw/cp-16-74758-1.html'],['✔ 國健署〈熱傷害三要訣〉','https://www.mohw.gov.tw/cp-2704-54330-1.html']] },
+  { t:'☕ 用紙杯裝熱飲會吃到塑膠嗎？', kw:'紙杯 微塑膠 塑膠微粒 熱飲 咖啡 環保杯 PE',
+    html:'紙杯內層多是 PE 塑膠淋膜，耐熱約 70–90℃，裝<b>剛煮滾的水</b>確實可能釋出較多微粒。<br>但微塑膠吃多少會傷身，<b>目前還沒有科學定論</b>，不用恐慌。<br>預防做法：滾燙飲料不要用紙杯、不要泡太久；常喝熱飲就用陶瓷、玻璃、不鏽鋼杯。',
+    src:[['△ Cofacts 真的假的 查核回應（引用食藥署資料）','https://cofacts.tw/reply/TEjGC50BB0eXeo82eiLV']] },
+  { t:'🌶 吃辣常拉肚子要緊嗎？', kw:'吃辣 辣 拉肚子 腹瀉 胃痛 痔瘡 腸躁',
+    html:'吃辣後腹瀉多半是腸胃受刺激，<b>清淡飲食、多喝水，一兩天會好</b>；腸胃敏感、胃食道逆流、腸躁、痔瘡的人要減量。<br>🚨 一直沒好、越來越嚴重、脫水、血便、體重下降 → 就醫。<br>吃辣本身不會直接造成痔瘡，但常拉肚子會讓痔瘡更腫。',
+    src:[['△ 早安健康，李婉萍營養師（吃辣腹瀉、何時就醫）','https://edh.tw/articles/VaMW1Bf'],['△ 元氣網轉健康醫療網，陳威佑醫師（吃辣與痔瘡）','https://health.udn.com/health/story/5976/8865106']] },
+  { t:'🦵 半夜小腿抽筋怎麼辦？要補鈣嗎？', kw:'抽筋 小腿抽筋 半夜抽筋 缺鈣 補鈣 拉筋',
+    html:'當下：膝蓋打直，把腳尖慢慢往自己方向勾，不要用力硬扳。<br>預防：睡前做弓箭步拉小腿、腳部保暖、水喝夠、不要突然激烈運動。<br><b>不一定是缺鈣</b>，不要自己大量補鈣、鎂、鉀（腎功能不好的人尤其不行）。<br>🚨 一週好幾晚、抽很久、伴隨麻木無力、小腿紅腫熱痛 → 帶用藥清單就醫。',
+    src:[['△ 鏡週刊轉健康醫療網（何時就醫、不一定缺鈣）','https://www.mirrormedia.mg/external/amp/healthnews_70427'],['△ 民報，黃軒醫師（緩解 3 步驟）','https://www.peoplenews.tw/?p=63918']] },
+  { t:'👟 腰痠背痛跟鞋子有關嗎？怎麼挑鞋？', kw:'鞋子 挑鞋 腰痠 背痛 足底筋膜炎 扁平足 拖鞋 久站',
+    html:'有可能。鞋太大、太薄、太軟或太硬，走路姿勢會跑掉，痠痛一路往上到膝、腰。<br>挑鞋：<b>剛好合腳不要買大一號</b>、楦頭夠寬、鞋底有點厚度、後跟稍硬、有足弓支撐；夾腳拖只適合短距離。<br>久站工作的人尤其要注意。',
+    src:[['△ TVBS，北市聯醫武俊傑醫師（挑鞋技巧）','https://health.tvbs.com.tw/life/343474'],['△ 早安健康（鞋太大造成姿勢失衡）','https://edh.tw/articles/n0Mgkyp']] },
+  { t:'🦴 LOCOMO（運動障礙症候群）是什麼？', kw:'LOCOMO 運動障礙症候群 肌少症 單腳站 起立 行動力 跌倒',
+    html:'日本骨科學會提出的概念：骨頭、關節、肌肉、神經退化，讓<b>站、走的能力變差</b>，越來越需要人照顧。<br>簡單自測：坐 40 公分椅子，<b>單腳站起來</b>並撐 3 秒，做不到代表下肢肌力該練了。<br>預防：吃夠蛋白質、規律走路＋肌力訓練（深蹲、扶椅起立坐下）。',
+    src:[['✔ 日本骨科學會 LOCOMO 官網','https://locomo-joa.jp/en'],['△ 香港大學運動醫學（單腳起立測試步驟）','https://www.eim.cse.hku.hk/_files/ugd/a446d7_ddc18aa210c346159e0a8fd8c33d513d.pdf']] },
+  // ── 頭痛・腦神經 ──
+  { t:'🤕 偏頭痛常吃止痛藥可以嗎？（123 準則）', kw:'偏頭痛 頭痛 止痛藥 吃藥 越吃越痛 藥物過度使用 神經內科',
+    html:'<b>1</b>：每週頭痛 1 天以上 → 看神經內科。<br><b>2</b>：每週吃止痛藥 2 天以上 → 有慢性化風險，可能「越吃越痛」（藥物過度使用性頭痛）。<br><b>3</b>：預防靠規律運動、壓力管理、醫師開的預防性藥物。<br>寫「頭痛日記」（哪天痛、多痛、吃什麼藥、可能誘因）看診很有用。週末狂補眠、冷氣溫差、濃烈香味都可能誘發，室內保持通風。',
+    src:[HN('偏頭痛恐造成上班族「隱形失能」！止痛藥頻繁使用　三警訊','2026-09-21'),HN('偏頭痛總發作好困擾！神經科醫揭「氣味」也要留意','2026-08-22')] },
+  { t:'🤕 哪種頭痛要趕快就醫？會是腦瘤嗎？', kw:'頭痛 腦瘤 危險頭痛 劇烈頭痛 腦動脈瘤 頸動脈剝離 運動後頭痛',
+    html:'一般頭痛極少是腦瘤，但這些要<b>盡快就醫</b>：<br>🚨 <b>突然、這輩子最痛</b>的頭痛（可能腦出血、動脈瘤破裂）→ 急診<br>・頭痛越來越頻繁、睡夢中痛醒、咳嗽用力更痛<br>・合併手腳無力、講話不清、發燒脖子僵硬<br>・50 歲以後才開始的新頭痛<br>・<b>運動後</b>出現跟以往不一樣的頭痛、脖子痛（可能頸動脈剝離）',
+    src:[['△ TVBS〈高危險性頭痛 6 大症狀〉','https://health.tvbs.com.tw/medical/319041'],['△ 康健〈哪些頭痛要警覺〉','https://www.commonhealth.com.tw/article/76545'],HN('34歲男重訓後偏頭痛　竟是頸動脈剝離引「急性腦中風」','2026-09-14')] },
+  { t:'🧠 腦動脈瘤要不要做檢查？', kw:'腦動脈瘤 動脈瘤 MRA 腦血管檢查 自費健檢 頭部',
+    html:'破裂前多半<b>沒有症狀</b>。危險因子：<b>吸菸、高血壓、家族史、多囊腎</b>。<br>50 歲以上、或有上述風險，可和醫師討論健檢時加做一次腦血管 <b>MRA</b>（沒有輻射）。<br>查到小顆的不用恐慌，很多只要定期追蹤。<br>🚨 突然劇烈頭痛 → 急診。<br>（「約 1.8% 健檢者有動脈瘤」是北榮單一醫院的統計。）',
+    src:[HN('48歲女熱愛運動、無高血壓竟有腦動脈瘤！醫籲重視腦血管檢查','2026-11-04')] },
+  { t:'😵 常常天旋地轉、檢查都正常？', kw:'眩暈 頭暈 天旋地轉 前庭性偏頭痛 耳石 梅尼爾',
+    html:'可能是<b>前庭性偏頭痛</b>（不一定會頭痛），可以掛<b>神經內科</b>。<br>耳石脫落、梅尼爾氏症也會眩暈，要讓醫師鑑別。固定作息、不熬夜、三餐正常有幫助。',
+    src:[HN('35歲女工作到一半突然天旋地轉！檢查正常　竟是前庭性偏頭痛','2026-09-04')] },
+  { t:'🤲 手抖就是巴金森嗎？', kw:'手抖 顫抖 巴金森 帕金森 原發性顫抖症 動作變慢 跌倒 OK測試',
+    html:'不一定。<b>原發性顫抖症</b>：拿東西、寫字時才抖，緊張更明顯；<b>巴金森</b>：常合併動作變慢、僵硬、小碎步、表情變少。<br>50 歲以上自測：單手比 OK，食指拇指快速開合 25 下再換手，兩手速度不同、越來越慢、卡住 → 看神經內科（只是提醒，不能確診）。<br>反覆跌倒、走路變慢變僵<b>持續好幾週而且越來越糟</b>，也要看神經內科。',
+    src:[HN('你「OK」嗎？「巴金森氏病」自我檢測揪出早期病徵','2026-08-14'),HN('手抖不一定是巴金森氏症　她手抖10年竟是「這1疾病」','2026-07-04'),HN('莫名跌倒不只是老化　醫提醒「非典型」巴金森早期辨識關鍵','2026-04-10')] },
+  { t:'😮‍💨 壓力大、健忘、失眠要看哪科？', kw:'壓力 健忘 失眠 焦慮 憂鬱 身心科 失智 記憶力',
+    html:'失眠、健忘、情緒變化<b>持續好幾週</b>、已經影響工作或生活 → 看<b>身心科</b>。<br><b>健忘不等於失智</b>，醫師會看症狀怎麼開始、多久、有沒有越來越糟。<br>平時：規律作息、運動、多跟人互動、控制三高。',
+    src:[HN('壓力不只影響情緒！醫揭腦健康警訊','2026-09-24')] },
+  // ── 眼睛 ──
+  { t:'👀 眼睛乾澀疲勞怎麼辦？（20-20-20）', kw:'眼睛乾 乾眼 眼睛疲勞 手機 電腦 20-20-20 人工淚液 眼藥水 抗藍光 葉黃素',
+    html:'<b>20-20-20</b>：看近 20 分鐘，看 6 公尺外 20 秒，刻意多眨眼。<br>抗藍光眼鏡、深色模式只是輔助，<b>不能取代休息</b>。<br>清涼型眼藥水長期點可能刺激眼睛，乾澀優先用<b>無防腐劑人工淚液</b>。<br>葉黃素先從均衡飲食來，要不要另外吃問醫師。<br>🚨 乾澀好幾週、視力變差、會痛、怕光 → 看眼科。',
+    src:[HN('手機滑不停眼睛乾澀疲勞！醫師傳授護眼法則','2026-10-29')] },
+  { t:'👀 近視多久檢查一次？飛蚊症要緊嗎？', kw:'近視 高度近視 眼科檢查 飛蚊症 閃光 視網膜剝離 青光眼 黃斑部',
+    html:'一般近視約<b>每年</b>檢查一次；<b>500–600 度以上</b>高度近視約<b>每半年</b>，要做散瞳眼底檢查。<br>高度近視較容易視網膜剝離、黃斑部病變、青光眼。<br>🚨 飛蚊<b>突然變多</b>、出現<b>閃光</b>、視野缺一塊 → 盡快看眼科。<br>看東西扭曲、出現盲點也要快就醫（黃斑部病變）。',
+    src:[HN('女星近視700度摘眼鏡竟稱「聽不清楚」　醫揭視聽關聯和護眼方式','2026-11-06'),HN('視力模糊別只當老化！亞洲濕性黃斑部病變約6成屬PCV','2026-11-02')] },
+  { t:'👓 用力看東西會提早老花嗎？', kw:'老花 假性老花 用力看 近視 摘眼鏡 眼神',
+    html:'<b>不會</b>。老花是年紀造成水晶體彈性變差；用力看、或「看遠看近練習」都改變不了。<br>長時間看近、休息後會好的是「假性老花」（調節疲勞）。<br>眼睛持續痠脹、模糊要就醫，不一定只是太累。',
+    src:[HN('摘眼鏡後眼神變呆？用力看東西恐提早老花？眼科醫解惑','2026-11-15')] },
+  { t:'🕶 眼睛也要防曬嗎？抽菸傷眼嗎？', kw:'太陽眼鏡 紫外線 眼睛防曬 白內障 黃斑部 抽菸 戒菸 葉黃素',
+    html:'要。紫外線指數 <b>超過 3</b> 就戴太陽眼鏡，看<b>抗 UV 標示</b>，鏡片顏色深不代表防護好。<br>吸菸者黃斑部病變風險約為不吸菸者的 2–4 倍，也較易白內障；<b>戒菸後風險會慢慢下降</b>。<br>吸菸或曾吸菸者避開含高劑量 β-胡蘿蔔素的護眼配方；葉黃素配方不是人人需要。',
+    src:[HN('眼睛也要防曬？專家：長期暴露陽光下慎防眼疾上身','2026-06-23'),HN('不是只有肺！吸菸恐讓高齡視覺更早失守','2026-08-18')] },
+  // ── 皮膚・頭髮 ──
+  { t:'🧴 換季皮膚好乾好癢怎麼辦？', kw:'皮膚癢 乾癢 冬季癢 乳液 洗澡 缺脂性皮膚炎 蕁麻疹',
+    html:'乳液<b>少量多擦</b>、洗澡水不要太燙、肥皂沐浴乳少用；濕紙巾、保濕噴霧不能取代乳液。<br>分辨：<b>冬季癢</b>＝乾、粗、脫屑；<b>蕁麻疹</b>＝一塊塊腫起來、位置會跑。<br>保濕一週沒改善、癢到睡不著 → 看皮膚科。',
+    src:[HN('換季皮膚乾癢怎麼辦？醫揭常見原因　保濕、洗澡習慣是關鍵','2026-10-14')] },
+  { t:'🧴 蕁麻疹一直發作怎麼辦？', kw:'蕁麻疹 風疹塊 起疹子 過敏 癢 慢性蕁麻疹 抗組織胺',
+    html:'反覆發作<b>超過 6 週</b>＝慢性蕁麻疹，多數找不到過敏原，是免疫失調，<b>不是單純食物過敏</b>，亂忌口沒用。<br>要看皮膚科、<b>規律吃藥，不要不癢就停</b>。<br>🚨 嘴唇眼皮腫、喉嚨緊、呼吸困難 → 急診。',
+    src:[['△ TVBS，台大皮膚部朱家瑜（6 週定義、紅腫癢）','https://news.tvbs.com.tw/health/3043384'],['△ 元氣網，朱家瑜（勿自行停藥）','https://health.udn.com/health/story/5971/9135932']] },
+  { t:'🧴 帶狀疱疹（皮蛇）要打疫苗嗎？', kw:'帶狀疱疹 帶狀皰疹 皮蛇 疫苗 神經痛 50歲',
+    html:'一生約 3 人就有 1 人得到，50 歲以上較多，會留下神經痛。疫苗<b>目前不是全國公費</b>，各縣市有補助：<b>苗栗縣 50–79 歲低收／中低收入長者免費</b>，其他人自費。<br>身上單側一帶長水泡、刺痛 → 盡快看皮膚科（越早吃抗病毒藥越好）；長在眼睛附近要同時看眼科。',
+    src:[['△ TVBS〈2026 帶狀疱疹疫苗 17 縣市補助〉（含苗栗縣）','https://health.tvbs.com.tw/nutrition/348801']] },
+  { t:'🤍 皮膚有白色的斑是白斑病嗎？', kw:'白斑 白斑病 脫色 皮膚白點',
+    html:'不一定，很多白色斑點不是白斑病。出現<b>不明原因、越來越大的脫色斑塊</b> → 及早看皮膚科確認。',
+    src:[['△ 健康醫療網 2026-11-27，林口長庚黃昭瑜（白斑平均 2.4 年才確診）','https://www.healthnews.com.tw/article/70495']] },
+  { t:'💇 掉髮一定是雄性禿嗎？', kw:'掉髮 落髮 雄性禿 缺鋅 頭髮變少 頭皮',
+    html:'不一定，也可能是<b>缺鋅</b>、壓力、甲狀腺等，<b>抽血可以查</b>。<br>不要自己亂補鋅，確定缺再請醫師、營養師安排；牡蠣、牛肉、南瓜子含鋅較多。',
+    src:[HN('37歲男頭髮愈來愈少以為雄性禿！抽血揪「真正原因」','2026-10-01')] },
+  { t:'💇 頭皮又油又癢要一直洗嗎？', kw:'頭皮癢 頭皮屑 頭皮油 洗頭 洗髮精 脂漏性皮膚炎',
+    html:'<b>不是洗越多越好</b>，太常洗、用太強的去屑產品反而更刺激。<br>藥用洗髮精（酮康唑）照醫師指示用，不要當日常洗髮精。<br>🚨 頭皮滲液、很痛、厚皮屑、掉髮變多 → 看皮膚科。',
+    src:[HN('換季頭皮又油又癢？過度清潔恐更刺激','2026-09-23')] },
+  // ── 營養 ──
+  { t:'🐟 高蛋白、魚油要不要自己補？', kw:'高蛋白 魚油 EPA 補充品 保健食品 營養品',
+    html:'要依個人狀況評估，<b>不宜自己大量補充</b>；腎功能不好、吃抗凝血藥的人更要先問醫師或營養師。先從吃夠三餐的蛋白質開始。',
+    src:[['△ 健康醫療網 2026-11-30〈一般營養、醫學營養有何不同？高蛋白、魚油 EPA 怎麼補〉','https://www.healthnews.com.tw/article/70509']] },
+  { t:'☕ 咖啡一天可以喝幾杯？', kw:'咖啡 咖啡因 一天幾杯 失眠 心悸 茶 能量飲料',
+    html:'成人咖啡因每天約 <b>300 毫克以內</b>，孕婦 200 毫克。看現煮咖啡杯上的顏色：<b>紅色</b>一天 1 杯、<b>黃色</b> 2 杯、<b>綠色</b> 3 杯就差不多。<br>茶、可樂、巧克力、能量飲料也有咖啡因，要一起算。怕睡不著，下午就少喝。',
+    src:[['△ 元氣網，劉博仁醫師（紅黃綠標示、歐盟 300 毫克）','https://health.udn.com/health/story/6037/6130975']] },
+  { t:'🍱 外食便當怎麼挑才均衡？', kw:'外食 便當 自助餐 我的餐盤 均衡 怎麼吃',
+    html:'照國健署「我的餐盤」口訣：<b>每天早晚一杯奶、每餐水果拳頭大、菜比水果多一點、飯跟蔬菜一樣多、豆魚蛋肉一掌心、堅果種子一茶匙</b>。<br>自助餐：青菜至少 2 格、蛋白質選滷的蒸的、少油炸；飲料改白開水或無糖茶。',
+    src:[['✔ 國健署〈我的餐盤口訣〉','https://mohw.gov.tw/cp-6646-80272-1.html'],['✔ 衛福部〈我的餐盤〉','https://mohw.gov.tw/cp-2704-43065-1.html']] }
+  ];
+  // HN(...) 回傳的是 [標題, '']；上面部分 src 直接放 HN(...) 當一筆
+  L.forEach(x => { x.src = x.src.map(s => Array.isArray(s) ? s : [String(s), '']); F.push(x); });
+})();
+
 /* ---------- 🔍 健康問答：從系統裡現有、有出處的內容找答案（不上網、資料不外傳） ---------- */
 (function(){
   const css = document.createElement('style'); css.textContent =
@@ -7417,6 +7714,8 @@ Object.assign(SRC, {
     (window.DIET_VID || []).forEach(v => KB.push({type:'vid', t:'📺 ' + v[0], kw:v[0] + ' 飲食 影片', body:v[0], url:v[1], ch:v[2]}));
     // 特別題：紅字會不會只是暫時的
     KB.push({type:'guide', t:'🤔 紅字會不會只是暫時的？', kw:'紅字 暫時 假警報 抽血前 感冒 熬夜 空腹 喝酒 運動後', body:'健檢前 2 週如果感冒、熬夜、喝酒、沒空腹、劇烈運動或吃某些藥，有些數值會暫時變紅。到「填寫健檢數值」打開「⑤ 紅字會不會只是暫時的？」勾一勾，系統會告訴你哪些紅字可能只是暫時的。', html:'', gog:[], pre:1});
+    // 常見問答（有出處、逐條核對過）
+    (window.QA_FAQ || []).filter(f => { const sx = typeof prof === 'function' && prof() && prof().sex; return !f.sex || !sx || f.sex === sx; }).forEach(f => KB.push(Object.assign({type:'faq', body:strip(f.html)}, f)));
     // ⑤ 頁面在哪
     PAGES.forEach(p => KB.push({type:'page', t:p[1] + ' ' + p[2], kw:p[2], body:'', pg:p[0]}));
     KB.forEach(d => { d.gt = grams(d.kw + ' ' + d.t); d.gb = grams(d.body); d.tok = (d.kw).split(/[\s（）()・、，／\/：]+/).map(x => x.replace(/^[^\u4e00-\u9fffA-Za-z0-9]+/, '').toLowerCase()).filter(x => x && x.length <= 8 && !/^(的|和|與|營養素|影片|維生素|礦物質)$/.test(x)); });
@@ -7426,8 +7725,8 @@ Object.assign(SRC, {
     const core = q.replace(STOP, ' '), g = grams(qq.replace(STOP, ' ')), raw = core.toLowerCase().replace(/\s+/g, '');
     const out = KB.map(d => { let sc = 0; g.forEach(x => { if (d.gt.has(x)) sc += 3; else if (d.gb.has(x)) sc += 0.6; });
       if (raw.length >= 2 && (d.kw + d.t).toLowerCase().indexOf(raw) >= 0) sc += 6;
-      const ql = qq.toLowerCase(), qw = ql.match(/[a-z0-9]+/g) || []; d.tok.forEach(t => { if (/^[a-z0-9]+$/.test(t) ? qw.indexOf(t) >= 0 : ql.indexOf(t) >= 0) sc += 3 + Math.min(t.length, 5); });
-      if (d.type === 'lab' && /偏高|太高|高/.test(q)) sc += 0.5; if (d.type === 'page') sc *= 0.85; if (d.type === 'vid' && !/影片|看/.test(q)) sc *= 0.5;
+      const ql = qq.toLowerCase(), qw = ql.match(/[a-z0-9]+/g) || []; let th = 0; d.tok.forEach(t => { if (/^[a-z0-9]+$/.test(t) ? qw.indexOf(t) >= 0 : ql.indexOf(t) >= 0){ sc += 3 + Math.min(t.length, 5); th++; } });
+      if (d.type === 'lab' && /偏高|太高|高/.test(q)) sc += 0.5; if (d.type === 'page') sc *= 0.85; if (d.type === 'faq' && th) sc += 2 + 2 * th; if (d.type === 'vid' && !/影片|看/.test(q)) sc *= 0.5;
       return [sc, d]; }).filter(x => x[0] >= 3).sort((a, b) => b[0] - a[0]);
     const top = out.length ? out[0][0] : 0; const seen = {}; return out.filter(x => x[0] >= top * 0.55).filter(x => { const key = x[1].t; if (seen[key]) return false; seen[key] = 1; return true; }).slice(0, 3).map(x => x[1]); }
 
@@ -7439,6 +7738,7 @@ Object.assign(SRC, {
       h += mine(d) + '<div>' + cut(d.L[0], 90) + '</div>' + (f === 'L' ? '<div>⬇️ <b>偏低：</b>' + cut(d.L[2], 110) + '</div>' : '<div>⬆️ <b>偏高：</b>' + cut(d.L[1], 110) + '</div>') + '<div>✅ <b>怎麼辦：</b>' + cut(d.L[3], 120) + '</div>'
         + '<div class="src">📚 臺北市政府、TVBS 健康2.0、勤益科大等（見「檢驗項目說明」頁出處）</div><div class="go"><button onclick="qaGoLab(\'' + d.k + '\')">看完整說明 →</button></div>'; }
     else if (d.type === 'nut') h += '<div>' + d.html + '</div>' + (d.src ? '<div class="src">📚 ' + d.src + '</div>' : '') + '<div class="go">' + d.go.map(x => '<button onclick="qaGo(\'' + x[1] + '\')">' + x[0] + ' →</button>').join('') + '</div>';
+    else if (d.type === 'faq') h += (d.mine ? d.mine() : '') + '<div>' + d.html + '</div>' + '<div class="src">📚 ' + d.src.map(s => s[1] ? '<a href="' + s[1] + '" target="_blank" rel="noopener">' + s[0] + '</a>' : esc(s[0])).join('<br>📚 ') + '</div>' + (d.go ? '<div class="go">' + d.go.map(x => '<button onclick="qaGo(\'' + x[1] + '\')">' + x[0] + ' →</button>').join('') + '</div>' : '');
     else if (d.pre) h += '<div>' + d.body + '</div><div class="go"><button onclick="qaBox(0);gdGo(\'pre\')">帶我去勾 →</button></div>';
     else if (d.type === 'guide') h += '<div>' + cut(d.body, 180) + '</div><div class="go">' + (d.gog.length ? d.gog.map(x => '<button onclick="qaBox(0);gdGo(' + x[1] + ')">' + esc(x[0]) + ' →</button>').join('') : '') + '<button onclick="qaGuide(' + JSON.stringify(d.t.slice(3)).replace(/"/g, '&quot;') + ')">看使用教學 →</button></div>';
     else if (d.type === 'vid') h += '<div class="go"><button onclick="window.open(\'' + d.url + '\',\'_blank\',\'noopener\')">▶ 看影片</button></div><div class="src">' + esc(d.ch) + '</div>';
@@ -7470,7 +7770,7 @@ Object.assign(SRC, {
   function qaPos(){ const b = document.getElementById('qaBtn'); if (!b) return; let top = innerHeight;
     ['saveFab','autoPill'].forEach(id => { const e = document.getElementById(id); if (!e) return; const r = e.getBoundingClientRect(); if (r.width && r.height && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && r.right > innerWidth - 260) top = Math.min(top, r.top); });
     b.style.bottom = top < innerHeight ? (innerHeight - top + 10) + 'px' : '';
-    const d = document.getElementById('diet'); b.style.visibility = d && d.getBoundingClientRect().left < innerWidth - 10 ? 'hidden' : ''; }
+    const d = document.getElementById('diet'), r = d && d.getBoundingClientRect(); b.style.visibility = d && document.body.classList.contains('dietOpen') && getComputedStyle(d).position === 'fixed' && r.width > 0 && r.left < innerWidth - 10 ? 'hidden' : ''; }
   setInterval(qaPos, 500); addEventListener('resize', qaPos);
 
   // 首頁目錄＋左側選單也放健康問答
@@ -7495,6 +7795,40 @@ Object.assign(SRC, {
 /* ---------- v1.7：使用教學補「健康問答」 ---------- */
 (function(){ const g = document.getElementById('p-guide'); if (!g) return; const first = g.querySelector('details.gdQ'); if (!first) return;
   first.insertAdjacentHTML('beforebegin', '<details class="gdQ"><summary>🔍 有問題直接問（健康問答）</summary><div class="gdB">首頁最上面、左邊選單、每一頁右下角都有「🔍 健康問答」。打字問就好，例如「尿酸高要少吃什麼」「LDL 是什麼」「換手機資料怎麼辦」。<ol><li>健檢項目會順便列出<b>你今年的數值</b>和紅綠燈</li><li>答案附出處，點「帶我去」直接跳到那一頁</li></ol><div class="tip">答案都來自本系統裡有出處的內容，問題不會傳出去；找不到時它會直說。身體狀況以醫師判讀為準。</div><button class="gdGo" onclick="qaBox(1)">打開健康問答 →</button></div></details>'); })();
+/* ---------- v1.8：新增衛教影片（器官卡片＋衛教影片頁）、檢驗項目影片、健康醫療網延伸閱讀 ---------- */
+(function(){
+  const add = (k, v) => { if (!ORG_VIDEO[k]) ORG_VIDEO[k] = []; else if (!Array.isArray(ORG_VIDEO[k][0])) ORG_VIDEO[k] = [ORG_VIDEO[k]]; if (!ORG_VIDEO[k].some(x => x[1] === v[1])) ORG_VIDEO[k].push(v); };
+  const ENDO = ['胃腸肝膽科何士奇醫師：無痛內視鏡','https://www.youtube.com/watch?v=bFNQT4hY0Vs','澄清醫院中港院區・YouTube'];
+  add('stomach', ENDO); add('colon', ENDO);
+  add('liver', ['我有脂肪肝，到底要不要緊？（胃腸肝膽科陳鄭弘堯醫師）','https://www.youtube.com/watch?v=CvRt6CGQjkY','澄清醫院中港院區・YouTube']);
+  add('liver', ['脂肪肝為什麼很難好？','https://www.youtube.com/watch?v=oDUhb1E_bPQ','泛科學 PanSci・YouTube']);
+  add('liver', ['熬夜、眼乾是警訊？掌握「養肝」關鍵，從調整作息開始（中醫觀點，僅供參考；肝功能請看健檢的 GOT、GPT）','https://www.youtube.com/watch?v=TQoJpovv5B0','健康醫療網・YouTube']);
+  add('kid', ['10 秒看腿測腎臟（看腿只能當提醒；腎功能請看健檢的 eGFR、尿蛋白）','https://www.youtube.com/watch?v=dXTHRlHHQR8','四維健康・YouTube']);
+  add('kid', ['eGFR 落在 60–89 怎麼辦？別慌','https://www.youtube.com/watch?v=8nYQclYoNd0','寬寬醫師・YouTube']);
+  add('kid', ['這 5 種台灣小吃「磷酸鹽」超高，腎臟在求救','https://www.youtube.com/watch?v=T0QYk3T-lGE','腎寶思樂腎臟專科・YouTube']);
+  add('eye', ['主人您好，我是你的眼睛，別把我用廢了','https://www.youtube.com/watch?v=XEL1SQGJXiU','科普圈・YouTube（短片）']);
+  add('mouth', ['主人你好，我是你的牙齒','https://www.youtube.com/watch?v=-roNE3iDy-s','georgeyboy79・YouTube（短片）']);
+  add('thyroid', ['主人你好，我是你的甲狀腺（情緒和體溫的調節器）','https://www.youtube.com/watch?v=gJ9e1mXujxg','April Jenkins・YouTube（短片）']);
+  add('thyroid', ['甲狀腺（科普短片）','https://www.youtube.com/watch?v=-b6J7NFJGBE','YouTube（短片）']);
+  add('eso', ['食道（科普短片）','https://www.youtube.com/watch?v=nTMhNX6v1LM','科學早班機・YouTube（短片）']);
+  add('uterus', ['主人你好，我是你的宮頸（女性身體裡被忽略的防線）','https://www.youtube.com/watch?v=I6UtDBKTk-I','Blake Trujillo・YouTube（短片）']);
+  window.WBC_LOW_VID = ['白血球過低會怎樣？出現這些症狀恐是身體在求救','https://www.youtube.com/watch?v=NATJpxFwaBY','i 醫健康網・YouTube'];
+
+  // 檢驗項目說明：eGFR、白血球加影片
+  const lv = v => '<br><a class="bmVid" href="' + v[1] + '" target="_blank" rel="noopener">📺 看影片：' + v[0] + '<small>' + v[2] + '</small></a>';
+  if (typeof LAB === 'object'){
+    if (LAB.egfr && LAB.egfr[0].indexOf('8nYQclYoNd0') < 0) LAB.egfr[0] += lv(['eGFR 落在 60–89 怎麼辦？別慌','https://www.youtube.com/watch?v=8nYQclYoNd0','寬寬醫師・YouTube']);
+    if (LAB.wbc && LAB.wbc[0].indexOf('NATJpxFwaBY') < 0) LAB.wbc[0] += lv(window.WBC_LOW_VID);
+  }
+
+  // 衛教影片頁最下面：健康醫療網延伸閱讀（唯一對外顯示的文章連結）
+  const _rv = window.renderVid;
+  window.renderVid = function(){ _rv.apply(this, arguments); const el = document.getElementById('vidBody'); if (!el || el.querySelector('.hnRead')) return;
+    el.insertAdjacentHTML('beforeend', '<details class="k6 hnRead" style="margin-top:12px"><summary><span>📰 延伸閱讀：健康醫療網</span><span class="k6t n">外部網站</span></summary><div class="k6b">'
+      + '<a class="bmVid" href="https://www.healthnews.com.tw/channel/disease" target="_blank" rel="noopener">📰 健康醫療網・疾病專區（最新疾病文章）<small>healthnews.com.tw，點了會另開新分頁</small></a>'
+      + '<div class="stSm" style="margin-top:8px">外部媒體網站，內容僅供參考；身體不適請就醫。</div></div></details>'); };
+})();
+
 /* ---------- 啟動 ---------- */
 function onEdit(e){
   const k = e.target.dataset && e.target.dataset.k; if (!k) return;
