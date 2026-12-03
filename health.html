@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '1.5';
-const WHATS_NEW = 'v1.5：新增「🩸 居家血糖紀錄」；「⏰ 每天提醒我記錄」可下載到手機行事曆；上方新增「⬅ 上一頁」（手機返回鍵也能用）；今日飲食總結每一項都列出「太多／太少會怎樣」，維生素礦物質加上上限攝取量';
+const APP_VER = '1.6';
+const WHATS_NEW = 'v1.6：新增「🏃 運動管理」（點運動種類就好，強度自動判斷，含體重腰圍）、「🩺 居家紀錄總覽」；填寫健檢數值重新排版、每張卡都能收放；今日飲食總結改成五大營養素＋水，每組可收放；改善計畫可以調整項目不清紀錄；看診摘要加「往年紅、今年已正常」；總覽胰臟、骨頭新增影片，今日飲食總結新增飲食衛教影片；使用教學移到最後並更新內容；心臟、飲食新增衛教影片；新增「📺 衛教影片」頁，影片依身體部位分類';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -1977,7 +1977,7 @@ const LAB = {
   mcv:['每顆紅血球的平均大小，是<b>分辨貧血原因</b>的關鍵。','紅血球太大：常見於缺乏維生素 B12、葉酸（吃素、喝酒、胃切除、某些藥物）。','紅血球太小：常見於<b>缺鐵性貧血、地中海型（海洋性）貧血</b>、慢性病造成的貧血。','MCV 偏低＋血紅素偏低 → 要分清楚是缺鐵還是地中海型，<b>地中海型補鐵沒用還可能鐵過量</b>。'],
   mch:['每顆紅血球裡平均裝了多少血紅素。','常和 MCV 一起偏高（B12、葉酸不足）。','常和 MCV 一起偏低（缺鐵、地中海型貧血）。','看 MCV 那一項的建議。'],
   mchc:['紅血球裡血紅素的「濃度」。','少見；可能是遺傳性球形紅血球症或檢體問題。','缺鐵性貧血時常偏低。','單獨輕微異常通常意義不大，配合其他紅血球數值看。'],
-  wbc:['身體的「警察」，負責抵抗細菌、病毒等入侵者。','最常見是<b>身體某處正在發炎或感染</b>；吸菸、壓力、激烈運動後、吃類固醇也會偏高；明顯異常大量增加要排除白血病。','可能是病毒感染、藥物影響、自體免疫疾病、骨髓造血不良；太低時抵抗力差、容易感染。','剛感冒或發炎過，幾週後再驗一次；持續異常或明顯偏離請看血液科。'],
+  wbc:['身體的「警察」，負責抵抗細菌、病毒等入侵者。<br><a class="bmVid" href="https://youtu.be/SZsK6Ug8smM" target="_blank" rel="noopener">📺 看影片：主人你好，我是你的白血球（熬夜會拖垮我）<small>畫一個健康・YouTube</small></a>','最常見是<b>身體某處正在發炎或感染</b>；吸菸、壓力、激烈運動後、吃類固醇也會偏高；明顯異常大量增加要排除白血病。','可能是病毒感染、藥物影響、自體免疫疾病、骨髓造血不良；太低時抵抗力差、容易感染。','剛感冒或發炎過，幾週後再驗一次；持續異常或明顯偏離請看血液科。'],
   plt:['負責「止血、凝血」。','血栓、血管阻塞風險上升；可能是發炎、缺鐵、或骨髓疾病（原發性血小板增多症）。','容易出血：牙齦流血、皮膚一碰就瘀青、傷口血流不停；可能是病毒感染、<b>肝硬化（脾臟變大）</b>、免疫性紫斑症、骨髓問題。','偏低又有瘀青、出血要盡快就醫；同時看肝臟頁的 FIB-4。'],
   fbg:['空腹 8 小時以上的血糖。','100–125 前期糖尿病；≥126（兩次）糖尿病。','低於 70 是低血糖：手抖、冒冷汗、心慌；有吃降血糖藥的人要特別注意。','到「血糖」頁看詳細。'],
   a1c:['過去約 3 個月的「平均血糖」，不受前一餐影響。','5.7–6.4% 前期糖尿病；≥6.5% 糖尿病。','少見；貧血、失血、洗腎可能讓數字假性偏低。','到「血糖」頁看詳細。'],
@@ -3040,7 +3040,7 @@ function impCancel(){ impFound = null; document.getElementById('impRes').innerHT
 
 
 /* ---------- 匯入入口：報告櫃、總覽也放一顆，直接跳到「從檔案帶入」 ---------- */
-function goImport(){ go('input'); const d = document.querySelector('.impCard details'); if (d){ d.open = true; setTimeout(() => d.scrollIntoView({behavior:'smooth', block:'start'}), 50); } }
+function goImport(){ go('input'); const d = document.querySelector('.impCard details'); if (d){ let x = d.parentElement; while (x){ if (x.tagName === 'DETAILS') x.open = true; x = x.parentElement; } d.open = true; setTimeout(() => d.scrollIntoView({behavior:'smooth', block:'start'}), 50); } }
 (function(){
   const card = '<div class="card" style="border-left:6px solid var(--g);cursor:pointer" onclick="goImport()"><b>📊 有健檢的 Excel 檔？→ 自動帶入數值</b><div class="dNote" style="margin-top:4px">報告櫃是放 PDF、照片「存檔」用的；要讓系統<b>讀數字、跑分析</b>，請點這裡（會帶你到「填寫健檢數值」的匯入區）。</div></div>';
   const cab = document.querySelector('#p-cabinet h2'); if (cab) cab.insertAdjacentHTML('afterend', card);
@@ -3206,7 +3206,7 @@ function renderCmp(){
   const ys = Object.keys(p.years).map(Number).sort((a, b) => a - b);
   const rows = cmpRows(), has = (y, k) => { const v = p.years[y][k]; return v !== undefined && v !== null && v !== ''; };
   const used = rows.filter(r => r.k && ys.some(y => has(y, r.k)));
-  if (!used.length || ys.length < 1){ el.innerHTML = '<div class="dNote">還沒有任何年度填過檢查。用上面的年度按鈕切到別的年份填，或用「📥 從檔案帶入」匯入各年度的 Excel，這裡就會並排比較。</div>'; return; }
+  if (!used.length || ys.length < 1){ el.innerHTML = '<div class="dNote">還沒有任何年度填過檢查。用上面的年度按鈕切到別的年份填，或用「① 📥 匯入」匯入各年度的 Excel，這裡就會並排比較。</div>'; return; }
   const show = v => v === undefined || v === null || v === '' ? '<span class="na">—</span>' : esc(v);
   let h = '<div class="cmpWrap"><table class="cmpT"><thead><tr><th>項目</th>' + ys.map(y => '<th' + (y === p.cur ? ' class="cur"' : '') + '>' + y + ' 年</th>').join('') + '<th>變化</th></tr></thead><tbody>';
   let lastH = null;
@@ -3249,13 +3249,14 @@ function renderCmp(){
 /* ---------- 器官卡片：📺 看影片（大愛電視《發現》人體奧秘系列，只放連結、點了才開 YouTube） ---------- */
 const ORG_VIDEO = {
   brain:[['大腦地圖','https://www.youtube.com/watch?v=NwWEii9nDQo'],['主人你好，我是你的大腦，你真的了解我嗎？','https://www.youtube.com/watch?v=pCMs2KoP1A0','科學早班機・YouTube（短片）']],
-  heart:['人體的幫浦－心臟','https://www.youtube.com/watch?v=2Kela-mnK38'],
+  heart:[['人體的幫浦－心臟','https://www.youtube.com/watch?v=2Kela-mnK38'],['主人您好，我是您的心臟','https://youtube.com/shorts/-kJ_iUjjF8c','智识科普・YouTube（短片）'],['主人你好，我是你的心臟瓣膜（走幾步就喘？聽聽我的呼喚）','https://youtu.be/UX35ZlcfK9Y','画一个健康・YouTube'],['出現這些症狀，是心臟在求救！','https://youtube.com/shorts/f1PQZzdXaqw','四維健康・YouTube（短片）']],
   lung:['呼吸之間－肺臟','https://www.youtube.com/watch?v=XZFKl9sIbIU'],
-  stomach:['食物的分解廠－胃','https://www.youtube.com/watch?v=RSjt_CruB7E'],
+  stomach:[['食物的分解廠－胃','https://www.youtube.com/watch?v=RSjt_CruB7E'],['主人你好，我是你的胃，身體最沉默的苦力工人','https://youtube.com/shorts/ysPp4ZGnAbo','科學早班機・YouTube（短片）']],
   small:['人體的消化工廠－腸','https://www.youtube.com/watch?v=eXw8e_e6AL4'],
-  colon:['人體的消化工廠－腸','https://www.youtube.com/watch?v=eXw8e_e6AL4'],
+  colon:[['人體的消化工廠－腸','https://www.youtube.com/watch?v=eXw8e_e6AL4'],['主人你好，我是你的大腸，糞便處理的最後一站','https://youtube.com/shorts/v3IbMmMQ67M','科學早班機・YouTube（短片）']],
   kid:[['人體的淨水器－腎臟','https://www.youtube.com/watch?v=gbVPr3_eI2A'],['你好，我是你身體的清潔工（腎臟）','https://www.youtube.com/shorts/kQ91RyfRckc','科學早班機・YouTube（短片）']],
-  liver:[['主人你好，我是你的肝臟，你真的在乎我嗎？','https://www.youtube.com/watch?v=n8VkNaug3aE','科學早班機・YouTube（短片）']]
+  liver:[['主人你好，我是你的肝臟，你真的在乎我嗎？','https://www.youtube.com/watch?v=n8VkNaug3aE','科學早班機・YouTube（短片）']],
+  panc:[['主人你好，我是你的胰腺，也是你身體最委屈的器官之一','https://www.youtube.com/shorts/rsE1hmimsFE','科學早班機・YouTube（短片）']]
 };
 const _rbmVid = renderBodyMap; renderBodyMap = function(){ _rbmVid(); if (!bmSel) return;
   const c = charOf(bmSel), key = Object.keys(ORG_VIDEO).find(k => ORG_CHAR[k] === c); if (!key) return;
@@ -5497,6 +5498,12 @@ Object.assign(SRC, {
   + '.dsMealBar div{height:100%;width:0;transition:width 1s ease-out}'
   + '.dsMealLg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:14px;color:var(--sub);margin-top:6px}.dsMealLg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}'
   + '.dsBars{display:flex;flex-direction:column;gap:4px}'
+  + '.dsGrpH{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:14px 0 2px;padding:8px 12px;background:#f3f8fb;border-left:5px solid var(--pri);border-radius:8px}.dsGrpH:first-child{margin-top:6px}.dsGrpH b{font-size:17px}.dsGrpH span{font-size:14px;color:var(--sub)}'
+  + '.dsNeed.n{background:#eef2f5;color:#55636e}details.dsG{margin:0}details.dsG>summary{list-style:none;cursor:pointer}details.dsG>summary::-webkit-details-marker{display:none}details.dsG>summary::after{content:"▸";margin-left:auto;color:var(--sub);font-size:16px}details.dsG[open]>summary::after{content:"▾"}details.dsG>summary.dsGrpH{display:flex}'
+  + '.dsNeed{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;vertical-align:middle}.dsNeed.g{background:#e6f6ec;color:#13703b}.dsNeed.r{background:#fdecea;color:#a52722}.dsNeed.b{background:#e8f1fb;color:#1d5fa8}'
+  + '@media (max-width:820px){.dsSub .dsRowH .star{font-size:0;margin-left:4px}.dsSub .dsRowH .star::before{content:"⭐";font-size:14px}.dsSub{margin-left:12px}}'
+  + '.dsSub{margin-left:22px;padding-left:10px;border-left:2px dashed #cfd8df}.dsSub .nm{font-size:15px}.dsGrpH .dsNeed{margin-left:0}.dsBars .dsMini{margin:6px 0 4px}'
+  + '.dsMiniGH{grid-column:1/-1;font-weight:800;font-size:16px;margin:6px 0 -2px;padding:6px 10px;background:#f3f8fb;border-left:5px solid var(--pri);border-radius:8px}'
   + '.dsRow{border-radius:10px;padding:8px 10px;cursor:pointer;border:1px solid transparent}.dsRow:hover{background:#f6f9fb}.dsRow.open{background:#f6f9fb;border-color:#e3e9ee}'
   + '.dsRowH{display:flex;align-items:baseline;gap:8px;font-size:17px}.dsRowH .nm{font-weight:700;min-width:5.5em}.dsRowH .v{margin-left:auto;font-weight:700;white-space:nowrap}.dsRowH .st{font-size:14px;padding:1px 8px;border-radius:10px;white-space:nowrap}'
   + '.dsRowH .star{font-size:13px;color:var(--r)}'
@@ -5642,10 +5649,15 @@ Object.assign(SRC, {
       + (p.noBkf ? '<div class="dsHint" style="margin-top:6px">🌙 已設定「習慣不吃早餐」</div>' : '')
       + '</div>';
     // 主要營養素進度條
-    const keys = [['prot','蛋白質','g'],['carb','醣類（碳水）','g'],['fat','脂肪','g'],['sat','飽和脂肪','g'],['sugar','糖','g'],['fiber','膳食纖維','g'],['na','鈉','mg'],['ca','鈣','mg'],['water','水','cc']];
-    h += '<div class="card"><h3 style="margin:0 0 2px">營養素</h3><div class="dsHint">黑線＝目標，綠色區＝建議範圍。' + (isToday() ? '一天還沒結束，「還差」是正常的。' : '') + '點一列看是哪些食物、會怎樣。</div><div class="dsBars">';
+    const keys = [['prot','蛋白質','g'],['carb','醣類（碳水）','g'],['fat','脂肪','g'],['fiber','膳食纖維','g'],['ca','鈣','mg'],['water','水','cc'],['sat','飽和脂肪','g'],['sugar','糖（含天然糖）','g'],['na','鈉','mg']];
+    const GH = {prot:['🍚 三大營養素','要剛好：太多、太少都不好（脂肪也要吃，只是熱量最高，不能過量）'], fiber:['🥦 要吃夠','越接近目標越好'], sat:['🚫 要少一點','只有上限，沒超過就是好的；不需要特別吃']};
+    const LIMIT = {sat:1, sugar:1, na:1};
+    const ST = {}, RH = {}, MH = {}, SUB = {fiber:['要吃夠','g'], sugar:['要少一點','r'], sat:['要少一點','r'], ca:['要吃夠','g'], na:['要少一點','r']};
+    h += '<div class="card"><h3 style="margin:0 0 2px">五大營養素＋水</h3><div class="dsHint">黑線＝目標，綠色區＝建議範圍。' + (isToday() ? '一天還沒結束，「還差」是正常的。' : '') + '縮排的是它底下的一部分。點一列看是哪些食物、會怎樣。</div><div class="dsBars">';
     keys.forEach(r => {
       const k = r[0], tg = T[k], val = k === 'water' ? (day.water || 0) : (t[k] || 0), si = stInfo(k, val, T);
+      if (LIMIT[k] && si.cls === 'ok') si.lab = '✓ 沒超過'; ST[k] = si.cls;
+
       const lo = tg && isFinite(tg.lo) ? tg.lo : null, hi = tg && isFinite(tg.hi) ? tg.hi : null;
       const ref = Math.max(val, hi || 0, lo || 0) * 1.12 || 1;
       const x = v => Math.min(100, v / ref * 100).toFixed(1);
@@ -5655,26 +5667,43 @@ Object.assign(SRC, {
       else if (hi !== null) marks = '<div class="dsGoal" style="left:' + x(hi) + '%"><span>上限 ' + fmt(hi, r[2]) + '</span></div>';
       const src = k === 'water' ? '喝水紀錄（「🏃 喝水・運動」頁）' : (topFoods(day, k, 3).map(f => esc(f.name) + ' ' + fmt(f.v, r[2]) + ' ' + r[2]).join('、') || '—');
       const eff = si.cls === 'over' || si.cls === 'soft' ? EFFECT[k] && EFFECT[k].over : si.cls === 'under' ? EFFECT[k] && EFFECT[k].under : '';
-      h += '<div class="dsRow" onclick="this.classList.toggle(\'open\')"><div class="dsRowH"><span class="nm">' + r[1] + '</span>'
+      RH[k] = '<div class="dsRow' + (SUB[k] ? ' dsSub' : '') + '" onclick="this.classList.toggle(\'open\')"><div class="dsRowH"><span class="nm">' + (SUB[k] ? '└ ' : '') + ({carb:'醣類總量', prot:'蛋白質總量', fat:'脂肪總量', water:'喝水量'}[k] || r[1]) + (SUB[k] ? '<span class="dsNeed ' + SUB[k][1] + '">' + SUB[k][0] + '</span>' : '') + '</span>'
         + (HL[k] ? '<span class="star">⭐ 健檢相關</span>' : '')
         + '<span class="v">' + fmt(val, r[2]) + ' ' + r[2] + '</span><span class="st ' + si.cls + '">' + si.lab + '</span></div>'
         + '<div class="dsTrack">' + marks + '<div class="dsFill" style="background:' + COL[si.cls] + '" data-w="' + x(val) + '"></div></div>'
         + '<div class="dsMore">' + (HL[k] ? '<div style="color:var(--r)">⭐ ' + HL[k].join('；') + '</div>' : '')
         + (missing.has(k) ? '<div>※ 有些食物資料庫沒有這項數據，實際可能更多。</div>' : '') + '<b>目標：</b>' + (tg ? tg.show : '依醫師指示') + '<br><b>主要來自：</b>' + src
-        + (si.cls === 'ok' ? '<div class="efx ok">✓ 今天剛好，繼續保持。</div>' : '') + ((EFFECT[k] || {}).over ? '<div class="efx' + (si.cls === 'over' || si.cls === 'soft' ? ' on' : '') + '"><b>⬆ 太多會怎樣：</b>' + EFFECT[k].over + '</div>' : '') + ((EFFECT[k] || {}).under ? '<div class="efx' + (si.cls === 'under' ? ' on' : '') + '"><b>⬇ 太少會怎樣：</b>' + (si.cls === 'under' && isToday() ? '（整天都不夠的話）' : '') + EFFECT[k].under + '</div>' : '')
+        + (k === 'sugar' ? '<div class="efx">🍎 水果、牛奶的天然糖也算在內；偏多時先看是不是手搖飲、甜點、含糖飲料，<b>不用因此少吃水果</b>。</div>' : '')
+        + (si.cls === 'ok' ? '<div class="efx ok">' + (LIMIT[k] ? '✓ 今天沒超過上限，很好。' : '✓ 今天剛好，繼續保持。') + '</div>' : '') + ((EFFECT[k] || {}).over ? '<div class="efx' + (si.cls === 'over' || si.cls === 'soft' ? ' on' : '') + '"><b>⬆ 太多會怎樣：</b>' + EFFECT[k].over + '</div>' : '') + ((EFFECT[k] || {}).under ? '<div class="efx' + (si.cls === 'under' ? ' on' : '') + '"><b>⬇ 太少會怎樣：</b>' + (si.cls === 'under' && isToday() ? '（整天都不夠的話）' : '') + EFFECT[k].under + '</div>' : '')
         + (tg && tg.basis ? '<div class="src">依據：' + tg.basis + '</div>' : '') + '</div></div>';
     });
-    h += '</div></div></div>';
     // 維生素礦物質小卡
-    h += '<div class="card"><h3 style="margin:0 0 2px">維生素・礦物質</h3><div class="dsHint">條是「今天吃到建議量的幾 %」，點一格看太多／太少會怎樣。</div><div class="dsMini">';
-    MICRO.forEach(m => {
+    const MORD = ['va','b1','b2','b6','b12','nia','fol','vc','vd','ve','fe','zn','mg','ph','k'], MGH = {va:'💊 維生素', fe:'🪨 礦物質（鈣在上面「要吃夠」）'};
+    MORD.map(id => MICRO.find(x => x[0] === id)).filter(Boolean).concat(MICRO.filter(x => MORD.indexOf(x[0]) < 0)).forEach(m => {
       const k = m[0], val = t[k] || 0, tg = microTarget(m), q = tg ? Math.round(val / tg * 100) : null;
       const c = q === null ? '#aaa' : q >= 100 ? '#2a9d55' : q >= 60 ? '#e0a800' : '#5b9bd5';
-      h += '<div class="dsMiniI" onclick="this.classList.toggle(\'open\')"><div class="h"><b>' + m[1] + (HL[k] ? ' ⭐' : '') + '</b><span>' + (q === null ? '—' : q + '%') + '</span></div>'
+      MH[k] = '<div class="dsMiniI" onclick="this.classList.toggle(\'open\')"><div class="h"><b>' + m[1] + (HL[k] ? ' ⭐' : '') + '</b><span>' + (q === null ? '—' : q + '%') + '</span></div>'
         + '<div class="t"><div style="background:' + c + '" data-w="' + (q === null ? 0 : Math.min(100, q)) + '"></div></div>'
         + '<div class="x">今天 ' + fmt(val, m[2]) + ' ' + m[2] + (tg ? '／建議 ' + tg + ' ' + m[2] : '') + (missing.has(k) ? '（可能低估）' : '') + '<br>主要來自：' + (topFoods(day, k, 2).map(f => esc(f.name)).join('、') || '—') + microEff(m, val, q) + '</div></div>';
     });
-    h += '</div></div>';
+    const NMk = {carb:'醣類', fiber:'纖維', sugar:'糖', prot:'蛋白質', fat:'脂肪', sat:'飽和脂肪', ca:'鈣', na:'鈉', water:'水'};
+    const gTag = ks => { const bad = ks.filter(k => ST[k] === 'over' || ST[k] === 'soft'), low = ks.filter(k => ST[k] === 'under');
+      return (bad.length ? '<span class="dsNeed r">⚠️ ' + bad.map(k => NMk[k] + (ST[k] === 'soft' ? '偏多' : '超過')).join('、') + '</span>' : '')
+        + (low.length ? '<span class="dsNeed b">' + low.map(k => NMk[k]).join('、') + (isToday() ? '還差' : '不足') + '</span>' : '')
+        + (!bad.length && !low.length && ks.some(k => ST[k] === 'ok') ? '<span class="dsNeed g">✓ 都 OK</span>' : ''); };
+    const mAvg = ids => { const qs = ids.map(id => { const m = MICRO.find(x => x[0] === id); if (!m) return null; const tg = microTarget(m); return tg ? Math.min(100, (t[id] || 0) / tg * 100) : null; }).filter(x => x !== null); return qs.length ? Math.round(qs.reduce((a, b) => a + b, 0) / qs.length) : null; };
+    const grp = (no, nm, need, note, ks, body, extra) => { const open = ks.some(k => ST[k] === 'over' || ST[k] === 'soft' || (!isToday() && ST[k] === 'under'));
+      return '<details class="dsG"' + (open ? ' open' : '') + '><summary class="dsGrpH"><b>' + no + ' ' + nm + '</b>' + (need ? '<span class="dsNeed ' + need[1] + '">' + need[0] + '</span>' : '') + gTag(ks) + (extra || '') + (note ? '<span>' + note + '</span>' : '') + '</summary>' + body + '</details>'; };
+    const minis = ids => '<div class="dsMini">' + ids.filter(id => MH[id]).map(id => MH[id]).join('') + '</div>';
+    const VIT = ['va','b1','b2','b6','b12','nia','fol','vc','vd','ve'], MIN = ['fe','zn','mg','ph','k'], va = mAvg(VIT), ma = mAvg(MIN);
+    h += '<div class="dsHint" style="margin:-4px 0 6px">點組名可以收起來／打開；有超標的組會自動打開。</div>'
+      + grp('①', '醣類', ['要剛好','b'], '', ['carb','fiber','sugar'], RH.carb + RH.fiber + RH.sugar)
+      + grp('②', '蛋白質', ['要吃夠','g'], '', ['prot'], RH.prot)
+      + grp('③', '脂肪', ['要剛好','b'], '也要吃，只是不能過量', ['fat','sat'], RH.fat + RH.sat)
+      + grp('④', '維生素', null, '點一格看太多／太少會怎樣', [], minis(VIT), va !== null ? '<span class="dsNeed n">平均 ' + va + '%</span>' : '')
+      + grp('⑤', '礦物質', null, '', ['ca','na'], RH.ca + RH.na + minis(MIN), ma !== null ? '<span class="dsNeed n">其他平均 ' + ma + '%</span>' : '')
+      + grp('＋', '水', ['要吃夠','g'], '', ['water'], RH.water)
+      + '</div></div></div>';
     // 活動
     const stp = +day.steps || 0, wk = weekExercise(), sp = Math.min(100, Math.round(stp / 7000 * 100)), ep = Math.min(100, Math.round(wk.eq / 150 * 100));
     h += '<div class="card"><h3 style="margin:0 0 8px">活動</h3>'
@@ -5722,7 +5751,7 @@ Object.assign(SRC, {
   + '@media (prefers-reduced-motion:reduce){#saveOv .c,#saveOv .k{animation:none;stroke-dashoffset:0}}';
   document.head.appendChild(css);
 
-  function filledN(v){ return Object.keys(v || {}).filter(k => v[k] !== '' && v[k] !== undefined && v[k] !== null && k !== 'exd').length; }
+  function filledN(v){ return Object.keys(v || {}).filter(k => v[k] !== '' && v[k] !== undefined && v[k] !== null && k !== 'exd' && typeof v[k] !== 'object').length; }
 
   // 存檔動畫
   window.saveFx = function(msg){
@@ -6543,7 +6572,7 @@ Object.assign(SRC, {
     + Q('我的資料公司或主管看得到嗎？', '<b>看不到。</b>這個系統<b>沒有後台、沒有伺服器</b>，資料只存在你自己的手機或電腦，不會上傳到任何地方，也不會給 AI 分析。<div class="tip">也因為這樣，資料要自己備份；系統管理者也救不回來。</div>')
     + Q('手機和電腦的資料為什麼不一樣？', '兩台裝置的資料是<b>各自獨立</b>的，不會自動同步。要搬過去就用「備份 → 匯入」（見上面「換手機」）。')
     + Q('報告上沒有某個項目，要填嗎？', '<b>沒驗就空著</b>，不影響其他判斷，那一項就不會亮燈。「其他檢驗」「自費加選」是報告上有才填。')
-    + Q('亮紅燈是不是代表我生病了？', '<b>不一定。</b>紅燈代表數字已達疾病標準或明顯超標，<b>建議就醫或複檢確認</b>。單次健檢可能受感冒、熬夜、沒空腹影響，可以到「填寫健檢數值」勾選「抽血前 2 週有沒有這些狀況」，系統會告訴你哪些紅字可能只是暫時的。<div class="tip">本系統是衛教自我檢測，<b>實際診斷以醫師判讀為準</b>。</div>' + B('去勾抽血前 2 週狀況', "gdGo('input','pre')") + ' ' + B('看燈號說明', "gdGo('home','lgd')"));
+    + Q('亮紅燈是不是代表我生病了？', '<b>不一定。</b>紅燈代表數字已達疾病標準或明顯超標，<b>建議就醫或複檢確認</b>。單次健檢可能受感冒、熬夜、沒空腹影響，可以到「填寫健檢數值」打開「<b>⑤ 🤔 紅字會不會只是暫時的？</b>」勾一勾，系統會告訴你哪些紅字可能只是暫時的。<div class="tip">本系統是衛教自我檢測，<b>實際診斷以醫師判讀為準</b>。</div>' + B('檢查紅字是不是暫時的', "gdGo('input','pre')") + ' ' + B('看燈號說明', "gdGo('home','lgd')"));
 
   const sec = document.createElement('section'); sec.className = 'page'; sec.id = 'p-guide'; sec.innerHTML = html;
   const main = document.getElementById('main'); const idx = document.getElementById('p-index');
@@ -6620,7 +6649,7 @@ Object.assign(SRC, {
     + '#yrCnt td.n{font-size:20px;font-weight:800}#yrCnt td.bad{color:#b3261e;font-weight:800}#yrCnt tr.cur td{background:#eef7fb}#yrCnt .btn{font-size:14px;padding:5px 12px}'
     + '@media (max-width:820px){#yrCnt table,#yrCnt tbody,#yrCnt tr,#yrCnt td{display:block;width:100%}#yrCnt thead{display:none}#yrCnt tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 4px}#yrCnt td{border:0;padding:4px 10px;display:flex;justify-content:space-between;align-items:center}#yrCnt td::before{content:attr(data-l);color:var(--sub);font-size:14px;font-weight:400}}';
   document.head.appendChild(css);
-  const cnt = v => Object.keys(v || {}).filter(k => v[k] !== '' && v[k] !== undefined && v[k] !== null && k !== 'exd').length;
+  const cnt = v => Object.keys(v || {}).filter(k => v[k] !== '' && v[k] !== undefined && v[k] !== null && k !== 'exd' && typeof v[k] !== 'object').length;
   function bad(v, sex){ let n = 0; Object.keys(v || {}).forEach(k => { try { const f = flagOf(k, v[k], sex); if (f === 'H' || f === 'L') n++; } catch(e){} }); return n; }
   window.yrGo = function(y){ setYear(y); go('input'); };
   function draw(){
@@ -6808,6 +6837,415 @@ Object.assign(SRC, {
   })();
 })();
 
+/* ---------- v1.6：🏃 運動管理（含體重腰圍）、改善計畫可調整項目、看診摘要加「往年紅今年正常」、居家紀錄總覽、填寫頁重排＋全部收放、五大營養素分組收放 ---------- */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = ''
+  /* 通用收放卡 */
+  + 'details.k6{background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}details.k6>summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}'
+  + 'details.k6>summary::-webkit-details-marker{display:none}details.k6>summary::after{content:"▸";margin-left:auto;color:var(--sub);font-size:18px}details.k6[open]>summary::after{content:"▾"}details.k6[open]>summary{background:#e4f2f7}details.k6>summary:hover{background:#eef6f9}'
+  + '.k6b{padding:10px 14px 14px}.k6b>.card{border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;background:transparent!important}.k6b>.card>h3:first-child{display:none!important}'
+  + '.k6b .fCard:not(.op)>*:not(h3){display:block!important}.k6b .fCard:not(.op)>.symGrid{display:grid!important}'
+  + '.k6n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;font-size:14px;align-items:center;justify-content:center;flex:0 0 26px}'
+  + '.k6t{font-size:13px;font-weight:700;border-radius:10px;padding:2px 9px}.k6t.g{background:#e6f6ec;color:#13703b}.k6t.r{background:#fdecea;color:#a52722}.k6t.y{background:#fff5dc;color:#8a5a00}.k6t.n{background:#eef2f5;color:#55636e}.k6t.b{background:#e8f1fb;color:#1d5fa8}'
+  + '.preEff{margin:6px 0 2px 26px;font-size:14px;color:#6b4a00;background:#fff3d6;border-radius:8px;padding:5px 9px;display:block}.preEff.no{color:var(--sub);background:#f1f4f6}'
+  + '.redHint{margin-top:10px;background:#fff8e6;border:1px solid #f0d58c;border-radius:10px;padding:10px 12px;font-size:15px}.redHint a{color:var(--pri);font-weight:700;cursor:pointer;text-decoration:underline}'
+  /* 運動管理 */
+  + '.exGoal{background:#f3f8fb;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}.exGoal .r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}.exGoal .r>span:first-child{min-width:150px}'
+  + '.exBar{flex:1 1 140px;min-width:140px;height:12px;background:#e3e9ee;border-radius:8px;overflow:hidden}.exBar>i{display:block;height:100%;border-radius:8px;background:#5b9bd5}.exBar>i.ok{background:#2a9d55}'
+  + '.exDots{display:flex;gap:5px}.exDots span{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub);background:#fff}.exDots span.on{background:#2a9d55;border-color:#2a9d55;color:#fff}'
+  + '.exGl{font-size:14px;color:var(--sub);font-weight:700;margin-top:10px}.exChips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 6px}.exChip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 12px;font-size:15px;cursor:pointer}.exChip.on{background:var(--pri);color:#fff;border-color:var(--pri)}'
+  + '.exAdd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f3f8fb;border-radius:10px;padding:10px 12px;margin-top:8px}.exAdd select,.exAdd input{font-size:16px;padding:6px 8px;border:1px solid #cfd8df;border-radius:8px}.exAdd input{width:90px;text-align:center}'
+  + '.exLv{display:inline-flex;gap:4px}.exLv button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 10px;font-size:14px;cursor:pointer}.exLv button.on{background:#1d5fa8;color:#fff;border-color:#1d5fa8}'
+  + '.exItem{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 2px;border-bottom:1px dashed var(--line)}.exItem .x{margin-left:auto;color:#a52722;cursor:pointer;font-size:14px}'
+  + '.wtIn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f3f8fb;border-radius:10px;padding:10px 12px;margin:8px 0}.wtIn input{width:90px;font-size:17px;padding:6px;border:1px solid #cfd8df;border-radius:8px;text-align:center}'
+  + '.big6{font-size:24px;font-weight:800}'
+  /* 營養素分組收放 */
+  + 'details.dsG{border:0;margin:0}details.dsG>summary{list-style:none;cursor:pointer}details.dsG>summary::-webkit-details-marker{display:none}details.dsG>summary::after{content:"▸";margin-left:auto;color:var(--sub)}details.dsG[open]>summary::after{content:"▾"}'
+  + 'details.dsG>summary.dsGrpH{display:flex}'
+  /* 居家紀錄總覽 */
+  + '.recG{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.recC{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}.recC:hover{border-color:var(--pri)}.recC b{font-size:17px}.recC .v{font-size:26px;font-weight:800;margin:6px 0}.recC small{color:var(--sub);display:block;margin-top:4px}'
+  /* 看診摘要 */
+  + '.vsT tr.vsOk td{color:#7a8791}.vsT tr.vsOk td.vsHL{color:#c62828}.vsT tr.vsSec td{background:#f3f8fb;font-weight:700;color:#13703b}'
+  + '@media (max-width:820px){.exGoal .r>span:first-child{min-width:0;width:100%}}';
+  document.head.appendChild(css);
+
+  const k6 = (id, n, title, open) => { const d = document.createElement('details'); d.className = 'k6'; d.id = id; if (open) d.open = true;
+    d.innerHTML = '<summary>' + (n ? '<span class="k6n">' + n + '</span>' : '') + '<span>' + title + '</span><span class="k6tags"></span></summary><div class="k6b"></div>'; return d; };
+  const tags = (id, html) => { const s = document.querySelector('#' + id + ' .k6tags'); if (s) s.innerHTML = html; };
+  const T = (c, t) => '<span class="k6t ' + c + '">' + t + '</span>';
+  function openTo(el){ while (el){ if (el.tagName === 'DETAILS') el.open = true; el = el.parentElement; } }
+  window.k6Open = openTo;
+
+  /* ========== 1. 運動管理 ========== */
+  // 強度分類：衛福部〈認識身體活動 動動 150〉中等費力／費力身體活動例子；熱量：國健署運動消耗熱量表（體重 60 公斤、每 30 分鐘）
+  const EX = [
+    ['有氧', '🫀', [['walk','🚶 散步・慢走','L',105],['fastwalk','🚶‍♂️ 快走・健走','M',165],['jog','🏃 跑步・慢跑','V',246],['sjog','🐢 超慢跑','M',null],['bike','🚴 騎腳踏車（一般）','M',120],['bikef','🚴 騎腳踏車（快）','V',null],
+      ['swim','🏊 游泳（慢）','M',189],['swimf','🏊 游泳（快速持續）','V',null],['stairs','🪜 爬樓梯','V',null],['hike','🥾 登山健行','M',null],['climb','⛰️ 登山爬坡','V',null],['rope','🪢 跳繩','V',252],
+      ['aero','💃 有氧舞蹈','V',204],['dance','🕺 跳舞（不含慢舞）','M',null],['calis','🙆 健康操','M',null],['jj','⭐ 開合跳','V',null]]],
+    ['肌力', '💪', [['weight','🏋️ 重訓・啞鈴','S',null],['squat','🦵 深蹲','S',null],['pushup','🙌 伏地挺身','S',null],['situp','🧎 仰臥起坐','S',null],['plank','🧱 棒式','S',null],['band','🎗 彈力帶','S',null]]],
+    ['伸展・平衡', '🧘', [['yoga','🧘 瑜珈','F',90],['pilates','🤸 皮拉提斯','F',null],['taichi','☯️ 太極・八段錦','F',null],['stretch','🙆 伸展操','F',null]]],
+    ['球類', '🏸', [['badm','🏸 羽球','V',153],['tt','🏓 桌球','V',126],['bask','🏀 籃球','V',null],['volley','🏐 排球','V',108],['tennis2','🎾 網球雙打','M',null],['tennis1','🎾 網球單打','V',198]]],
+    ['生活也算', '🏠', [['mop','🧹 拖地・打掃','M',null],['car','🚗 洗車','M',null],['garden','🌱 整理庭院','M',null],['carry','📦 搬 10 公斤以上重物','V',null],['shovel','⛏️ 鏟土','V',null]]]
+  ];
+  const EXM = {}; EX.forEach(g => g[2].forEach(x => EXM[x[0]] = {id:x[0], nm:x[1], lv:x[2], k:x[3], g:g[0]}));
+  const LVN = {L:['輕度','n','不算進每週 150 分鐘'], M:['中等','b','有點喘、還能說話'], V:['費力','r','喘到沒辦法輕鬆說話，1 分鐘算 2 分鐘'], S:['肌力','g','算「肌力訓練天數」'], F:['伸展・平衡','g','柔軟度、平衡']};
+  let exSel = 'fastwalk', exLvSel = null, exDate = todayStr();
+  const dayOfD = d => dayOf(d);
+  function exSync(day){ const L = day.exLog || []; day.exMod = L.filter(e => e.lv === 'M').reduce((a, e) => a + e.m, 0); day.exVig = L.filter(e => e.lv === 'V').reduce((a, e) => a + e.m, 0); }
+  window.exPick = function(id){ exSel = id; exLvSel = null; renderEx(); };
+  window.exLv = function(lv){ exLvSel = lv; renderEx(); };
+  window.exAddNow = function(){
+    const m = parseFloat((document.getElementById('exMin') || {}).value); if (!isFinite(m) || m <= 0){ return; }
+    const d = dayOfD(exDate); if (!d) return; d.exLog = d.exLog || [];
+    const it = EXM[exSel]; d.exLog.push({t:exSel, m:Math.round(m), lv:exLvSel || it.lv}); exSync(d); saveDB(); renderEx(); if (typeof refreshSum === 'function') refreshSum();
+  };
+  window.exDel = function(i){ const d = dayOfD(exDate); if (!d || !d.exLog) return; d.exLog.splice(i, 1); exSync(d); saveDB(); renderEx(); };
+  window.exDay = function(n){ exDate = addDays(exDate, n); renderEx(); };
+  window.exSteps = function(v){ const d = dayOfD(exDate); if (!d) return; const n = parseFloat(v); d.steps = isFinite(n) && n >= 0 ? Math.round(n) : 0; saveDB(); renderEx(); };
+  function wkStats(){ const p = prof(); let mod = 0, vig = 0; const str = [];
+    for (let i = 6; i >= 0; i--){ const k = addDays(exDate, -i), d = p && p.diary && p.diary[k]; let s = false;
+      if (d){ mod += +d.exMod || 0; vig += +d.exVig || 0; (d.exLog || []).forEach(e => { if (e.lv === 'S') s = true; }); }
+      str.push([k, s]); }
+    return {mod, vig, eq:mod + vig * 2, str}; }
+  function kcalOf(e){ const it = EXM[e.t]; if (!it || it.k === null) return null; const w = curWeight(); if (!w) return null; return Math.round(it.k * (e.m / 30) * (w / 60)); }
+  function curWeight(){ const wl = wtOf(), ks = Object.keys(wl).filter(k => wl[k].w).sort(); if (ks.length) return +wl[ks[ks.length - 1]].w; const v = curVals() || {}; return parseFloat(v.w) || null; }
+  /* 體重腰圍 */
+  window.wtOf = function(){ const p = prof(); if (!p) return {}; if (!p.wtLog || typeof p.wtLog !== 'object') p.wtLog = {}; return p.wtLog; };
+  window.wtSave = function(){
+    const w = parseFloat((document.getElementById('wtW') || {}).value), wa = parseFloat((document.getElementById('wtWa') || {}).value), dt = (document.getElementById('wtD') || {}).value || todayStr();
+    if (!isFinite(w) && !isFinite(wa)) return; const L = wtOf(); L[dt] = Object.assign(L[dt] || {}, isFinite(w) ? {w:+w.toFixed(1)} : {}, isFinite(wa) ? {waist:+wa.toFixed(1)} : {});
+    // 同步到改善計畫那一週
+    try { const pl = planOf(); if (pl && pl.start && dt >= pl.start){ const wk = Math.floor((new Date(dt + 'T00:00:00') - new Date(pl.start + 'T00:00:00')) / 86400000 / 7) + 1; if (wk >= 1 && wk <= 13){ pl.log = pl.log || {}; pl.log[wk] = pl.log[wk] || {}; if (isFinite(w)) pl.log[wk].w = +w.toFixed(1); if (isFinite(wa)) pl.log[wk].waist = +wa.toFixed(1); } } } catch(e){}
+    saveDB(); renderEx(); };
+  window.wtDel = function(k){ const L = wtOf(); delete L[k]; saveDB(); renderEx(); };
+  function wtChart(L){
+    const ks = Object.keys(L).filter(k => L[k].w).sort().slice(-12); if (ks.length < 2) return '<div class="stSm">記滿 2 次以上就會畫出變化圖。</div>';
+    const vs = ks.map(k => +L[k].w), lo = Math.floor(Math.min(...vs) - 0.5), hi = Math.ceil(Math.max(...vs) + 0.5);
+    const W = 640, H = 200, l = 46, t = 14, r = 20, b = 36, x = i => l + i * (W - l - r) / (ks.length - 1), y = v => t + (hi - v) / (hi - lo || 1) * (H - t - b);
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="margin-top:6px"><rect x="' + l + '" y="' + t + '" width="' + (W - l - r) + '" height="' + (H - t - b) + '" fill="#fafcfd" stroke="#e3e9ee"/>';
+    for (let v = lo; v <= hi; v++) s += '<line x1="' + l + '" y1="' + y(v) + '" x2="' + (W - r) + '" y2="' + y(v) + '" stroke="#eef2f5"/><text x="' + (l - 6) + '" y="' + (y(v) + 4) + '" font-size="13" text-anchor="end" fill="#6b7a86">' + v + '</text>';
+    s += '<polyline fill="none" stroke="#0f6a8b" stroke-width="3" points="' + vs.map((v, i) => x(i).toFixed(0) + ',' + y(v).toFixed(0)).join(' ') + '"/>';
+    vs.forEach((v, i) => { s += '<circle cx="' + x(i).toFixed(0) + '" cy="' + y(v).toFixed(0) + '" r="5" fill="#0f6a8b"/>'; if (i === 0 || i === vs.length - 1 || ks.length <= 8) s += '<text x="' + x(i).toFixed(0) + '" y="' + (H - b + 20) + '" font-size="13" text-anchor="middle" fill="#6b7a86">' + ks[i].slice(5).replace('-', '/') + '</text>'; });
+    return s + '</svg>'; }
+  window.renderEx = function(){
+    const el = document.getElementById('exBody'); if (!el) return; const p = prof();
+    if (!p){ el.innerHTML = '<div class="card">請先建立個人檔案。</div>'; return; }
+    const d = dayOfD(exDate) || {}, ws = wkStats(), st = +d.steps || 0, today = todayStr();
+    const wk = ['日','一','二','三','四','五','六'], sd = ws.str.filter(x => x[1]).length;
+    let h = '<div class="hbpDate" style="margin-bottom:8px"><button class="btn ghost" onclick="exDay(-1)">◀ 前一天</button><b style="font-size:17px">' + exDate + (exDate === today ? '（今天）' : '') + '</b><button class="btn ghost" onclick="exDay(1)">後一天 ▶</button>' + (exDate !== today ? '<button class="btn ghost" onclick="exDate0()">回今天</button>' : '') + '</div>';
+    h += '<div class="exGoal"><b>本週目標（世界衛生組織建議）</b><span class="stSm" style="margin-left:6px">最近 7 天</span>'
+      + '<div class="r"><span>🫀 有氧</span><div class="exBar"><i class="' + (ws.eq >= 150 ? 'ok' : '') + '" style="width:' + Math.min(100, ws.eq / 150 * 100) + '%"></i></div><b>' + ws.eq + ' / 150 分鐘</b>' + T(ws.eq >= 150 ? 'g' : 'b', ws.eq >= 150 ? '✓ 達標' : '還差 ' + (150 - ws.eq)) + '</div>'
+      + '<div class="stSm">中等 ' + ws.mod + ' 分＋費力 ' + ws.vig + ' 分 ×2。費力 1 分鐘算 2 分鐘。</div>'
+      + '<div class="r"><span>💪 肌力訓練</span><div class="exDots">' + ws.str.map(x => '<span class="' + (x[1] ? 'on' : '') + '">' + wk[new Date(x[0] + 'T00:00:00').getDay()] + '</span>').join('') + '</div><b>' + sd + ' / 2 天</b>' + T(sd >= 2 ? 'g' : 'b', sd >= 2 ? '✓ 達標' : '還差 ' + (2 - sd) + ' 天') + '</div>'
+      + '<div class="r"><span>🚶 步數</span><div class="exBar"><i class="' + (st >= 7000 ? 'ok' : '') + '" style="width:' + Math.min(100, st / 70) + '%"></i></div><input type="number" inputmode="numeric" value="' + (st || '') + '" placeholder="步數" style="width:100px;font-size:16px;padding:5px;border:1px solid #cfd8df;border-radius:8px;text-align:center" onchange="exSteps(this.value)"><b>/ 7,000</b></div></div>';
+    const it = EXM[exSel], lv = exLvSel || it.lv;
+    h += '<details class="k6" open><summary><span>➕ 記' + (exDate === today ? '今天' : '這天') + '的運動</span><span class="k6t g">✓ 自動儲存</span></summary><div class="k6b">'
+      + EX.map(g => '<div class="exGl">' + g[1] + ' ' + g[0] + '</div><div class="exChips">' + g[2].map(x => '<span class="exChip' + (x[0] === exSel ? ' on' : '') + '" onclick="exPick(\'' + x[0] + '\')">' + x[1] + '</span>').join('') + '</div>').join('')
+      + '<div class="exAdd"><b>' + it.nm + '</b><input id="exMin" type="number" inputmode="numeric" placeholder="分鐘"> 分鐘'
+      + (it.lv === 'M' || it.lv === 'V' || it.lv === 'L' ? '<span class="exLv">' + ['L','M','V'].map(k => '<button class="' + (lv === k ? 'on' : '') + '" onclick="exLv(\'' + k + '\')">' + LVN[k][0] + '</button>').join('') + '</span>' : T(LVN[it.lv][1], LVN[it.lv][0]))
+      + '<button class="btn" onclick="exAddNow()">＋ 加入</button></div>'
+      + '<div class="stSm">強度：' + LVN[lv][0] + '（' + LVN[lv][2] + '）。系統先依衛福部的分類幫你選好，實際比較累或比較輕鬆可以自己改。' + (it.k !== null ? '　熱量：每 30 分鐘約 ' + Math.round(it.k * ((curWeight() || 60) / 60)) + ' 大卡（依你的體重換算）。' : '') + '</div></div></details>';
+    const L = d.exLog || [];
+    h += '<details class="k6"' + (L.length ? ' open' : '') + '><summary><span>📋 ' + (exDate === today ? '今天' : '這天') + '的紀錄</span>' + T(L.length ? 'g' : 'n', L.length ? L.length + ' 筆・' + L.reduce((a, e) => a + e.m, 0) + ' 分鐘' : '還沒記') + '</summary><div class="k6b">'
+      + (L.length ? L.map((e, i) => { const x = EXM[e.t] || {nm:e.t}, kc = kcalOf(e); return '<div class="exItem">' + x.nm + '　<b>' + e.m + ' 分鐘</b>' + T(LVN[e.lv][1], LVN[e.lv][0]) + (kc ? '<span class="stSm">≈ ' + kc + ' 大卡</span>' : '') + '<span class="x" onclick="exDel(' + i + ')">刪除</span></div>'; }).join('') : '<div class="stSm">上面點運動種類、填分鐘，按「＋ 加入」。</div>')
+      + ((+d.exMod || +d.exVig) && !L.length ? '<div class="stSm">（舊紀錄：中等 ' + (+d.exMod || 0) + ' 分、費力 ' + (+d.exVig || 0) + ' 分）</div>' : '') + '</div></details>';
+    // 最近 4 週
+    let wkH = ''; for (let w = 3; w >= 0; w--){ let eq = 0, sdy = 0; for (let i = 0; i < 7; i++){ const k = addDays(exDate, -(w * 7 + i)), dd = p.diary && p.diary[k]; if (dd){ eq += (+dd.exMod || 0) + 2 * (+dd.exVig || 0); if ((dd.exLog || []).some(e => e.lv === 'S')) sdy++; } }
+      wkH += '<div class="exItem"><span style="min-width:120px">' + addDays(exDate, -(w * 7 + 6)).slice(5).replace('-', '/') + '～' + addDays(exDate, -w * 7).slice(5).replace('-', '/') + '</span><div class="exBar"><i class="' + (eq >= 150 ? 'ok' : '') + '" style="width:' + Math.min(100, eq / 150 * 100) + '%"></i></div><b>' + eq + ' 分</b>' + (eq >= 150 ? ' ✓' : '') + '<span class="stSm">肌力 ' + sdy + ' 天</span></div>'; }
+    h += '<details class="k6"><summary><span>📈 最近 4 週</span></summary><div class="k6b">' + wkH + '</div></details>';
+    // 體重腰圍
+    const W = wtOf(), wk2 = Object.keys(W).sort(), last = wk2.length ? W[wk2[wk2.length - 1]] : null, first = wk2.find(k => W[k].w);
+    const chg = (last && last.w && first && wk2[wk2.length - 1] !== first) ? +(last.w - W[first].w).toFixed(1) : null;
+    const h0 = parseFloat((curVals() || {}).h) || null, bmi = last && last.w && h0 ? +(last.w / Math.pow(h0 / 100, 2)).toFixed(1) : null;
+    const wl = p.sex === 'm' ? 90 : p.sex === 'f' ? 80 : null;
+    h += '<details class="k6" open><summary><span>⚖️ 體重・腰圍（運動的成果）</span>' + (chg !== null ? T(chg <= 0 ? 'g' : 'y', (chg <= 0 ? '' : '+') + chg + ' kg') : '') + '</summary><div class="k6b">'
+      + (last ? '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">最新 ' + wk2[wk2.length - 1].slice(5).replace('-', '/') + (last.w ? '<span class="big6">' + last.w + ' kg</span>' : '') + (bmi ? T(bmi < 18.5 ? 'y' : bmi < 24 ? 'g' : 'y', 'BMI ' + bmi) : '') + (last.waist ? '<span class="big6">' + last.waist + ' cm</span>' + (wl ? T(last.waist >= wl ? 'y' : 'g', last.waist >= wl ? '腰圍 ≥' + wl + ' 還要再降' : '腰圍 OK') : '') : '') + '</div>' : '')
+      + '<div class="wtIn"><b>＋ 記一筆</b><input id="wtD" type="date" value="' + todayStr() + '" style="width:auto">體重 <input id="wtW" inputmode="decimal" placeholder="kg"> 腰圍 <input id="wtWa" inputmode="decimal" placeholder="cm"><button class="btn" onclick="wtSave()">記下來</button></div>'
+      + '<div class="stSm">一週量一次就好，早上起床、上完廁所、吃早餐前量最準。這裡只放自己量的；健檢報告的數字在「體位」頁。</div>'
+      + wtChart(W)
+      + (wk2.length ? '<details class="k6"><summary><span>📋 全部紀錄</span>' + T('n', wk2.length + ' 筆') + '</summary><div class="k6b">' + wk2.slice().reverse().map(k => '<div class="exItem">' + k + '　' + (W[k].w ? W[k].w + ' kg　' : '') + (W[k].waist ? W[k].waist + ' cm' : '') + '<span class="x" onclick="wtDel(\'' + k + '\')">刪除</span></div>').join('') + '</div></details>' : '')
+      + '</div></details>';
+    h += '<div class="src">📚 資料來源：<a href="https://netreg.pntn.mohw.gov.tw/he/268%E8%AA%8D%E8%AD%98%E8%BA%AB%E9%AB%94%E6%B4%BB%E5%8B%95%E5%8B%95%E5%8B%95150.pdf" target="_blank" rel="noopener">衛福部：認識身體活動 動動 150（中等費力／費力活動分類、每週 150 分鐘、肌力每週 2 天）</a>；<a href="https://www.cw.com.tw/article/5125658" target="_blank" rel="noopener">天下雜誌：世界衛生組織 2020 身體活動指引（150–300 分鐘、肌力每週至少 2 次）</a>；<a href="https://www.edh.tw/article/16745" target="_blank" rel="noopener">早安健康轉載國健署運動消耗熱量表（60 公斤、30 分鐘）</a></div>';
+    el.innerHTML = h;
+  };
+  window.exDate0 = function(){ exDate = todayStr(); renderEx(); };
+  const secEx = document.createElement('section'); secEx.className = 'page'; secEx.id = 'p-exer';
+  secEx.innerHTML = '<h2>🏃 運動管理</h2><p class="lead" style="margin-top:0">點運動種類、填分鐘就好，強度系統幫你判斷。做完的成果（體重、腰圍）也記在這裡。</p><div id="exBody"></div>';
+  document.getElementById('main').appendChild(secEx);
+
+  /* ========== 2. 居家紀錄總覽 ========== */
+  window.renderRec = function(){
+    const el = document.getElementById('recBody'); if (!el) return; const p = prof(); if (!p){ el.innerHTML = '<div class="card">請先建立個人檔案。</div>'; return; }
+    let bp = null; try { bp = hbpWin(); } catch(e){}
+    const bgL = (typeof bgOf === 'function') ? bgOf() : {}, now = todayStr(); const pre = [], post = [];
+    for (let i = 0; i < 7; i++){ const r = bgL[addDays(now, -i)]; if (!r) continue; ['f','l0','d0'].forEach(k => { const x = parseFloat(r[k]); if (isFinite(x)) pre.push(x); }); ['b2','l2','d2'].forEach(k => { const x = parseFloat(r[k]); if (isFinite(x)) post.push(x); }); }
+    const av = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null;
+    const W = wtOf(), ks = Object.keys(W).filter(k => W[k].w).sort(), last = ks.length ? W[ks[ks.length - 1]] : null;
+    const back = ks.filter(k => k <= addDays(now, -28)), ref = back.length ? W[back[back.length - 1]] : (ks.length > 1 ? W[ks[0]] : null);
+    const chg = last && ref && ref !== last ? +(last.w - ref.w).toFixed(1) : null;
+    const bpLv = bp ? (bp.s >= 135 || bp.d >= 85 ? ['r','偏高'] : bp.s >= 120 ? ['y','注意'] : ['g','正常']) : null;
+    const ap = av(pre), aq = av(post);
+    el.innerHTML = '<div class="recG">'
+      + '<div class="recC" onclick="go(\'hbp\')"><b>🩺 居家血壓</b>' + (bp ? '<div class="v">' + bp.s + ' / ' + bp.d + '</div>' + T(bpLv[0], bpLv[1]) + '<small>' + bp.start.slice(5) + '～' + bp.end.slice(5) + '，' + bp.n + ' 次平均</small>' : '<div class="v" style="color:var(--sub)">—</div><small>還沒有紀錄，點我去記</small>') + '</div>'
+      + '<div class="recC" onclick="go(\'bg\')"><b>🩸 居家血糖（7 天平均）</b>' + (ap || aq ? '<div class="v">' + (ap ? '空腹 ' + ap : '') + (ap && aq ? '　' : '') + (aq ? '<span style="font-size:18px">飯後 ' + aq + '</span>' : '') + '</div>' + (ap ? T(ap < 70 ? 'r' : ap <= 99 ? 'g' : ap <= 125 ? 'y' : 'r', ap < 70 ? '低血糖' : ap <= 99 ? '正常' : ap <= 125 ? '前期範圍' : '偏高') : '') + '<small>' + (pre.length + post.length) + ' 次紀錄</small>' : '<div class="v" style="color:var(--sub)">—</div><small>有血糖機才需要記，點我去記</small>') + '</div>'
+      + '<div class="recC" onclick="go(\'exer\')"><b>⚖️ 體重・腰圍</b>' + (last ? '<div class="v">' + last.w + ' kg</div>' + (chg !== null ? T(chg <= 0 ? 'g' : 'y', '比 4 週前 ' + (chg > 0 ? '+' : '') + chg) : '') + '<small>' + ks[ks.length - 1] + (last.waist ? '・腰圍 ' + last.waist + ' cm' : '') + '</small>' : '<div class="v" style="color:var(--sub)">—</div><small>在「運動管理」記，點我去記</small>') + '</div>'
+      + '</div><div class="stSm" style="margin-top:10px">看醫生時打開這頁給醫師看。點任一張卡可以到那個紀錄頁。</div>';
+  };
+  const secRec = document.createElement('section'); secRec.className = 'page'; secRec.id = 'p-rec';
+  secRec.innerHTML = '<h2>🩺 居家紀錄總覽</h2><div id="recBody"></div>';
+  document.getElementById('main').appendChild(secRec);
+
+  // 頁面清單、選單
+  const ai = PAGES.findIndex(x => x[0] === 'act'); PAGES.splice(ai + 1, 0, ['exer','🏃','運動管理'], ['rec','🩺','居家紀錄總覽']);
+  const dg = SIDE_GRP.find(g => g[0] === 'diet'); if (dg){ const k = dg[4].indexOf('act'); dg[4].splice(k + 1, 0, 'exer'); const k2 = dg[4].indexOf('bg'); dg[4].splice((k2 >= 0 ? k2 : k + 1) + 1, 0, 'rec'); }
+  const _goX = go; go = function(pg){ const r = _goX.apply(this, arguments); if (pg === 'exer') renderEx(); if (pg === 'rec') renderRec(); if (pg === 'input') inputTags(); return r; };
+
+  // 舊的「中等／高強度運動」輸入改成連到運動管理
+  const _rd = renderDiet;
+  renderDiet = function(){ const r = _rd.apply(this, arguments);
+    document.querySelectorAll('#diet .actRow').forEach(row => { const inp = row.querySelector('input'); if (inp && /exMod|exVig/.test(inp.getAttribute('onchange') || '')){ if (/exMod/.test(inp.getAttribute('onchange'))) row.outerHTML = '<div class="actRow" style="display:block"><button class="btn" style="width:100%" onclick="go(\'exer\')">🏃 去「運動管理」記運動（點種類就好）</button></div>'; else row.remove(); } });
+    return r; };
+
+  /* ========== 3. 改善計畫：調整項目 ========== */
+  let planAdj = null;
+  window.planAdjStart = function(){ const pl = planOf(); planAdj = (pl.items || []).slice(); renderPlan(); };
+  window.planAdjTog = function(id){ const i = planAdj.indexOf(id); if (i >= 0) planAdj.splice(i, 1); else planAdj.push(id); renderPlan(); };
+  window.planAdjOk = function(){ const pl = planOf(); if (!planAdj.length) return; pl.items = planAdj.slice(); planAdj = null; saveDB(); renderPlan(); };
+  window.planAdjNo = function(){ planAdj = null; renderPlan(); };
+  const _rp = renderPlan;
+  renderPlan = function(){ const r = _rp.apply(this, arguments); const pl = planOf(), el = document.getElementById('planBody') || document.querySelector('#p-plan .planBody') || document.querySelector('#p-plan > div:last-child');
+    if (!pl || !pl.start) return r;
+    const host = document.querySelector('#p-plan'); if (!host) return r;
+    const old = host.querySelector('.plAdj'); if (old) old.remove();
+    const wk = Math.min(planCurWeek(), 12);
+    let h = '<div class="card plAdj"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><b>三個月改善計畫・第 ' + wk + ' / 12 週</b><span class="k6t g">✓ 自動儲存，不用按存檔</span>' + (planAdj ? '' : '<button class="btn ghost" style="margin-left:auto" onclick="planAdjStart()">✏️ 調整項目</button>') + '</div>';
+    if (planAdj){
+      const cands = planCands(), seen = {};
+      const all = (pl.items || []).concat(cands.map(c => c.a[0])).filter(id => !seen[id] && (seen[id] = 1));
+      h += '<div style="margin-top:10px;border:2px solid var(--pri);border-radius:12px;padding:10px 12px"><b>✏️ 調整項目</b>（已經打的勾、體重紀錄<b>都會保留</b>）'
+        + all.map(id => { const a = PLAN_ACT.find(x => x[0] === id); if (!a) return ''; const on = planAdj.indexOf(id) >= 0, was = (pl.items || []).indexOf(id) >= 0;
+          return '<label class="exItem" style="cursor:pointer"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="planAdjTog(\'' + id + '\')"> ' + a[1] + ' ' + a[2] + (was ? '<span class="k6t g">進行中</span>' : '<span class="k6t n">新加入從本週開始算</span>') + '</label>'; }).join('')
+        + '<div style="margin-top:10px;display:flex;gap:8px"><button class="btn" onclick="planAdjOk()">確定</button><button class="btn ghost" onclick="planAdjNo()">取消</button></div><div class="stSm">最下面的「結束／重新規劃」才會清掉全部紀錄。</div></div>';
+    }
+    h += '</div>';
+    const h2 = host.querySelector('h2'); if (h2) h2.insertAdjacentHTML('afterend', h);
+    return r; };
+  // 計畫裡填的體重也存到運動管理
+  const _pl = planLog;
+  planLog = function(w, k, val){ const r = _pl.apply(this, arguments);
+    try { if ((k === 'w' || k === 'waist') && w === planCurWeek()){ const n = parseFloat(val), L = wtOf(), t = todayStr(); if (isFinite(n) && n > 0){ L[t] = L[t] || {}; L[t][k] = n; saveDB(); } } } catch(e){}
+    return r; };
+
+  /* ========== 4. 看診摘要：往年紅、今年已正常 ========== */
+  const _rv = renderVisit;
+  renderVisit = function(){ const r = _rv.apply(this, arguments);
+    try {
+      const p = prof(); const tb = document.querySelector('#visitBody .vsT'); if (!p || !tb) return r;
+      const v = p.years[p.cur] || {}, ys = Object.keys(p.years).map(Number).sort((a, b) => b - a).slice(0, 5);
+      const ok = Object.keys(ITEM).filter(k => { const x = v[k]; if (x === undefined || x === '') return false; const f = flagOf(k, x, p.sex); if (f === 'H' || f === 'L') return false; return ys.some(y => y !== +p.cur && (f2 => f2 === 'H' || f2 === 'L')(flagOf(k, (p.years[y] || {})[k], p.sex))); });
+      if (ok.length){
+        let h = '<tr class="vsSec"><td colspan="' + (2 + ys.length) + '">✅ 往年紅、今年已正常（改善中）</td></tr>';
+        h += ok.map(k => '<tr class="vsOk"><td>' + ITEM[k][1] + ' <small>' + (ITEM[k][2] || '') + '</small></td><td>' + refTxt(ITEM[k], p.sex) + '</td>' + ys.map(y => { const x = (p.years[y] || {})[k], f = flagOf(k, x, p.sex); return '<td class="' + (f === 'H' || f === 'L' ? 'vsHL' : '') + (y === +p.cur ? ' vsCur' : '') + '">' + (x === undefined || x === '' ? '—' : esc(x) + (f === 'H' ? ' ↑' : f === 'L' ? ' ↓' : '')) + '</td>'; }).join('') + '</tr>').join('');
+        (tb.tBodies[0] || tb).insertAdjacentHTML('beforeend', h);
+      }
+    } catch(e){}
+    return r; };
+
+  /* ========== 5. 填寫健檢數值：重排＋全部收放 ========== */
+  const PI = document.getElementById('p-input');
+  function q(sel){ return PI ? PI.querySelector(sel) : null; }
+  function cardByText(re){ return [...PI.querySelectorAll(':scope > .card')].find(c => re.test(c.textContent)); }
+  if (PI){
+    const h2 = PI.querySelector('h2'), lead = PI.querySelector(':scope > p.lead');
+    if (lead) lead.textContent = '照報告順序填，超出參考值會立刻變紅。每格自動存。';
+    const imp = q('.impCard'), pre = q('.preBox'), itemF = document.getElementById('itemForm'), cu = document.getElementById('cuCard');
+    const ex = cardByText(/其他檢查結果/), vd = cardByText(/nmol\/L/), doc = cardByText(/醫師意見/), dateC = cardByText(/這一年的健檢日期/), addY = cardByText(/新增年度/);
+    const yb = document.getElementById('yrbarInput'), iy = document.getElementById('inYear');
+    // 年度設定收在一起
+    const ys = k6('k6yr', '', '⚙️ 換年度・新增年度・健檢日期', false); ys.querySelector('summary').style.fontSize = '16px';
+    const anchor = yb || iy || lead || h2;
+    anchor.insertAdjacentElement('afterend', ys);
+    [dateC, addY].forEach(c => { if (c) ys.querySelector('.k6b').appendChild(c); });
+    // ①～⑥
+    const list = [['k6imp','1','📥 匯入 Excel／貼上報告文字', [imp], false], ['k6val','2','🧪 檢驗數值', [itemF, vd], true], ['k6ex','3','🩻 其他檢查（X 光、超音波、心電圖…）', [ex], false],
+      ['k6doc','4','🩺 醫師意見・其他發現', [doc], false], ['k6pre','5','🤔 紅字會不會只是暫時的？', [pre], false], ['k6cu','6','➕ 自訂項目', [cu], false]];
+    let prev = ys;
+    list.forEach(x => { const d = k6(x[0], x[1], x[2], x[4]); prev.insertAdjacentElement('afterend', d); prev = d; x[3].forEach(c => { if (c) d.querySelector('.k6b').appendChild(c); }); });
+    // 匯入卡裡原本的 details 直接打開（外層已經可以收）
+    if (imp){ const dd = imp.querySelector('details'); if (dd) dd.open = true; }
+    // 維生素 D 換算改成小小的收放
+    if (vd){ const t = vd.querySelector('h3, b'); const w = document.createElement('details'); w.className = 'k6'; w.innerHTML = '<summary style="font-size:15px;font-weight:700">☀️ 維生素 D 報告是 nmol/L？點我換算</summary><div class="k6b"></div>'; vd.parentNode.insertBefore(w, vd); w.querySelector('.k6b').appendChild(vd); }
+    // 紅字入口
+    const hint = document.createElement('div'); hint.className = 'redHint'; hint.id = 'redHint'; hint.style.display = 'none';
+    document.querySelector('#k6val .k6b').appendChild(hint);
+    // 抽血前：說明
+    const pb = document.querySelector('#k6pre .k6b'); if (pb) pb.insertAdjacentHTML('afterbegin', '<div class="stSm" style="margin-bottom:6px">健檢前 <b>2 週內</b>有下面這些狀況嗎？感冒、熬夜、沒空腹、喝酒，都可能讓數字<b>暫時</b>變紅。勾一勾，系統幫你分辨哪些紅字可能是「假警報」。</div>');
+  }
+  window.k6GoPre = function(){ const d = document.getElementById('k6pre'); if (d){ d.open = true; d.scrollIntoView({behavior:'smooth', block:'start'}); d.classList.add('edFlash'); setTimeout(() => d.classList.remove('edFlash'), 1600); } };
+  function preRedHits(){ const p = prof(), v = curVals(); if (!p || !v) return []; const reds = redItems(v, p.sex), pr = v.pre || {};
+    return reds.filter(r => PRE.some(x => pr[x[0]] && x[2][r.k] && x[2][r.k].indexOf(r.f) >= 0)); }
+  window.inputTags = function(){
+    if (!PI) return; const p = prof(), v = curVals() || {};
+    let reds = []; try { reds = p ? redItems(v, p.sex) : []; } catch(e){}
+    const n = Object.keys(v || {}).filter(k => k !== 'exd' && k !== 'pre' && v[k] !== '' && v[k] !== undefined && v[k] !== null && typeof v[k] !== 'object').length;
+    tags('k6val', T('g', '已填 ' + n + ' 項') + (reds.length ? T('r', '⚠️ ' + reds.length + ' 項紅字') : ''));
+    tags('k6imp', T('n', '有電子檔用這個最快'));
+    const exN = [...document.querySelectorAll('#k6ex input, #k6ex select, #k6ex textarea')].filter(i => i.type !== 'checkbox' && i.type !== 'radio' && String(i.value || '').trim() !== '').length;
+    tags('k6ex', exN ? T('g', '已填 ' + exN + ' 項') : T('n', '有做才填'));
+    const dt = [...document.querySelectorAll('#k6doc textarea, #k6doc input')].some(i => String(i.value || '').trim() !== '');
+    tags('k6doc', dt ? T('g', '已填') : T('n', '沒有可以不填'));
+    const hits = preRedHits(), prN = Object.keys(v.pre || {}).filter(k => (v.pre || {})[k]).length;
+    tags('k6pre', hits.length ? T('y', hits.length + ' 項紅字可能是暫時的') : prN ? T('g', '已勾 ' + prN + ' 項・紅字跟它無關') : reds.length ? T('n', '有紅字時勾一下') : '');
+    const cn = (p && p.custom || []).length; tags('k6cu', cn ? T('g', cn + ' 項') : T('n', '報告上有、這裡沒有的'));
+    const hn = document.getElementById('redHint'); if (hn){ if (reds.length){ hn.style.display = ''; hn.innerHTML = '⚠️ 你有 <b>' + reds.length + ' 項紅字</b>，有些可能只是暫時的 → <a onclick="k6GoPre()">點我檢查是不是假警報</a>'; } else hn.style.display = 'none'; }
+    const yr = document.querySelector('#k6yr .k6tags'); if (yr){ const ed = v.exd || ''; yr.innerHTML = ed ? T('n', '健檢日 ' + esc(ed)) : T('y', '健檢日還沒填'); }
+  };
+  // 勾了立刻顯示影響
+  const _rpre = renderPre;
+  renderPre = function(){ const r = _rpre.apply(this, arguments);
+    try { const p = prof(), v = curVals() || {}; const reds = p ? redItems(v, p.sex) : [];
+      document.querySelectorAll('#k6pre .symChip').forEach(lb => { const cb = lb.querySelector('input'); if (!cb || !cb.checked) return; const m = /setPre\('([^']+)'/.exec(cb.getAttribute('onchange') || ''); if (!m) return;
+        const x = PRE.find(z => z[0] === m[1]); if (!x) return; const hit = reds.filter(rr => x[2][rr.k] && x[2][rr.k].indexOf(rr.f) >= 0);
+        lb.insertAdjacentHTML('beforeend', hit.length ? '<span class="preEff">⏳ 影響到你的：<b>' + hit.map(rr => ITEM[rr.k][1] + ' ' + esc(rr.v) + (rr.f === 'H' ? ' ↑' : ' ↓')).join('、') + '</b> → 可能只是暫時的，狀況好轉 2–4 週後再驗一次。</span>' : '<span class="preEff no">✓ 你這次的紅字跟它無關。</span>'); });
+    } catch(e){}
+    inputTags(); return r; };
+  let tmr = null; const later = () => { clearTimeout(tmr); tmr = setTimeout(inputTags, 150); };
+  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#p-input')) later(); }, true);
+  document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#p-input')) later(); }, true);
+  const _ra = refreshAll; refreshAll = function(){ const r = _ra.apply(this, arguments); later(); return r; };
+  // 跳到收起來的地方 → 自動打開
+  const _ge = goEdit; goEdit = function(t){ const r = _ge.apply(this, arguments); setTimeout(() => { const a = String(t).split('#'); const el = a[1] && document.getElementById(a[1]); if (el) openTo(el); }, 30); return r; };
+  if (typeof gdGo === 'function'){ const _gd = gdGo; gdGo = function(pg, what){
+    if (pg === 'input' && what === 'pre'){ go('input'); setTimeout(k6GoPre, 150); return; }
+    if (pg === 'input' && what === 'imp'){ const d = document.getElementById('k6imp'); if (d) d.open = true; }
+    if (pg === 'input' && what === 'form'){ const d = document.getElementById('k6val'); if (d) d.open = true; }
+    return _gd.apply(this, arguments); }; }
+
+  /* ========== 6. 使用教學補充 ========== */
+  (function(){ const g = document.getElementById('p-guide'); if (!g) return;
+    g.querySelectorAll('.gdGo').forEach(b => { if (/抽血前/.test(b.textContent)) b.textContent = '檢查紅字是不是暫時的 →'; });
+    g.querySelectorAll('.gdB').forEach(b => { b.innerHTML = b.innerHTML.replace('勾選「抽血前 2 週有沒有這些狀況」', '最下面的「🤔 紅字會不會只是暫時的？」勾一勾'); });
+    const after = [...g.querySelectorAll('details.gdQ')].find(d => /設定每天提醒/.test(d.textContent)) || [...g.querySelectorAll('details.gdQ')].find(d => /記今天吃了什麼/.test(d.textContent));
+    if (after) after.insertAdjacentHTML('afterend', '<details class="gdQ"><summary>🏃 記運動、體重腰圍</summary><div class="gdB"><ol><li>到左側「<b>運動管理</b>」</li><li>點運動種類（快走、跑步、深蹲、瑜珈…），填分鐘，按「＋ 加入」</li><li>強度系統自動判斷；有氧每週 150 分鐘、肌力每週 2 天會自動算</li><li>一週量一次體重、腰圍，記在同一頁下面，會畫成變化圖</li></ol><button class="gdGo" onclick="gdGo(\'exer\')">帶我去 →</button></div></details>'
+      + '<details class="gdQ"><summary>🩺 看醫生前，一頁看完居家紀錄</summary><div class="gdB">到左側「<b>居家紀錄總覽</b>」：血壓、血糖、體重三張卡，看診時直接給醫師看，點卡片可以到各自的紀錄頁。<br><button class="gdGo" onclick="gdGo(\'rec\')">帶我去 →</button></div></details>');
+  })();
+})();
+
+/* ---------- v1.6（續）：使用教學移到最後、日常紀錄排序、飲食衛教影片、教學內容跟著新版面更新 ---------- */
+(function(){
+  // 日常紀錄與管理：照「吃 → 動 → 量 → 看 → 收」排
+  const dg = SIDE_GRP.find(g => g[0] === 'diet');
+  if (dg){ const want = ['meal','dietsum','act','exer','bg','rec','symptom','trend','cabinet','life','backup']; const rest = dg[4].filter(x => want.indexOf(x) < 0); dg[4].splice(0, dg[4].length, ...want.filter(x => PAGES.some(p => p[0] === x)), ...rest); }
+  // 使用教學：首頁目錄、左側選單都排到最後
+  function moveGuide(){
+    const ib = document.getElementById('idxBody'), b = ib && ib.querySelector('.gdIdx'), ft = ib && ib.querySelector('.foot');
+    if (b && ft && b.nextElementSibling !== ft) ft.insertAdjacentElement('beforebegin', b);
+    if (b){ b.innerHTML = '📖<span>使用教學<small>第一次用 3 步驟、我想做○○要去哪、常見問題（資料不見、換手機、公司看不看得到）</small></span>'; b.style.marginTop = '14px'; }
+    const sd = document.getElementById('side'), sg = sd && sd.querySelector('[data-p="guide"]');
+    if (sg && sd.lastElementChild !== sg) sd.appendChild(sg);
+  }
+  const _bs = buildSide; buildSide = function(){ const r = _bs.apply(this, arguments); moveGuide(); return r; };
+  const _go = go; go = function(pg){ const r = _go.apply(this, arguments); if (pg === 'index') moveGuide(); return r; };
+  setTimeout(moveGuide, 50);
+
+  // 飲食衛教影片（今日飲食總結最下面）
+  const DIET_VID = window.DIET_VID = [['🧋 喝手搖飲（奶茶）身體會怎樣','https://youtube.com/shorts/hSiboKolZ4Y','万象有光・YouTube（短片）'],['🍳 不吃早餐，身體會怎樣','https://youtube.com/shorts/cbsSqeJGzuA','万象有光・YouTube（短片）'],['🥚 每天吃兩顆蛋，身體會怎樣','https://youtube.com/shorts/Jel_9GsVh3s','万象有光・YouTube（短片）'],['🍱 日本人長壽的飲食秘訣','https://youtube.com/shorts/fBoaQ32Vi2k','万象有光・YouTube（短片）'],['🧽 碗洗錯有多危險（正確洗碗）','https://youtube.com/shorts/N1AG2EYhAZg','万象有光・YouTube（短片）']];
+  const _rds = renderDietSum;
+  renderDietSum = function(){ const r = _rds.apply(this, arguments); const el = document.getElementById('dietSum'); if (!el || el.querySelector('.dsVid')) return r;
+    el.insertAdjacentHTML('beforeend', '<details class="k6 dsVid"><summary><span>📺 飲食衛教影片</span><span class="k6t n">' + DIET_VID.length + ' 支短片</span></summary><div class="k6b">'
+      + DIET_VID.map(v => '<a class="bmVid" href="' + v[1] + '" target="_blank" rel="noopener">📺 ' + v[0] + '<small>' + v[2] + '</small></a>').join('') + '</div></details>');
+    return r; };
+
+  // 使用教學：跟著新版面改字、補項目
+  (function(){ const g = document.getElementById('p-guide'); if (!g) return;
+    const rep = (re, s) => g.querySelectorAll('.gdB, .gdStep span').forEach(b => { if (re.test(b.innerHTML)) b.innerHTML = b.innerHTML.replace(re, s); });
+    rep(/點最上面的「<b>📥 從檔案帶入數值<\/b>」/, '點「<b>① 📥 匯入 Excel／貼上報告文字</b>」');
+    rep(/點組名（血液、血糖、腎功能…）展開/, '打開「<b>② 🧪 檢驗數值</b>」，點組名（血液、血糖、腎功能…）展開');
+    rep(/到下面「➕ 新增自訂項目」加/, '到最下面「<b>⑥ ➕ 自訂項目</b>」加');
+    rep(/用「📥 從檔案帶入」一次匯進來/, '用「① 匯入」一次匯進來');
+    // 看衛教影片：補飲食影片
+    const vq = [...g.querySelectorAll('details.gdQ')].find(d => /看衛教影片/.test(d.querySelector('summary').textContent));
+    if (vq){ const tip = vq.querySelector('.tip'); if (tip) tip.insertAdjacentHTML('beforebegin', '<div class="tip">🍽 吃喝習慣的影片（手搖飲、不吃早餐、吃蛋、日本人長壽飲食、洗碗）放在「<b>今日飲食總結</b>」最下面的「📺 飲食衛教影片」。</div>'); }
+    // 新增：填寫頁看起來是什麼樣子
+    const imp = [...g.querySelectorAll('details.gdQ')].find(d => /把健檢 Excel/.test(d.querySelector('summary').textContent));
+    if (imp) imp.insertAdjacentHTML('beforebegin', '<details class="gdQ"><summary>🗂 「填寫健檢數值」這頁有什麼</summary><div class="gdB">每一張卡都可以點標題收起來／打開，收起來時標題旁就看得到狀況。<ol><li><b>① 匯入</b>：有 Excel／電子檔用這個最快</li><li><b>② 檢驗數值</b>：照報告一組一組填，紅字會標出來</li><li><b>③ 其他檢查</b>：X 光、超音波、心電圖…有做才填</li><li><b>④ 醫師意見</b>：報告上醫師寫的話</li><li><b>⑤ 紅字會不會只是暫時的？</b>：健檢前感冒、熬夜、沒空腹？勾一勾，幫你分辨假警報</li><li><b>⑥ 自訂項目</b>：報告上有、這裡沒有的</li></ol><button class="gdGo" onclick="gdGo(\'input\')">帶我去 →</button></div></details>');
+  })();
+
+  // 骨頭：腰椎間盤影片
+  if (typeof ORG_VIDEO === 'object' && !ORG_VIDEO.bone) ORG_VIDEO.bone = [['主人，我是你的腰椎間盤（久坐、彎腰搬重物會傷我）','https://youtube.com/shorts/PgTIn0l6wkc','FlyMystery・YouTube（短片）']];
+})();
+
+/* ---------- v1.6（續）：衛教影片專頁（依身體部位分類、可收放）＋新增影片 ---------- */
+(function(){
+  const S = (t, u, ch) => [t, u, ch + '・YouTube（短片）'];
+  const add = (k, v) => { if (!ORG_VIDEO[k]) ORG_VIDEO[k] = []; else if (!Array.isArray(ORG_VIDEO[k][0])) ORG_VIDEO[k] = [ORG_VIDEO[k]]; ORG_VIDEO[k].push(v); };
+  // 器官卡片（總覽人體圖）也會出現
+  add('brain',   S('神經系統：為什麼越用越聰明？','https://youtube.com/shorts/p4MKFtqApms','智识科普'));
+  add('heart',   S('血管：請不要讓我堵塞了！','https://youtube.com/shorts/9PEgUjF6c2o','智识科普'));
+  add('liver',   S('酒精：喝酒的危害到底有多大？','https://youtube.com/shorts/LE2ehfB_CYI','智识科普'));
+  add('gall',    S('膽囊：主人，您一定要規律飲食！','https://youtube.com/shorts/R-5-lGO0lgI','智识科普'));
+  add('colon',   S('長時間蹲馬桶，屁股會有什麼變化？','https://youtube.com/shorts/LLJo_tbEUfA','智识科普'));
+  add('panc',    ['不愛吃甜，血糖為什麼照樣高？先保護好這 4 個器官','https://youtu.be/JrFXS9VvhBs','小杨药师・YouTube']);
+  add('bladder', S('膀胱：主人，請不要再憋尿了！','https://youtube.com/shorts/6hxycC11Nf4','智识科普'));
+  add('bone',    S('關節：主人，不要讓我卡頓了！','https://youtube.com/shorts/p0LpvkjImxI','智识科普'));
+  add('bone',    S('骨骼：主人，請不要讓我受傷了！','https://youtube.com/shorts/XAOsQe2cd-M','智识科普'));
+
+  const WBC = ['主人你好，我是你的白血球（熬夜會拖垮我）','https://youtu.be/SZsK6Ug8smM','畫一個健康・YouTube'];
+  const PHAGE = S('主人您好，我是噬菌體（專吃細菌的病毒）','https://youtube.com/shorts/Twz6yEBAGO8','智识科普');
+  const IMMU = S('強大的免疫細胞有話對您說！','https://youtube.com/shorts/p1Oa0Ytea_0','智识科普');
+  const EAR = S('耳朵：主人，請不要再傷害我了！','https://youtube.com/shorts/TXFYWSDyaY4','智识科普');
+  const ov = k => { const r = ORG_VIDEO[k]; return !r ? [] : Array.isArray(r[0]) ? r : [r]; };
+
+  // 分類（照「各科健檢解讀」的身體系統）
+  const CATS = () => [
+    ['❤️','心臟・血管',      ov('heart')],
+    ['🧠','大腦・神經',      ov('brain')],
+    ['🫃','消化（胃腸肝膽胰）', [].concat(ov('stomach'), ov('small'), ov('colon'), ov('liver').filter(v => !/酒精/.test(v[0])), ov('gall'), ov('panc'))],
+    ['🫘','腎臟・膀胱',      [].concat(ov('kid'), ov('bladder'))],
+    ['🫁','肺',              ov('lung')],
+    ['🦴','骨頭・關節・腰',  ov('bone')],
+    ['🛡','免疫・抵抗力',    [WBC, IMMU, PHAGE]],
+    ['👂','耳朵',            [EAR]],
+    ['🍽','吃喝・生活習慣',  [].concat(window.DIET_VID || [], ov('liver').filter(v => /酒精/.test(v[0])))]
+  ].map(c => { const seen = {}; c[2] = c[2].filter(v => !seen[v[1]] && (seen[v[1]] = 1)); return c; }).filter(c => c[2].length);
+
+  window.renderVid = function(){
+    const el = document.getElementById('vidBody'); if (!el) return;
+    const cs = CATS(), n = cs.reduce((a, c) => a + c[2].length, 0);
+    el.innerHTML = '<div class="stSm" style="margin:0 0 6px">共 <b>' + n + '</b> 支，點標題打開，點影片會另開 YouTube。</div>'
+      + '<div style="display:flex;gap:8px;margin:6px 0 4px"><button class="btn ghost" onclick="document.querySelectorAll(\'#vidBody details\').forEach(d=>d.open=true)">▾ 全部展開</button><button class="btn ghost" onclick="document.querySelectorAll(\'#vidBody details\').forEach(d=>d.open=false)">▸ 全部收起</button></div>'
+      + cs.map(c => '<details class="k6"><summary><span>' + c[0] + ' ' + c[1] + '</span><span class="k6t n">' + c[2].length + ' 支</span></summary><div class="k6b">'
+        + c[2].map(v => '<a class="bmVid" href="' + v[1] + '" target="_blank" rel="noopener">📺 ' + esc(v[0]) + '<small>' + esc(v[2] || '大愛電視《發現》人體奧秘・YouTube') + '</small></a>').join('') + '</div></details>').join('')
+      + '<div class="stSm" style="margin-top:12px">影片是網路上的科普短片，多數是轉載頻道，看看了解就好；身體狀況以醫師判讀為準。</div>';
+  };
+  const sec = document.createElement('section'); sec.className = 'page'; sec.id = 'p-vid';
+  sec.innerHTML = '<h2>📺 衛教影片</h2><div id="vidBody"></div>';
+  document.getElementById('main').appendChild(sec);
+  const li = PAGES.findIndex(x => x[0] === 'lab'); PAGES.splice(li + 1, 0, ['vid','📺','衛教影片']);
+  const ag = SIDE_GRP.find(g => g[0] === 'all'); if (ag && ag[4].indexOf('vid') < 0){ const k = ag[4].indexOf('lab'); ag[4].splice(k + 1, 0, 'vid'); }
+  const _go = go; go = function(pg){ const r = _go.apply(this, arguments); if (pg === 'vid') renderVid(); return r; };
+  if (typeof buildSide === 'function') buildSide();
+
+  // 使用教學「看衛教影片」：改成指到衛教影片頁
+  const g = document.getElementById('p-guide');
+  const vq = g && [...g.querySelectorAll('details.gdQ')].find(d => /看衛教影片/.test(d.querySelector('summary').textContent));
+  if (vq){ const b = vq.querySelector('.gdB'); if (b) b.innerHTML = '<ol><li>到「<b>📺 衛教影片</b>」（左邊選單「綜合風險・說明」裡），影片依身體部位分好類</li><li>點分類打開，再點影片，會另開 YouTube</li></ol>'
+      + '<div class="tip">在「總覽」點人體圖上的器官，說明卡最下面也有那個器官的影片。</div>'
+      + '<button class="gdGo" onclick="gdGo(\'vid\')">帶我去 →</button> <button class="gdGo" onclick="gdGo(\'home\')">去總覽 →</button>'; }
+})();
+
+/* ---------- 器官卡片：影片收成一個可收放的區塊 ---------- */
+(function(){
+  const _r = renderBodyMap; renderBodyMap = function(){ const r = _r.apply(this, arguments);
+    const pg = document.getElementById('p-home'); if (!pg) return r;
+    const vs = [...pg.querySelectorAll('.bmVid')].filter(a => !a.closest('.bmVidBox')); if (!vs.length) return r;
+    const d = document.createElement('details'); d.className = 'k6 bmVidBox';
+    d.innerHTML = '<summary><span>📺 看影片</span><span class="k6t n">' + vs.length + ' 支</span></summary><div class="k6b"></div>';
+    vs[0].parentNode.insertBefore(d, vs[0]); const b = d.querySelector('.k6b'); vs.forEach(a => b.appendChild(a));
+    b.insertAdjacentHTML('beforeend', '<div class="stSm" style="margin-top:8px"><a href="javascript:void(0)" onclick="go(\'vid\')">看全部衛教影片（依身體部位分類）→</a></div>');
+    return r; };
+})();
 /* ---------- 啟動 ---------- */
 function onEdit(e){
   const k = e.target.dataset && e.target.dataset.k; if (!k) return;
