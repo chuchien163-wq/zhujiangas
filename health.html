@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '1.9';
-const WHATS_NEW = 'v1.9：①健康問答一次只給最符合的 1 個答案，重點精簡成幾行，出處收起來、想看再點；其他相關題目列在下面 ②健康問答新增刷牙流血、牙痛、乾眼、眼屎、口臭、腳臭、狐臭、頭皮味、放屁脹氣、消化不良、便秘、魚油、B 群、維生素 D、鋅、益生菌、糖化血色素、胰島素阻抗、血糖飲食、吃飽想睡、不吃早餐、耳石脫落等 26 題 ③居家血壓、居家血糖合併成「🏠 居家紀錄」，放在「日常紀錄與管理」 ④「睡眠・喝水・運動」改名「睡眠・喝水」，步數改到「🏃 運動管理」記 ⑤首頁拿掉「幾頁」的數字 ⑥衛教影片「耳朵・眩暈」新增耳石脫落影片';
+const APP_VER = '1.9.1';
+const WHATS_NEW = 'v1.9.1：①健康問答一次只給最符合的 1 個答案，重點精簡成幾行，出處收起來、想看再點；其他相關題目列在下面 ②健康問答新增刷牙流血、牙痛、乾眼、眼屎、口臭、腳臭、狐臭、頭皮味、放屁脹氣、消化不良、便秘、魚油、B 群、維生素 D、鋅、益生菌、糖化血色素、胰島素阻抗、血糖飲食、吃飽想睡、不吃早餐、耳石脫落等 26 題 ③居家血壓、居家血糖合併成「🏠 居家紀錄」，放在「日常紀錄與管理」 ④「睡眠・喝水・運動」改名「睡眠・喝水」，步數改到「🏃 運動管理」記 ⑤首頁拿掉「幾頁」的數字 ⑥衛教影片新增：耳石脫落、血糖（別讓我超負荷運轉）、很多病是「省」出來的、牛肉和羊肉誰更養人、喝白開水和喝茶哪個好';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -7264,7 +7264,7 @@ Object.assign(SRC, {
   setTimeout(moveGuide, 50);
 
   // 飲食衛教影片（今日飲食總結最下面）
-  const DIET_VID = window.DIET_VID = [['🧋 喝手搖飲（奶茶）身體會怎樣','https://youtube.com/shorts/hSiboKolZ4Y','万象有光・YouTube（短片）'],['🍳 不吃早餐，身體會怎樣','https://youtube.com/shorts/cbsSqeJGzuA','万象有光・YouTube（短片）'],['🥚 每天吃兩顆蛋，身體會怎樣','https://youtube.com/shorts/Jel_9GsVh3s','万象有光・YouTube（短片）'],['🍱 日本人長壽的飲食秘訣','https://youtube.com/shorts/fBoaQ32Vi2k','万象有光・YouTube（短片）'],['🧽 碗洗錯有多危險（正確洗碗）','https://youtube.com/shorts/N1AG2EYhAZg','万象有光・YouTube（短片）']];
+  const DIET_VID = window.DIET_VID = [['🧋 喝手搖飲（奶茶）身體會怎樣','https://youtube.com/shorts/hSiboKolZ4Y','万象有光・YouTube（短片）'],['🍳 不吃早餐，身體會怎樣','https://youtube.com/shorts/cbsSqeJGzuA','万象有光・YouTube（短片）'],['🥚 每天吃兩顆蛋，身體會怎樣','https://youtube.com/shorts/Jel_9GsVh3s','万象有光・YouTube（短片）'],['🍱 日本人長壽的飲食秘訣','https://youtube.com/shorts/fBoaQ32Vi2k','万象有光・YouTube（短片）'],['🧽 碗洗錯有多危險（正確洗碗）','https://youtube.com/shorts/N1AG2EYhAZg','万象有光・YouTube（短片）'],['🍱 為什麼說很多病都是「省」出來的？','https://www.youtube.com/watch?v=wL0pEEQG7kc','Lindsay貓貓看世界・YouTube'],['🥩 牛肉和羊肉，到底誰更養人？','https://www.youtube.com/watch?v=QOTSOahOz0E','Lindsay貓貓看世界・YouTube'],['🍵 喝白開水和喝茶，到底哪個更好？','https://www.youtube.com/watch?v=_5wHI0g6Km4','看見科學・YouTube']];
   const _rds = renderDietSum;
   renderDietSum = function(){ const r = _rds.apply(this, arguments); const el = document.getElementById('dietSum'); if (!el || el.querySelector('.dsVid')) return r;
     el.insertAdjacentHTML('beforeend', '<details class="k6 dsVid"><summary><span>📺 飲食衛教影片</span><span class="k6t n">' + DIET_VID.length + ' 支短片</span></summary><div class="k6b">'
@@ -7301,6 +7301,7 @@ Object.assign(SRC, {
   add('gall',    S('膽囊：主人，您一定要規律飲食！','https://youtube.com/shorts/R-5-lGO0lgI','智识科普'));
   add('colon',   S('長時間蹲馬桶，屁股會有什麼變化？','https://youtube.com/shorts/LLJo_tbEUfA','智识科普'));
   add('panc',    ['不愛吃甜，血糖為什麼照樣高？先保護好這 4 個器官','https://youtu.be/JrFXS9VvhBs','小杨药师・YouTube']);
+  add('panc',    ['主人你好，我是你的血糖，別再讓我超負荷運轉了！','https://www.youtube.com/watch?v=UKh3ipVslNY','Nicholas Flores8・YouTube']);
   add('bladder', S('膀胱：主人，請不要再憋尿了！','https://youtube.com/shorts/6hxycC11Nf4','智识科普'));
   add('bone',    S('關節：主人，不要讓我卡頓了！','https://youtube.com/shorts/p0LpvkjImxI','智识科普'));
   add('bone',    S('骨骼：主人，請不要讓我受傷了！','https://youtube.com/shorts/XAOsQe2cd-M','智识科普'));
