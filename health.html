@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '2.0.3';
-const WHATS_NEW = 'v2.0.3：衛教影片「🧠 大腦・神經」：大腦那支換新的（頭痛），另外新增大腦神經與情緒、腦幹、偏頭痛 3 支。｜v2.0.2：①修正匯入 Excel——健檢中心檔案裡的「參考值」列、「單位」列（不管在第幾列、姓名欄寫不寫「參考值」），不會再被當成一個人，直接帶入本人的資料；尿糖、尿潛血（Negative／陰性）、尿液酸鹼值、矯正視力也讀得到了 ②衛教影片「主人你好」改成肝臟那支。｜v2.0：①男生專屬：「生活習慣調查」新增 🚹 男性 10 題自我評估（男性荷爾蒙低下），勾完直接告訴你要不要抽血、掛哪一科 ②衛教影片新增「🚹 男性」類（男性更年期 3 支，只有男生看得到） ③健康問答新增 26 題：男性更年期、痔瘡、肺阻塞、鼻過敏、過敏原檢測、流鼻血、耳鳴、耳中風、梅尼爾氏症、頭暈看哪科、耳朵悶塞、打呼與睡眠呼吸中止、喉嚨卡卡、喉嚨痛、扁桃腺結石、久咳、聲音沙啞、脖子硬塊、水果與脂肪肝、全麥怎麼看、白飯放冷、高鉀蔬菜、老人斑等 ④衛教影片新增肝臟（主人你好）、省出來的病、牛肉羊肉、白開水和茶 4 支';
+const APP_VER = '2.0.4';
+const WHATS_NEW = 'v2.0.4：匯入 Excel 時，按右下角「💾 儲存」也會直接把勾選的項目帶入（之前只會存目前年度、匯入的資料沒進去）；勾選清單最上面也多一顆「✅ 帶入勾選的項目」。｜v2.0.3：衛教影片「🧠 大腦・神經」：大腦那支換新的（頭痛），另外新增大腦神經與情緒、腦幹、偏頭痛 3 支。｜v2.0.2：①修正匯入 Excel——健檢中心檔案裡的「參考值」列、「單位」列（不管在第幾列、姓名欄寫不寫「參考值」），不會再被當成一個人，直接帶入本人的資料；尿糖、尿潛血（Negative／陰性）、尿液酸鹼值、矯正視力也讀得到了 ②衛教影片「主人你好」改成肝臟那支。｜v2.0：①男生專屬：「生活習慣調查」新增 🚹 男性 10 題自我評估（男性荷爾蒙低下），勾完直接告訴你要不要抽血、掛哪一科 ②衛教影片新增「🚹 男性」類（男性更年期 3 支，只有男生看得到） ③健康問答新增 26 題：男性更年期、痔瘡、肺阻塞、鼻過敏、過敏原檢測、流鼻血、耳鳴、耳中風、梅尼爾氏症、頭暈看哪科、耳朵悶塞、打呼與睡眠呼吸中止、喉嚨卡卡、喉嚨痛、扁桃腺結石、久咳、聲音沙啞、脖子硬塊、水果與脂肪肝、全麥怎麼看、白飯放冷、高鉀蔬菜、老人斑等 ④衛教影片新增肝臟（主人你好）、省出來的病、牛肉羊肉、白開水和茶 4 支';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -3091,7 +3091,7 @@ let impYSel = null, impTY = null, impLast = null;
 function impRe(){ if (impLast) impShow.apply(null, impLast); }
 function impAll(mode){ document.querySelectorAll('#impRes .impRow input[type=checkbox]').forEach(cb => { cb.checked = mode === 2 ? !cb.closest('.impRow').classList.contains('same') : !!mode; }); impCount(); }
 function impCount(){ const a = document.querySelectorAll('#impRes .impRow input[type=checkbox]'), c = [...a].filter(x => x.checked).length; const e = document.getElementById('impCnt'); if (e) e.textContent = '已勾 ' + c + ' / ' + a.length + ' 項'; }
-function impAllBtns(){ return '<div class="impAll"><button type="button" onclick="impAll(1)">☑ 全部勾選</button><button type="button" onclick="impAll(0)">☐ 全部取消</button><button type="button" onclick="impAll(2)">只勾有變動的</button><span id="impCnt"></span></div>'; }
+function impAllBtns(){ return '<div class="impAll"><button type="button" class="btn" style="font-weight:700" onclick="impApply()">✅ 帶入勾選的項目</button><button type="button" onclick="impAll(1)">☑ 全部勾選</button><button type="button" onclick="impAll(0)">☐ 全部取消</button><button type="button" onclick="impAll(2)">只勾有變動的</button><span id="impCnt"></span></div>'; }
 function impYearBox(ty, fy, v){
   const p = prof(); const set = new Set(Object.keys(p ? p.years : {}).map(Number)); if (fy) set.add(fy); if (ty) set.add(+ty); for (let i = 0; i < 12; i++) set.add(rocYear() - i);
   const ys = [...set].filter(x => x > 0).sort((a, b) => b - a), filled = Object.keys(v || {}).filter(k => k !== 'exd' && v[k] !== '' && v[k] !== undefined && v[k] !== null).length;
@@ -5886,7 +5886,10 @@ Object.assign(SRC, {
     o.classList.remove('on'); void o.offsetWidth; o.classList.add('on');
     clearTimeout(o._t); o._t = setTimeout(() => o.classList.remove('on'), 1800);
   };
-  window.saveNow = function(){ try{ saveDB(); }catch(e){} saveFx(); };
+  window.saveNow = function(){
+    // 匯入結果還沒帶入時，按「儲存」= 直接帶入（避免以為存了，其實什麼都沒進去）
+    if (typeof impFound !== 'undefined' && impFound && document.querySelector('#impRes .impRow')){ impApply(); return; }
+    try{ saveDB(); }catch(e){} saveFx(); };
 
   // 儲存按鈕（填寫數值、生活習慣調查、個人檔案頁才出現）
   const SAVE_PAGES = ['input', 'habit'];
