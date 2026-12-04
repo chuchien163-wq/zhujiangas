@@ -351,8 +351,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '2.0';
-const WHATS_NEW = 'v2.0：①男生專屬：「生活習慣調查」新增 🚹 男性 10 題自我評估（男性荷爾蒙低下），勾完直接告訴你要不要抽血、掛哪一科 ②衛教影片新增「🚹 男性」類（男性更年期 3 支，只有男生看得到） ③健康問答新增 26 題：男性更年期、痔瘡、肺阻塞、鼻過敏、過敏原檢測、流鼻血、耳鳴、耳中風、梅尼爾氏症、頭暈看哪科、耳朵悶塞、打呼與睡眠呼吸中止、喉嚨卡卡、喉嚨痛、扁桃腺結石、久咳、聲音沙啞、脖子硬塊、水果與脂肪肝、全麥怎麼看、白飯放冷、高鉀蔬菜、老人斑等 ④衛教影片新增血糖、省出來的病、牛肉羊肉、白開水和茶 4 支';
+const APP_VER = '2.0.3';
+const WHATS_NEW = 'v2.0.3：衛教影片「🧠 大腦・神經」：大腦那支換新的（頭痛），另外新增大腦神經與情緒、腦幹、偏頭痛 3 支。｜v2.0.2：①修正匯入 Excel——健檢中心檔案裡的「參考值」列、「單位」列（不管在第幾列、姓名欄寫不寫「參考值」），不會再被當成一個人，直接帶入本人的資料；尿糖、尿潛血（Negative／陰性）、尿液酸鹼值、矯正視力也讀得到了 ②衛教影片「主人你好」改成肝臟那支。｜v2.0：①男生專屬：「生活習慣調查」新增 🚹 男性 10 題自我評估（男性荷爾蒙低下），勾完直接告訴你要不要抽血、掛哪一科 ②衛教影片新增「🚹 男性」類（男性更年期 3 支，只有男生看得到） ③健康問答新增 26 題：男性更年期、痔瘡、肺阻塞、鼻過敏、過敏原檢測、流鼻血、耳鳴、耳中風、梅尼爾氏症、頭暈看哪科、耳朵悶塞、打呼與睡眠呼吸中止、喉嚨卡卡、喉嚨痛、扁桃腺結石、久咳、聲音沙啞、脖子硬塊、水果與脂肪肝、全麥怎麼看、白飯放冷、高鉀蔬菜、老人斑等 ④衛教影片新增肝臟（主人你好）、省出來的病、牛肉羊肉、白開水和茶 4 支';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -2897,6 +2897,9 @@ function impNum(cell){
   const m = /^(?:\(?[HLhl]\)\s*|[HL]\s+)?([<>≦≧]?)\s*(\d{1,4}(?:,\d{3})*(?:\.\d+)?)\s*(?:[HLhl*↑↓]|\(?[HL]\)?)?\s*$/.exec(s);
   return m ? m[1] + m[2].replace(/,/g, '') : null;
 }
+function impQual(cell){ const s = impNorm(cell); if (!s) return null;
+  if (/^(neg|negative|陰性|-|－|\(-\)|nil|none)$/.test(s)) return '陰性'; if (/^(tr|trace|±|微量|\(±\))$/.test(s)) return '微量'; if (/^(\+{1,4}|[1-4]\+|pos|positive|陽性|\(\+\))$/.test(s)) return '陽性'; return null; }
+function impVal(k, cell){ return (typeof XQ !== 'undefined' && XQ[k]) ? impQual(cell) : impNum(cell); }
 function impProt(cell){ const s = impNorm(cell); if (!s) return null;
   if (/^(neg|negative|陰性|-|－|\(-\))$/.test(s)) return 'neg'; if (/^(tr|trace|±|微量|\(±\))$/.test(s)) return 'tr'; if (/^(\+{1,4}|[1-4]\+|pos|positive|陽性)$/.test(s)) return 'pos'; return null; }
 // rows：二維陣列 → [{k, v, src}]
@@ -2911,7 +2914,7 @@ function impScan(rows){
       for (let j = i + 1; j < r.length; j++){
         if (k === 'uprot'){ const pv = impProt(r[j]); if (pv){ got[k] = {v:pv, src}; break; } continue; }
         const lk = impMatchLabel(r[j]); if (lk && lk !== k) break; if (lk) continue; // 同項目的英文名跳過；碰到別的項目就停
-        const v = impNum(r[j]); if (v !== null){ got[k] = {v, src}; break; }
+        const v = impVal(k, r[j]); if (v !== null){ got[k] = {v, src}; break; }
       }
       if (!got[k]){ const tk = String(r[i]).split(/\s+/).slice(1); for (const x of tk){ const v = k === 'uprot' ? impProt(x) : impNum(x); if (v !== null){ got[k] = {v, src}; break; } } }
     }
@@ -2926,16 +2929,22 @@ function impWide(rows){
   for (let i = 0; i < Math.min(rows.length, 10); i++){ if (rows[i].filter(c => impMatchLabel(c)).length >= 5){ hi = i; break; } }
   if (hi < 0) return null;
   const head = rows[hi], ppl = [];
+  const nmC = head.findIndex(h => /姓名|Name/i.test(String(h)));
   rows.slice(hi + 1).forEach((r, n) => { if (r.filter(x => x !== '' && x !== null && x !== undefined).length < 5) return;
+    if (r.filter(x => /^\s*(男|女|M|F)\s*[:：]/i.test(String(x))).length >= 3) return;   // 參考值列
+    if (nmC >= 0 && /參考|Reference|Ref\.?|單位|Unit|正常值/i.test(String(r[nmC] || ''))) return;
+    if (nmC >= 0 && !String(r[nmC] || '').trim() && r.filter(x => /^\s*[\d.]+\s*[~～-]\s*[\d.]+/.test(String(x)) || /參考值|Reference/i.test(String(x))).length >= 3) return;
     const found = {}, rec = head.map((h, c) => [String(h || ''), r[c] === undefined || r[c] === null ? '' : r[c]]);
     rec.forEach(([h, val]) => { const k = impMatchLabel(h); if (!k || found[k]) return; const src = h + '：' + val;
       if (k === 'uprot'){ const pv = impProt(val); if (pv) found[k] = {v:pv, src}; return; }
-      const v = impNum(val); if (v !== null) found[k] = {v, src}; });
+      const v = impVal(k, val); if (v !== null) found[k] = {v, src}; });
     rec.forEach(([h, val]) => { if (/血壓/.test(h) && !/覆測/.test(h) && !found.sbp){ const m = /(\d{2,3})\s*\/\s*(\d{2,3})/.exec(String(val)); if (m){ found.sbp = {v:m[1], src:h + '：' + val}; found.dbp = {v:m[2], src:h + '：' + val}; } } });
     const nmCol = head.findIndex(h => /姓名|Name/i.test(String(h)));
     ppl.push({name: nmCol >= 0 ? String(r[nmCol] || '') : '第 ' + (n + 1) + ' 筆', found, x: impExtras(rec)});
   });
-  return ppl.length ? ppl : null;
+  // 只對到 0–2 項的列（單位列、參考值列、空白列）不算一個人，除非整個檔案只有它
+  const real = ppl.filter(q => Object.keys(q.found).length >= 3);
+  return real.length ? real : (ppl.length ? ppl : null);
 }
 // 數字以外的資料：健檢日期、超音波、心電圖、幽門桿菌、糞便潛血、菸酒檳榔、近視、文字報告
 function impExtras(rec){
@@ -3362,7 +3371,7 @@ function renderCmp(){
 
 /* ---------- 器官卡片：📺 看影片（大愛電視《發現》人體奧秘系列，只放連結、點了才開 YouTube） ---------- */
 const ORG_VIDEO = {
-  brain:[['大腦地圖','https://www.youtube.com/watch?v=NwWEii9nDQo'],['主人你好，我是你的大腦，你真的了解我嗎？','https://www.youtube.com/watch?v=pCMs2KoP1A0','科學早班機・YouTube（短片）']],
+  brain:[['大腦地圖','https://www.youtube.com/watch?v=NwWEii9nDQo'],['主人您好，我是你的大腦，頭痛可別怪我','https://www.youtube.com/watch?v=l4SBF0NxuW4','科普圈・YouTube']],
   heart:[['人體的幫浦－心臟','https://www.youtube.com/watch?v=2Kela-mnK38'],['主人您好，我是您的心臟','https://youtube.com/shorts/-kJ_iUjjF8c','智识科普・YouTube（短片）'],['主人你好，我是你的心臟瓣膜（走幾步就喘？聽聽我的呼喚）','https://youtu.be/UX35ZlcfK9Y','画一个健康・YouTube'],['出現這些症狀，是心臟在求救！','https://youtube.com/shorts/f1PQZzdXaqw','四維健康・YouTube（短片）']],
   lung:['呼吸之間－肺臟','https://www.youtube.com/watch?v=XZFKl9sIbIU'],
   stomach:[['食物的分解廠－胃','https://www.youtube.com/watch?v=RSjt_CruB7E'],['主人你好，我是你的胃，身體最沉默的苦力工人','https://youtube.com/shorts/ysPp4ZGnAbo','科學早班機・YouTube（短片）']],
@@ -5268,7 +5277,7 @@ const XPRE = [
   ['x_uglu','尿糖','Urine Glucose','','q'],['x_ubld','尿潛血','Occult Blood','','q'],['x_usg','尿比重','S.G.','','n'],['x_uph','尿液酸鹼值','pH','','n'],
   ['x_fat','體脂率','Body Fat','%','n'],['x_visL','視力（左）','Visual Acuity L','','n'],['x_visR','視力（右）','Visual Acuity R','','n'],['x_hear','聽力','Hearing','','q']
 ];
-const XQ = {}; const XSEX = {}; const XIMP = {x_cea:['癌胚抗原','CEA'], x_psa:['攝護腺特異抗原','PSA'], x_ca125:['CA-125','CA125','CA 125'], x_ggt:['γ-GT','r-GT','GGT','γGT','麩胺醯轉移酶'], x_alb:['白蛋白','Albumin','ALB'], x_usg:['尿比重','S.G.','Specific Gravity'], x_fat:['體脂率','體脂肪率','Body Fat']};
+const XQ = {}; const XSEX = {}; const XIMP = {x_cea:['癌胚抗原','CEA'], x_psa:['攝護腺特異抗原','PSA'], x_ca125:['CA-125','CA125','CA 125'], x_ggt:['γ-GT','r-GT','GGT','γGT','麩胺醯轉移酶'], x_alb:['白蛋白','Albumin','ALB'], x_usg:['尿比重','S.G.','Specific Gravity'], x_ubld:['尿潛血','尿潛血反應','尿液潛血','Occult Blood'], x_uglu:['尿糖','尿液糖','Urine Glucose'], x_uph:['尿液酸鹼值','尿酸鹼值','酸鹼度'], x_visL:['裸視左','祼視左','矯正左','視力左','左眼視力'], x_visR:['裸視右','祼視右','矯正右','視力右','右眼視力'], x_fat:['體脂率','體脂肪率','Body Fat']};
 let xCustomKeys = [];
 function xref(){ const p = prof(); if (!p) return {}; p.xref = p.xref || {}; return p.xref; }
 function xSync(){
@@ -7301,7 +7310,10 @@ Object.assign(SRC, {
   add('gall',    S('膽囊：主人，您一定要規律飲食！','https://youtube.com/shorts/R-5-lGO0lgI','智识科普'));
   add('colon',   S('長時間蹲馬桶，屁股會有什麼變化？','https://youtube.com/shorts/LLJo_tbEUfA','智识科普'));
   add('panc',    ['不愛吃甜，血糖為什麼照樣高？先保護好這 4 個器官','https://youtu.be/JrFXS9VvhBs','小杨药师・YouTube']);
-  add('panc',    ['主人你好，我是你的血糖，別再讓我超負荷運轉了！','https://www.youtube.com/watch?v=UKh3ipVslNY','Nicholas Flores8・YouTube']);
+  add('brain',   ['主人你好，我是你的大腦神經：我的一舉一動，才是你情緒的來源','https://www.youtube.com/watch?v=DdTkQBomKik','天眼科學・YouTube']);
+  add('brain',   ['主人你好，我是你的腦幹（心跳、呼吸都靠我）','https://www.youtube.com/watch?v=hycgxqlPWEg','畫一個健康・YouTube']);
+  add('brain',   ['主人你好，我是你的大腦：世界太吵時，給我一點溫柔（偏頭痛）','https://www.youtube.com/watch?v=Nwos2PCIttg','天眼科學・YouTube']);
+  add('liver',   ['主人你好，我是你的肝臟，停下來聽聽我的心裡話吧！','https://www.youtube.com/watch?v=A5Sy0ihiFT4','Nicholas Flores8・YouTube']);
   add('bladder', S('膀胱：主人，請不要再憋尿了！','https://youtube.com/shorts/6hxycC11Nf4','智识科普'));
   add('bone',    S('關節：主人，不要讓我卡頓了！','https://youtube.com/shorts/p0LpvkjImxI','智识科普'));
   add('bone',    S('骨骼：主人，請不要讓我受傷了！','https://youtube.com/shorts/XAOsQe2cd-M','智识科普'));
