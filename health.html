@@ -356,7 +356,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 </div>
 <script>
 const APP_VER = '2.2';
-const WHATS_NEW = 'v2.2：①飲食紀錄「🥪 組合」新增 265 道外食（飯、麵、湯、小菜、炸物、點心、飲料），用食藥署食材代碼＋公克數組成，30 項營養素自動算；份量為估計（△），加入後可改公克 ②每道菜自動顯示熱量、鈉和標籤：油炸、重鹹（鈉 ≥ 800 mg）、蔬菜不足（飯麵少於 1 份蔬菜）③飯、麵分類加上「另一餐換糙米、五穀飯或地瓜」提醒與出處 ④搜尋打「魯肉飯」也找得到「滷肉飯」';
+const WHATS_NEW = 'v2.2：①飲食紀錄「🥪 組合」新增 265 道外食（飯、麵、湯、小菜、炸物、點心、飲料），用食藥署食材代碼＋公克數組成，30 項營養素自動算；份量為估計（△），加入後可改公克 ②每道菜自動顯示熱量、鈉和標籤：油炸、重鹹（鈉 ≥ 800 mg）、蔬菜不足（飯麵少於 1 份蔬菜）③飯、麵分類加上「另一餐換糙米、五穀飯或地瓜」提醒與出處 ④搜尋打「魯肉飯」也找得到「滷肉飯」⑤修正：總覽器官卡片的「📺 看影片」被藏進「?」說明框的問題，現在固定在「看詳細」上面，同一支影片只列一次';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -2662,7 +2662,7 @@ function renderBodyMap(){
       + '<div class="bmLike"><b>😍 我喜歡</b><ul>' + c.like.map(x => '<li>' + x + '</li>').join('') + '</ul></div>'
       + '<div class="bmHate"><b>😖 我不喜歡</b><ul>' + c.hate.map(x => '<li>' + x + '</li>').join('') + '</ul></div>'
       + '<div class="bmNow"><b>📊 你的資料告訴我：</b>' + (s.length ? '<ul>' + s.map(x => '<li><span class="tag ' + x.lv + '">' + (x.lv === 'n' ? '提示' : LV_TXT[x.lv]) + '</span>' + x.t + '</li>').join('') + '</ul>' : '<div>目前沒看到問題，或還沒有相關資料。</div>') + '</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" onclick="go(\'' + c.go + '\')">看詳細 →</button><button class="btn ghost" onclick="bmPick(null)">關閉</button></div></div>';
+      + '<div class="organFoot" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" onclick="go(\'' + c.go + '\')">看詳細 →</button><button class="btn ghost" onclick="bmPick(null)">關閉</button></div></div>';
   }
   el.innerHTML = h + '</div></div>';
 }
@@ -3669,8 +3669,8 @@ const ORG_VIDEO = {
 };
 const _rbmVid = renderBodyMap; renderBodyMap = function(){ _rbmVid(); if (!bmSel) return;
   const c = charOf(bmSel), key = Object.keys(ORG_VIDEO).find(k => ORG_CHAR[k] === c); if (!key) return;
-  const raw = ORG_VIDEO[key], vs = Array.isArray(raw[0]) ? raw : [raw], bar = document.querySelector('.bmCard .btn') ; if (!bar) return;
-  bar.parentNode.insertAdjacentHTML('beforebegin', vs.map(v => '<a class="bmVid" href="' + v[1] + '" target="_blank" rel="noopener">📺 看影片：' + v[0] + '<small>' + (v[2] || '大愛電視《發現》人體奧秘系列・YouTube') + '</small></a>').join('')); };
+  const raw = ORG_VIDEO[key], vs = Array.isArray(raw[0]) ? raw : [raw], foot = document.querySelector('.bmCard .organFoot'); if (!foot) return;
+  foot.insertAdjacentHTML('beforebegin', vs.map(v => '<a class="bmVid" href="' + v[1] + '" target="_blank" rel="noopener">📺 看影片：' + v[0] + '<small>' + (v[2] || '大愛電視《發現》人體奧秘系列・YouTube') + '</small></a>').join('')); };
 (function(){ const st = document.createElement('style');
   st.textContent = '.bmVid{display:block;margin-top:10px;padding:10px 14px;border-radius:12px;background:#fff4f4;border:1.5px solid #f2b8b5;color:#b3261e;font-weight:700;text-decoration:none;font-size:16px}.bmVid small{display:block;font-weight:400;color:var(--sub);font-size:13px}.bmVid:hover{background:#ffe9e8}';
   document.head.appendChild(st); })();
@@ -7660,11 +7660,15 @@ Object.assign(SRC, {
 /* ---------- 器官卡片：影片收成一個可收放的區塊 ---------- */
 (function(){
   const _r = renderBodyMap; renderBodyMap = function(){ const r = _r.apply(this, arguments);
-    const pg = document.getElementById('p-home'); if (!pg) return r;
-    const vs = [...pg.querySelectorAll('.bmVid')].filter(a => !a.closest('.bmVidBox')); if (!vs.length) return r;
+    /* v2.2 修正：只收卡片本身的影片（不碰「?」說明框裡的），同一支影片只列一次，固定放在「看詳細／關閉」那列（.organFoot）前面 */
+    const card = document.querySelector('#p-home .bmCard'), foot = card && card.querySelector('.organFoot'); if (!foot) return r;
+    const vid = a => { const m = (a.getAttribute('href') || '').match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/); return m ? m[1] : a.getAttribute('href'); };
+    const inInfo = new Set([...card.querySelectorAll('.bmInfo .bmVid')].map(vid)), seen = new Set();
+    const vs = [...card.querySelectorAll('.bmVid')].filter(a => !a.closest('.bmVidBox') && !a.closest('.bmInfo')).filter(a => { const k = vid(a); if (inInfo.has(k) || seen.has(k)){ a.remove(); return false; } seen.add(k); return true; });
+    if (!vs.length) return r;
     const d = document.createElement('details'); d.className = 'k6 bmVidBox';
     d.innerHTML = '<summary><span>📺 看影片</span><span class="k6t n">' + vs.length + ' 支</span></summary><div class="k6b"></div>';
-    vs[0].parentNode.insertBefore(d, vs[0]); const b = d.querySelector('.k6b'); vs.forEach(a => b.appendChild(a));
+    foot.parentNode.insertBefore(d, foot); const b = d.querySelector('.k6b'); vs.forEach(a => b.appendChild(a));
     b.insertAdjacentHTML('beforeend', '<div class="stSm" style="margin-top:8px"><a href="javascript:void(0)" onclick="go(\'vid\')">看全部衛教影片（依身體部位分類）→</a></div>');
     return r; };
 })();
