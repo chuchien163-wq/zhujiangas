@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="s1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>竹建網頁樣式目錄</title>
+<style>
+/* 竹建 8 套樣式（只改變數，元件共用 base.css）。用法：<html data-theme="s1"> */
+:root,[data-theme="s1"]{ /* S1 企業穩重藍 */
+  --bg:#f3f6fa;--surface:#ffffff;--surface2:#e8eef6;--text:#14213d;--muted:#4a5872;--line:#cdd7e4;
+  --primary:#1d4e89;--on-primary:#ffffff;--accent:#c8102e;--ok:#1b7a3e;--warn:#9a5b00;--bad:#b3261e;
+  --side:#14213d;--on-side:#e9eef6;--radius:10px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:0 2px 8px rgba(20,33,61,.08)}
+[data-theme="s2"]{ /* S2 清爽白 */
+  --bg:#fbfcfc;--surface:#ffffff;--surface2:#eef6f5;--text:#1c2b2b;--muted:#4d6262;--line:#d6e4e2;
+  --primary:#0f766e;--on-primary:#ffffff;--accent:#b45309;--ok:#15803d;--warn:#a16207;--bad:#b91c1c;
+  --side:#ffffff;--on-side:#1c2b2b;--radius:14px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:0 1px 3px rgba(0,0,0,.06)}
+[data-theme="s3"]{ /* S3 深色儀表板 */
+  --bg:#0f1720;--surface:#18222e;--surface2:#223040;--text:#e6edf3;--muted:#a3b3c2;--line:#2e3d4f;
+  --primary:#4fb3ff;--on-primary:#06121d;--accent:#ffb454;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;
+  --side:#0b1218;--on-side:#d5dee7;--radius:10px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:0 2px 10px rgba(0,0,0,.4)}
+[data-theme="s4"]{ /* S4 大字易讀 */
+  --bg:#ffffff;--surface:#ffffff;--surface2:#f1f1f1;--text:#000000;--muted:#2b2b2b;--line:#6b6b6b;
+  --primary:#003a8c;--on-primary:#ffffff;--accent:#8a1c00;--ok:#0a5c1f;--warn:#6b4500;--bad:#9b0000;
+  --side:#003a8c;--on-side:#ffffff;--radius:6px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:21px;--shadow:none}
+[data-theme="s5"]{ /* S5 溫暖福委橘 */
+  --bg:#fff8f1;--surface:#ffffff;--surface2:#ffeedd;--text:#3b2314;--muted:#6e4e3a;--line:#f0d6bf;
+  --primary:#c2410c;--on-primary:#ffffff;--accent:#be185d;--ok:#3f7d20;--warn:#a15c00;--bad:#b42318;
+  --side:#7c2d12;--on-side:#fff1e6;--radius:18px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:0 3px 12px rgba(124,45,18,.10)}
+[data-theme="s6"]{ /* S6 工務工程灰 */
+  --bg:#eceff1;--surface:#ffffff;--surface2:#e2e6e9;--text:#1f2a30;--muted:#4b5a63;--line:#c3cbd1;
+  --primary:#37474f;--on-primary:#ffffff;--accent:#f2b705;--ok:#2e7d32;--warn:#8a6100;--bad:#c62828;
+  --side:#263238;--on-side:#eceff1;--radius:4px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:0 1px 2px rgba(0,0,0,.12)}
+[data-theme="s7"]{ /* S7 手機打卡 */
+  --bg:#f2f8f3;--surface:#ffffff;--surface2:#e1f0e4;--text:#14301c;--muted:#40604a;--line:#c9e0ce;
+  --primary:#1f7a3a;--on-primary:#ffffff;--accent:#1d4ed8;--ok:#1f7a3a;--warn:#946200;--bad:#b42318;
+  --side:#14301c;--on-side:#e9f5ec;--radius:20px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:19px;--shadow:0 2px 8px rgba(20,48,28,.10)}
+[data-theme="s8"]{ /* S8 列印報表 */
+  --bg:#ffffff;--surface:#ffffff;--surface2:#f2f2f2;--text:#000000;--muted:#333333;--line:#000000;
+  --primary:#000000;--on-primary:#ffffff;--accent:#000000;--ok:#000000;--warn:#000000;--bad:#000000;
+  --side:#ffffff;--on-side:#000000;--radius:0;--font:"DFKai-SB","BiauKai","標楷體","Microsoft JhengHei",serif;--fs:16px;--shadow:none}
+
+/* 竹建共用元件（配合 themes.css）。不靠外部檔案，公司網路擋 CDN 也能用 */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:var(--fs);line-height:1.6}
+a{color:var(--primary)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{display:flex;height:100vh;overflow:hidden}
+.side{width:240px;flex:0 0 240px;background:var(--side);color:var(--on-side);overflow-y:auto;padding:16px 10px;border-right:1px solid var(--line)}
+.side h1{font-size:1.15em;margin:4px 8px 14px}
+.side button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:10px 12px;border-radius:var(--radius);cursor:pointer;min-height:44px}
+.side button:hover,.side button[aria-current="page"]{background:color-mix(in srgb,var(--on-side) 14%,transparent);font-weight:700}
+.main{flex:1;overflow-y:auto;padding:20px 24px}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between;margin-bottom:16px}
+.where{font-size:.9em;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin:0 0 16px}
+.card>summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary::after{content:"▾";transition:transform .2s}
+.card:not([open])>summary::after{transform:rotate(-90deg)}
+.card .body{padding:0 18px 16px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 18px;border-radius:var(--radius);border:2px solid var(--primary);background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--primary)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+[data-theme="s3"] .btn.danger{color:#06121d}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.85em;font-weight:700;border:1px solid currentColor}
+.badge.ok{color:var(--ok)}.badge.warn{color:var(--warn)}.badge.bad{color:var(--bad)}
+.alert{padding:12px 16px;border-radius:var(--radius);border-left:6px solid var(--warn);background:var(--surface2);margin:10px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tile{background:var(--surface2);border-radius:var(--radius);padding:12px 14px}
+.tile b{display:block;font-size:1.8em;font-variant-numeric:tabular-nums}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;min-height:44px;border:2px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--text)}
+table{width:100%;border-collapse:collapse;font-size:max(15px,.9em)}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--surface2)}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:var(--radius);opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.vbar{display:none;background:var(--primary);color:var(--on-primary);padding:10px 16px;font-weight:700;text-align:center}
+.vbar.show{display:block}
+.vbar .btn{background:var(--on-primary);color:var(--primary);border-color:var(--on-primary);min-height:36px;padding:4px 12px;margin-left:8px}
+.menu-toggle{display:none}
+@media (max-width:760px){
+  .app{flex-direction:column}
+  .side{width:100%;flex:none;max-height:none;display:none}
+  .side.open{display:block}
+  .menu-toggle{display:inline-flex}
+  .main{padding:14px}
+  table.cards thead{display:none}
+  table.cards tr{display:block;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;background:var(--surface)}
+  table.cards td{display:flex;justify-content:space-between;gap:10px;border:0;border-bottom:1px dashed var(--line)}
+  table.cards td::before{content:attr(data-label);font-weight:700;color:var(--muted)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.side,.topbar .no-print,.vbar,.toast{display:none!important}.app{display:block;height:auto}.main{overflow:visible}body{background:#fff;color:#000}.card{box-shadow:none;break-inside:avoid}}
+
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mini{background:var(--bg);color:var(--text);font-family:var(--font);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;text-align:left;padding:0;font-size:16px}
+.mini .h{background:var(--side);color:var(--on-side);padding:8px 12px;font-weight:700}
+.mini .b{padding:10px 12px}
+.mini .chip{display:inline-block;background:var(--primary);color:var(--on-primary);border-radius:var(--radius);padding:4px 10px;margin-right:6px;font-weight:700}
+.num{font-size:2.2em;font-weight:800;color:var(--primary)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+</head>
+<body>
+<div class="vbar" id="vbar" role="status"></div>
+<div class="app">
+  <nav class="side" id="side" aria-label="樣式選單">
+    <h1>🎨 樣式目錄</h1>
+    <button data-t="all" aria-current="page">📚 8 套總覽</button>
+    <button data-t="s1">1. 企業穩重藍</button><button data-t="s2">2. 清爽白</button><button data-t="s3">3. 深色儀表板</button><button data-t="s4">4. 大字易讀</button><button data-t="s5">5. 溫暖福委橘</button><button data-t="s6">6. 工務工程灰</button><button data-t="s7">7. 手機打卡</button><button data-t="s8">8. 列印報表</button>
+  </nav>
+  <main class="main" id="main">
+    <div class="topbar">
+      <div><button class="btn ghost menu-toggle" id="menuBtn" aria-controls="side" aria-expanded="false">☰ 選單</button>
+      <span class="where" id="where">你在：8 套總覽</span></div>
+      <div class="no-print"><button class="btn ghost" id="tourBtn">🎓 新手教學</button></div>
+    </div>
+    <section id="overview">
+      <details class="card" open><summary>怎麼用這一頁</summary><div class="body">
+        看下面 8 張小卡，挑一套喜歡的，點進去看完整畫面。決定後，跟 Claude 說「<b>用第 X 號樣式</b>」就好。
+      </div></details>
+      <div class="mini-grid" id="minis"></div>
+    </section>
+    <section id="detail" hidden>
+      <details class="card" open><summary id="dTitle">樣式</summary><div class="body">
+        <div class="row"><span class="num" id="dNum">1</span><div><div id="dFeel"></div><div class="where" id="dUse"></div><div class="where" id="dNot"></div></div></div>
+        <p><button class="btn" id="copyBtn">📋 複製「用第 X 號樣式」</button></p>
+      </div></details>
+      <details class="card" open><summary>數字卡片</summary><div class="body">
+        <div class="tiles"><div class="tile">本月案件<b>28</b></div><div class="tile">已完工<b>21</b></div><div class="tile">待處理<b>7</b></div></div>
+      </div></details>
+      <details class="card" open><summary>按鈕與標籤</summary><div class="body">
+        <div class="row"><button class="btn">儲存</button><button class="btn ghost">取消</button><button class="btn danger">刪除</button>
+        <span class="badge ok">已完成</span><span class="badge warn">處理中</span><span class="badge bad">逾期</span></div>
+        <div class="alert">提醒：這是提示框的樣子，用來放「要注意」的事。</div>
+      </div></details>
+      <details class="card" open><summary>表單</summary><div class="body">
+        <label for="f1">姓名</label><input id="f1" placeholder="請輸入姓名">
+        <label for="f2">部門</label><select id="f2"><option>管理部</option><option>工務部</option><option>業務部</option></select>
+      </div></details>
+      <details class="card" open><summary>表格（手機會自動變卡片）</summary><div class="body">
+        <table class="cards"><thead><tr><th>案號</th><th>地址</th><th>狀態</th></tr></thead><tbody>
+        <tr><td data-label="案號">範例001</td><td data-label="地址">竹南鎮範例路1號</td><td data-label="狀態"><span class="badge ok">完工</span></td></tr>
+        <tr><td data-label="案號">範例002</td><td data-label="地址">竹南鎮範例路2號</td><td data-label="狀態"><span class="badge warn">施工中</span></td></tr>
+        </tbody></table>
+      </div></details>
+      <details class="card"><summary>收合卡片（點我打開）</summary><div class="body">每張卡片都可以收起來，畫面比較清爽。</div></details>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const APP_VERSION = "1.0";
+const WHATS_NEW = "第一版：8 套樣式";
+const LS_KEY = "styleGallery_v1";
+const S = [["s1", "企業穩重藍", "正式、可信賴", "合約、會議追蹤、對外報告、管理系統", "活動、福利類（太嚴肅）"], ["s2", "清爽白", "乾淨、輕鬆", "學習網、說明頁、查詢工具、筆記", "資料很多的儀表板（層次不夠）"], ["s3", "深色儀表板", "專注、科技感", "監控畫面、數據儀表板、整壓站、長時間盯螢幕", "要列印的頁面、年長同仁"], ["s4", "大字易讀", "看得清楚、好按", "給年長同仁、現場人員、公告、健康系統", "資訊密度高的管理後台"], ["s5", "溫暖福委橘", "親切、有活動感", "員工旅遊、尾牙、點餐、禮品、問卷", "正式報告、法規文件"], ["s6", "工務工程灰", "實用、工程感", "工務、管線、物料、CAD 輔助、維修履歷", "福利、活動類"], ["s7", "手機打卡", "大按鈕、單手操作", "簽到、打卡、現場巡檢、抄表、手機填報", "桌機管理後台"], ["s8", "列印報表", "黑白、正式公文感", "要印出來的報表、簽核單、會議紀錄", "在螢幕上長時間操作"]];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200); }
+const minis = document.getElementById("minis");
+S.forEach(([k, n, feel, use], i) => {
+  const b = document.createElement("button"); b.className = "mini"; b.setAttribute("data-theme", k);
+  b.innerHTML = "<div class='h'>" + (i + 1) + ". " + n + "</div><div class='b'><div><span class='chip'>按鈕</span><span class='badge ok'>完成</span></div><div style='margin-top:6px'>" + feel + "</div><div style='color:var(--muted);font-size:.9em'>適合：" + use + "</div></div>";
+  b.onclick = () => show(k); minis.appendChild(b);
+});
+function show(k) {
+  document.querySelectorAll(".side button").forEach(b => b.dataset.t === k ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  document.getElementById("side").classList.remove("open");
+  if (k === "all") {
+    document.documentElement.setAttribute("data-theme", "s1");
+    document.getElementById("overview").hidden = false; document.getElementById("detail").hidden = true;
+    document.getElementById("where").textContent = "你在：8 套總覽"; return;
+  }
+  const i = S.findIndex(s => s[0] === k), [, n, feel, use, not] = S[i];
+  document.documentElement.setAttribute("data-theme", k);
+  document.getElementById("overview").hidden = true; document.getElementById("detail").hidden = false;
+  document.getElementById("where").textContent = "你在：第 " + (i + 1) + " 號 " + n;
+  document.getElementById("dTitle").textContent = "第 " + (i + 1) + " 號：" + n;
+  document.getElementById("dNum").textContent = i + 1;
+  document.getElementById("dFeel").textContent = "感覺：" + feel;
+  document.getElementById("dUse").textContent = "適合：" + use;
+  document.getElementById("dNot").textContent = "不適合：" + not;
+  document.getElementById("copyBtn").textContent = "📋 複製「用第 " + (i + 1) + " 號樣式」";
+  document.getElementById("copyBtn").onclick = () => {
+    const txt = "用第 " + (i + 1) + " 號樣式（" + n + "）";
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("已複製：" + txt)).catch(() => toast("請手動複製：" + txt));
+  };
+  document.getElementById("main").scrollTop = 0;
+}
+document.querySelectorAll(".side button").forEach(b => b.addEventListener("click", () => show(b.dataset.t)));
+document.getElementById("menuBtn").addEventListener("click", e => {
+  const s = document.getElementById("side"); s.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", s.classList.contains("open"));
+});
+const TOUR = [["#side", "左邊選單：先看「8 套總覽」，或直接點某一號。"], ["#minis", "點任一張小卡，就會看到那一套的完整畫面。"], ["#tourBtn", "忘記怎麼用，隨時按這裡重看。"]];
+function tour(i = 0, steps) {
+  steps = steps || TOUR.filter(s => { const e = document.querySelector(s[0]); return e && e.offsetParent; });
+  document.querySelectorAll(".tourTip").forEach(n => n.remove());
+  if (i >= steps.length) { store.set(LS_KEY + "_tour", 1); return; }
+  const el = document.querySelector(steps[i][0]);
+  const r = el.getBoundingClientRect(), tip = document.createElement("div");
+  tip.className = "tourTip card"; tip.setAttribute("role", "dialog");
+  tip.style.cssText = "position:fixed;z-index:99;max-width:300px;padding:14px;left:" + Math.max(8, Math.min(r.left, innerWidth - 320)) + "px;top:" + Math.max(8, Math.min(r.top + 40, innerHeight - 170)) + "px";
+  tip.innerHTML = "<div>" + (i + 1) + "／" + steps.length + "　" + steps[i][1] + "</div><div style='margin-top:10px;display:flex;gap:8px'><button class='btn'>下一步</button><button class='btn ghost'>跳過</button></div>";
+  tip.querySelector(".btn").onclick = () => tour(i + 1, steps); tip.querySelector(".ghost").onclick = () => tour(steps.length, steps);
+  document.body.appendChild(tip); tip.querySelector(".btn").focus();
+}
+document.getElementById("tourBtn").addEventListener("click", () => { show("all"); tour(0); });
+if (!store.get(LS_KEY + "_tour", 0)) setTimeout(() => tour(0), 600);
+function checkVersion() {
+  const ctrl = new AbortController(), dog = setTimeout(() => ctrl.abort(), 8000);
+  fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store", signal: ctrl.signal })
+    .then(r => r.text()).then(h => {
+      const m = h.match(/APP_VERSION\s*=\s*"([^"]+)"/), n = h.match(/WHATS_NEW\s*=\s*"([^"]*)"/);
+      if (m && m[1] !== APP_VERSION) { const bar = document.getElementById("vbar");
+        bar.innerHTML = "有新版本 v" + m[1] + "（你現在是 v" + APP_VERSION + "）" + (n ? "：" + n[1] : "") + " <button class='btn ghost' onclick='location.reload(true)'>🔄 立即更新</button>"; bar.classList.add("show"); }
+    }).catch(() => {}).finally(() => clearTimeout(dog));
+}
+checkVersion(); setInterval(checkVersion, 600000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion(); });
+</script>
+</body>
+</html>
