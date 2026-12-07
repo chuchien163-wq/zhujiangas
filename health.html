@@ -362,8 +362,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '2.4';
-const WHATS_NEW = 'v2.4：①女性新增「🌸 月經紀錄」（左側「日常紀錄與管理」→ 居家紀錄下面）：記開始／結束日、經血量、經痛 0～10、症狀和處理方式（休息、熱敷、吃藥要記藥名、時段、有沒有改善），自動算週期、預測下次、月曆，異常照國際 FIGO 2018 和國健署標準提醒 ②居家血壓、居家血糖多了「💊 今天用藥」：記藥名、時段、有沒有吃，算最近 7 天有吃幾次，看診摘要會帶入 ③健康問答可以問 FIGO 2018、月經週期、經血量、經痛 ④v2.3：①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②新增「💰 自費項目」：記下每一年自己加錢驗的項目、是否正常、費用，左側選單多了「💰 自費健檢紀錄」按年份列出和合計；套餐項目也能在那一列勾「💰自費」；填寫頁拿掉維生素 D；報告上有、系統原本沒有的項目放在「其他檢驗」；用「新增自費項目」加的放在「💰 我的自費項目」，結果用下拉選「正常、不正常、陰性、陽性」；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③匯入 Excel 更完整：尿潛血「(H)1+」、左右耳聽力、骨密度（沒有 T 值時照報告結論判斷，③ 新增「骨密度結論」）、肝內鈣化點、睡眠時數都會帶進來；Excel 其他內容（理學檢查、工作經歷、自覺症狀、FRS 風險…）全部照原文寫進「醫師意見・其他發現」，異常的標 ⚠；FRS 分數不再被當成新項目 ④v2.2：外食 265 道、自動標籤、器官卡片影片位置修正';
+const APP_VER = '2.5';
+const WHATS_NEW = 'v2.5：①新增大頭照：到「👤 個人檔案」選卡通頭像，或上傳自己的照片（可拖動、放大裁切），會顯示在上方名字旁、切換家人清單、首頁問候；頭像外圈顏色代表健康狀態（綠＝全部正常、黃＝有要注意、紅＝有紅燈）；照片只存在這台裝置，看診摘要和列印不會出現 ②v2.4：①女性新增「🌸 月經紀錄」（左側「日常紀錄與管理」→ 居家紀錄下面）：記開始／結束日、經血量、經痛 0～10、症狀和處理方式（休息、熱敷、吃藥要記藥名、時段、有沒有改善），自動算週期、預測下次、月曆，異常照國際 FIGO 2018 和國健署標準提醒 ②居家血壓、居家血糖多了「💊 今天用藥」：記藥名、時段、有沒有吃，算最近 7 天有吃幾次，看診摘要會帶入 ③健康問答可以問 FIGO 2018、月經週期、經血量、經痛 ④v2.3：①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②新增「💰 自費項目」：記下每一年自己加錢驗的項目、是否正常、費用，左側選單多了「💰 自費健檢紀錄」按年份列出和合計；套餐項目也能在那一列勾「💰自費」；填寫頁拿掉維生素 D；報告上有、系統原本沒有的項目放在「其他檢驗」；用「新增自費項目」加的放在「💰 我的自費項目」，結果用下拉選「正常、不正常、陰性、陽性」；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③匯入 Excel 更完整：尿潛血「(H)1+」、左右耳聽力、骨密度（沒有 T 值時照報告結論判斷，③ 新增「骨密度結論」）、肝內鈣化點、睡眠時數都會帶進來；Excel 其他內容（理學檢查、工作經歷、自覺症狀、FRS 風險…）全部照原文寫進「醫師意見・其他發現」，異常的標 ⚠；FRS 分數不再被當成新項目 ④v2.2：外食 265 道、自動標籤、器官卡片影片位置修正';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -9142,6 +9142,92 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   ].forEach(x => QF.push(x));
 
   try{ buildSide(); }catch(e){}
+})();
+
+
+/* ---------- v2.5：大頭照（卡通頭像＋自己的照片，只存在本機） ---------- */
+(function(){
+  const EMO = ['👩','👨','👵','👴','👧','👦','👩‍💼','👨‍💼','👩‍🔧','👨‍🔧','🧑‍⚕️','🐶','🐱','🐰','🌸','⭐'];
+  const RING = {g:'#2e9d57', y:'#e0a100', r:'#d93025', n:'#b8c4cf'};
+  const RTXT = {g:'健康狀態：全部正常', y:'健康狀態：有要注意的項目', r:'健康狀態：有紅燈項目', n:'健康狀態：還沒填資料'};
+  const css = document.createElement('style');
+  css.textContent = '.avt{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#eef4f8;overflow:hidden;flex:0 0 auto;box-sizing:border-box;line-height:1;vertical-align:middle}.avt img{width:100%;height:100%;object-fit:cover;display:block}'
+    + '#who{display:inline-flex;align-items:center;gap:6px}#who .avt{width:30px;height:30px;font-size:18px;border:3px solid #b8c4cf}'
+    + '.prof .av.avW{background:none;padding:0;width:auto;height:auto}.prof .av.avW .avt{width:46px;height:46px;font-size:26px;border:3px solid #b8c4cf}'
+    + '.idxTop .avt,.idxHi .avt{width:48px;height:48px;font-size:28px;border:4px solid #b8c4cf;background:#fff;margin-right:4px}'
+    + '.avCard{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}.avBig .avt{width:110px;height:110px;font-size:62px;border:5px solid #b8c4cf}.avRingT{font-size:14px;color:var(--sub);text-align:center;margin-top:6px;max-width:130px}'
+    + '.avGrid{display:grid;grid-template-columns:repeat(8,48px);gap:6px;margin:6px 0 10px}.avGrid button{width:48px;height:48px;font-size:28px;border:2px solid var(--line);border-radius:50%;background:#fff;cursor:pointer;padding:0}.avGrid button.on{border-color:#1d5fa8;background:#e8f1fb}'
+    + '.avCrop{position:relative;width:240px;height:240px;border-radius:50%;overflow:hidden;background:#222;touch-action:none;cursor:grab;margin:8px 0}.avCrop img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}'
+    + '@media (max-width:600px){.avGrid{grid-template-columns:repeat(6,44px)}.avGrid button{width:44px;height:44px;font-size:26px}#who .avt{width:26px;height:26px;font-size:16px;border-width:2px}}';
+  document.head.appendChild(css);
+
+  const defEmo = p => p && p.sex === 'f' ? '👩' : p && p.sex === 'm' ? '👨' : '🙂';
+  // 健康狀態：所有模組裡最嚴重的燈號（只算目前這個人）
+  window.avLv = function(){ try{ if (!prof()) return 'n'; refreshS(); return worst(MODS.map(m => worst(EV[m.id]().map(x => x.lv)))); }catch(e){ return 'n'; } };
+  window.avHtml = function(p, lv){
+    const a = (p && p.av) || {}, ring = lv ? ' style="border-color:' + RING[lv] + '" title="' + RTXT[lv] + '"' : '';
+    if (a.t === 'img' && a.d) return '<span class="avt"' + ring + '><img src="' + a.d + '" alt=""></span>';
+    return '<span class="avt"' + ring + '>' + esc(a.e || defEmo(p)) + '</span>';
+  };
+
+  // 上方「👤 暱稱」按鈕
+  const _r = render; render = function(){ const r = _r.apply(this, arguments); try{ const p = prof(), w = document.getElementById('who'); if (p && w) w.innerHTML = avHtml(p, avLv()) + '<span>' + esc(p.nick) + '（' + esc(p.cur) + ' 年）</span>'; }catch(e){} return r; };
+  // 個人檔案清單（切換家人）
+  const _rp = renderProfiles; renderProfiles = function(){ const r = _rp.apply(this, arguments); try{
+    const ids = Object.keys(DB.profiles), lv = avLv();
+    document.querySelectorAll('#profList .prof').forEach((el, i) => { const id = ids[i], p = DB.profiles[id], av = el.querySelector('.av'); if (!av || !p) return; av.classList.add('avW'); av.innerHTML = avHtml(p, id === DB.active ? lv : null); });
+    renderAvCard(); }catch(e){} return r; };
+  // 首頁問候
+  if (typeof renderIndex === 'function'){ const _ri = renderIndex; window.renderIndex = renderIndex = function(){ const r = _ri.apply(this, arguments); try{
+    const p = prof(), hi = document.querySelector('#idxBody .idxTop') || document.querySelector('#idxBody .idxHi'); if (p && hi && !hi.querySelector('.avt')){
+      const h = new Date().getHours(), g = h < 11 ? '早安' : h < 18 ? '午安' : '晚安';
+      const f = hi.firstChild; if (f && f.nodeType === 3) f.remove();
+      hi.insertAdjacentHTML('afterbegin', avHtml(p, avLv()));
+      const b = hi.querySelector(':scope > b') || hi.querySelector('span b'); if (b) b.textContent = g + '，' + p.nick; } }catch(e){} return r; }; }
+
+  // 個人檔案頁：頭像設定卡
+  let crop = null; // {src, w, h, s, x, y}
+  window.avSetEmo = function(e){ const p = prof(); if (!p) return; p.av = {t:'e', e}; crop = null; saveDB(); refreshAll(); };
+  window.avDelImg = function(){ const p = prof(); if (!p) return; if (!confirmBox('確定刪除照片？刪除後改回卡通頭像。')) return; p.av = {t:'e', e:(p.av && p.av.e) || defEmo(p)}; saveDB(); refreshAll(); };
+  window.avPick = function(inp){ const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+    if (!/^image\//.test(f.type)){ alert('請選照片檔（JPG、PNG…）'); return; }
+    const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { const s = 240 / Math.min(im.width, im.height); crop = {src:rd.result, w:im.width, h:im.height, s0:s, s, x:(240 - im.width * s) / 2, y:(240 - im.height * s) / 2}; renderAvCard(); }; im.onerror = () => alert('這張照片讀不出來，換一張試試（iPhone 的 HEIC 請先改成 JPG）'); im.src = rd.result; }; rd.readAsDataURL(f); };
+  const clampC = () => { const mw = crop.w * crop.s, mh = crop.h * crop.s; crop.x = Math.min(0, Math.max(240 - mw, crop.x)); crop.y = Math.min(0, Math.max(240 - mh, crop.y)); };
+  const applyC = () => { const im = document.querySelector('#avCropBox img'); if (im) im.style.transform = 'translate(' + crop.x + 'px,' + crop.y + 'px) scale(' + crop.s + ')'; };
+  window.avZoom = function(v){ if (!crop) return; const cx = 120, cy = 120, ns = crop.s0 * Number(v); crop.x = cx - (cx - crop.x) * ns / crop.s; crop.y = cy - (cy - crop.y) * ns / crop.s; crop.s = ns; clampC(); applyC(); };
+  window.avUse = function(){ if (!crop) return; const c = document.createElement('canvas'); c.width = c.height = 200; const g = c.getContext('2d'); const im = new Image();
+    im.onload = () => { const k = 200 / 240; g.fillStyle = '#fff'; g.fillRect(0, 0, 200, 200); g.drawImage(im, crop.x * k, crop.y * k, crop.w * crop.s * k, crop.h * crop.s * k);
+      const d = c.toDataURL('image/jpeg', 0.82); const p = prof(); p.av = {t:'img', d, e:(p.av && p.av.e) || defEmo(p)}; crop = null; saveDB(); refreshAll(); };
+    im.src = crop.src; };
+  window.avCancel = function(){ crop = null; renderAvCard(); };
+  function bindDrag(){ const box = document.getElementById('avCropBox'); if (!box) return; let st = null;
+    box.onpointerdown = e => { st = {x:e.clientX, y:e.clientY, ox:crop.x, oy:crop.y}; box.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; };
+    box.onpointermove = e => { if (!st) return; crop.x = st.ox + e.clientX - st.x; crop.y = st.oy + e.clientY - st.y; clampC(); applyC(); };
+    box.onpointerup = box.onpointercancel = () => { st = null; box.style.cursor = 'grab'; };
+    box.onwheel = e => { e.preventDefault(); const z = document.getElementById('avZoomR'); if (!z) return; z.value = Math.min(4, Math.max(1, Number(z.value) + (e.deltaY < 0 ? 0.1 : -0.1))); avZoom(z.value); };
+  }
+  window.renderAvCard = function(){
+    let el = document.getElementById('avCard'); const pg = document.getElementById('p-profile'); if (!pg) return;
+    if (!el){ const pl = document.getElementById('profList'); el = document.createElement('div'); el.className = 'card'; el.id = 'avCard'; pl.insertAdjacentElement('afterend', el); }
+    const p = prof(); if (!p){ el.style.display = 'none'; return; } el.style.display = '';
+    const lv = avLv(), a = p.av || {}, cur = a.t === 'img' ? '' : (a.e || defEmo(p));
+    let h = '<h3 style="margin-top:0">🖼 我的頭像（' + esc(p.nick) + '）</h3><div class="avCard"><div class="avBig">' + avHtml(p, lv) + '<div class="avRingT">外圈顏色＝' + RTXT[lv].replace('健康狀態：', '') + '</div></div><div style="flex:1;min-width:260px">';
+    if (crop){
+      h += '<b>📐 拖動照片調整位置，拉桿放大縮小</b><div class="avCrop" id="avCropBox"><img src="' + crop.src + '" alt="" draggable="false" style="width:' + crop.w + 'px;height:' + crop.h + 'px;transform:translate(' + crop.x + 'px,' + crop.y + 'px) scale(' + crop.s + ')"></div>'
+        + '<div style="display:flex;align-items:center;gap:8px;max-width:260px">🔍<input id="avZoomR" type="range" min="1" max="4" step="0.05" value="' + (crop.s / crop.s0) + '" oninput="avZoom(this.value)" style="flex:1"></div>'
+        + '<div class="msBtns" style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="avUse()">✔ 使用這張</button><button class="btn ghost" onclick="avCancel()">取消</button></div>';
+    } else {
+      h += '<b>選一個卡通頭像</b><div class="avGrid">' + EMO.map(e => '<button class="' + (e === cur ? 'on' : '') + '" onclick="avSetEmo(\'' + e + '\')">' + e + '</button>').join('') + '</div>'
+        + '<b>或用自己的照片</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><label class="btn" style="cursor:pointer">📷 上傳照片<input type="file" accept="image/*" style="display:none" onchange="avPick(this)"></label>'
+        + (a.t === 'img' ? '<button class="btn ghost" style="color:#c62828" onclick="avDelImg()">🗑 刪除照片</button>' : '') + '</div>';
+    }
+    h += '<div class="stSm" style="margin-top:8px">🔒 照片會自動縮小（約 200×200），只存在這台裝置，不會上傳；「匯出備份」時會一起帶走。看診摘要和列印不會出現照片。</div></div></div>';
+    el.innerHTML = h; if (crop) bindDrag();
+  };
+  const _go = go; go = function(id){ const r = _go.apply(this, arguments); if (id === 'profile') try{ renderAvCard(); }catch(e){} return r; };
+  // 列印時不印頭像
+  const pc = document.createElement('style'); pc.textContent = '@media print{.avt,#avCard{display:none!important}}'; document.head.appendChild(pc);
+  try{ refreshAll(); }catch(e){}
 })();
 
 </script>
