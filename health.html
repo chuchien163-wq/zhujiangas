@@ -5604,9 +5604,14 @@ function xAddCustom(){
   if (!nm){ msg.textContent = '請填項目名稱'; return; }
   if (Object.values(ITEM).some(it => it[1] === nm)){ msg.textContent = '已經有「' + nm + '」了'; return; }
   p.custom = p.custom || []; const k = 'u_' + Date.now().toString(36);
-  const ty = g('cuType').value; p.custom.push(Object.assign({k, nm, unit: g('cuUnit').value.trim(), q: ty !== 'n'}, ty === 'ab' ? {qt:'ab'} : {})); msg.textContent = '';
-  const r = xref(); r[k] = {lo: g('cuLo').value, hi: g('cuHi').value}; saveDB(); refreshAll(); setTimeout(() => goEdit('input#hl-' + k), 50);
+  const ty = g('cuType').value; p.custom.push(Object.assign({k, nm, unit: ty === 'n' ? g('cuUnit').value.trim() : '', q: ty !== 'n'}, ty === 'ab' ? {qt:'ab'} : {})); msg.textContent = '';
+  const r = xref(); r[k] = ty === 'n' ? {lo: g('cuLo').value, hi: g('cuHi').value} : {}; saveDB(); refreshAll(); setTimeout(() => goEdit('input#hl-' + k), 50);
 }
+/* v2.3：選陰陽、正常異常時，藏起單位和上下限（用不到），改顯示自動判斷說明 */
+function cuTypeChg(){ const g = id => document.getElementById(id), t = g('cuType') ? g('cuType').value : 'n', q = t !== 'n';
+  const sh = (id, on) => { if (g(id)) g(id).style.display = on ? '' : 'none'; }; sh('cuUnitBox', !q); sh('cuRefBox', !q); sh('cuQHint', q);
+  if (g('cuQRef')) g('cuQRef').textContent = t === 'ab' ? '正常' : '陰性'; if (g('cuQBad')) g('cuQBad').textContent = t === 'ab' ? '異常、不正常、疑似' : '陽性、+';
+  if (q){ ['cuUnit','cuLo','cuHi'].forEach(id => { if (g(id)) g(id).value = ''; }); } }
 function xDelCustom(k){ const p = prof(); if (!p || !confirmBox('刪除這個自訂項目？（已填的數值會保留在備份裡，只是不再顯示）')) return; p.custom = (p.custom || []).filter(c => c.k !== k); saveDB(); refreshAll(); }
 (function(){
   // 填寫頁：其他檢驗、自訂項目的參考值做成可填欄位；性別不符的隱藏
@@ -5621,11 +5626,12 @@ function xDelCustom(k){ const p = prof(); if (!p || !confirmBox('刪除這個自
   };
   const card = document.getElementById('itemForm');
   if (card) card.insertAdjacentHTML('afterend', '<div class="card" id="cuCard"><h3 style="margin-top:0">➕ 新增自訂項目 <span style="font-size:14px;color:var(--sub);font-weight:400">報告上有、這裡沒有的，自己加</span></h3>'
-    + '<div class="form" style="align-items:end"><div><label>項目名稱</label><input id="cuNm" placeholder="例：鐵蛋白 Ferritin" oninput="document.getElementById(\'cuMsg\').textContent=\'\'"></div><div><label>單位</label><input id="cuUnit" placeholder="例：ng/mL"></div>'
-    + '<div><label>結果型態</label><select id="cuType"><option value="n">數字</option><option value="q">陰性／陽性</option><option value="ab">正常／異常</option></select></div>'
-    + '<div><label>參考值（照報告）</label><div style="display:flex;gap:6px"><input id="cuLo" inputmode="decimal" placeholder="下限"><input id="cuHi" inputmode="decimal" placeholder="上限"></div></div>'
+    + '<div class="form" style="align-items:end"><div><label>項目名稱</label><input id="cuNm" placeholder="例：鐵蛋白 Ferritin" oninput="document.getElementById(\'cuMsg\').textContent=\'\'"></div><div id="cuUnitBox"><label>單位</label><input id="cuUnit" placeholder="例：ng/mL"></div>'
+    + '<div><label>結果型態</label><select id="cuType" onchange="cuTypeChg()"><option value="n">數字</option><option value="q">陰性／陽性</option><option value="ab">正常／異常</option></select></div>'
+    + '<div id="cuRefBox"><label>參考值（照報告）</label><div style="display:flex;gap:6px"><input id="cuLo" inputmode="decimal" placeholder="下限"><input id="cuHi" inputmode="decimal" placeholder="上限"></div></div>'
+    + '<div id="cuQHint" style="display:none"><label>參考值</label><div class="dNote" style="margin:0">不用填。系統自動以「<b id="cuQRef">陰性</b>」為正常；填到「<b id="cuQBad">陽性、+</b>」會標紅底 ⚠</div></div>'
     + '<div><button class="btn" onclick="xAddCustom()">＋ 新增</button></div></div><div id="cuMsg" style="color:var(--r);margin-top:6px"></div>'
-    + '<div class="dNote" style="margin-top:6px">新增後會出現在上面「我自訂的項目」，每一年都能填；超出參考值會標紅字，也會出現在總覽紅字、歷年彙整、看診摘要。只對這個人有效。</div></div>');
+    + '<div class="dNote" style="margin-top:6px">新增後會出現在上面「我自訂的項目」，每一年都能填；數字超出參考值、或填了陽性／異常，會標紅字，也會出現在總覽紅字、歷年彙整、看診摘要。只對這個人有效。</div></div>');
   const st = document.createElement('style');
   st.textContent = '.sg{margin-bottom:6px}.sgH{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 4px 7px;cursor:pointer;text-align:left;font-size:16px;font-weight:800;color:var(--ink)}'
     + '.sgH{flex-wrap:wrap}.sgH>span{white-space:nowrap}.sgH small{order:3;flex-basis:100%;font-weight:400;color:var(--n);font-size:12px;margin:1px 0 0 24px}.sgA{order:2;margin-left:auto;font-style:normal;color:var(--n);transition:transform .2s}.sg:not(.open) .sgA{transform:rotate(-90deg)}'
