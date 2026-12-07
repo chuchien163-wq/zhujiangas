@@ -362,8 +362,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '2.3';
-const WHATS_NEW = 'v2.3：①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②新增「💰 自費項目」：記下每一年自己加錢驗的項目、是否正常、費用，左側選單多了「💰 自費健檢紀錄」按年份列出和合計；套餐項目也能在那一列勾「💰自費」；填寫頁拿掉維生素 D；報告上有、系統原本沒有的項目放在「其他檢驗」；用「新增自費項目」加的放在「💰 我的自費項目」，結果用下拉選「正常、不正常、陰性、陽性」；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③匯入 Excel 更完整：尿潛血「(H)1+」、左右耳聽力、骨密度（沒有 T 值時照報告結論判斷，③ 新增「骨密度結論」）、肝內鈣化點、睡眠時數都會帶進來；Excel 其他內容（理學檢查、工作經歷、自覺症狀、FRS 風險…）全部照原文寫進「醫師意見・其他發現」，異常的標 ⚠；FRS 分數不再被當成新項目 ④v2.2：外食 265 道、自動標籤、器官卡片影片位置修正';
+const APP_VER = '2.4';
+const WHATS_NEW = 'v2.4：①女性新增「🌸 月經紀錄」（左側「日常紀錄與管理」→ 居家紀錄下面）：記開始／結束日、經血量、經痛 0～10、症狀和處理方式（休息、熱敷、吃藥要記藥名、時段、有沒有改善），自動算週期、預測下次、月曆，異常照國際 FIGO 2018 和國健署標準提醒 ②居家血壓、居家血糖多了「💊 今天用藥」：記藥名、時段、有沒有吃，算最近 7 天有吃幾次，看診摘要會帶入 ③健康問答可以問 FIGO 2018、月經週期、經血量、經痛 ④v2.3：①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②新增「💰 自費項目」：記下每一年自己加錢驗的項目、是否正常、費用，左側選單多了「💰 自費健檢紀錄」按年份列出和合計；套餐項目也能在那一列勾「💰自費」；填寫頁拿掉維生素 D；報告上有、系統原本沒有的項目放在「其他檢驗」；用「新增自費項目」加的放在「💰 我的自費項目」，結果用下拉選「正常、不正常、陰性、陽性」；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③匯入 Excel 更完整：尿潛血「(H)1+」、左右耳聽力、骨密度（沒有 T 值時照報告結論判斷，③ 新增「骨密度結論」）、肝內鈣化點、睡眠時數都會帶進來；Excel 其他內容（理學檢查、工作經歷、自覺症狀、FRS 風險…）全部照原文寫進「醫師意見・其他發現」，異常的標 ⚠；FRS 分數不再被當成新項目 ④v2.2：外食 265 道、自動標籤、器官卡片影片位置修正';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -8856,6 +8856,294 @@ document.getElementById('verTxt').textContent = 'v' + APP_VER;
 refreshAll(); go('index');
 checkVersion(); setInterval(checkVersion, 600000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
+
+/* ---------- v2.4：🌸 月經紀錄（只有女性看得到）＋ 居家血壓／血糖「今天用藥」 ---------- */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = ''
+    + '.msTop{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.msK{background:#fff5f8;border:1px solid #f3c6d6;border-radius:12px;padding:10px 12px}.msK small{display:block;color:var(--sub);font-size:14px}.msK b{font-size:22px}'
+    + '.msAl{margin:6px 0;padding:9px 12px;border-radius:10px;font-size:16px;line-height:1.6}.msAl.r{background:#fdecec;border-left:5px solid #c62828}.msAl.y{background:#fff7e0;border-left:5px solid #e0a100}.msAl.g{background:#eaf7ee;border-left:5px solid #2e7d32}'
+    + '.msCalH{display:flex;align-items:center;gap:8px;margin-bottom:8px}.msCalH b{font-size:18px;flex:1;text-align:center}'
+    + '.msCal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.msCal div{text-align:center;padding:8px 0;border-radius:8px;font-size:16px;cursor:pointer;border:1px solid transparent}.msCal .w{font-weight:700;color:var(--sub);cursor:default;font-size:14px}'
+    + '.msCal .on{background:#e5397a;color:#fff;font-weight:700}.msCal .pd{background:#fde3ee;border:1px dashed #e5397a;color:#a3164f}.msCal .td{border:2px solid #1d5fa8}.msCal .x{visibility:hidden}'
+    + '.msLg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin-top:8px}.msLg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}'
+    + '.msF label.ml{display:block;font-weight:700;margin:12px 0 4px}.msF input[type=date],.msF select,.msF input[type=text],.msF input[type=time]{font-size:17px;padding:7px;border:1px solid var(--line);border-radius:8px}'
+    + '.msChk{display:flex;flex-wrap:wrap;gap:6px}.msChk label{display:inline-flex;align-items:center;gap:5px;background:#f5f7fa;border:1px solid var(--line);border-radius:18px;padding:6px 12px;font-size:16px;cursor:pointer}.msChk input{width:18px;height:18px}'
+    + '.msChk label.ck{background:#fde3ee;border-color:#e5397a}'
+    + '.msCare{background:#f7faff;border:1px solid #cfe0f5;border-radius:12px;padding:10px 12px;margin-top:10px}'
+    + '.msDrug{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0}.msDrug input[type=text]{width:150px}'
+    + '.msPain{display:flex;align-items:center;gap:10px}.msPain input{flex:1;max-width:320px}.msPain b{font-size:22px;min-width:40px}'
+    + '.msBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}'
+    + '.mdRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.mdRow input[type=text]{width:160px;font-size:17px;padding:7px;border:1px solid var(--line);border-radius:8px}.mdRow select{font-size:17px;padding:7px;border:1px solid var(--line);border-radius:8px}'
+    + '.mdOk{font-weight:700}.mdOk.y{color:#2e7d32}.mdOk.n{color:#c62828}'
+    + '#msBody .stTbl th,#msBody .stTbl td:nth-child(-n+6){white-space:nowrap}'
+    + '@media (max-width:700px){.msDrug input[type=text],.mdRow input[type=text]{width:100%}}';
+  document.head.appendChild(css);
+
+  const pad = n => String(n).padStart(2, '0');
+  const dk = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const pd = s => new Date(s + 'T00:00:00');
+  const dd = (a, b) => Math.round((pd(b) - pd(a)) / 86400000);
+  const addD = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return dk(d); };
+  const isF = () => { const p = prof(); return !!(p && p.sex === 'f'); };
+
+  const SYM = [['head','頭痛'],['back','腰痠'],['bloat','腹脹'],['breast','乳房脹痛'],['mood','情緒差／煩躁'],['tired','疲倦'],['acne','長痘'],['nausea','噁心想吐'],['diar','拉肚子'],['insom','睡不好'],['other','其他']];
+  const CARE = [['rest','休息'],['hot','熱敷'],['massage','按摩'],['exer','適量運動'],['drink','喝熱飲（例如黑糖薑茶）'],['drug','💊 吃藥'],['other','其他'],['none','沒處理']];
+  const FLOW = [['','沒填'],['l','少'],['m','中（正常）'],['h','多']];
+  const TIME = [['','時段'],['am','早上'],['noon','中午'],['pm','晚上'],['bed','睡前']];
+  const EFF = [['','有沒有改善'],['y','有改善'],['s','普通'],['n','沒有改善']];
+  const lb = (arr, k) => (arr.find(x => x[0] === k) || ['', ''])[1];
+
+  window.msOf = function(){ const p = prof(); if (!p) return {list:[]}; if (!p.mens || typeof p.mens !== 'object') p.mens = {list:[]}; if (!Array.isArray(p.mens.list)) p.mens.list = []; return p.mens; };
+  const sorted = () => msOf().list.slice().sort((a, b) => a.s < b.s ? -1 : 1);
+  const durOf = r => r.e ? dd(r.s, r.e) + 1 : null;
+
+  // 統計
+  window.msStat = function(){
+    const L = sorted(), cyc = [];
+    for (let i = 1; i < L.length; i++) cyc.push(dd(L[i - 1].s, L[i].s));
+    const last6 = cyc.slice(-6), durs = L.map(durOf).filter(x => x).slice(-6);
+    const avgC = last6.length ? Math.round(last6.reduce((a, b) => a + b, 0) / last6.length) : null;
+    const avgD = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : null;
+    const last = L[L.length - 1] || null;
+    const next = last && avgC ? addD(last.s, avgC) : null;
+    return {L, cyc, last6, avgC, avgD, last, next};
+  };
+
+  // 異常提醒（FIGO 2018 + 國健署）
+  window.msAlerts = function(){
+    const st = msStat(), o = [], today = dk(new Date()), L = st.L;
+    if (!L.length) return o;
+    const last = st.last, dur = durOf(last);
+    if (dur && dur > 10) o.push(['r', '這次經期 <b>' + dur + ' 天</b>，超過 10 天。國健署：行經超過 10 天屬不正常，請看婦產科。']);
+    else if (dur && dur > 8) o.push(['y', '這次經期 <b>' + dur + ' 天</b>，超過 8 天（國際標準 FIGO 2018：正常 ≤ 8 天）。偶爾一次可以先觀察，連續發生請看婦產科。']);
+    if (!last.e){ const n = dd(last.s, today) + 1; if (n > 10) o.push(['r', '從 ' + last.s.slice(5).replace('-', '/') + ' 開始已經 <b>' + n + ' 天</b>還沒填結束日。如果真的還在出血，超過 10 天請看婦產科；如果已經結束，記得補上結束日。']); }
+    const c = st.cyc[st.cyc.length - 1];
+    if (c !== undefined && (c < 24 || c > 38)) o.push(['y', '最近一次週期 <b>' + c + ' 天</b>，' + (c < 24 ? '短於 24 天（太頻繁）' : '長於 38 天（太稀少）') + '。國際標準 FIGO 2018：正常 24～38 天。偶爾一次可能是壓力、作息，連續發生請看婦產科。']);
+    if (last.e || dd(last.s, today) > 10){ const gap = dd(last.s, today); if (gap > 38) o.push(['y', '距離上次經期開始已經 <b>' + gap + ' 天</b>，超過 38 天還沒來。']); }
+    if (st.last6.length >= 3){ const mx = Math.max.apply(null, st.last6), mn = Math.min.apply(null, st.last6); if (mx - mn > 9) o.push(['y', '最近 ' + st.last6.length + ' 次週期最長 ' + mx + ' 天、最短 ' + mn + ' 天，相差 <b>' + (mx - mn) + ' 天</b>（FIGO 2018：相差 9 天以內算規律）。']); }
+    const heavy = last.flow === 'h' || last.soak || last.clot;
+    if (heavy){
+      let hbL = false; try{ const v = (prof().years || {})[prof().cur] || {}; hbL = has('hb') && flagOf('hb', v.hb, 'f') === 'L'; }catch(e){}
+      o.push([hbL ? 'r' : 'y', '經血量偏多（' + [last.flow === 'h' ? '勾了「多」' : '', last.soak ? '3 小時內就浸滿一片' : '', last.clot ? '血塊比 10 元硬幣大' : ''].filter(Boolean).join('、') + '）。' + (hbL ? '<b>你今年健檢的血紅素也偏低</b>，可能是經血太多造成貧血，請看婦產科。' : '經血太多容易貧血，連續發生請看婦產科，並注意健檢的血紅素。')]);
+    }
+    const r3 = L.slice(-3);
+    if (r3.length === 3 && r3.every(r => Number(r.pain) >= 7)) o.push(['y', '最近 3 次經痛都在 <b>7 分以上</b>。國健署：嚴重疼痛建議就醫，請看婦產科找原因（續發性經痛可能是子宮內膜異位症、子宮肌瘤等）。']);
+    if (r3.length === 3 && r3.every(r => (r.care || []).includes('drug'))) o.push(['y', '最近 3 次經期都要吃藥止痛，建議看婦產科，找出原因再對症處理。']);
+    if ((last.drugs || []).some(d => d.eff === 'n')) o.push(['y', '這次有吃藥但<b>沒有改善</b>。不要自己加量或換藥，請看婦產科。']);
+    if (!o.length) o.push(['g', '目前記錄的經期、週期、經血量、經痛都在一般範圍內。']);
+    return o;
+  };
+
+  let msCalM = null, msEdit = null; // msEdit: 編輯中的紀錄（複本）
+  const blank = s => ({s: s || dk(new Date()), e:'', flow:'', soak:false, clot:false, pain:0, sym:[], symO:'', care:[], careO:'', drugs:[], eff:'', note:''});
+  window.msNew = function(s){ msEdit = blank(s); msEdit._new = true; renderMens(); const f = document.getElementById('msForm'); if (f) f.scrollIntoView({behavior:'smooth', block:'start'}); };
+  window.msOpen = function(i){ const r = msOf().list[i]; if (!r) return; msEdit = JSON.parse(JSON.stringify(r)); msEdit._i = i; renderMens(); const f = document.getElementById('msForm'); if (f) f.scrollIntoView({behavior:'smooth', block:'start'}); };
+  window.msF = function(k, v){ if (!msEdit) return; msEdit[k] = v; if (k === 'care' || k === 'flow') renderMens(); };
+  window.msTog = function(k, v, on){ if (!msEdit) return; const a = msEdit[k] || (msEdit[k] = []); const i = a.indexOf(v);
+    if (on && i < 0) a.push(v); if (!on && i >= 0) a.splice(i, 1);
+    if (k === 'care' && v === 'none' && on) msEdit.care = ['none'];
+    if (k === 'care' && v !== 'none' && on){ const j = msEdit.care.indexOf('none'); if (j >= 0) msEdit.care.splice(j, 1); }
+    if (k === 'care' && v === 'drug' && on && !msEdit.drugs.length) msEdit.drugs.push({n:'', t:'', at:'', eff:''});
+    renderMens(); };
+  window.msDrug = function(i, k, v){ if (!msEdit) return; if (k === 'add'){ msEdit.drugs.push({n:'', t:'', at:'', eff:''}); renderMens(); return; } if (k === 'del'){ msEdit.drugs.splice(i, 1); renderMens(); return; } if (msEdit.drugs[i]) msEdit.drugs[i][k] = v; };
+  window.msSave = function(){
+    if (!msEdit) return; const m = msOf();
+    if (!msEdit.s){ alert('請填開始日'); return; }
+    if (msEdit.e && msEdit.e < msEdit.s){ alert('結束日不能早於開始日'); return; }
+    const dup = m.list.findIndex((r, i) => r.s === msEdit.s && i !== msEdit._i); if (dup >= 0){ alert(msEdit.s + ' 已經有一筆紀錄，請點那一筆修改。'); return; }
+    const r = JSON.parse(JSON.stringify(msEdit)); delete r._i; delete r._new;
+    r.drugs = (r.drugs || []).filter(d => d.n || d.t || d.at || d.eff); if (!(r.care || []).includes('drug')) r.drugs = [];
+    (r.drugs || []).forEach(d => { if (d.n){ m.names = m.names || []; if (!m.names.includes(d.n)) m.names.push(d.n); } });
+    if (msEdit._i !== undefined) m.list[msEdit._i] = r; else m.list.push(r);
+    msEdit = null; saveDB(); renderMens(); const t = document.getElementById('msTop'); if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+  };
+  window.msDel = function(){ if (!msEdit || msEdit._i === undefined) { msEdit = null; renderMens(); return; }
+    if (!confirmBox('確定刪除 ' + msEdit.s + ' 這筆月經紀錄？刪除後無法復原。')) return;
+    msOf().list.splice(msEdit._i, 1); msEdit = null; saveDB(); renderMens(); };
+  window.msCancel = function(){ msEdit = null; renderMens(); };
+  window.msCalGo = function(n){ const d = msCalM || new Date(); msCalM = new Date(d.getFullYear(), d.getMonth() + n, 1); renderMens(); };
+  window.msDay = function(s){ const i = msOf().list.findIndex(r => s >= r.s && s <= (r.e || r.s)); if (i >= 0) msOpen(i); else msNew(s); };
+
+  function calHtml(st){
+    const m = msCalM || new Date(); const y = m.getFullYear(), mo = m.getMonth();
+    const first = new Date(y, mo, 1), days = new Date(y, mo + 1, 0).getDate(), today = dk(new Date());
+    const on = new Set(), pr = new Set();
+    st.L.forEach(r => { const n = r.e ? dd(r.s, r.e) : Math.max(0, Math.min(dd(r.s, today), 10)); for (let i = 0; i <= n; i++) on.add(addD(r.s, i)); });
+    if (st.next){ const n = (st.avgD || 5) - 1; for (let k = 0; k < 3; k++){ const s0 = addD(st.next, k * (st.avgC || 28)); for (let i = 0; i <= n; i++) pr.add(addD(s0, i)); } }
+    let h = '<div class="msCalH"><button class="btn ghost" onclick="msCalGo(-1)">◀</button><b>' + y + ' 年 ' + (mo + 1) + ' 月</b><button class="btn ghost" onclick="msCalGo(1)">▶</button></div><div class="msCal">'
+      + ['日','一','二','三','四','五','六'].map(x => '<div class="w">' + x + '</div>').join('');
+    for (let i = 0; i < first.getDay(); i++) h += '<div class="x"></div>';
+    for (let d = 1; d <= days; d++){ const s = y + '-' + pad(mo + 1) + '-' + pad(d);
+      const c = (on.has(s) ? 'on' : (pr.has(s) && s >= today ? 'pd' : '')) + (s === today ? ' td' : '');
+      h += '<div class="' + c + '" onclick="msDay(\'' + s + '\')">' + d + '</div>'; }
+    return h + '</div><div class="msLg"><span><i style="background:#e5397a"></i>有記錄的經期</span><span><i style="background:#fde3ee;border:1px dashed #e5397a"></i>預測（往後 3 次）</span><span><i style="border:2px solid #1d5fa8"></i>今天</span></div><div class="stSm">點日期：那天有經期就打開那一筆修改；沒有就從那天新增一筆。</div>';
+  }
+
+  function formHtml(){
+    const r = msEdit, ck = (k, arr) => '<div class="msChk">' + arr.map(x => { const on = (r[k] || []).includes(x[0]); return '<label class="' + (on ? 'ck' : '') + '"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="msTog(\'' + k + '\',\'' + x[0] + '\',this.checked)">' + x[1] + '</label>'; }).join('') + '</div>';
+    const sel = (arr, v, on) => '<select onchange="' + on + '">' + arr.map(x => '<option value="' + x[0] + '"' + (x[0] === (v || '') ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>';
+    const names = (msOf().names || []);
+    let h = '<div class="card msF" id="msForm"><h3 style="margin-top:0">' + (r._i !== undefined ? '✏️ 修改這次經期' : '➕ 新增一次經期') + '</h3>'
+      + '<label class="ml">📅 開始日（第一天出血）</label><input type="date" value="' + esc(r.s) + '" onchange="msF(\'s\',this.value)">'
+      + '<label class="ml">📅 結束日（還在來就先空著）</label><input type="date" value="' + esc(r.e || '') + '" onchange="msF(\'e\',this.value)">'
+      + '<label class="ml">🩸 經血量（量最多那天）</label>' + sel(FLOW, r.flow, "msF('flow',this.value)")
+      + '<div class="msChk" style="margin-top:6px"><label class="' + (r.soak ? 'ck' : '') + '"><input type="checkbox" ' + (r.soak ? 'checked' : '') + ' onchange="msF(\'soak\',this.checked);renderMens()">3 小時內就浸滿一片衛生棉</label><label class="' + (r.clot ? 'ck' : '') + '"><input type="checkbox" ' + (r.clot ? 'checked' : '') + ' onchange="msF(\'clot\',this.checked);renderMens()">血塊比 10 元硬幣大（約 2.5 公分）</label></div>'
+      + '<label class="ml">😣 經痛程度（0 不痛～10 痛到無法做事）</label><div class="msPain"><input type="range" min="0" max="10" step="1" value="' + (Number(r.pain) || 0) + '" oninput="this.nextElementSibling.textContent=this.value;msF(\'pain\',Number(this.value))"><b>' + (Number(r.pain) || 0) + '</b></div>'
+      + '<label class="ml">🩺 症狀（可以複選）</label>' + ck('sym', SYM)
+      + ((r.sym || []).includes('other') ? '<input type="text" style="margin-top:6px;width:100%" placeholder="其他症狀，自己打" value="' + esc(r.symO || '') + '" onchange="msF(\'symO\',this.value)">' : '')
+      + '<div class="msCare"><label class="ml" style="margin-top:0">🧰 處理方式（可以複選）</label>' + ck('care', CARE)
+      + ((r.care || []).includes('other') ? '<input type="text" style="margin-top:6px;width:100%" placeholder="其他處理方式，自己打" value="' + esc(r.careO || '') + '" onchange="msF(\'careO\',this.value)">' : '');
+    if ((r.care || []).includes('drug')){
+      h += '<div style="margin-top:8px"><b>💊 吃了什麼藥</b>（每吃一次記一列）<datalist id="msNames">' + names.map(n => '<option value="' + esc(n) + '">').join('') + '</datalist>'
+        + (r.drugs || []).map((d, i) => '<div class="msDrug"><input type="text" list="msNames" placeholder="藥名，例如普拿疼" value="' + esc(d.n || '') + '" onchange="msDrug(' + i + ',\'n\',this.value)">'
+          + sel(TIME, d.t, 'msDrug(' + i + ',\'t\',this.value)') + '<input type="time" value="' + esc(d.at || '') + '" title="幾點吃（可不填）" onchange="msDrug(' + i + ',\'at\',this.value)">'
+          + sel(EFF, d.eff, 'msDrug(' + i + ',\'eff\',this.value)') + '<button class="btn ghost" onclick="msDrug(' + i + ',\'del\')">✕</button></div>').join('')
+        + '<button class="btn ghost" onclick="msDrug(0,\'add\')">＋ 再記一次吃藥</button><div class="stSm">系統只記錄，不建議用什麼藥、吃多少；照藥袋或醫師、藥師的指示吃。</div></div>';
+    }
+    h += '<label class="ml">處理後整體有沒有改善？</label>' + sel(EFF.map(x => x[0] ? x : ['', '選一個']), r.eff, "msF('eff',this.value)") + '</div>'
+      + '<label class="ml">📝 備註</label><input type="text" style="width:100%" value="' + esc(r.note || '') + '" placeholder="例如：這次特別痛、有請假" onchange="msF(\'note\',this.value)">'
+      + '<div class="msBtns"><button class="btn" onclick="msSave()">💾 儲存這次紀錄</button><button class="btn ghost" onclick="msCancel()">取消</button>' + (r._i !== undefined ? '<button class="btn ghost" style="color:#c62828" onclick="msDel()">🗑 刪除這筆</button>' : '') + '</div>'
+      + '<div class="stSm">按「儲存」才會存起來。</div></div>';
+    return h;
+  }
+
+  function careStat(L){
+    const m = {}; L.forEach(r => (r.care || []).forEach(c => { if (c === 'none') return; const x = m[c] || (m[c] = [0, 0]); x[0]++; if (r.eff === 'y') x[1]++; }));
+    const ks = Object.keys(m).sort((a, b) => (m[b][1] / m[b][0]) - (m[a][1] / m[a][0]) || m[b][0] - m[a][0]);
+    if (!ks.length) return '';
+    return '<div class="card"><b>🧰 哪種處理方式對你最有效</b><table class="stTbl"><thead><tr><th>處理方式</th><th>用過幾次</th><th>有改善幾次</th></tr></thead><tbody>'
+      + ks.map(k => '<tr><td data-l="處理方式">' + lb(CARE, k) + '</td><td data-l="用過">' + m[k][0] + '</td><td data-l="有改善">' + m[k][1] + '</td></tr>').join('')
+      + '</tbody></table><div class="stSm">「有改善」看的是每次紀錄裡「處理後整體有沒有改善」選「有改善」。</div></div>';
+  }
+
+  window.renderMens = function(){
+    const el = document.getElementById('msBody'); if (!el) return;
+    if (!prof()){ el.innerHTML = '<div class="card">請先建立個人檔案。</div>'; return; }
+    if (!isF()){ el.innerHTML = '<div class="card">這一頁只給女性使用（個人檔案的性別設定為女性才會顯示）。</div>'; return; }
+    const st = msStat(), today = dk(new Date()), L = st.L;
+    let now = '—';
+    if (st.last){ const n = dd(st.last.s, today) + 1; if (!st.last.e && n <= 10) now = '經期第 ' + n + ' 天'; else if (st.next){ const k = dd(today, st.next); now = k > 0 ? '約 ' + k + ' 天後' : k === 0 ? '預計今天' : '已晚 ' + (-k) + ' 天'; } }
+    let h = '<div class="card" id="msTop"><div class="msTop">'
+      + '<div class="msK"><small>現在</small><b>' + now + '</b></div>'
+      + '<div class="msK"><small>預測下次開始</small><b>' + (st.next ? st.next.slice(5).replace('-', '/') : '—') + '</b>' + (L.length && L.length < 4 ? '<small>記滿 4 次會比較準</small>' : '') + '</div>'
+      + '<div class="msK"><small>平均週期（最近 6 次）</small><b>' + (st.avgC ? st.avgC + ' 天' : '—') + '</b></div>'
+      + '<div class="msK"><small>平均經期天數</small><b>' + (st.avgD ? st.avgD + ' 天' : '—') + '</b></div></div>'
+      + '<div class="msBtns"><button class="btn" onclick="msNew()">➕ 今天開始（新增一次）</button></div></div>';
+    if (msEdit) h += formHtml();
+    h += '<div class="card"><b>🔔 異常提醒</b>' + (L.length ? msAlerts().map(a => '<div class="msAl ' + a[0] + '">' + (a[0] === 'g' ? '✅ ' : '⚠️ ') + a[1] + '</div>').join('') : '<div class="stSm">還沒有紀錄。新增第一筆之後，這裡會自動檢查週期、天數、經血量和經痛。</div>')
+      + '<div class="stSm">標準：國際婦產科聯盟 FIGO 2018（週期 24～38 天、經期 ≤ 8 天、最長最短週期相差 ≤ 9 天）；國健署（經期超過 10 天應就醫、經血超過 80 毫升屬偏多、嚴重經痛應就醫）。實際診斷以醫師判讀為準。</div></div>'
+      + '<div class="card"><b>🗓 月曆</b>' + calHtml(st) + '</div>';
+    if (L.length){
+      const all = msOf().list;
+      h += '<div class="card"><b>📋 歷次紀錄</b><div style="overflow-x:auto"><table class="stTbl"><thead><tr><th>開始</th><th>結束</th><th>天數</th><th>週期</th><th>經血量</th><th>經痛</th><th>症狀</th><th>處理方式</th></tr></thead><tbody>'
+        + L.slice().reverse().map((r, j) => { const i = all.indexOf(r), k = L.length - 1 - j, cy = k > 0 ? dd(L[k - 1].s, r.s) : null, du = durOf(r);
+          const sy = (r.sym || []).map(x => x === 'other' ? (r.symO || '其他') : lb(SYM, x)).join('、') || '—';
+          const ca = (r.care || []).map(x => x === 'other' ? (r.careO || '其他') : x === 'drug' ? '吃藥' + ((r.drugs || []).length ? ' ' + r.drugs.length + ' 次' : '') : lb(CARE, x)).join('、') || '—';
+          return '<tr style="cursor:pointer" onclick="msOpen(' + i + ')"><td data-l="開始">' + r.s.slice(5).replace('-', '/') + '</td><td data-l="結束">' + (r.e ? r.e.slice(5).replace('-', '/') : '還在來') + '</td>'
+            + '<td data-l="天數" class="' + (du > 10 ? 'r' : du > 8 ? 'y' : '') + '">' + (du || '—') + '</td><td data-l="週期" class="' + (cy !== null && (cy < 24 || cy > 38) ? 'y' : '') + '">' + (cy !== null ? cy + ' 天' : '—') + '</td>'
+            + '<td data-l="經血量">' + (lb(FLOW, r.flow) || '—') + (r.soak || r.clot ? ' ⚠' : '') + '</td><td data-l="經痛">' + (Number(r.pain) || 0) + '</td><td data-l="症狀">' + esc(sy) + '</td><td data-l="處理方式">' + esc(ca) + (r.eff ? '（' + lb(EFF, r.eff) + '）' : '') + '</td></tr>'; }).join('')
+        + '</tbody></table></div><div class="stSm">點任一列可以修改。週期＝這次開始日到上次開始日的天數。</div></div>';
+      const lastD = (st.last.drugs || []);
+      if (lastD.length) h += '<div class="card"><b>💊 這次經期吃藥紀錄</b>（共 ' + lastD.length + ' 次）<table class="stTbl"><thead><tr><th>藥名</th><th>時段</th><th>幾點</th><th>改善</th></tr></thead><tbody>'
+        + lastD.map(d => '<tr><td data-l="藥名">' + esc(d.n || '—') + '</td><td data-l="時段">' + (lb(TIME, d.t) || '—') + '</td><td data-l="幾點">' + esc(d.at || '—') + '</td><td data-l="改善">' + (lb(EFF, d.eff) || '—') + '</td></tr>').join('') + '</tbody></table></div>';
+      h += careStat(L);
+    }
+    h += '<div class="src">📚 資料來源：<a href="https://www.msdmanuals.com/professional/multimedia/table/normal-menstrual-parameters" target="_blank" rel="noopener">MSD 醫學手冊：Normal Menstrual Parameters（依 FIGO 2018）</a>；<a href="https://www.ncbi.nlm.nih.gov/books/NBK500020/" target="_blank" rel="noopener">NIH StatPearls：Physiology, Menstrual Cycle</a>；<a href="https://mammy.hpa.gov.tw/Articles/21/3654" target="_blank" rel="noopener">國健署孕產兒關懷網站：經期 3–7 天、經血超過 80 毫升屬偏多</a>；<a href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=815&pid=4501" target="_blank" rel="noopener">國健署：關於月經（行經超過 10 天應就醫）</a>；<a href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=127&pid=13511" target="_blank" rel="noopener">國健署：休息、熱敷、按摩、適量運動可改善經痛</a>；<a href="https://health99.hpa.gov.tw/article/18173" target="_blank" rel="noopener">國健署健康九九：經痛怎麼辦（嚴重疼痛建議就醫）</a></div>'
+      + '<div class="foot">本頁為衛教參考，實際診斷以醫師判讀為準。資料只存在你自己的裝置。</div>';
+    el.innerHTML = h;
+  };
+
+  const sec = document.createElement('section'); sec.className = 'page'; sec.id = 'p-mens';
+  sec.innerHTML = '<h2>🌸 月經紀錄</h2><div class="dmInfo"><b>📌 為什麼要記：</b>月經是女性健康的指標。記下每次的日期、量、經痛和怎麼處理，系統會算週期、預測下次，有異常會提醒；看婦產科時直接打開這頁給醫師看。</div><div id="msBody"></div>';
+  document.getElementById('main').appendChild(sec);
+  const ri = PAGES.findIndex(x => x[0] === 'rec'); PAGES.splice(ri >= 0 ? ri + 1 : PAGES.length, 0, ['mens','🌸','月經紀錄']);
+  const dg = SIDE_GRP.find(g => g[0] === 'diet');
+  // 只有女性看得到：每次建選單前依性別加入或拿掉
+  const _bs = buildSide; buildSide = function(){
+    if (dg){ const k = dg[4].indexOf('mens'); if (isF() && k < 0){ const r = dg[4].indexOf('rec'); dg[4].splice(r >= 0 ? r + 1 : dg[4].length, 0, 'mens'); } if (!isF() && k >= 0) dg[4].splice(k, 1); }
+    const r = _bs.apply(this, arguments);
+    if (!isF()) document.querySelectorAll('.mi[data-p="mens"]').forEach(b => b.remove());
+    return r; };
+  const _go = go; go = function(pg){ if (pg === 'mens' && !isF()) pg = 'home'; const r = _go.apply(this, arguments); if (pg === 'mens') renderMens(); return r; };
+  const _ra = refreshAll; refreshAll = function(){ const r = _ra.apply(this, arguments); try{ buildSide(); const pg = document.querySelector('.page.on'); if (pg && pg.id === 'p-mens') renderMens(); if (pg && pg.id === 'p-mens' && !isF()) go('home'); }catch(e){} return r; };
+
+  /* ===== 💊 居家血壓、居家血糖：今天用藥 ===== */
+  window.mdOf = function(kind){ const p = prof(); if (!p) return {}; if (!p.medLog || typeof p.medLog !== 'object') p.medLog = {}; if (!p.medLog[kind]) p.medLog[kind] = {}; return p.medLog[kind]; };
+  const mdNames = kind => { const p = prof(); if (!p) return []; if (!p.medNm) p.medNm = {}; if (!p.medNm[kind]) p.medNm[kind] = []; return p.medNm[kind]; };
+  const mdDate = kind => { if (kind === 'bp') return (typeof hbpDate !== 'undefined' ? hbpDate : dk(new Date())); const i = document.querySelector('#bgBody input[type=date]'); return i && i.value ? i.value : dk(new Date()); };
+  const mdRender = kind => { const el = document.getElementById('md-' + kind); if (el) el.outerHTML = mdCard(kind); };
+  window.mdSet = function(kind, i, k, v){ const L = mdOf(kind), d = mdDate(kind); const a = L[d] || (L[d] = []); if (!a[i]) return; a[i][k] = v;
+    if (k === 'n' && v){ const ns = mdNames(kind); if (!ns.includes(v)) ns.push(v); }
+    saveDB(); mdRender(kind); };
+  window.mdAdd = function(kind){ const L = mdOf(kind), d = mdDate(kind); (L[d] || (L[d] = [])).push({n:'', t:'', ok:''}); saveDB(); mdRender(kind); };
+  window.mdDel = function(kind, i){ const L = mdOf(kind), d = mdDate(kind); if (!L[d]) return; L[d].splice(i, 1); if (!L[d].length) delete L[d]; saveDB(); mdRender(kind); };
+  window.mdCopy = function(kind){ const L = mdOf(kind), d = mdDate(kind); const prev = Object.keys(L).filter(x => x < d && (L[x] || []).length).sort().pop(); if (!prev) return;
+    L[d] = (L[d] || []).concat(L[prev].map(x => ({n:x.n, t:x.t, ok:''}))); saveDB(); mdRender(kind); };
+  window.mdStat = function(kind){ const L = mdOf(kind), now = new Date(); let n = 0, ok = 0, miss = 0;
+    for (let i = 0; i < 7; i++){ const d = new Date(now); d.setDate(d.getDate() - i); (L[dk(d)] || []).forEach(x => { if (!x.n && !x.ok) return; n++; if (x.ok === 'y') ok++; if (x.ok === 'n') miss++; }); }
+    return {n, ok, miss, pct: n ? Math.round(ok / n * 100) : null}; };
+  function mdCard(kind){
+    const d = mdDate(kind), a = mdOf(kind)[d] || [], ns = mdNames(kind), st = mdStat(kind), L = mdOf(kind);
+    const hasPrev = Object.keys(L).some(x => x < d && (L[x] || []).length);
+    const T = [['','時段'],['am','早上'],['noon','中午'],['pm','晚上'],['bed','睡前']], OK = [['','有沒有吃'],['y','✔ 吃了'],['n','✘ 忘了吃']];
+    const sel = (arr, v, on) => '<select onchange="' + on + '">' + arr.map(x => '<option value="' + x[0] + '"' + (x[0] === (v || '') ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>';
+    return '<div class="card" id="md-' + kind + '"><b>💊 ' + (d === dk(new Date()) ? '今天用藥' : '用藥紀錄') + '（' + d.slice(5).replace('-', '/') + '）</b><datalist id="mdN-' + kind + '">' + ns.map(n => '<option value="' + esc(n) + '">').join('') + '</datalist>'
+      + (a.length ? a.map((x, i) => '<div class="mdRow"><input type="text" list="mdN-' + kind + '" placeholder="藥名" value="' + esc(x.n || '') + '" onchange="mdSet(\'' + kind + '\',' + i + ',\'n\',this.value)">'
+        + sel(T, x.t, 'mdSet(\'' + kind + '\',' + i + ',\'t\',this.value)') + sel(OK, x.ok, 'mdSet(\'' + kind + '\',' + i + ',\'ok\',this.value)')
+        + '<button class="btn ghost" onclick="mdDel(\'' + kind + '\',' + i + ')">✕</button></div>').join('') : '<div class="stSm" style="margin:6px 0">今天還沒記。有醫師開的' + (kind === 'bp' ? '降血壓' : '降血糖') + '藥，就在這裡記有沒有吃。</div>')
+      + '<div class="msBtns" style="margin-top:6px"><button class="btn ghost" onclick="mdAdd(\'' + kind + '\')">＋ 新增一種藥</button>' + (hasPrev ? '<button class="btn ghost" onclick="mdCopy(\'' + kind + '\')">📋 帶入上次的藥</button>' : '') + '</div>'
+      + (st.n ? '<div class="msAl ' + (st.pct >= 80 ? 'g' : 'y') + '" style="margin-top:8px">最近 7 天：記了 <b>' + st.n + '</b> 次，有吃 <b>' + st.ok + '</b> 次' + (st.miss ? '、忘了 <b>' + st.miss + '</b> 次' : '') + '（' + st.pct + '%）</div>' : '')
+      + '<div class="stSm">系統只記錄有沒有吃，不判斷藥怎麼吃、吃多少；藥量照醫師指示，不要自己停藥或加量。看診摘要會帶入這裡的紀錄。</div></div>';
+  }
+  window.mdCard = mdCard;
+  const _rh = renderHbp; renderHbp = function(full){ const r = _rh.apply(this, arguments); const b = document.getElementById('hbpBody'); if (b && prof()){ const old = document.getElementById('md-bp'); const c = mdCard('bp'); if (old) old.outerHTML = c; else { const first = b.querySelector('.card'); if (first) first.insertAdjacentHTML('afterend', c); } } return r; };
+  const _rb = renderBg; renderBg = function(){ const r = _rb.apply(this, arguments); const b = document.getElementById('bgBody'); if (b && prof()){ const old = document.getElementById('md-bg'); const c = mdCard('bg'); if (old) old.outerHTML = c; else { const first = b.querySelector('.card'); if (first) first.insertAdjacentHTML('afterend', c); } } return r; };
+
+  // 看診摘要：③ 居家紀錄 加用藥情形、月經
+  if (typeof renderVisit === 'function'){
+    const _rv = renderVisit; renderVisit = function(){ const r = _rv.apply(this, arguments); try{
+      const add = [], nm = {bp:'降血壓藥', bg:'降血糖藥'};
+      ['bp','bg'].forEach(k => { const s = mdStat(k); if (s.n){ const ns = []; Object.values(mdOf(k)).forEach(a => a.forEach(x => { if (x.n && !ns.includes(x.n)) ns.push(x.n); })); add.push('居家' + (k === 'bp' ? '血壓' : '血糖') + '用藥（' + (ns.join('、') || nm[k]) + '）：最近 7 天記 ' + s.n + ' 次，有吃 ' + s.ok + ' 次（' + s.pct + '%）'); } });
+      if (isF()){ const st = msStat(); if (st.last){ const al = msAlerts().filter(a => a[0] !== 'g'); add.push('月經：最近一次 ' + st.last.s + (st.avgC ? '，平均週期 ' + st.avgC + ' 天' : '') + (st.avgD ? '、經期 ' + st.avgD + ' 天' : '') + (al.length ? '；⚠ ' + al.map(a => a[1].replace(/<[^>]+>/g, '').split('。')[0]).join('；') : '')); } }
+      const sh = document.querySelector('#visitBody .vsSheet'); if (!sh || !add.length) return r;
+      let ul = sh.querySelector('ul.vsL');
+      if (!ul){ const h4 = Array.from(sh.querySelectorAll('h4')).find(x => /④/.test(x.textContent)); if (!h4) return r; h4.insertAdjacentHTML('beforebegin', '<h4>③ 居家紀錄・生活・病史</h4><ul class="vsL"></ul>'); ul = sh.querySelector('ul.vsL'); }
+      ul.insertAdjacentHTML('beforeend', add.map(x => '<li>' + x + '</li>').join(''));
+    }catch(e){} return r; };
+  }
+
+  // 健康問答：月經、FIGO 2018
+  const QF = window.QA_FAQ || (window.QA_FAQ = []);
+  const Qm = (t, kw, one, pts, warn, src) => ({t, kw, html:'<b>' + one + '</b>' + (pts && pts.length ? '<ul class="qk">' + pts.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') + (warn ? '<div class="warn">🚨 ' + warn + '</div>' : ''), src});
+  const S_MSD = ['△ MSD 醫學手冊〈Normal Menstrual Parameters〉（依 FIGO 2018）','https://www.msdmanuals.com/professional/multimedia/table/normal-menstrual-parameters'];
+  const S_NIH = ['△ NIH StatPearls〈Physiology, Menstrual Cycle〉','https://www.ncbi.nlm.nih.gov/books/NBK500020/'];
+  const S_HPA1 = ['✔ 國健署孕產兒關懷網站〈產後月經常見問題 Q&A〉','https://mammy.hpa.gov.tw/Articles/21/3654'];
+  const S_HPA2 = ['△ 國健署〈關於月經〉','https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=815&pid=4501'];
+  const S_HPA3 = ['✔ 國健署〈吃巧克力可以緩解經痛？〉','https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=127&pid=13511'];
+  const S_H99 = ['△ 國健署健康九九〈常見經期問題-經痛怎麼辦？〉','https://health99.hpa.gov.tw/article/18173'];
+  [
+    Qm('🌸 FIGO 2018 是什麼？月經正常標準是多少？', 'FIGO FIGO2018 2018 國際婦產科聯盟 月經標準 月經正常 正常月經 週期標準 月經週期標準 異常子宮出血 AUB',
+      'FIGO 是國際婦產科聯盟，2018 年更新了「正常月經」的國際標準，本系統的月經異常提醒就是用這套。',
+      ['<b>週期</b>（這次開始到下次開始）：24～38 天；短於 24 天算太頻繁、長於 38 天算太稀少','<b>規律</b>：最長和最短的週期相差 7～9 天以內','<b>經期天數</b>：8 天以內；超過 8 天算經期太長','<b>經血量</b>：一次月經少於 80 毫升；3 小時內就浸滿一片、或血塊大於 2.5 公分（約 10 元硬幣），經血量可能太多','台灣衛教文章常寫「21～35 天」，那是比較舊的說法；國健署另外提醒：行經超過 10 天應就醫'],
+      '經期超過 10 天、經血多到頭暈心悸、停經後又出血 → 看婦產科', [S_MSD, S_NIH, S_HPA2]),
+    Qm('🌸 月經週期幾天算正常？多久沒來要看醫生？', '月經週期 週期 幾天 月經不規則 月經不準 月經沒來 月經遲到 月經太頻繁 一個月來兩次 經期 生理期 大姨媽 好朋友',
+      '依國際標準 FIGO 2018，週期 24～38 天、經期 8 天以內都算正常。',
+      ['週期從這次第一天出血，算到下次第一天出血','偶爾早幾天、晚幾天常是壓力、熬夜、作息改變','用「🌸 月經紀錄」記錄，系統會自動算週期、預測下次，連續異常會提醒'],
+      '週期常常短於 24 天或長於 38 天、經期超過 10 天 → 看婦產科', [S_MSD, S_HPA2]),
+    Qm('🌸 經血量多少算太多？', '經血量 經血 量多 量很多 血塊 經血過多 衛生棉 一直換 貧血 月經量',
+      '國健署：一次月經出血約 30～80 毫升，超過 80 毫升就是偏多。',
+      ['自己量不出毫升數，可以看衛生棉：3 小時內就浸滿一片，或血塊比 10 元硬幣大，經血量可能太多','經血太多容易缺鐵性貧血，健檢的血紅素偏低要一起注意'],
+      '頭暈、心悸、臉色蒼白，或經血量突然變很多 → 看婦產科', [S_HPA1, S_MSD]),
+    Qm('🌸 經痛怎麼辦？什麼時候要看醫生？', '經痛 痛經 月經痛 生理痛 肚子痛 熱敷 止痛藥 子宮內膜異位 經期痛',
+      '一般經痛可以先休息、熱敷、按摩、適量運動；痛到影響生活就看婦產科。',
+      ['國健署：原發性經痛（沒有疾病造成的）可透過休息、熱敷、按摩、飲食、適量運動改善','續發性經痛是疾病造成的，例如子宮內膜異位症、子宮肌瘤，要找出原因治療','止痛藥照藥袋、醫師或藥師指示吃；在「🌸 月經紀錄」記下吃了什麼、有沒有改善，看診時給醫師看'],
+      '痛到無法上班上學、吃藥也沒改善、經痛越來越嚴重 → 看婦產科', [S_HPA3, S_H99])
+  ].forEach(x => QF.push(x));
+
+  try{ buildSide(); }catch(e){}
+})();
+
 </script>
 </body>
 </html>
