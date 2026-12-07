@@ -287,7 +287,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
     </div><div id="yrMsg" style="margin-top:6px;color:var(--r)"></div></div>
     <div class="card" id="itemForm"></div>
     <div class="card"><h3 style="margin-top:0">醫師意見／其他發現（自由填寫）</h3>
-      <textarea data-k="note" placeholder="例：輕度脂肪肝、腎結石 4mm、三個月後回診…"></textarea></div>
+      <textarea data-k="note" placeholder="例：輕度脂肪肝、腎結石 4mm、三個月後回診…"></textarea><div id="rptBox"></div></div>
     <div class="src">參考值取自 115 年馬偕紀念醫院團檢報告（B 套餐）。不同醫院、不同性別的參考值可能略有差異，以你的報告為準。</div>
   </section>
 
@@ -363,7 +363,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 </div>
 <script>
 const APP_VER = '2.3';
-const WHATS_NEW = 'v2.3：①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②新增「💰 自費項目」：記下每一年自己加錢驗的項目、是否正常、費用，左側選單多了「💰 自費健檢紀錄」按年份列出和合計；套餐項目也能在那一列勾「💰自費」；填寫頁拿掉維生素 D；報告上有、系統原本沒有的項目放在「其他檢驗」；用「新增自費項目」加的放在「💰 我的自費項目」，結果用下拉選「正常、不正常、陰性、陽性」；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③v2.2：外食 265 道、自動標籤、器官卡片影片位置修正';
+const WHATS_NEW = 'v2.3：①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②新增「💰 自費項目」：記下每一年自己加錢驗的項目、是否正常、費用，左側選單多了「💰 自費健檢紀錄」按年份列出和合計；套餐項目也能在那一列勾「💰自費」；填寫頁拿掉維生素 D；報告上有、系統原本沒有的項目放在「其他檢驗」；用「新增自費項目」加的放在「💰 我的自費項目」，結果用下拉選「正常、不正常、陰性、陽性」；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③匯入 Excel 更完整：尿潛血「(H)1+」、左右耳聽力、骨密度（沒有 T 值時照報告結論判斷，③ 新增「骨密度結論」）、肝內鈣化點、睡眠時數都會帶進來；Excel 其他內容（理學檢查、工作經歷、自覺症狀、FRS 風險…）全部照原文寫進「醫師意見・其他發現」，異常的標 ⚠；FRS 分數不再被當成新項目 ④v2.2：外食 265 道、自動標籤、器官卡片影片位置修正';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -2186,7 +2186,7 @@ const EXAM = [
   ['h','🟤 腹部超音波'],
   ['us_date','檢查年月','m'],
   ['us_fat','脂肪肝','s',[['','未填'],['no','沒有'],['mild','輕度'],['mod','中度'],['sev','重度']]],
-  ['us_liv','肝臟其他發現','s',[['','未填／沒有'],['cyst','肝囊腫'],['hem','血管瘤'],['nod','肝結節／腫瘤（性質未明）'],['cir','肝硬化／肝實質粗糙']]],
+  ['us_liv','肝臟其他發現','s',[['','未填／沒有'],['cyst','肝囊腫'],['hem','血管瘤'],['nod','肝結節／腫瘤（性質未明）'],['cir','肝硬化／肝實質粗糙'],['calc','肝內鈣化點／疑似肝內膽管結石']]],
   ['us_gs','膽結石','s',[['','未填'],['no','沒有'],['yes','有']]],
   ['us_gs_mm','膽結石最大（mm）','n'],
   ['us_gp_mm','膽囊息肉最大（mm，沒有留空）','n'],
@@ -2251,6 +2251,7 @@ function examFind(){
   if (FAT[v.us_fat]) o.push({org:'liver', lv: v.us_fat === 'sev' ? 'r' : 'y', t:'🔎 超音波：' + FAT[v.us_fat] + '脂肪肝 → ' + (v.us_fat === 'mild' ? '可逆，減重、少糖少酒就會改善' : '肝裡的油已經不少，重點是肝有沒有開始「變硬」（纖維化）' + (fib4() ? '：你的肝纖維化指數 FIB-4 = <b>' + fib4().v + '</b>（' + (fib4().lv === 'g' ? '低風險' : fib4().lv === 'y' ? '灰色地帶' : '高風險') + '）' : '') + '，建議肝膽腸胃科追蹤，必要時做肝纖維化掃描')});
   if (v.us_liv === 'nod') o.push({org:'liver', lv:'r', t:'🔎 超音波：肝結節／腫瘤（性質未明）→ 請盡快肝膽腸胃科回診，必要時做電腦斷層或核磁共振', rem:'🟤 肝結節回診'});
   if (v.us_liv === 'cir') o.push({org:'liver', lv:'r', t:'🔎 超音波：肝硬化／實質粗糙 → 肝癌高風險，需每 3–6 個月由醫師安排超音波與抽血', rem:'🟤 肝硬化追蹤'});
+  if (v.us_liv === 'calc') o.push({org:'liver', lv:'y', t:'🔎 超音波：肝內鈣化點／疑似肝內膽管結石 → 請依報告建議回診追蹤（實際診斷以醫師判讀為準）', rem:'🟤 肝內鈣化點／肝內結石追蹤'});
   if (v.us_liv === 'cyst' || v.us_liv === 'hem') o.push({org:'liver', lv:'g', t:'🔎 超音波：' + (v.us_liv === 'cyst' ? '肝囊腫' : '血管瘤') + ' → 多數是良性，依報告建議定期超音波看大小有沒有變'});
   if (v.hbsag === 'pos') o.push({org:'liver', lv:'r', t:'🔎 B 肝表面抗原陽性（帶原）→ 每 6–12 個月抽血（含 AFP）＋腹部超音波，不能只看 GOT、GPT', rem:'🟡 B 肝帶原追蹤'});
   if (v.ahcv === 'pos') o.push({org:'liver', lv:'r', t:'🔎 C 肝抗體陽性 → 要再驗 C 肝病毒量確認；有病毒就吃口服藥，治癒率高、健保給付', rem:'🟡 C 肝確認病毒量'});
@@ -2394,6 +2395,7 @@ EXAM.push(
   ['h','❤️🦴 其他檢查'],
   ['ecg','心電圖','s',[['','沒做'],['ok','正常'],['minor','輕微變化（報告說不用處理）'],['abn','異常，建議心臟科']]],
   ['bmd_t','骨密度 T 值（例：-1.8）','n'],
+  ['bmd_c','骨密度結論（報告沒有 T 值時）','s',[['','沒做／看 T 值'],['ok','正常（在預期範圍內）'],['low','骨質缺乏'],['op','骨質疏鬆']]],
   ['thy_us','甲狀腺超音波','s',[['','沒做'],['ok','正常'],['nod','有結節（醫師說追蹤）'],['susp','結節建議穿刺／進一步檢查']]],
   ['breast','乳房攝影／超音波 BI-RADS','s',[['','沒做'],['0','0（需要再加做檢查）'],['1','1（正常）'],['2','2（良性）'],['3','3（可能良性，短期追蹤）'],['4','4（可疑，建議切片）'],['5','5（高度懷疑）']]],
   ['pap','子宮頸抹片／HPV','s',[['','沒做'],['neg','正常／陰性'],['abn','異常，醫師建議進一步檢查']]]
@@ -2402,6 +2404,7 @@ function otherFind(){
   const v = curVals() || {}, o = [];
   if (v.ecg === 'abn') o.push({org:'other', lv:'r', t:'🔎 心電圖異常 → 請看心臟科，特別是有胸悶、心悸、喘的時候', rem:'❤️ 心電圖異常回診'});
   const t = parseFloat(v.bmd_t);
+  if (!isFinite(t) && v.bmd_c) o.push({org:'other', lv: v.bmd_c === 'op' ? 'r' : v.bmd_c === 'low' ? 'y' : 'g', t:'🔎 骨密度（報告結論）：' + ({ok:'正常，在預期範圍內', low:'骨質缺乏 → 要補足鈣和維生素 D、多做負重運動（快走、深蹲）', op:'<b>骨質疏鬆</b> → 容易骨折，請看骨科或新陳代謝科討論治療'})[v.bmd_c], rem: v.bmd_c === 'op' ? '🦴 骨質疏鬆就醫' : undefined});
   if (isFinite(t)) o.push({org:'other', lv: t <= -2.5 ? 'r' : t < -1 ? 'y' : 'g', t:'🔎 骨密度 T 值 ' + t + ' → ' + (t <= -2.5 ? '<b>骨質疏鬆</b>（≤ -2.5），容易骨折，請看骨科或新陳代謝科討論治療' : t < -1 ? '骨質缺乏（-1 到 -2.5），要補足鈣和維生素 D、多做負重運動（快走、深蹲）' : '正常（≥ -1）'), rem: t <= -2.5 ? '🦴 骨質疏鬆就醫' : null});
   if (v.thy_us === 'nod') o.push({org:'other', lv:'y', t:'🔎 甲狀腺結節 → 大多數是良性，依醫師安排定期超音波看大小', rem:'🦋 甲狀腺結節追蹤'});
   if (v.thy_us === 'susp') o.push({org:'other', lv:'r', t:'🔎 甲狀腺結節建議穿刺 → 請回診完成檢查', rem:'🦋 甲狀腺結節穿刺'});
@@ -2526,7 +2529,7 @@ const F = {
   famDM: () => !!riskOf().famDM, famHTN: () => !!riskOf().famHTN, famCVD: () => !!riskOf().famCVD,
   stone: () => { const v = curVals() || {}; const p = prof(); return (v.us_kid === 'yes' || v.us_kid === 'past' || (p && p.stone)) ? true : (v.us_kid === 'no' ? false : null); },
   ecg: () => { const v = curVals() || {}; return v.ecg ? v.ecg === 'abn' : null; },
-  bmd: () => { const t = parseFloat((curVals() || {}).bmd_t); return isFinite(t) ? t < -1 : null; },
+  bmd: () => { const v = curVals() || {}, t = parseFloat(v.bmd_t); return isFinite(t) ? t < -1 : v.bmd_c ? v.bmd_c !== 'ok' : null; },
   fobt: () => { const v = curVals() || {}; return v.fobt ? v.fobt === 'pos' : null; },
   na: () => { const v = avgDiet('na', 7); return isFinite(v) ? v > 2400 : null; },
   caLow: () => { const v = avgDiet('ca', 7); return isFinite(v) ? v < 1000 : null; },
@@ -2832,7 +2835,7 @@ function vdBoneLink(){ const o = [], v = vdVal(), L = vdLevel(v);
   if (vf('ca') === 'L') o.push({lv:'y', t:'血鈣偏低 → 和維生素 D 不足常一起出現'});
   if (vf('p') === 'L') o.push({lv:'y', t:'血磷偏低 → 骨頭鈣化需要鈣和磷'});
   if (vf('alp') === 'H' && isFinite(v) && v < 20) o.push({lv:'y', t:'鹼性磷酸酶（ALP）偏高＋維生素 D 低 → 可能是骨頭在「翻修」，請醫師評估骨軟化'});
-  if (F.bmd() === true) o.push({lv: parseFloat(curVals().bmd_t) <= -2.5 ? 'r' : 'y', t:'骨密度 T 值 ' + curVals().bmd_t + ' → 骨本已經在流失'});
+  if (F.bmd() === true) o.push(isFinite(parseFloat(curVals().bmd_t)) ? {lv: parseFloat(curVals().bmd_t) <= -2.5 ? 'r' : 'y', t:'骨密度 T 值 ' + curVals().bmd_t + ' → 骨本已經在流失'} : {lv: curVals().bmd_c === 'op' ? 'r' : 'y', t:'骨密度報告：' + (curVals().bmd_c === 'op' ? '骨質疏鬆' : '骨質缺乏') + ' → 骨本已經在流失'});
   if (F.egfr()) o.push({lv:'y', t:'eGFR 偏低 → 腎臟轉換活性維生素 D 的能力下降'});
   if (F.caLow()) o.push({lv:'y', t:'近 7 天鈣吃不到 1000 mg'});
   if (F.steroid()) o.push({lv:'y', t:'正在用類固醇 → 骨質流失會加快'});
@@ -2917,7 +2920,7 @@ BODY_SPOTS.m.push(['boneR','骨頭',31,72,12,12],['boneL','骨頭',56,72,12,12],
 BODY_SPOTS.f.push(['boneR','骨頭',31,72,12,12],['boneL','骨頭',56,72,12,12],['skinR','皮膚',5,55,14,11],['skinL','皮膚',80,55,14,11]);
 Object.assign(ORG_CHAR, {
   boneR:{alias:'bone'}, boneL:{alias:'bone'}, skinR:{alias:'skin'}, skinL:{alias:'skin'},
-  bone:{keys:['vitd','ca','p','alp','bmd_t'], nm:'骨頭', ic:'🦴', go:'vitd',
+  bone:{keys:['vitd','ca','p','alp','bmd_t','bmd_c'], nm:'骨頭', ic:'🦴', go:'vitd',
     like:['曬太陽（幫我做維生素 D）','鈣：牛奶、豆腐、小魚乾、深綠色蔬菜','快走、爬樓梯、舉啞鈴（壓一壓我才會長結實）','魚、蛋黃、香菇'],
     hate:['維生素 D 不夠（鈣搬不進來）','抽菸、喝酒、檳榔','整天坐著不動','長期用類固醇'],
     st(){ return vdBoneLink(); }},
@@ -3194,7 +3197,8 @@ function impNum(cell){
   const m = /^(?:\(?[HLhl]\)\s*|[HL]\s+)?([<>≦≧]?)\s*(\d{1,4}(?:,\d{3})*(?:\.\d+)?)\s*(?:[HLhl*↑↓]|\(?[HL]\)?)?\s*$/.exec(s);
   return m ? m[1] + m[2].replace(/,/g, '') : null;
 }
-function impQual(cell){ const s = impNorm(cell); if (!s) return null;
+function impQual(cell){ let s = impNorm(cell); if (!s) return null; s = s.replace(/^\((h|l|n)\)\s*/, '');
+  if (/^([1-4]\+|\+{1,4})$/.test(s)) return s.replace(/^\+(\+*)$/, m => m.length + '+');   // v2.3：保留 1+、2+ 的程度
   if (/^(neg|negative|陰性|-|－|\(-\)|nil|none)$/.test(s)) return '陰性'; if (/^(tr|trace|±|微量|\(±\))$/.test(s)) return '微量'; if (/^(\+{1,4}|[1-4]\+|pos|positive|陽性|\(\+\))$/.test(s)) return '陽性'; return null; }
 function impVal(k, cell){ return (typeof XQ !== 'undefined' && XQ[k]) ? impQual(cell) : impNum(cell); }
 function impProt(cell){ const s = impNorm(cell); if (!s) return null;
@@ -3254,8 +3258,8 @@ function impExtras(rec){
     if (/腎結石|renal stone|kidney stone/i.test(us)) add('us_kid', '超音波：腎結石', 'yes', '有', (us.match(/[^\n]*腎結石[^\n]*/) || [''])[0]); }
   const ym = dm ? (+dm[1] < 1911 ? +dm[1] + 1911 : +dm[1]) + '-' + String(dm[2]).padStart(2,'0') : '';
   if (us){ if (ym) add('us_date', '超音波：檢查年月', ym, ym, '');
-    const liv = /肝硬化|cirrhosis/i.test(us) ? 'cir' : /肝囊腫|liver cyst|hepatic cyst/i.test(us) ? 'cyst' : /血管瘤|hemangioma/i.test(us) ? 'hem' : /肝[^。\n]{0,6}(結節|腫瘤)|hepatic (nodule|tumor)/i.test(us) ? 'nod' : '';
-    if (liv) add('us_liv', '超音波：肝臟其他發現', liv, {cir:'肝硬化／肝實質粗糙', cyst:'肝囊腫', hem:'血管瘤', nod:'肝結節／腫瘤（性質未明）'}[liv], us.split('\n').find(l => /肝/.test(l)) || '');
+    const liv = /肝硬化|cirrhosis/i.test(us) ? 'cir' : /肝[^。\n]{0,6}(結節|腫瘤)|hepatic (nodule|tumor)/i.test(us) ? 'nod' : /肝囊腫|liver cyst|hepatic cyst/i.test(us) ? 'cyst' : /血管瘤|hemangioma/i.test(us) ? 'hem' : /肝[^。\n]{0,10}鈣化|肝內(膽管)?結石|hepatic calcif|intrahepatic (duct )?stone/i.test(us) ? 'calc' : '';
+    if (liv) add('us_liv', '超音波：肝臟其他發現', liv, {cir:'肝硬化／肝實質粗糙', cyst:'肝囊腫', hem:'血管瘤', nod:'肝結節／腫瘤（性質未明）', calc:'肝內鈣化點／疑似肝內膽管結石'}[liv], us.split('\n').find(l => /肝/.test(l)) || '');
     if (/無膽結石|no gallstone/i.test(us)) add('us_gs', '超音波：膽結石', 'no', '沒有', ''); else if (/膽結石|gallstone|cholelithiasis/i.test(us)) add('us_gs', '超音波：膽結石', 'yes', '有', (us.match(/[^\n]*膽結石[^\n]*/) || [''])[0]);
     const gp = /膽囊息肉[^\n]*?(\d+(?:\.\d+)?)\s*(?:mm|毫米|公釐)|GB polyp[^\n]*?(\d+(?:\.\d+)?)\s*mm/i.exec(us); if (gp) add('us_gp_mm', '超音波：膽囊息肉（mm）', gp[1] || gp[2], (gp[1] || gp[2]) + ' mm', gp[0]);
     const km = /腎結石[^\n]*?(\d+(?:\.\d+)?)\s*(?:mm|毫米|公釐)|renal stone[^\n]*?(\d+(?:\.\d+)?)\s*mm/i.exec(us); if (km && /腎結石|renal stone/i.test(us)) add('kid_mm', '超音波：腎結石大小（mm）', km[1] || km[2], (km[1] || km[2]) + ' mm', km[0]);
@@ -3274,8 +3278,25 @@ function impExtras(rec){
   const al = get(/喝酒|飲酒/); if (/從未|不喝|無/.test(al)) add('r:alc', '喝酒', 'no', '不喝或很少', al);
   const bt = get(/檳榔/); if (/從未|不嚼|無/.test(bt)) add('r:bet', '檳榔', 'no', '沒有', bt);
   const eye = get(/眼科/); if (/高度近視/.test(eye)) add('r:myopia', '高度近視', true, '是', eye.split('\n')[0]);
-  const note = ['眼科會診','心電圖','ABI','腹部超音波','婦科超音波','胸部X光','骨質密度','自覺症狀'].map(k => { const f = rec.find(([h]) => h.indexOf(k) >= 0 || (k === '心電圖' && /E\.?K\.?G/i.test(h))); const v = f ? String(f[1] || '').trim() : ''; return v && v !== '-' ? k + '：' + v.replace(/\n+/g, ' ') : ''; }).filter(Boolean).join('\n');
-  if (note) add('note', '報告文字（加到備註）', note, note.split('\n').length + ' 段', '');
+  // v2.3：聽力（左右耳）
+  const hr = get(/右耳聽力|右耳/), hl = get(/左耳聽力|左耳/), hAll = [hr, hl].filter(x => x && x !== '-');
+  if (hAll.length){ const bad = hAll.some(x => /異常|下降|障礙|不足|abnormal|loss/i.test(x) && !/無明顯異常|無異常/.test(x)); const ok = hAll.every(x => /無明顯異常|無異常|正常|normal|N\.?P\.?/i.test(x));
+    if (bad || ok) add('x_hear', '聽力', bad ? '異常' : '正常', bad ? '異常' : '正常', '右耳：' + (hr || '—') + '；左耳：' + (hl || '—')); }
+  // v2.3：骨密度（有 T 值就帶 T 值；只有文字就照報告結論）
+  const bm = get(/骨質密度|骨密度|Bone Mineral|BMD/i);
+  if (bm && bm !== '-'){ const tm = /T[\s-]*(?:值|score)?\s*[:：=]?\s*([-－−]?\d+(?:\.\d+)?)/i.exec(bm);
+    if (tm) add('bmd_t', '骨密度 T 值', tm[1].replace(/[－−]/, '-'), 'T = ' + tm[1], tm[0]);
+    const bc = /骨質疏鬆|osteoporosis/i.test(bm) ? 'op' : /骨質缺乏|骨量減少|骨質減少|osteopenia/i.test(bm) ? 'low' : /範圍以內|範圍內|正常|normal|within/i.test(bm) ? 'ok' : '';
+    if (bc) add('bmd_c', '骨密度結論', bc, {ok:'正常（在預期範圍內）', low:'骨質缺乏', op:'骨質疏鬆'}[bc], bm.split('\n').slice(-1)[0]); }
+  // v2.3：睡眠時數（生活習慣原本沒填才帶，不蓋掉）
+  const sl = get(/睡眠/); const sh = /(\d+(?:\.\d+)?)\s*小時/.exec(sl);
+  if (sh){ const h = +sh[1], b = h < 5 ? 'lt5' : h < 6 ? '5' : h < 7 ? '6' : h < 8 ? '7' : h < 9 ? '8' : '9'; add('r?:slpH', '睡眠時數（生活習慣沒填才帶）', b, h + ' 小時', sl); }
+  // v2.3：Excel 有的內容全部寫進「醫師意見・其他發現」備註（個資除外），一欄一行，看得到原文
+  const PRIV = /姓名|名字|^Name|身分|身份|證號|生日|出生|性別|Sex|年齡|Age|電話|手機|地址|病歷|員工|工號|部門/i;
+  const lines = rec.filter(([h, val]) => { const t = String(val ?? '').trim(); return h && t && t !== '-' && !PRIV.test(h) && !impMatchLabel(h) && !/^血壓|血壓 BP|健檢日期|檢查日期/.test(h); })
+    .map(([h, val]) => { const t = String(val).trim().replace(/\n+/g, '；'), nm = String(h).replace(/\s*\n\s*/g, ' ').trim(); const warn = /\(H\)|\(L\)|異常|疑似|陽性|結石|結節|腫大|下降|骨質缺乏|骨質疏鬆/.test(t) && !/^無|無明顯異常|無異常/.test(t); return (warn ? '⚠ ' : '') + nm + '：' + t; });
+  const note = lines.length ? '【健檢報告原文】\n' + lines.join('\n') : '';
+  if (note) add('note', '報告其他內容（全部寫進「醫師意見・其他發現」）', note, lines.length + ' 項，其中 ⚠ ' + lines.filter(l => /^⚠/.test(l)).length + ' 項', '');
   return x;
 }
 // 文字 → 列（CSV、Tab、或兩個以上空白分隔；PDF 複製出來的文字也可以）
@@ -3433,7 +3454,8 @@ function impApply(){
   const v = curVals();
   document.querySelectorAll('#impRes input[data-ik]').forEach(cb => { if (cb.checked){ v[cb.dataset.ik] = impFound[cb.dataset.ik].v; n++; } });
   impX.forEach((x, i) => { if (!useX(i)) return; n++;
-    if (x.key.indexOf('r:') === 0){ const r = p.risk || (p.risk = {}), k = x.key.slice(2); r[k] = x.val; if (k === 'alc') r.alcohol = false; if (k === 'bet') r.betel = false; }
+    if (x.key.indexOf('r?:') === 0){ const r = p.risk || (p.risk = {}), k = x.key.slice(3); if (r[k] === undefined || r[k] === '') r[k] = x.val; }
+    else if (x.key.indexOf('r:') === 0){ const r = p.risk || (p.risk = {}), k = x.key.slice(2); r[k] = x.val; if (k === 'alc') r.alcohol = false; if (k === 'bet') r.betel = false; }
     else if (x.key === 'note'){ const old = v.note || ''; if (old.indexOf(x.val.split('\n')[0]) < 0) v.note = (old ? old + '\n' : '') + x.val; }
     else v[x.key] = x.val; });
   saveDB(); refreshAll(); impFound = null; impX = [];
@@ -3948,9 +3970,9 @@ const STG = [
 
 { id:'bmd', nm:'骨質疏鬆', ic:'🦴', mod:null, go:'vitd',
   steps:[['正常','g'],['骨質缺乏','y'],['骨質疏鬆','r']],
-  lvl(v){ const t = stN(v,'bmd_t'); if (!isFinite(t)) return null; return t <= -2.5 ? 2 : t < -1 ? 1 : 0; },
+  lvl(v){ const t = stN(v,'bmd_t'); if (!isFinite(t)) return v && v.bmd_c ? ({ok:0, low:1, op:2})[v.bmd_c] : null; return t <= -2.5 ? 2 : t < -1 ? 1 : 0; },
   detail(v, i){
-    const t = stN(v,'bmd_t'), why = ['骨密度 T 值 <b>' + t + '</b>（≥-1 正常、-1～-2.5 骨質缺乏、≤-2.5 骨質疏鬆；已骨折又 ≤-2.5 為嚴重骨鬆）'], need = [];
+    const t = stN(v,'bmd_t'), why = [isFinite(t) ? '骨密度 T 值 <b>' + t + '</b>（≥-1 正常、-1～-2.5 骨質缺乏、≤-2.5 骨質疏鬆；已骨折又 ≤-2.5 為嚴重骨鬆）' : '骨密度報告結論：<b>' + ({ok:'正常（在預期範圍內）', low:'骨質缺乏', op:'骨質疏鬆'})[v.bmd_c] + '</b>（報告沒有 T 值，照報告結論判斷）'], need = [];
     why.push('T 值適用停經後女性、50 歲以上男性，且要用 DXA（雙能量 X 光）量；腳跟超音波不能直接套這張表。年輕人應看 Z 值。');
     if (i) need.push('維生素 D、鈣、甲狀腺、副甲狀腺（找骨頭流失的原因）');
     return {conf: i ? 'once' : 'fine', why, need, ex:''};
@@ -5614,6 +5636,16 @@ function xSync(){
   const _rt = refTxt; refTxt = function(it, sex){ if (XQ[it[0]]) return it[0] === 'x_hbsab' ? '陽性＝有抗體' : XAB[it[0]] ? '正常' : '陰性'; return _rt(it, sex); };
 })();
 const Q4 = ['正常','不正常','陰性','陽性'];
+/* v2.3：備註裡的「健檢報告原文」整理成表格，⚠ 排前面、標紅 */
+function renderRpt(){ const el = document.getElementById('rptBox'); if (!el) return; const v = curVals() || {}, t = String(v.note || ''), i = t.indexOf('【健檢報告原文】');
+  if (i < 0){ el.innerHTML = ''; return; }
+  const ls = t.slice(i).split('\n').slice(1).map(l => l.trim()).filter(l => l && l.indexOf('：') > 0 && !/^【/.test(l));
+  const rows = ls.map(l => { const w = /^⚠/.test(l), x = l.replace(/^⚠\s*/, ''), j = x.indexOf('：'); return {w, h:x.slice(0, j), v:x.slice(j + 1)}; }).sort((a, b) => b.w - a.w);
+  const nw = rows.filter(r => r.w).length, op = el.querySelector('details') && el.querySelector('details').open;
+  el.innerHTML = '<details class="k6" style="margin-top:10px"' + (op || nw ? ' open' : '') + '><summary><span>📄 健檢報告原文（' + (prof() || {}).cur + ' 年）</span><span class="k6t ' + (nw ? 'r' : 'g') + '">' + rows.length + ' 項' + (nw ? '・⚠ ' + nw + ' 項要注意' : '') + '</span></summary><div class="k6b">'
+    + '<table class="giT"><thead><tr><th style="width:34%">報告欄位</th><th>結果（照原文）</th></tr></thead><tbody>' + rows.map(r => '<tr' + (r.w ? ' style="background:#fdf0ef"' : '') + '><td>' + (r.w ? '⚠ ' : '') + esc(r.h) + '</td><td' + (r.w ? ' style="color:var(--r);font-weight:700"' : '') + '>' + esc(r.v) + '</td></tr>').join('') + '</tbody></table>'
+    + '<div class="dNote" style="margin-top:6px">這些是匯入 Excel 時照原文帶進來的內容；要改就改上面的文字框。實際診斷以醫師判讀為準。</div></div></details>'; }
+(function(){ const _si3 = syncInputs; syncInputs = function(){ const r = _si3.apply(this, arguments); renderRpt(); return r; }; })();
 (function(){ // 舊資料若是打字的（例如「異常」），下拉選單補一個選項，不讓它消失
   const _si = syncInputs; syncInputs = function(){ const r = _si.apply(this, arguments); const v = curVals() || {};
     document.querySelectorAll('select.xqSel').forEach(el => { const x = v[el.dataset.k]; if (x && Q4.indexOf(x) < 0 && ![...el.options].some(o => o.value === x)){ el.insertAdjacentHTML('beforeend', '<option>' + esc(x) + '</option>'); } if (el !== document.activeElement) el.value = x ?? ''; });
@@ -6874,7 +6906,7 @@ Object.assign(SRC, {
 
 /* ---------- v6.30：匯入時「報告上有、系統沒有」的項目 → 列出來，勾了自動變成自訂項目並帶入數值（下次匯入自動對上） ---------- */
 (function(){
-  const SKIP = /姓名|名字|Name|身分|身份|證號|ID|生日|出生|性別|Sex|Gender|年齡|Age|電話|手機|地址|編號|序號|病歷|員工|工號|部門|單位名稱|公司|套餐|方案|日期|Date|時間|參考值|參考範圍|Ref|單位|Unit|項目|檢驗結果|結果|備註|說明|建議|結論|總評|醫師|醫生|簽名|頁|超音波|X\s*光|心電圖|ECG|EKG|幽門|潛血|吸菸|抽菸|喝酒|飲酒|檳榔|眼科|ABI|骨質|自覺|病史|家族|身高|體重|BMI|腰圍|血壓|脈搏|心跳/i;
+  const SKIP = /FRS|理想體重|覆測|姓名|名字|Name|身分|身份|證號|ID|生日|出生|性別|Sex|Gender|年齡|Age|電話|手機|地址|編號|序號|病歷|員工|工號|部門|單位名稱|公司|套餐|方案|日期|Date|時間|參考值|參考範圍|Ref|單位|Unit|項目|檢驗結果|結果|備註|說明|建議|結論|總評|醫師|醫生|簽名|頁|超音波|X\s*光|心電圖|ECG|EKG|幽門|潛血|吸菸|抽菸|喝酒|飲酒|檳榔|眼科|ABI|骨質|自覺|病史|家族|身高|體重|BMI|腰圍|血壓|脈搏|心跳/i;
   const QUAL = /^(陰性|陽性|negative|positive|neg|pos|正常|異常|\(?[-+±]\)?|\+{1,4}|[1-4]\+|trace|微量)$/i;
   const unitLike = s => { s = String(s || '').trim(); return s.length <= 14 && /[a-zA-Zμµ%]/.test(s) && /^[a-zA-Zμµ%\/\^0-9.·×\s\-()]+$/.test(s) && !/^(H|L|N|neg|pos)$/i.test(s); };
   function refOf(s){ s = String(s === undefined || s === null ? '' : s).normalize('NFKC').trim();
