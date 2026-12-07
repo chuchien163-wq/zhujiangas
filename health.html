@@ -356,7 +356,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 </div>
 <script>
 const APP_VER = '2.3';
-const WHATS_NEW = 'v2.3：①心臟新增 7 支高血壓衛教影片（國健署、馬偕、量血壓、高血壓成因、生活改善、服藥時間），在總覽心臟卡片的「📺 看影片」和「衛教影片」頁的「❤️ 心臟・血管」②v2.2：外食 265 道、自動標籤（油炸、重鹹、蔬菜不足）、器官卡片影片位置修正';
+const WHATS_NEW = 'v2.3：①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②自訂項目新增「正常／異常」型態；打「不正常」「疑似」會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③v2.2：外食 265 道、自動標籤、器官卡片影片位置修正';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -461,6 +461,10 @@ const ITEMS = [
 const ITEM = {}; ITEMS.forEach(x => { if (x[0] !== 'g') ITEM[x[0]] = x; });
 function lowOf(it, sex){ return it[4] === 'HDL' ? (sex === 'm' ? 40 : 50) : it[4]; }
 // 回傳 'H' / 'L' / 'ok' / ''
+/* v2.3：定性項目（陰性／陽性、正常／異常）顯示用；數字項目照舊 ↑↓、偏高偏低 */
+function isQ(k){ try{ return !!XQ[k]; }catch(e){ return false; } }
+function qArr(k, f){ if (isQ(k)) return f === 'H' ? ' ⚠' : f === '?' ? ' ？請確認' : ''; return f === 'H' ? ' ↑' : f === 'L' ? ' ↓' : ''; }
+function qWord(k, f){ if (isQ(k)) return f === 'H' ? '異常' : f === '?' ? '？請確認' : ''; return f === 'H' ? '偏高' : f === 'L' ? '偏低' : ''; }
 function flagOf(k, raw, sex){
   const it = ITEM[k]; if (!it) return '';
   const s = raw === undefined || raw === null ? '' : String(raw).trim(); if (!s) return '';
@@ -925,8 +929,8 @@ function render(){
   const reds = redItems(vals, S.sex);
   document.getElementById('cntR').textContent = cR;
   document.getElementById('cntH').textContent = reds.length;
-  Object.keys(ITEM).forEach(k => { const el = document.getElementById('hl-' + k); if (!el) return; const f = flagOf(k, vals[k], S.sex); el.className = 'hl ' + f; el.textContent = f === 'H' ? 'H 偏高' : f === 'L' ? 'L 偏低' : f === 'ok' ? '✓' : ''; });
-  document.getElementById('redList').innerHTML = '<b>🔴 報告紅字（超出參考值）：</b>' + (reds.length ? '<ul style="margin:6px 0 0">' + reds.map(r => '<li>' + ITEM[r.k][1] + '（' + ITEM[r.k][2] + '）<b style="color:' + (r.f === 'H' ? 'var(--r)' : '#1d5fa8') + '">' + esc(r.v) + ' ' + (r.f === 'H' ? '偏高' : '偏低') + '</b>　參考值 ' + refTxt(ITEM[r.k], S.sex) + '</li>').join('') + '</ul>' : '　無');
+  Object.keys(ITEM).forEach(k => { const el = document.getElementById('hl-' + k); if (!el) return; const f = flagOf(k, vals[k], S.sex); el.className = 'hl ' + f; el.textContent = isQ(k) ? (f === 'H' ? '⚠ 異常' : f === '?' ? '？請確認' : f === 'ok' ? '✓' : '') : f === 'H' ? 'H 偏高' : f === 'L' ? 'L 偏低' : f === 'ok' ? '✓' : ''; });
+  document.getElementById('redList').innerHTML = '<b>🔴 報告紅字（超出參考值）：</b>' + (reds.length ? '<ul style="margin:6px 0 0">' + reds.map(r => '<li>' + ITEM[r.k][1] + (ITEM[r.k][2] ? '（' + ITEM[r.k][2] + '）' : '') + '<b style="color:' + (r.f === 'H' ? 'var(--r)' : '#1d5fa8') + '">' + esc(r.v) + ' ' + (isQ(r.k) ? qWord(r.k, r.f) : r.f === 'H' ? '偏高' : '偏低') + '</b>　參考值 ' + refTxt(ITEM[r.k], S.sex) + '</li>').join('') + '</ul>' : '　無');
   document.getElementById('ovList').innerHTML = MODS.map(m => { const r = EV[m.id](); const lv = lvs[m.id]; return '<div class="ovc ' + lv + '" onclick="go(\'' + m.id + '\')"><div class="t">' + m.ic + ' ' + m.name + '</div><span class="tag ' + lv + '">' + LV_TXT[lv] + '</span><div style="font-size:15px;color:var(--sub);margin-top:4px">' + (r.length ? r.filter(x => x.lv === lv)[0].h : '尚未填寫') + '</div></div>'; }).join('');
   const pr = MODS.filter(m => lvs[m.id] === 'r').concat(MODS.filter(m => lvs[m.id] === 'y')).slice(0, 3);
   document.getElementById('prio').innerHTML = !p ? '<b>👉 先到「👤 個人檔案」建立你的 ID。</b>'
@@ -977,12 +981,12 @@ function renderTrend(){
   const rows = []; const alerts = [];
   ITEMS.forEach(it => {
     if (it[0] === 'g' || it[0] === 'uprot') return; const k = it[0];
-    if (!ys.some(y => isFinite(pv(y, k)))) return;
+    const q = isQ(k); if (!ys.some(y => isFinite(pv(y, k)) || (q && String(p.years[y][k] ?? '').trim()))) return;
     const fl = ys.map(y => flagOf(k, p.years[y][k], p.sex));
-    const n = fl.length; if (n >= 2 && (fl[n-1] === 'H' || fl[n-1] === 'L') && fl[n-1] === fl[n-2]) alerts.push(it[1] + '（連續 2 年' + (fl[n-1] === 'H' ? '偏高' : '偏低') + '）');
+    const n = fl.length; if (n >= 2 && (fl[n-1] === 'H' || fl[n-1] === 'L') && fl[n-1] === fl[n-2]) alerts.push(it[1] + '（連續 2 年' + (q ? '異常' : fl[n-1] === 'H' ? '偏高' : '偏低') + '）');
     rows.push('<tr><td class="nm">' + it[1] + ' <small style="color:var(--n)">' + it[2] + '</small></td>'
-      + ys.map((y, j) => { const s = p.years[y][k]; return '<td data-l="' + y + ' 年" class="' + (fl[j] === 'H' || fl[j] === 'L' ? fl[j] : '') + '">' + (s !== undefined && s !== '' ? esc(s) + (fl[j] === 'H' ? ' ▲' : fl[j] === 'L' ? ' ▼' : '') : '—') + '</td>'; }).join('')
-      + '<td data-l="參考值">' + refTxt(it, p.sex) + '</td><td data-l="趨勢">' + (sparkline(ys.map(y => pv(y, k))) || '—') + '</td></tr>');
+      + ys.map((y, j) => { const s = p.years[y][k]; return '<td data-l="' + y + ' 年" class="' + (fl[j] === 'H' || fl[j] === 'L' ? fl[j] : '') + '">' + (s !== undefined && s !== '' ? esc(s) + (q ? qArr(k, fl[j]) : fl[j] === 'H' ? ' ▲' : fl[j] === 'L' ? ' ▼' : '') : '—') + '</td>'; }).join('')
+      + '<td data-l="參考值">' + refTxt(it, p.sex) + '</td><td data-l="趨勢">' + (q ? '—' : (sparkline(ys.map(y => pv(y, k))) || '—')) + '</td></tr>');
   });
   document.getElementById('trendAlert').innerHTML = ys.length < 2
     ? '目前只有 ' + ys.length + ' 個年度。到「✍️ 填寫健檢數值」新增前幾年，就能看出變化趨勢。'
@@ -2415,7 +2419,7 @@ function otherFind(){
   const _rd = render; render = function(){ _rd(); renderKidStone();
     const p = prof(), rl = document.getElementById('redList');
     if (p && rl){ const reds = redItems(p.years[p.cur] || {}, S.sex);
-      rl.innerHTML = '<b>🔴 報告紅字（超出參考值）：</b>' + (reds.length ? '<ul style="margin:6px 0 0">' + reds.map(r => '<li style="margin-bottom:6px">' + ITEM[r.k][1] + '（' + ITEM[r.k][2] + '）<b style="color:' + (r.f === 'H' ? 'var(--r)' : 'var(--y)') + '">' + esc(r.v) + ' ' + (r.f === 'H' ? '偏高' : '偏低') + '</b><div style="color:var(--sub);font-size:15px">' + labMeaning(r.k, r.f) + ' <a href="javascript:go(\'lab\')">看說明</a></div></li>').join('') + '</ul>' : ' 沒有 👍'); } const pg = document.querySelector('.page.on'); if (pg && pg.id === 'p-lab') renderLab(); };
+      rl.innerHTML = '<b>🔴 報告紅字（超出參考值）：</b>' + (reds.length ? '<ul style="margin:6px 0 0">' + reds.map(r => '<li style="margin-bottom:6px">' + ITEM[r.k][1] + (ITEM[r.k][2] ? '（' + ITEM[r.k][2] + '）' : '') + '<b style="color:' + (r.f === 'H' ? 'var(--r)' : 'var(--y)') + '">' + esc(r.v) + ' ' + (isQ(r.k) ? qWord(r.k, r.f) : r.f === 'H' ? '偏高' : '偏低') + '</b><div style="color:var(--sub);font-size:15px">' + labMeaning(r.k, r.f) + ' <a href="javascript:go(\'lab\')">看說明</a></div></li>').join('') + '</ul>' : ' 沒有 👍'); } const pg = document.querySelector('.page.on'); if (pg && pg.id === 'p-lab') renderLab(); };
 })();
 
 /* ---------- 抽血前狀況（暫時影響數值） ---------- */
@@ -3041,7 +3045,7 @@ function bloodCard(){
   const rows = grp.map(g => { const ks = g[3].filter(k => v[k] !== undefined && v[k] !== ''), bad = ks.filter(k => fl(k) === 'H' || fl(k) === 'L');
     const lv = !ks.length ? 'n' : bad.length ? (bad.length >= 2 ? 'r' : 'y') : 'g';
     return '<div class="bdRow" onclick="' + (bad.length ? 'document.getElementById(\'lab-' + bad[0] + '\').scrollIntoView({behavior:\'smooth\'})' : '') + '"><span class="bdDot" style="background:' + g[0] + '"></span><div><b>' + g[1] + '</b> <span class="tag ' + lv + '">' + (lv === 'n' ? '未填' : bad.length ? bad.length + ' 項超出' : '正常') + '</span><div class="bdSub">' + g[2] + '</div>'
-      + (bad.length ? '<div class="bdBad">' + bad.map(k => ITEM[k][1] + ' ' + v[k] + (fl(k) === 'H' ? ' ↑' : ' ↓')).join('、') + '</div>' : '') + '</div></div>'; }).join('');
+      + (bad.length ? '<div class="bdBad">' + bad.map(k => ITEM[k][1] + ' ' + v[k] + qArr(k, fl(k))).join('、') + '</div>' : '') + '</div></div>'; }).join('');
   return '<div class="card bdCard"><img src="' + BLOOD_IMG + '" alt="血液成分"><div class="bdInfo"><h3 style="margin-top:0">🩸 抽一管血，驗的是這 4 種東西</h3>' + rows
     + '<div class="dNote">抽出來的血靜置或離心後會分層：上面黃色是血漿，下面紅色是血球。點有紅字的那一列可以跳到說明。</div></div></div>'; }
 (function(){
@@ -4527,7 +4531,7 @@ function renderVisit(){
   h += ab.length ? '<table class="vsT"><tr><th>項目</th><th>分期</th><th>確定程度</th><th>依據</th></tr>' + ab.map(r => '<tr><td>' + r.d.ic + ' ' + r.d.nm + '</td><td><b>' + r.d.steps[r.i][0] + '</b></td><td>' + (ST_CONF[r.conf] || ST_CONF.na)[0] + '</td><td>' + vsKey(r.d.id, v) + '</td></tr>').join('') + '</table>' : '<div>目前各項都在正常範圍。</div>';
   if (reds.length){
     h += '<h4>② 報告紅字＋歷年</h4><table class="vsT"><tr><th>項目</th><th>參考值</th>' + ys.map(y => '<th' + (y === p.cur ? ' class="vsCur"' : '') + '>' + y + ' 年' + (y === p.cur ? '（本次）' : '') + '</th>').join('') + '</tr>'
-      + reds.map(r => '<tr><td>' + ITEM[r.k][1] + ' <small>' + ITEM[r.k][2] + '</small></td><td>' + refTxt(ITEM[r.k], p.sex) + '</td>' + ys.map(y => { const x = (p.years[y] || {})[r.k], f = flagOf(r.k, x, p.sex); return '<td class="' + (f === 'H' || f === 'L' ? 'vsHL' : '') + (y === p.cur ? ' vsCur' : '') + '">' + (x === undefined || x === '' ? '—' : esc(x) + (f === 'H' ? ' ↑' : f === 'L' ? ' ↓' : '')) + '</td>'; }).join('') + '</tr>').join('') + '</table>';
+      + reds.map(r => '<tr><td>' + ITEM[r.k][1] + ' <small>' + ITEM[r.k][2] + '</small></td><td>' + refTxt(ITEM[r.k], p.sex) + '</td>' + ys.map(y => { const x = (p.years[y] || {})[r.k], f = flagOf(r.k, x, p.sex); return '<td class="' + (f === 'H' || f === 'L' ? 'vsHL' : '') + (y === p.cur ? ' vsCur' : '') + '">' + (x === undefined || x === '' ? '—' : esc(x) + qArr(r.k, f)) + '</td>'; }).join('') + '</tr>').join('') + '</table>';
   }
   const ex = [], w = hbpWin(), s7 = slpAvg(7), ew = exWeek();
   if (w) ex.push('居家血壓 722：' + w.start + '～' + w.end + '，' + w.days + ' 天 ' + w.n + ' 次，平均 <b>' + w.s + '/' + w.d + '</b>');
@@ -5079,7 +5083,7 @@ function mfRow(k){
   const it = ITEM[k]; if (!it) return '';
   if (k === 'uprot') return '<div class="mfR"><span>尿蛋白</span><b>' + ({neg:'陰性', tr:'微量', pos:'陽性'}[S.uprot] || '<i class="hsNone">未填</i>') + '</b></div>';
   const raw = rawStr(k), f = flagOf(k, raw, S.sex);
-  return '<div class="mfR"><span>' + it[1] + ' <small>' + it[3] + '</small></span><b' + (f === 'H' ? ' class="mfH"' : f === 'L' ? ' class="mfL"' : '') + '>' + (raw ? esc(raw) + (f === 'H' ? ' ↑' : f === 'L' ? ' ↓' : '') : '<i class="hsNone">未填</i>') + '</b></div>';
+  return '<div class="mfR"><span>' + it[1] + ' <small>' + it[3] + '</small></span><b' + (f === 'H' ? ' class="mfH"' : f === 'L' ? ' class="mfL"' : '') + '>' + (raw ? esc(raw) + qArr(k, f) : '<i class="hsNone">未填</i>') + '</b></div>';
 }
 buildModForms = function(){
   document.querySelectorAll('.modform').forEach(el => { const m = MODS.find(x => x.id === el.dataset.m); if (!m) return;
@@ -5563,7 +5567,7 @@ const XPRE = [
   ['x_uglu','尿糖','Urine Glucose','','q'],['x_ubld','尿潛血','Occult Blood','','q'],['x_usg','尿比重','S.G.','','n'],['x_uph','尿液酸鹼值','pH','','n'],
   ['x_fat','體脂率','Body Fat','%','n'],['x_visL','視力（左）','Visual Acuity L','','n'],['x_visR','視力（右）','Visual Acuity R','','n'],['x_hear','聽力','Hearing','','q']
 ];
-const XQ = {}; const XSEX = {}; const XIMP = {x_cea:['癌胚抗原','CEA'], x_psa:['攝護腺特異抗原','PSA'], x_ca125:['CA-125','CA125','CA 125'], x_ggt:['γ-GT','r-GT','GGT','γGT','麩胺醯轉移酶'], x_alb:['白蛋白','Albumin','ALB'], x_usg:['尿比重','S.G.','Specific Gravity'], x_ubld:['尿潛血','尿潛血反應','尿液潛血','Occult Blood'], x_uglu:['尿糖','尿液糖','Urine Glucose'], x_uph:['尿液酸鹼值','尿酸鹼值','酸鹼度'], x_visL:['裸視左','祼視左','矯正左','視力左','左眼視力'], x_visR:['裸視右','祼視右','矯正右','視力右','右眼視力'], x_fat:['體脂率','體脂肪率','Body Fat']};
+const XQ = {}; const XAB = {x_hear:1}; const XSEX = {}; const XIMP = {x_cea:['癌胚抗原','CEA'], x_psa:['攝護腺特異抗原','PSA'], x_ca125:['CA-125','CA125','CA 125'], x_ggt:['γ-GT','r-GT','GGT','γGT','麩胺醯轉移酶'], x_alb:['白蛋白','Albumin','ALB'], x_usg:['尿比重','S.G.','Specific Gravity'], x_ubld:['尿潛血','尿潛血反應','尿液潛血','Occult Blood'], x_uglu:['尿糖','尿液糖','Urine Glucose'], x_uph:['尿液酸鹼值','尿酸鹼值','酸鹼度'], x_visL:['裸視左','祼視左','矯正左','視力左','左眼視力'], x_visR:['裸視右','祼視右','矯正右','視力右','右眼視力'], x_fat:['體脂率','體脂肪率','Body Fat']};
 let xCustomKeys = [];
 function xref(){ const p = prof(); if (!p) return {}; p.xref = p.xref || {}; return p.xref; }
 function xSync(){
@@ -5578,16 +5582,21 @@ function xSync(){
     Object.keys(XIMP).forEach(k => XIMP[k].concat([ITEM[k][1]]).forEach(a => { const n = impNorm(a); if (n && !IMP_LIST.some(z => z[0] === n)) IMP_LIST.push([n, k, a]); })); IMP_LIST.sort((a, b) => b[0].length - a[0].length);
   }
   const cs = (p && p.custom) || [];
-  if (cs.length){ ITEMS.push(['g','我自訂的項目']); cs.forEach(c => { const it = [c.k, c.nm, c.en || '', c.unit || '', null, null]; ITEMS.push(it); ITEM[c.k] = it; if (c.q) XQ[c.k] = 1; else delete XQ[c.k]; xCustomKeys.push(c.k);
+  if (cs.length){ ITEMS.push(['g','我自訂的項目']); cs.forEach(c => { const it = [c.k, c.nm, c.en || '', c.unit || '', null, null]; ITEMS.push(it); ITEM[c.k] = it; if (c.q) XQ[c.k] = 1; else delete XQ[c.k]; if (c.qt === 'ab') XAB[c.k] = 1; else delete XAB[c.k]; xCustomKeys.push(c.k);
     const n = impNorm(c.nm); if (n && !c.q && !IMP_LIST.some(z => z[0] === n)){ IMP_LIST.push([n, c.k, c.nm]); IMP_LIST.sort((a, b) => b[0].length - a[0].length); } }); }
   // 參考值
   const r = xref(); ITEMS.forEach(it => { if (!/^[xu]_/.test(it[0])) return; const v = r[it[0]] || {}; const lo = parseFloat(v.lo), hi = parseFloat(v.hi); it[4] = isFinite(lo) ? lo : null; it[5] = isFinite(hi) ? hi : null; });
 }
 (function(){
   const _f = flagOf; flagOf = function(k, raw, sex){
-    if (XQ[k]){ const s = String(raw === undefined || raw === null ? '' : raw).trim(); if (!s) return ''; if (k === 'x_hbsab') return ''; return /陽|\+|pos|異常|abn/i.test(s) && !/陰|neg|-$/i.test(s) ? 'H' : 'ok'; }
+    if (XQ[k]){ const s = String(raw === undefined || raw === null ? '' : raw).trim(); if (!s) return ''; if (k === 'x_hbsab') return '';
+      if (/不正常|異常|疑似|abn/i.test(s)) return 'H';      // 先抓「不正常」，避免被「正常」吃掉
+      if (/陰|neg/i.test(s)) return 'ok';
+      if (/陽|\+|pos/i.test(s)) return 'H';
+      if (/正常|normal|^[-－]$/i.test(s)) return 'ok';
+      return '?'; }
     return _f(k, raw, sex); };
-  const _rt = refTxt; refTxt = function(it, sex){ if (XQ[it[0]]) return it[0] === 'x_hbsab' ? '陽性＝有抗體' : '陰性'; return _rt(it, sex); };
+  const _rt = refTxt; refTxt = function(it, sex){ if (XQ[it[0]]) return it[0] === 'x_hbsab' ? '陽性＝有抗體' : XAB[it[0]] ? '正常' : '陰性'; return _rt(it, sex); };
 })();
 function setXref(k, f, v){ const r = xref(); r[k] = r[k] || {}; r[k][f] = v; saveDB(); xSync(); syncInputs(); render(); }
 function xAddCustom(){
@@ -5595,7 +5604,7 @@ function xAddCustom(){
   if (!nm){ msg.textContent = '請填項目名稱'; return; }
   if (Object.values(ITEM).some(it => it[1] === nm)){ msg.textContent = '已經有「' + nm + '」了'; return; }
   p.custom = p.custom || []; const k = 'u_' + Date.now().toString(36);
-  p.custom.push({k, nm, unit: g('cuUnit').value.trim(), q: g('cuType').value === 'q'});
+  const ty = g('cuType').value; p.custom.push(Object.assign({k, nm, unit: g('cuUnit').value.trim(), q: ty !== 'n'}, ty === 'ab' ? {qt:'ab'} : {})); msg.textContent = '';
   const r = xref(); r[k] = {lo: g('cuLo').value, hi: g('cuHi').value}; saveDB(); refreshAll(); setTimeout(() => goEdit('input#hl-' + k), 50);
 }
 function xDelCustom(k){ const p = prof(); if (!p || !confirmBox('刪除這個自訂項目？（已填的數值會保留在備份裡，只是不再顯示）')) return; p.custom = (p.custom || []).filter(c => c.k !== k); saveDB(); refreshAll(); }
@@ -5608,12 +5617,12 @@ function xDelCustom(k){ const p = prof(); if (!p || !confirmBox('刪除這個自
       const ref = row.querySelector('.ref'), v = r[it[0]] || {};
       if (ref && !XQ[it[0]]) ref.innerHTML = '<span class="xRef"><input inputmode="decimal" placeholder="下限" value="' + esc(v.lo || '') + '" onchange="setXref(\'' + it[0] + '\',\'lo\',this.value)">–<input inputmode="decimal" placeholder="上限" value="' + esc(v.hi || '') + '" onchange="setXref(\'' + it[0] + '\',\'hi\',this.value)"></span>';
       if (it[0].indexOf('u_') === 0) row.querySelector('.lb').insertAdjacentHTML('beforeend', ' <a href="javascript:xDelCustom(\'' + it[0] + '\')" style="font-size:13px;color:var(--r)">刪除</a>');
-      if (XQ[it[0]]){ const inp = row.querySelector('input[data-k]'); if (inp) inp.placeholder = it[0] === 'x_hear' ? '正常／異常' : '陰性／陽性／+'; } });
+      if (XQ[it[0]]){ const inp = row.querySelector('input[data-k]'); if (inp) inp.placeholder = XAB[it[0]] ? '正常／異常' : '陰性／陽性／+'; } });
   };
   const card = document.getElementById('itemForm');
   if (card) card.insertAdjacentHTML('afterend', '<div class="card" id="cuCard"><h3 style="margin-top:0">➕ 新增自訂項目 <span style="font-size:14px;color:var(--sub);font-weight:400">報告上有、這裡沒有的，自己加</span></h3>'
-    + '<div class="form" style="align-items:end"><div><label>項目名稱</label><input id="cuNm" placeholder="例：鐵蛋白 Ferritin"></div><div><label>單位</label><input id="cuUnit" placeholder="例：ng/mL"></div>'
-    + '<div><label>結果型態</label><select id="cuType"><option value="n">數字</option><option value="q">陰性／陽性</option></select></div>'
+    + '<div class="form" style="align-items:end"><div><label>項目名稱</label><input id="cuNm" placeholder="例：鐵蛋白 Ferritin" oninput="document.getElementById(\'cuMsg\').textContent=\'\'"></div><div><label>單位</label><input id="cuUnit" placeholder="例：ng/mL"></div>'
+    + '<div><label>結果型態</label><select id="cuType"><option value="n">數字</option><option value="q">陰性／陽性</option><option value="ab">正常／異常</option></select></div>'
     + '<div><label>參考值（照報告）</label><div style="display:flex;gap:6px"><input id="cuLo" inputmode="decimal" placeholder="下限"><input id="cuHi" inputmode="decimal" placeholder="上限"></div></div>'
     + '<div><button class="btn" onclick="xAddCustom()">＋ 新增</button></div></div><div id="cuMsg" style="color:var(--r);margin-top:6px"></div>'
     + '<div class="dNote" style="margin-top:6px">新增後會出現在上面「我自訂的項目」，每一年都能填；超出參考值會標紅字，也會出現在總覽紅字、歷年彙整、看診摘要。只對這個人有效。</div></div>');
@@ -7458,7 +7467,7 @@ Object.assign(SRC, {
       const ok = Object.keys(ITEM).filter(k => { const x = v[k]; if (x === undefined || x === '') return false; const f = flagOf(k, x, p.sex); if (f === 'H' || f === 'L') return false; return ys.some(y => y !== +p.cur && (f2 => f2 === 'H' || f2 === 'L')(flagOf(k, (p.years[y] || {})[k], p.sex))); });
       if (ok.length){
         let h = '<tr class="vsSec"><td colspan="' + (2 + ys.length) + '">✅ 往年紅、今年已正常（改善中）</td></tr>';
-        h += ok.map(k => '<tr class="vsOk"><td>' + ITEM[k][1] + ' <small>' + (ITEM[k][2] || '') + '</small></td><td>' + refTxt(ITEM[k], p.sex) + '</td>' + ys.map(y => { const x = (p.years[y] || {})[k], f = flagOf(k, x, p.sex); return '<td class="' + (f === 'H' || f === 'L' ? 'vsHL' : '') + (y === +p.cur ? ' vsCur' : '') + '">' + (x === undefined || x === '' ? '—' : esc(x) + (f === 'H' ? ' ↑' : f === 'L' ? ' ↓' : '')) + '</td>'; }).join('') + '</tr>').join('');
+        h += ok.map(k => '<tr class="vsOk"><td>' + ITEM[k][1] + ' <small>' + (ITEM[k][2] || '') + '</small></td><td>' + refTxt(ITEM[k], p.sex) + '</td>' + ys.map(y => { const x = (p.years[y] || {})[k], f = flagOf(k, x, p.sex); return '<td class="' + (f === 'H' || f === 'L' ? 'vsHL' : '') + (y === +p.cur ? ' vsCur' : '') + '">' + (x === undefined || x === '' ? '—' : esc(x) + qArr(k, f)) + '</td>'; }).join('') + '</tr>').join('');
         (tb.tBodies[0] || tb).insertAdjacentHTML('beforeend', h);
       }
     } catch(e){}
@@ -7519,7 +7528,7 @@ Object.assign(SRC, {
     try { const p = prof(), v = curVals() || {}; const reds = p ? redItems(v, p.sex) : [];
       document.querySelectorAll('#k6pre .symChip').forEach(lb => { const cb = lb.querySelector('input'); if (!cb || !cb.checked) return; const m = /setPre\('([^']+)'/.exec(cb.getAttribute('onchange') || ''); if (!m) return;
         const x = PRE.find(z => z[0] === m[1]); if (!x) return; const hit = reds.filter(rr => x[2][rr.k] && x[2][rr.k].indexOf(rr.f) >= 0);
-        lb.insertAdjacentHTML('beforeend', hit.length ? '<span class="preEff">⏳ 影響到你的：<b>' + hit.map(rr => ITEM[rr.k][1] + ' ' + esc(rr.v) + (rr.f === 'H' ? ' ↑' : ' ↓')).join('、') + '</b> → 可能只是暫時的，狀況好轉 2–4 週後再驗一次。</span>' : '<span class="preEff no">✓ 你這次的紅字跟它無關。</span>'); });
+        lb.insertAdjacentHTML('beforeend', hit.length ? '<span class="preEff">⏳ 影響到你的：<b>' + hit.map(rr => ITEM[rr.k][1] + ' ' + esc(rr.v) + qArr(rr.k, rr.f)).join('、') + '</b> → 可能只是暫時的，狀況好轉 2–4 週後再驗一次。</span>' : '<span class="preEff no">✓ 你這次的紅字跟它無關。</span>'); });
     } catch(e){}
     inputTags(); return r; };
   let tmr = null; const later = () => { clearTimeout(tmr); tmr = setTimeout(inputTags, 150); };
