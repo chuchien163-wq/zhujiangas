@@ -363,7 +363,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 </div>
 <script>
 const APP_VER = '2.3';
-const WHATS_NEW = 'v2.3：①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②新增「💰 自費項目」：記下每一年自己加錢驗的項目、是否正常、費用，左側選單多了「💰 自費健檢紀錄」按年份列出和合計；套餐項目也能在那一列勾「💰自費」；維生素 D 不再是固定欄位（有自費驗的，用「新增自費項目」加，維生素 D 專頁照常判斷）；原本的「自訂項目」改名「💰 我的自費項目」，結果改成下拉選「正常、不正常、陰性、陽性」；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③v2.2：外食 265 道、自動標籤、器官卡片影片位置修正';
+const WHATS_NEW = 'v2.3：①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②新增「💰 自費項目」：記下每一年自己加錢驗的項目、是否正常、費用，左側選單多了「💰 自費健檢紀錄」按年份列出和合計；套餐項目也能在那一列勾「💰自費」；填寫頁拿掉維生素 D；報告上有、系統原本沒有的項目放在「其他檢驗」；用「新增自費項目」加的放在「💰 我的自費項目」，結果用下拉選「正常、不正常、陰性、陽性」；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③v2.2：外食 265 道、自動標籤、器官卡片影片位置修正';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -2853,7 +2853,7 @@ function renderVdPage(){
   if (!prof()){ el.innerHTML = '<div class="card">請先建立個人檔案。</div>'; document.getElementById('vdBody').innerHTML = ''; return; }
   el.innerHTML = '<div class="card"><div class="vdIn"><label><b>維生素 D 25(OH)D</b> <span class="unit">ng/mL</span><input data-k="vitd" inputmode="decimal" autocomplete="off" placeholder="例如 18.5"></label>'
     + '<div class="vdCv">報告是 <b>nmol/L</b>？<input id="vdNmol" inputmode="decimal" placeholder="nmol/L 數字"> <button class="btn ghost" onclick="vdFromNmol()">換算並填入</button> <span id="vdConv" class="dNote"></span></div></div>'
-    + '<div class="dNote" style="margin-top:6px">馬偕 B 套餐沒有驗這項，要自費加驗（抽血）。這裡填的就是目前年度；填了會自動列進「💰 我的自費項目」，費用可以在那一列勾「💰自費」填。年度切換在「填寫健檢數值」頁。</div></div>';
+    + '<div class="dNote" style="margin-top:6px">馬偕 B 套餐沒有驗這項，要自費加驗（抽血）。這裡填的就是目前年度。年度切換在「填寫健檢數值」頁。</div></div>';
   syncInputs(); renderVdBody();
 }
 function renderVdBody(){
@@ -5142,7 +5142,7 @@ function dmPreHtml(){
       h3.insertAdjacentHTML('afterend', '<div class="panSplit"><div class="en"><b>🩸 內分泌：管血糖</b><br>胰島 β 細胞做<b>胰島素</b>，讓血糖進細胞。阻抗時胰臟加班 → 累了、β 細胞衰退 → 前期 → 糖尿病。<br>📍 ' + pre + '　<a href="javascript:go(\'sugar\')">→ 血糖頁看因果鏈</a></div><div class="ex"><b>🍽 外分泌：做消化液</b><br>分泌消化酵素到腸道。出問題是<b>胰臟炎</b>（膽結石、喝酒、三酸甘油酯太高）、<b>胰臟癌</b>。<br>👇 下面就是這一半的內容</div></div>'); } };
   // 維生素 D 頁：數值、問卷 → 摘要
   const _rvp = renderVdPage; renderVdPage = function(){ _rvp(); const el = document.getElementById('vdTop'); if (!el || !prof()) return; refreshS();
-    el.innerHTML = '<div class="card"><b>維生素 D 25(OH)D：</b>' + (has('vitd') ? '<b style="font-size:22px">' + num('vitd') + '</b> ng/mL（' + prof().cur + ' 年）' : '<span class="hsNone">這一年還沒填（馬偕 B 套餐沒驗，要自費加驗）</span>') + '<br>' + (has('vitd') ? editBtn('input#hl-vitd', '到「填寫健檢數值」修改（nmol/L 也能在那裡換算）') : '<span class="hsNone">有自費驗的話：直接在上面填，或到「填寫健檢數值」最下面「⑥ 💰 新增自費項目」新增「維生素 D」並記下費用</span>') + '</div>'; };
+    el.innerHTML = '<div class="card"><b>維生素 D 25(OH)D：</b>' + (has('vitd') ? '<b style="font-size:22px">' + num('vitd') + '</b> ng/mL（' + prof().cur + ' 年）' : '<span class="hsNone">這一年還沒填（馬偕 B 套餐沒驗，要自費加驗）</span>') + '<br>' +  (false ? '' : '<span class="hsNone">有驗的話，直接在上面填</span>') + '</div>'; };
   const _rvb = renderVdBody; renderVdBody = function(){ _rvb(); const q = document.querySelector('#vdBody .vdQ'); if (q) q.innerHTML = '<div style="flex:1">' + habSummary(['vd']) + editBtn('habit#hq-vd', '到「🧭 生活習慣調查」修改') + '</div>'; };
   // 血糖頁：吃飯速度 → 摘要；前期傷身卡
   const _rdc = renderDmChain; renderDmChain = function(){ _rdc(); const el = document.getElementById('dmChain'); if (!el || !prof()) return;
@@ -5574,7 +5574,7 @@ const XPRE = [
   ['x_uglu','尿糖','Urine Glucose','','q'],['x_ubld','尿潛血','Occult Blood','','q'],['x_usg','尿比重','S.G.','','n'],['x_uph','尿液酸鹼值','pH','','n'],
   ['x_fat','體脂率','Body Fat','%','n'],['x_visL','視力（左）','Visual Acuity L','','n'],['x_visR','視力（右）','Visual Acuity R','','n'],['x_hear','聽力','Hearing','','q']
 ];
-const XQ = {}; const XAB = {x_hear:1}; const XSEX = {}; const XIMP = {x_cea:['癌胚抗原','CEA'], x_psa:['攝護腺特異抗原','PSA'], x_ca125:['CA-125','CA125','CA 125'], x_ggt:['γ-GT','r-GT','GGT','γGT','麩胺醯轉移酶'], x_alb:['白蛋白','Albumin','ALB'], x_usg:['尿比重','S.G.','Specific Gravity'], x_ubld:['尿潛血','尿潛血反應','尿液潛血','Occult Blood'], x_uglu:['尿糖','尿液糖','Urine Glucose'], x_uph:['尿液酸鹼值','尿酸鹼值','酸鹼度'], x_visL:['裸視左','祼視左','矯正左','視力左','左眼視力'], x_visR:['裸視右','祼視右','矯正右','視力右','右眼視力'], x_fat:['體脂率','體脂肪率','Body Fat']};
+const XQ = {}; const XAB = {x_hear:1}; const XPAID = {}; const XSEX = {}; const XIMP = {x_cea:['癌胚抗原','CEA'], x_psa:['攝護腺特異抗原','PSA'], x_ca125:['CA-125','CA125','CA 125'], x_ggt:['γ-GT','r-GT','GGT','γGT','麩胺醯轉移酶'], x_alb:['白蛋白','Albumin','ALB'], x_usg:['尿比重','S.G.','Specific Gravity'], x_ubld:['尿潛血','尿潛血反應','尿液潛血','Occult Blood'], x_uglu:['尿糖','尿液糖','Urine Glucose'], x_uph:['尿液酸鹼值','尿酸鹼值','酸鹼度'], x_visL:['裸視左','祼視左','矯正左','視力左','左眼視力'], x_visR:['裸視右','祼視右','矯正右','視力右','右眼視力'], x_fat:['體脂率','體脂肪率','Body Fat']};
 let xCustomKeys = [];
 function xref(){ const p = prof(); if (!p) return {}; p.xref = p.xref || {}; return p.xref; }
 function xSync(){
@@ -5591,8 +5591,13 @@ function xSync(){
     Object.keys(XIMP).forEach(k => XIMP[k].concat([ITEM[k][1]]).forEach(a => { const n = impNorm(a); if (n && !IMP_LIST.some(z => z[0] === n)) IMP_LIST.push([n, k, a]); })); IMP_LIST.sort((a, b) => b[0].length - a[0].length);
   }
   const cs = (p && p.custom) || [];
-  const showVd = !!(p && (Object.keys(p.years || {}).some(y => String((p.years[y] || {}).vitd ?? '').trim() !== '') || Object.keys(p.paid || {}).some(y => (p.paid[y] || {}).vitd)));
-  if (cs.length || showVd){ ITEMS.push(['g','💰 我的自費項目']); if (showVd && ITEM.vitd) ITEMS.push(ITEM.vitd); } if (cs.length){ cs.forEach(c => { const it = [c.k, c.nm, c.en || '', c.unit || '', null, null]; ITEMS.push(it); ITEM[c.k] = it; if (c.q) XQ[c.k] = 1; else delete XQ[c.k]; if (c.qt === 'ab') XAB[c.k] = 1; else delete XAB[c.k]; xCustomKeys.push(c.k);
+  // v2.3：報告上的項目（匯入或以前加的）放「其他檢驗」；用 ⑥ 新增自費的才放「💰 我的自費項目」
+  const isPaidC = c => c.src === 'paid' || Object.keys((p && p.paid) || {}).some(y => (p.paid[y] || {})[c.k]);
+  const csO = cs.filter(c => !isPaidC(c)), csP = cs.filter(isPaidC);
+  const addC = c => { const it = [c.k, c.nm, c.en || '', c.unit || '', null, null]; ITEMS.push(it); ITEM[c.k] = it; if (c.q) XQ[c.k] = 1; else delete XQ[c.k]; if (c.qt === 'ab') XAB[c.k] = 1; else delete XAB[c.k]; xCustomKeys.push(c.k); if (isPaidC(c)) XPAID[c.k] = 1; else delete XPAID[c.k];
+    const n = impNorm(c.nm); if (n && !c.q && !IMP_LIST.some(z => z[0] === n)){ IMP_LIST.push([n, c.k, c.nm]); IMP_LIST.sort((a, b) => b[0].length - a[0].length); } };
+  csO.forEach(addC); if (csP.length){ ITEMS.push(['g','💰 我的自費項目']); csP.forEach(addC); }
+  if (false){ cs.forEach(c => { const it = [c.k, c.nm, c.en || '', c.unit || '', null, null]; ITEMS.push(it); ITEM[c.k] = it; if (c.q) XQ[c.k] = 1; else delete XQ[c.k]; if (c.qt === 'ab') XAB[c.k] = 1; else delete XAB[c.k]; xCustomKeys.push(c.k);
     const n = impNorm(c.nm); if (n && !c.q && !IMP_LIST.some(z => z[0] === n)){ IMP_LIST.push([n, c.k, c.nm]); IMP_LIST.sort((a, b) => b[0].length - a[0].length); } }); }
   // 參考值
   const r = xref(); ITEMS.forEach(it => { if (!/^[xu]_/.test(it[0])) return; const v = r[it[0]] || {}; const lo = parseFloat(v.lo), hi = parseFloat(v.hi); it[4] = isFinite(lo) ? lo : null; it[5] = isFinite(hi) ? hi : null; });
@@ -5628,19 +5633,18 @@ function xAddCustom(){
   if (!nm){ msg.textContent = '請填項目內容'; return; }
   const ty = g('cuType').value, num = ty === 'n', val = num ? g('cuVal').value.trim() : ty;
   const cost = String(g('cuCost').value || '').replace(/[^\d.]/g, '');
-  let k = (Object.values(ITEM).find(it => it[1] === nm) || [])[0];
-  if (!k && /^(維生素|維他命)\s*D$|25\s*\(?OH\)?\s*D|^vit(amin)?\.?\s*d$/i.test(nm.replace(/\s+/g, ' '))) k = 'vitd';
+  let k = (Object.values(ITEM).find(it => it[1] === nm && it[0] !== 'vitd') || [])[0];
   const isNew = !k;
   if (!isNew){ if (isQ(k) && num){ msg.textContent = '「' + nm + '」是選正常／不正常（陰性／陽性）的項目，「是否正常」請不要選數字'; return; }
     if (!isQ(k) && !num){ msg.textContent = '「' + nm + '」是填數字的項目，「是否正常」請選「數字」再填數值'; return; } }
   if (isNew){ p.custom = p.custom || []; k = 'u_' + Date.now().toString(36);
-    p.custom.push(Object.assign({k, nm, unit: num ? g('cuUnit').value.trim() : '', q: !num}, (ty === '正常' || ty === '不正常') ? {qt:'ab'} : {}));
+    p.custom.push(Object.assign({k, nm, unit: num ? g('cuUnit').value.trim() : '', q: !num, src:'paid'}, (ty === '正常' || ty === '不正常') ? {qt:'ab'} : {}));
     const r = xref(); r[k] = num ? {lo: g('cuLo').value, hi: g('cuHi').value} : {}; }
   const v = curVals(); if (v && val !== '') v[k] = val;
   paidSet(k, true, cost); saveDB(); refreshAll();
   msg.style.color = 'var(--g)';
   const un = num ? (isNew ? g('cuUnit').value.trim() : (ITEM[k] ? ITEM[k][3] : '')) : '';
-  msg.textContent = '✔ 已記下 ' + p.cur + ' 年自費：' + nm + '（' + (val ? val + (un ? ' ' + un : '') : '結果未填') + (cost ? '，' + Number(cost).toLocaleString() + ' 元' : '') + '）' + (isNew ? '' : k.indexOf('u_') === 0 ? '；這個項目之前建過，已補上這一年' : '；已填進「💰 我的自費項目」的「' + (ITEM[k] ? ITEM[k][1] : nm) + '」');
+  msg.textContent = '✔ 已記下 ' + p.cur + ' 年自費：' + nm + '（' + (val ? val + (un ? ' ' + un : '') : '結果未填') + (cost ? '，' + Number(cost).toLocaleString() + ' 元' : '') + '）' + (isNew ? '' : k.indexOf('u_') === 0 ? '；這個項目之前建過，已補上這一年' : '；已填進原本的「' + (ITEM[k] ? ITEM[k][1] : nm) + '」並記為自費');
   ['cuNm','cuVal','cuUnit','cuLo','cuHi','cuCost'].forEach(id => { if (g(id)) g(id).value = ''; });
 }
 /* ---- v2.3 自費紀錄：資料放在 p.paid[年度][項目] = {c: 費用}，不動原本的健檢數值 ---- */
@@ -5681,7 +5685,7 @@ function xDelCustom(k){ const p = prof(); if (!p || !confirmBox('刪除這個自
       if (ref && !XQ[it[0]]) ref.innerHTML = '<span class="xRef"><input inputmode="decimal" placeholder="下限" value="' + esc(v.lo || '') + '" onchange="setXref(\'' + it[0] + '\',\'lo\',this.value)">–<input inputmode="decimal" placeholder="上限" value="' + esc(v.hi || '') + '" onchange="setXref(\'' + it[0] + '\',\'hi\',this.value)"></span>';
       if (it[0].indexOf('u_') === 0) row.querySelector('.lb').insertAdjacentHTML('beforeend', ' <a href="javascript:xDelCustom(\'' + it[0] + '\')" style="font-size:13px;color:var(--r)">刪除</a>');
       if (XQ[it[0]]){ const inp = row.querySelector('input[data-k]'); if (inp) inp.placeholder = XAB[it[0]] ? '正常／異常' : '陰性／陽性／+';
-        if (inp && it[0].indexOf('u_') === 0) inp.outerHTML = '<select class="xqSel" data-k="' + it[0] + '"><option value="">請選擇</option>' + Q4.map(o => '<option>' + o + '</option>').join('') + '</select>'; } });
+        if (inp && XPAID[it[0]]) inp.outerHTML = '<select class="xqSel" data-k="' + it[0] + '"><option value="">請選擇</option>' + Q4.map(o => '<option>' + o + '</option>').join('') + '</select>'; } });
   };
   const card = document.getElementById('itemForm');
   if (card) card.insertAdjacentHTML('afterend', '<div class="card" id="cuCard"><h3 style="margin-top:0">💰 新增自費項目 <span style="font-size:14px;color:var(--sub);font-weight:400">自己加錢驗的，記在 <b id="cuYr"></b> 年</span></h3>'
@@ -5691,7 +5695,7 @@ function xDelCustom(k){ const p = prof(); if (!p || !confirmBox('刪除這個自
     + '<div id="cuRefBox" style="display:none"><label>參考值（照報告）</label><div style="display:flex;gap:6px"><input id="cuLo" inputmode="decimal" placeholder="下限"><input id="cuHi" inputmode="decimal" placeholder="上限"></div></div>'
     + '<div><label>費用（元）</label><input id="cuCost" inputmode="numeric" placeholder="例：4500"></div>'
     + '<div><button class="btn" onclick="xAddCustom()">＋ 新增</button></div></div><div id="cuMsg" style="color:var(--r);margin-top:6px;font-weight:700"></div>'
-    + '<div class="dNote" style="margin-top:6px">新增後：這一年的結果和費用會記下來，項目也會出現在 ② 最下面「💰 我的自費項目」，以後每年都能填；之前建過同名的，會直接補上這一年。② 裡的套餐項目如果是自己加錢驗的，在那一列勾「💰自費」就好。全部紀錄看左側選單「💰 自費健檢紀錄」。只對這個人有效。</div></div>');
+    + '<div class="dNote" style="margin-top:6px">新增後：這一年的結果和費用會記下來，項目也會出現在 ② 最下面「💰 我的自費項目」，以後每年都能用下拉選；之前建過同名的，會直接補上這一年。② 裡的套餐項目如果是自己加錢驗的，在那一列勾「💰自費」就好。全部紀錄看左側選單「💰 自費健檢紀錄」。只對這個人有效。</div></div>');
   const st = document.createElement('style');
   st.textContent = '.sg{margin-bottom:6px}.sgH{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 4px 7px;cursor:pointer;text-align:left;font-size:16px;font-weight:800;color:var(--ink)}'
     + '.sgH{flex-wrap:wrap}.sgH>span{white-space:nowrap}.sgH small{order:3;flex-basis:100%;font-weight:400;color:var(--n);font-size:12px;margin:1px 0 0 24px}.sgA{order:2;margin-left:auto;font-style:normal;color:var(--n);transition:transform .2s}.sg:not(.open) .sgA{transform:rotate(-90deg)}'
@@ -6933,9 +6937,9 @@ Object.assign(SRC, {
     unkNow = (found && found.__unk) || [];
     const box = document.getElementById('impRes'); if (!box || !unkNow.length) return r;
     const p = prof(), cs = (p && p.custom) || [];
-    const h = '<div class="impUnk" onchange="impCount()"><div class="impHead" style="margin-top:12px">📋 報告上有、系統還沒有的項目：<b>' + unkNow.length + '</b> 項　<small style="color:var(--sub);font-weight:400">勾了會自動新增到「💰 我的自費項目」並帶入數值，參考值也一起帶；明年再匯入就會自動對上。</small></div>'
+    const h = '<div class="impUnk" onchange="impCount()"><div class="impHead" style="margin-top:12px">📋 報告上有、系統還沒有的項目：<b>' + unkNow.length + '</b> 項　<small style="color:var(--sub);font-weight:400">勾了會自動新增到「其他檢驗」並帶入數值，參考值也一起帶；明年再匯入就會自動對上。</small></div>'
       + unkNow.map((u, i) => { const ok = !!(u.unit || u.ref || u.q) || !!cs.find(c => c.nm === u.nm);
-        return '<label class="impRow xrow"><input type="checkbox" data-iu="' + i + '"' + (ok ? ' checked' : '') + '><span class="nm">' + esc(u.nm) + '<small>新增到「💰 我的自費項目」</small></span><span class="nv">' + esc(u.v) + (u.unit ? ' <small>' + esc(u.unit) + '</small>' : '') + '</span><span class="old">' + (u.ref ? '參考值 ' + esc(u.ref.t) : '') + '</span><span class="src">' + esc(String(u.src).slice(0, 90)) + '</span></label>'; }).join('')
+        return '<label class="impRow xrow"><input type="checkbox" data-iu="' + i + '"' + (ok ? ' checked' : '') + '><span class="nm">' + esc(u.nm) + '<small>新增到「其他檢驗」</small></span><span class="nv">' + esc(u.v) + (u.unit ? ' <small>' + esc(u.unit) + '</small>' : '') + '</span><span class="old">' + (u.ref ? '參考值 ' + esc(u.ref.t) : '') + '</span><span class="src">' + esc(String(u.src).slice(0, 90)) + '</span></label>'; }).join('')
       + '<div class="dNote" style="margin-top:4px">沒勾的不會帶入。看起來不像檢驗項目的（例如頁碼、年齡）預設不勾，請自己確認。</div></div>';
     const miss = box.querySelector('.impMiss');
     if (miss) miss.insertAdjacentHTML('beforebegin', h); else box.insertAdjacentHTML('beforeend', h);
@@ -6958,8 +6962,8 @@ Object.assign(SRC, {
       v[c.k] = c.q ? u.v : cleanV(u.v); n++;
     });
     saveDB(); refreshAll();
-    const m = document.getElementById('impMsg'); if (m){ m.innerHTML = m.innerHTML.replace(/已帶入 <b>(\d+)<\/b> 項/, (x, k) => '已帶入 <b>' + (+k + n) + '</b> 項'); m.insertAdjacentHTML('beforeend', '<br>📋 其中 <b>' + n + '</b> 項是報告上有、系統原本沒有的，已自動新增在「💰 我的自費項目」。'); }
-    if (typeof saveFx === 'function') saveFx('已新增 ' + n + ' 個項目到「💰 我的自費項目」');
+    const m = document.getElementById('impMsg'); if (m){ m.innerHTML = m.innerHTML.replace(/已帶入 <b>(\d+)<\/b> 項/, (x, k) => '已帶入 <b>' + (+k + n) + '</b> 項'); m.insertAdjacentHTML('beforeend', '<br>📋 其中 <b>' + n + '</b> 項是報告上有、系統原本沒有的，已自動新增在「其他檢驗」。'); }
+    if (typeof saveFx === 'function') saveFx('已新增 ' + n + ' 個項目到「其他檢驗」');
     unkNow = [];
     return r;
   };
@@ -7555,14 +7559,15 @@ Object.assign(SRC, {
     anchor.insertAdjacentElement('afterend', ys);
     [dateC, addY].forEach(c => { if (c) ys.querySelector('.k6b').appendChild(c); });
     // ①～⑥
-    const list = [['k6imp','1','📥 匯入 Excel／貼上報告文字', [imp], false], ['k6val','2','🧪 檢驗數值', [itemF, vd], true], ['k6ex','3','🩻 其他檢查（X 光、超音波、心電圖…）', [ex], false],
+    const list = [['k6imp','1','📥 匯入 Excel／貼上報告文字', [imp], false], ['k6val','2','🧪 檢驗數值', [itemF], true], ['k6ex','3','🩻 其他檢查（X 光、超音波、心電圖…）', [ex], false],
       ['k6doc','4','🩺 醫師意見・其他發現', [doc], false], ['k6pre','5','🤔 紅字會不會只是暫時的？', [pre], false], ['k6cu','6','💰 新增自費項目', [cu], false]];
     let prev = ys;
     list.forEach(x => { const d = k6(x[0], x[1], x[2], x[4]); prev.insertAdjacentElement('afterend', d); prev = d; x[3].forEach(c => { if (c) d.querySelector('.k6b').appendChild(c); }); });
     // 匯入卡裡原本的 details 直接打開（外層已經可以收）
     if (imp){ const dd = imp.querySelector('details'); if (dd) dd.open = true; }
     // 維生素 D 換算改成小小的收放
-    if (vd){ const t = vd.querySelector('h3, b'); const w = document.createElement('details'); w.className = 'k6'; w.innerHTML = '<summary style="font-size:15px;font-weight:700">☀️ 維生素 D 報告是 nmol/L？點我換算</summary><div class="k6b"></div>'; vd.parentNode.insertBefore(w, vd); w.querySelector('.k6b').appendChild(vd); }
+    if (vd) vd.style.display = 'none';   // v2.3：維生素 D 從填寫頁拿掉（YU 2026-12-07）
+    if (false){ const t = vd.querySelector('h3, b'); const w = document.createElement('details'); w.className = 'k6'; w.innerHTML = '<summary style="font-size:15px;font-weight:700">☀️ 維生素 D 報告是 nmol/L？點我換算</summary><div class="k6b"></div>'; vd.parentNode.insertBefore(w, vd); w.querySelector('.k6b').appendChild(vd); }
     // 紅字入口
     const hint = document.createElement('div'); hint.className = 'redHint'; hint.id = 'redHint'; hint.style.display = 'none';
     document.querySelector('#k6val .k6b').appendChild(hint);
