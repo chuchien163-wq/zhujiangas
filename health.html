@@ -356,7 +356,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 </div>
 <script>
 const APP_VER = '2.3';
-const WHATS_NEW = 'v2.3：①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②自訂項目新增「正常／異常」型態；打「不正常」「疑似」會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③v2.2：外食 265 道、自動標籤、器官卡片影片位置修正';
+const WHATS_NEW = 'v2.3：①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②自訂項目的結果可以直接選「正常、不正常、陰性、陽性」（新增時選好，今年就填好；其他年份用下拉選）；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③v2.2：外食 265 道、自動標籤、器官卡片影片位置修正';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -5598,19 +5598,28 @@ function xSync(){
     return _f(k, raw, sex); };
   const _rt = refTxt; refTxt = function(it, sex){ if (XQ[it[0]]) return it[0] === 'x_hbsab' ? '陽性＝有抗體' : XAB[it[0]] ? '正常' : '陰性'; return _rt(it, sex); };
 })();
+const Q4 = ['正常','不正常','陰性','陽性'];
+(function(){ // 舊資料若是打字的（例如「異常」），下拉選單補一個選項，不讓它消失
+  const _si = syncInputs; syncInputs = function(){ const r = _si.apply(this, arguments); const v = curVals() || {};
+    document.querySelectorAll('select.xqSel').forEach(el => { const x = v[el.dataset.k]; if (x && Q4.indexOf(x) < 0 && ![...el.options].some(o => o.value === x)){ el.insertAdjacentHTML('beforeend', '<option>' + esc(x) + '</option>'); } if (el !== document.activeElement) el.value = x ?? ''; });
+    return r; };
+})();
 function setXref(k, f, v){ const r = xref(); r[k] = r[k] || {}; r[k][f] = v; saveDB(); xSync(); syncInputs(); render(); }
 function xAddCustom(){
   const p = prof(); if (!p) return; const g = id => document.getElementById(id), nm = g('cuNm').value.trim(), msg = g('cuMsg');
   if (!nm){ msg.textContent = '請填項目名稱'; return; }
   if (Object.values(ITEM).some(it => it[1] === nm)){ msg.textContent = '已經有「' + nm + '」了'; return; }
   p.custom = p.custom || []; const k = 'u_' + Date.now().toString(36);
-  const ty = g('cuType').value; p.custom.push(Object.assign({k, nm, unit: ty === 'n' ? g('cuUnit').value.trim() : '', q: ty !== 'n'}, ty === 'ab' ? {qt:'ab'} : {})); msg.textContent = '';
+  const ty = g('cuType').value, isAb = ty === '正常' || ty === '不正常';
+  p.custom.push(Object.assign({k, nm, unit: ty === 'n' ? g('cuUnit').value.trim() : '', q: ty !== 'n'}, isAb ? {qt:'ab'} : {})); msg.textContent = '';
+  if (ty !== 'n'){ const v = curVals(); if (v) v[k] = ty; }   // 選了結果 → 今年直接填好
   const r = xref(); r[k] = ty === 'n' ? {lo: g('cuLo').value, hi: g('cuHi').value} : {}; saveDB(); refreshAll(); setTimeout(() => goEdit('input#hl-' + k), 50);
 }
 /* v2.3：選陰陽、正常異常時，藏起單位和上下限（用不到），改顯示自動判斷說明 */
 function cuTypeChg(){ const g = id => document.getElementById(id), t = g('cuType') ? g('cuType').value : 'n', q = t !== 'n';
   const sh = (id, on) => { if (g(id)) g(id).style.display = on ? '' : 'none'; }; sh('cuUnitBox', !q); sh('cuRefBox', !q); sh('cuQHint', q);
-  if (g('cuQRef')) g('cuQRef').textContent = t === 'ab' ? '正常' : '陰性'; if (g('cuQBad')) g('cuQBad').textContent = t === 'ab' ? '異常、不正常、疑似' : '陽性、+';
+  const ab = t === '正常' || t === '不正常', bad = t === '不正常' || t === '陽性', yr = (prof() || {}).cur || '';
+  if (g('cuQTxt')) g('cuQTxt').innerHTML = '不用填，以「<b>' + (ab ? '正常' : '陰性') + '</b>」為準。按「新增」後，' + yr + ' 年的結果直接填「<b>' + t + '</b>」' + (bad ? '，標紅底 ⚠' : '') + '；其他年份到上面「我自訂的項目」用下拉選。';
   if (q){ ['cuUnit','cuLo','cuHi'].forEach(id => { if (g(id)) g(id).value = ''; }); } }
 function xDelCustom(k){ const p = prof(); if (!p || !confirmBox('刪除這個自訂項目？（已填的數值會保留在備份裡，只是不再顯示）')) return; p.custom = (p.custom || []).filter(c => c.k !== k); saveDB(); refreshAll(); }
 (function(){
@@ -5622,14 +5631,15 @@ function xDelCustom(k){ const p = prof(); if (!p || !confirmBox('刪除這個自
       const ref = row.querySelector('.ref'), v = r[it[0]] || {};
       if (ref && !XQ[it[0]]) ref.innerHTML = '<span class="xRef"><input inputmode="decimal" placeholder="下限" value="' + esc(v.lo || '') + '" onchange="setXref(\'' + it[0] + '\',\'lo\',this.value)">–<input inputmode="decimal" placeholder="上限" value="' + esc(v.hi || '') + '" onchange="setXref(\'' + it[0] + '\',\'hi\',this.value)"></span>';
       if (it[0].indexOf('u_') === 0) row.querySelector('.lb').insertAdjacentHTML('beforeend', ' <a href="javascript:xDelCustom(\'' + it[0] + '\')" style="font-size:13px;color:var(--r)">刪除</a>');
-      if (XQ[it[0]]){ const inp = row.querySelector('input[data-k]'); if (inp) inp.placeholder = XAB[it[0]] ? '正常／異常' : '陰性／陽性／+'; } });
+      if (XQ[it[0]]){ const inp = row.querySelector('input[data-k]'); if (inp) inp.placeholder = XAB[it[0]] ? '正常／異常' : '陰性／陽性／+';
+        if (inp && it[0].indexOf('u_') === 0) inp.outerHTML = '<select class="xqSel" data-k="' + it[0] + '"><option value="">請選擇</option>' + Q4.map(o => '<option>' + o + '</option>').join('') + '</select>'; } });
   };
   const card = document.getElementById('itemForm');
   if (card) card.insertAdjacentHTML('afterend', '<div class="card" id="cuCard"><h3 style="margin-top:0">➕ 新增自訂項目 <span style="font-size:14px;color:var(--sub);font-weight:400">報告上有、這裡沒有的，自己加</span></h3>'
     + '<div class="form" style="align-items:end"><div><label>項目名稱</label><input id="cuNm" placeholder="例：鐵蛋白 Ferritin" oninput="document.getElementById(\'cuMsg\').textContent=\'\'"></div><div id="cuUnitBox"><label>單位</label><input id="cuUnit" placeholder="例：ng/mL"></div>'
-    + '<div><label>結果型態</label><select id="cuType" onchange="cuTypeChg()"><option value="n">數字</option><option value="q">陰性／陽性</option><option value="ab">正常／異常</option></select></div>'
+    + '<div><label>結果型態</label><select id="cuType" onchange="cuTypeChg()"><option value="n">數字（例：12.5）</option><option value="正常">正常</option><option value="不正常">不正常</option><option value="陰性">陰性</option><option value="陽性">陽性</option></select></div>'
     + '<div id="cuRefBox"><label>參考值（照報告）</label><div style="display:flex;gap:6px"><input id="cuLo" inputmode="decimal" placeholder="下限"><input id="cuHi" inputmode="decimal" placeholder="上限"></div></div>'
-    + '<div id="cuQHint" style="display:none"><label>參考值</label><div class="dNote" style="margin:0">不用填。系統自動以「<b id="cuQRef">陰性</b>」為正常；填到「<b id="cuQBad">陽性、+</b>」會標紅底 ⚠</div></div>'
+    + '<div id="cuQHint" style="display:none"><label>參考值</label><div class="dNote" style="margin:0" id="cuQTxt"></div></div>'
     + '<div><button class="btn" onclick="xAddCustom()">＋ 新增</button></div></div><div id="cuMsg" style="color:var(--r);margin-top:6px"></div>'
     + '<div class="dNote" style="margin-top:6px">新增後會出現在上面「我自訂的項目」，每一年都能填；數字超出參考值、或填了陽性／異常，會標紅字，也會出現在總覽紅字、歷年彙整、看診摘要。只對這個人有效。</div></div>');
   const st = document.createElement('style');
