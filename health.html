@@ -355,8 +355,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '2.2';
-const WHATS_NEW = 'v2.2：①飲食紀錄「🥪 組合」新增 265 道外食（飯、麵、湯、小菜、炸物、點心、飲料），用食藥署食材代碼＋公克數組成，30 項營養素自動算；份量為估計（△），加入後可改公克 ②每道菜自動顯示熱量、鈉和標籤：油炸、重鹹（鈉 ≥ 800 mg）、蔬菜不足（飯麵少於 1 份蔬菜）③飯、麵分類加上「另一餐換糙米、五穀飯或地瓜」提醒與出處 ④搜尋打「魯肉飯」也找得到「滷肉飯」⑤修正：總覽器官卡片的「📺 看影片」被藏進「?」說明框的問題，現在固定在「看詳細」上面，同一支影片只列一次';
+const APP_VER = '2.3';
+const WHATS_NEW = 'v2.3：①心臟新增 7 支高血壓衛教影片（國健署、馬偕、量血壓、高血壓成因、生活改善、服藥時間），在總覽心臟卡片的「📺 看影片」和「衛教影片」頁的「❤️ 心臟・血管」②v2.2：外食 265 道、自動標籤（油炸、重鹹、蔬菜不足）、器官卡片影片位置修正';
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -8715,6 +8715,20 @@ window.QA_FAQ = [
   addH(/深色麵包就是全麥/, '', '糙米 B1', [['✔ 國健署 全穀雜糧專區〈天然維生素B群，跟著『我的餐盤』吃全穀〉2023/9/22（未取得網址）','']]);
   addH(/外食便當怎麼挑/, '', '', [['✔ 國健署〈均衡飲食菜單－外食這樣吃也能很均衡：自助餐篇〉2024/11/19（未取得網址）','']]);
   addH(/痔瘡怎麼預防/, '大便顏色：鮮紅常見是痔瘡或肛裂；暗紅、黑色像柏油可能是胃或十二指腸出血，要盡快就醫。', '黑便', null);
+})();
+
+/* ---------- v2.3：高血壓衛教影片（放在心臟：心臟卡片和衛教影片頁「❤️ 心臟・血管」） ---------- */
+(function(){
+  if (!ORG_VIDEO.heart) ORG_VIDEO.heart = []; else if (!Array.isArray(ORG_VIDEO.heart[0])) ORG_VIDEO.heart = [ORG_VIDEO.heart];
+  [
+    ['治療高血壓 改變從現在開始（S-ABCDE 生活原則＋722 量血壓原則）','https://health99.hpa.gov.tw/health99en/HE/D/12/7308','國健署 健康九九・TheHealth99'],
+    ['血壓超過這數字就是高血壓！一定要一輩子吃藥嗎？正確量血壓與控制目標','https://www.youtube.com/watch?v=8zFhS3ocmQA','馬偕紀念醫院・YouTube'],
+    ['血壓高？9 成的人都量錯！正確量血壓一看就懂（心臟內科林謂文醫師）','https://www.youtube.com/watch?v=7VkdBKZ8hb0','健康2.0・YouTube'],
+    ['為什麼會得高血壓？高血壓高風險族群？','https://www.youtube.com/watch?v=lIL-ODk7u-0','壞壞疾病為什麼系列・YouTube'],
+    ['導致高血壓的 3 個隱形推手','https://www.youtube.com/watch?v=ZoXhxm5AMRI','嬌嬌醫師・YouTube'],
+    ['逆轉高血壓！不用藥 3 週穩定降血壓的 10 大秘訣（已在吃藥的人不要自己停藥）','https://www.youtube.com/watch?v=g1Kp_HqWXfc','寬寬醫師・YouTube'],
+    ['高血壓藥千萬別早上空腹吃？服藥時間的黃金法則（中醫觀點，僅供參考；吃藥時間請照醫師、藥師指示）','https://www.youtube.com/watch?v=iLPmz-2S5mg','英德中醫何醫生・YouTube']
+  ].forEach(v => { if (!ORG_VIDEO.heart.some(x => x[1] === v[1])) ORG_VIDEO.heart.push(v); });
 })();
 
 /* ---------- 啟動 ---------- */
