@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竹建天然氣超神計算機</title>
+<style>
+:root{
+  --bg:#f3f5f8; --panel:#ffffff; --ink:#1f2933; --sub:#5b6775; --line:#dde3ea;
+  --brand:#0b6e4f; --brand2:#0e8a63; --brandLight:#e3f3ec;
+  --warn:#b45309; --warnBg:#fff4e0; --bad:#b91c1c; --badBg:#fde8e8; --ok:#15803d; --okBg:#e6f6ec;
+  --tbd:#7c3aed; --tbdBg:#f1eaff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;}
+body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;font-size:17px;color:var(--ink);background:var(--bg);overflow:hidden;}
+#verBanner{display:none;background:#fff3cd;border-bottom:2px solid #f0b400;padding:10px 16px;font-size:16px;line-height:1.5}
+#verBanner button{margin-left:10px}
+.app{display:flex;height:100vh;width:100%;}
+.app.hasBanner{height:calc(100vh - 64px)}
+aside{width:290px;flex:0 0 290px;background:#10302a;color:#fff;display:flex;flex-direction:column;overflow-y:auto}
+.brand{padding:18px 18px 12px;border-bottom:1px solid rgba(255,255,255,.15)}
+.brand h1{font-size:22px;margin:0 0 4px}
+.brand small{opacity:.75;font-size:14px}
+.menu{padding:10px;display:flex;flex-direction:column;gap:8px}
+.menu button{all:unset;cursor:pointer;display:block;padding:13px 14px;border-radius:10px;background:rgba(255,255,255,.06);font-size:17px;line-height:1.35}
+.menu button small{display:block;font-size:13.5px;opacity:.7;margin-top:2px}
+.menu button:hover{background:rgba(255,255,255,.12)}
+.menu button.on{background:var(--brand2);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.side-foot{margin-top:auto;padding:12px 16px;font-size:13.5px;opacity:.7}
+main{flex:1;overflow-y:auto;padding:20px 24px 40px;}
+section.page{display:none}
+section.page.on{display:block}
+h2{font-size:24px;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 16px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.card h3{font-size:19px;margin:0 0 12px;color:var(--brand)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:140px;flex:1}
+.fld label{font-size:15px;color:var(--sub)}
+input,select{font-size:17px;padding:9px 10px;border:1px solid #c7d0da;border-radius:8px;background:#fff;width:100%;font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--brand2);border-color:transparent}
+button.btn{font-size:16px;padding:9px 14px;border:none;border-radius:8px;background:var(--brand);color:#fff;cursor:pointer;font-family:inherit}
+button.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+button.btn.small{font-size:15px;padding:6px 10px}
+button.btn.danger{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:15px;padding:6px 12px;border-radius:999px;border:1px solid var(--brand);background:#fff;color:var(--brand);cursor:pointer;font-family:inherit}
+.chip.on{background:var(--brand);color:#fff}
+.result{background:var(--brandLight);border-radius:12px;padding:14px 16px;margin-top:8px}
+.big{font-size:30px;font-weight:700;color:var(--brand)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:17px}
+.kv .k{color:var(--sub)}
+.kv .v{font-weight:600;text-align:right}
+.note{font-size:15px;color:var(--sub);line-height:1.6;margin-top:8px}
+.warn{background:var(--warnBg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:15.5px;line-height:1.6;margin-top:8px}
+.bad{background:var(--badBg);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:15.5px;line-height:1.6;margin-top:8px}
+.good{background:var(--okBg);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:15.5px;line-height:1.6;margin-top:8px}
+.tbd{display:inline-block;font-size:12.5px;background:var(--tbdBg);color:var(--tbd);border:1px solid #cdb6ff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.formula{font-family:Consolas,monospace;background:#f6f8fa;border:1px dashed #c7d0da;border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.7;margin-top:8px;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:15.5px;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:middle}
+th{background:#eef2f6;font-weight:600;color:#37414d}
+td.num,th.num{text-align:right}
+tr.hl td{background:#fff7d6}
+.tbl-wrap{overflow-x:auto}
+.mini{width:90px}
+.seg-ok{color:var(--ok);font-weight:700}
+.seg-bad{color:var(--bad);font-weight:700}
+.card>h3{cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card>h3::after{content:"▾";font-size:16px;color:var(--sub)}
+.card.fold>h3::after{content:"▸"}
+.card.fold>h3{margin-bottom:0}
+.card.fold>:not(h3){display:none !important}
+.card>h3:focus-visible{outline:2px solid var(--brand2);border-radius:4px}
+.helpBtn{all:unset;cursor:pointer;font-size:14px;margin-top:6px;display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.5)}
+.helpBtn:focus-visible{outline:2px solid #fff}
+#tourMask{position:fixed;inset:0;background:rgba(10,20,30,.55);z-index:50;display:none}
+#tourBox{position:fixed;z-index:52;background:#fff;border-radius:14px;padding:16px 18px;max-width:380px;width:calc(100% - 24px);box-shadow:0 8px 30px rgba(0,0,0,.35);display:none;font-size:17px;line-height:1.6}
+#tourBox .step{font-size:14px;color:var(--sub);margin-bottom:4px}
+#tourBox .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.tourHL{position:relative;z-index:51 !important;outline:3px solid #ffd43b !important;outline-offset:3px;border-radius:8px;background-clip:padding-box}
+.fxsrc{font-size:14.5px;color:var(--sub)}
+aside:has(.tourHL){z-index:51 !important}
+@media (max-width:900px){
+  body{overflow:auto}
+  .app,.app.hasBanner{flex-direction:column;height:auto;min-height:100vh}
+  aside{width:100%;flex:none;position:sticky;top:0;z-index:5}
+  .brand{padding:10px 14px 6px}
+  .brand h1{font-size:19px}
+  .menu{flex-direction:row;overflow-x:auto;padding:8px;gap:6px}
+  .menu button{flex:0 0 auto;padding:9px 12px;font-size:16px;white-space:nowrap}
+  .menu button small{display:none}
+  .side-foot{display:none}
+  main{padding:14px 12px 40px;overflow:visible}
+  .grid{grid-template-columns:1fr}
+  .fld{min-width:120px}
+  table.cards thead{display:none}
+  table.cards, table.cards tbody, table.cards tr, table.cards td{display:block;width:100%}
+  table.cards tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 10px;background:#fff}
+  table.cards td{border:none;padding:5px 0;display:flex;justify-content:space-between;gap:10px;text-align:right}
+  table.cards td::before{content:attr(data-label);color:var(--sub);text-align:left;font-weight:400}
+  table.cards td input, table.cards td select{max-width:60%}
+}
+</style>
+</head>
+<body>
+<div id="verBanner"></div>
+<div id="tourMask"></div>
+<div id="tourBox" role="dialog" aria-modal="true" aria-labelledby="tourText"><div class="step" id="tourStep"></div><div id="tourText"></div><div class="btns"><button class="btn small ghost" id="tourSkip">跳過教學</button><button class="btn small ghost" id="tourPrev">上一步</button><button class="btn small" id="tourNext">下一步</button></div></div>
+<div class="app" id="app">
+  <aside>
+    <div class="brand"><h1>🔥 天然氣超神計算機</h1><small>竹建瓦斯 · <span id="verLabel"></span></small><br><button class="helpBtn" id="tourBtn" aria-label="重看新手教學">❓ 新手教學</button></div>
+    <nav class="menu" id="menu">
+      <button data-p="bill" class="on">💰 帳單試算<small>度數×單價＋基本費、反推度數</small></button>
+      <button data-p="prorate">📅 比例計算<small>未滿月基本費、停氣扣減</small></button>
+      <button data-p="meter">🔧 器具配表<small>熱水器 L 數／器具 → 燈數</small></button>
+      <button data-p="table">📋 基本費／保證金<small>級距查詢、換表比較</small></button>
+      <button data-p="pipe">📐 管網壓降<small>流量 × 管徑 × 長度 → 壓力</small></button>
+      <button data-p="year">📆 民國／西元<small>年份、日期互換、年齡計算</small></button>
+      <button data-p="tax">🧾 含稅／未稅<small>營業稅雙向換算</small></button>
+      <button data-p="fx">💱 匯率<small>外幣 ↔ 台幣</small></button>
+      <button data-p="set">⚙️ 參數設定<small>單價、熱值、常數（可修改）</small></button>
+    </nav>
+    <div class="side-foot">標 <span class="tbd" style="margin:0">待確認</span> 的值為預設，請依公司實務確認後於「參數設定」修改。</div>
+  </aside>
+
+  <main>
+    <!-- ============ 帳單試算 ============ -->
+    <section class="page on" id="p-bill">
+      <h2>💰 帳單試算</h2>
+      <p class="lead">應繳總額 ＝ 基本費 × 計費月數 ＋ 用氣度數 × 含稅單價</p>
+      <div class="grid">
+        <div class="card">
+          <h3>輸入</h3>
+          <div class="row">
+            <div class="fld"><label>用戶類別</label>
+              <select id="b_type"><option value="res">民生（家庭／商業）</option><option value="ind">工業用戶</option></select></div>
+            <div class="fld"><label>表種</label>
+              <select id="b_meter"><option value="mech">機械表</option><option value="micro" selected>微電腦表</option></select></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label>燈數</label><input id="b_lamp" type="number" min="1" step="1" value="4"></div>
+            <div class="fld"><label>計費月數 <span class="tbd" id="b_cycTbd">待確認</span></label><input id="b_months" type="number" min="1" step="1" value="2"></div>
+          </div>
+          <div class="chips" style="margin-bottom:10px"><button class="chip" data-lamp="4">4燈</button><button class="chip" data-lamp="6">6燈</button></div>
+          <div class="row">
+            <div class="fld"><label>上期指針</label><input id="b_prev" type="number" step="any" placeholder="例：1250"></div>
+            <div class="fld"><label>本期指針</label><input id="b_cur" type="number" step="any" placeholder="例：1310"></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label>或直接輸入用氣度數（有填就以此為準）</label><input id="b_deg" type="number" step="any" min="0" placeholder="例：60"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>結果</h3>
+          <div class="result">
+            <div>應繳總額（含稅）</div>
+            <div class="big" id="b_total">—</div>
+          </div>
+          <div class="kv" style="margin-top:12px" id="b_kv"></div>
+          <div id="b_msg"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🔁 反推：帳單金額 → 用了幾度</h3>
+        <p class="note" style="margin-top:0">用上方的用戶類別、表種、燈數、計費月數計算。</p>
+        <div class="row">
+          <div class="fld"><label>帳單應繳金額（元）</label><input id="r_amt" type="number" step="any" min="0" placeholder="例：843"></div>
+          <div class="fld"><label>反推用氣度數</label><div class="big" id="r_deg" style="font-size:26px">—</div></div>
+        </div>
+        <div class="formula">度數 ＝（帳單金額 － 基本費 × 月數）÷ 單價</div>
+      </div>
+    </section>
+
+    <!-- ============ 比例計算 ============ -->
+    <section class="page" id="p-prorate">
+      <h2>📅 比例計算</h2>
+      <p class="lead">依營業章程：使用日數不足一個月按日數比例計算基本費；停氣超過門檻時按時數折算日數扣減基本費。</p>
+      <div class="grid">
+        <div class="card">
+          <h3>未滿月基本費（新裝／停氣／復氣／換表）</h3>
+          <div class="row">
+            <div class="fld"><label>燈數</label><input id="pr_lamp" type="number" min="1" value="4"></div>
+            <div class="fld"><label>表種</label><select id="pr_meter"><option value="mech">機械表</option><option value="micro" selected>微電腦表</option></select></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label>月份</label><input id="pr_month" type="month"></div>
+            <div class="fld"><label>使用日數</label><input id="pr_days" type="number" min="0" value="10"></div>
+          </div>
+          <div class="result"><div>當月應收基本費</div><div class="big" id="pr_out">—</div></div>
+          <div class="kv" style="margin-top:10px" id="pr_kv"></div>
+          <div class="formula" id="pr_f"></div>
+        </div>
+        <div class="card">
+          <h3>停氣扣減基本費</h3>
+          <div class="row">
+            <div class="fld"><label>燈數</label><input id="so_lamp" type="number" min="1" value="4"></div>
+            <div class="fld"><label>表種</label><select id="so_meter"><option value="mech">機械表</option><option value="micro" selected>微電腦表</option></select></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label>月份</label><input id="so_month" type="month"></div>
+            <div class="fld"><label>當月每次停氣時數（逗號分隔）</label><input id="so_hours" type="text" value="30"></div>
+          </div>
+          <div class="result"><div>扣減金額</div><div class="big" id="so_out">—</div></div>
+          <div class="kv" style="margin-top:10px" id="so_kv"></div>
+          <div id="so_msg"></div>
+          <div class="formula">門檻：同月累計 ＞ 72 小時，或單次 ＞ 24 小時
+扣減日數 ＝ 累計時數 ÷ 24（未滿一日以一日計）
+扣減金額 ＝ 月基本費 × 扣減日數 ÷ 當月天數</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 器具配表 ============ -->
+    <section class="page" id="p-meter">
+      <h2>🔧 器具配表</h2>
+      <p class="lead">器具耗氣量加總 → 無條件進位成燈數（不打同時使用率）→ 竹建只配 4燈／6燈表 → 帶出基本費與保證金。</p>
+      <div class="card">
+        <h3>器具清單</h3>
+        <div class="tbl-wrap">
+          <table class="cards" id="ap_tbl">
+            <thead><tr><th>器具</th><th>輸入方式</th><th class="num">數值</th><th class="num">台數</th><th class="num">耗氣量 m³/h</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn small" id="ap_addH">＋ 熱水器</button>
+          <button class="btn small ghost" id="ap_addK">＋ 瓦斯爐／其他（kW）</button>
+          <button class="btn small ghost" id="ap_addC">＋ 其他（kcal/h）</button>
+        </div>
+        <p class="note">熱水器有銘牌 kW 時，請改用「kW」輸入，比 L 數推算更準。</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>配表結果</h3>
+          <div class="result"><div>建議瓦斯表</div><div class="big" id="ap_meter">—</div></div>
+          <div class="kv" style="margin-top:10px" id="ap_kv"></div>
+          <div id="ap_msg"></div>
+          <div class="row" style="margin-top:12px"><button class="btn ghost small" id="ap_toPipe">➜ 把總流量帶入「管網壓降」第 1 段</button></div>
+        </div>
+        <div class="card">
+          <h3>熱水器 L 數速查（依目前熱值、效率）</h3>
+          <table class="cards" id="hw_tbl"><thead><tr><th>熱水器</th><th class="num">耗氣量 m³/h</th><th class="num">進位</th><th>竹建配表</th></tr></thead><tbody></tbody></table>
+          <div class="formula" id="hw_f"></div>
+          <div class="warn">原廠規格常寫「需 3 m³/h 以上流量表」，那是用較高熱值算的。竹建熱值 8,900 時，同一台 16L 實際約需 3.2 m³/h，以本表為準。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 基本費/保證金 ============ -->
+    <section class="page" id="p-table">
+      <h2>📋 基本費／保證金</h2>
+      <p class="lead">依營業章程級距。輸入燈數會自動標示所在級距。</p>
+      <div class="card">
+        <div class="row">
+          <div class="fld" style="max-width:260px"><label>燈數</label><input id="t_lamp" type="number" min="1" value="4"></div>
+          <div class="fld"><label>查詢結果</label><div id="t_res" style="font-size:18px;font-weight:600">—</div></div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>每月基本費（元）</h3>
+          <table class="cards" id="t_basic"><thead><tr><th>燈數級距</th><th class="num">機械表</th><th class="num">微電腦表</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="card">
+          <h3>保證金上限（商業及服務業用戶）</h3>
+          <table class="cards" id="t_dep"><thead><tr><th>燈數</th><th class="num">上限（元）</th></tr></thead><tbody></tbody></table>
+          <p class="note">裝表供氣時收取；拆表停用時全數無息歸還，有欠費可先扣抵。額度與替代保證方式可另與用戶協議。</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🔄 機械表 ↔ 微電腦表 換表比較</h3>
+        <div class="row">
+          <div class="fld" style="max-width:260px"><label>燈數</label><input id="c_lamp" type="number" min="1" value="4"></div>
+        </div>
+        <div class="kv" id="c_kv"></div>
+        <p class="note">微電腦表具地震（5級以上）、漏氣、超時用氣自動遮斷功能。</p>
+      </div>
+    </section>
+
+    <!-- ============ 管網壓降 ============ -->
+    <section class="page" id="p-pipe">
+      <h2>📐 管網壓降</h2>
+      <p class="lead">多段串聯：一段一段算壓力降，檢查末端壓力是否足夠。常數與比重請於「參數設定」確認。</p>
+      <div class="card">
+        <div class="row">
+          <div class="fld"><label>壓力等級</label>
+            <select id="pp_mode"><option value="low">低壓（Pole 公式，mmH₂O）</option><option value="mid">中壓（Cox 公式，kgf/cm²）</option></select></div>
+          <div class="fld"><label id="pp_startL">起始壓力</label><input id="pp_start" type="number" step="any"></div>
+          <div class="fld"><label id="pp_minL">末端最低需求壓力</label><input id="pp_min" type="number" step="any"></div>
+          <div class="fld"><label>管件附加長度 %</label><input id="pp_fit" type="number" step="any" min="0" value="0"></div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="cards" id="pp_tbl">
+            <thead><tr><th>段名</th><th class="num">流量 m³/h</th><th>管材快選</th><th class="num">內徑 mm</th><th class="num">長度 m</th><th class="num">壓力降</th><th class="num">出口壓力</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="btn small" id="pp_add">＋ 新增一段</button></div>
+        <div id="pp_msg"></div>
+        <div class="formula" id="pp_f"></div>
+        <p class="note">內徑快選為 JIS SGP 鋼管參考內徑 <span class="tbd">待確認</span>，竹建實際管材（PE 管等）請直接輸入內徑。壓力降依公式為理論值，未含高程差。</p>
+      </div>
+      <div class="card">
+        <h3>🔎 反推最小內徑（單段）</h3>
+        <div class="row">
+          <div class="fld"><label>流量 m³/h</label><input id="rd_q" type="number" step="any" value="3.25"></div>
+          <div class="fld"><label>長度 m</label><input id="rd_l" type="number" step="any" value="10"></div>
+          <div class="fld"><label id="rd_aL">容許壓力降 mmH₂O</label><input id="rd_a" type="number" step="any" value="20"></div>
+          <div class="fld" id="rd_p2wrap" style="display:none"><label>出口壓力 kgf/cm²</label><input id="rd_p2" type="number" step="any" value="1.5"></div>
+        </div>
+        <div class="result"><div>最小內徑</div><div class="big" id="rd_out">—</div><div id="rd_sug" class="note"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ 民國/西元 ============ -->
+    <section class="page" id="p-year">
+      <h2>📆 民國／西元</h2>
+      <p class="lead">西元年 ＝ 民國年 ＋ 1911。日期可貼上各種寫法，例如 115/12/07、1151207、2026-12-07。</p>
+      <div class="grid">
+        <div class="card">
+          <h3>年份換算</h3>
+          <div class="row">
+            <div class="fld"><label>民國年</label><input id="y_roc" type="number" step="1" placeholder="例：115"></div>
+            <div class="fld"><label>西元年</label><input id="y_ad" type="number" step="1" placeholder="例：2026"></div>
+          </div>
+          <div id="y_msg" class="note">任一格輸入，另一格自動換算。</div>
+        </div>
+        <div class="card">
+          <h3>民國日期 → 西元</h3>
+          <div class="fld"><label>民國日期</label><input id="d_roc" type="text" placeholder="例：115/12/07、115.12.7、1151207、民國115年12月7日"></div>
+          <div class="result"><div>西元日期</div><div class="big" id="d_rocOut" style="font-size:26px">—</div></div>
+          <div id="d_rocMsg"></div>
+        </div>
+        <div class="card">
+          <h3>西元日期 → 民國</h3>
+          <div class="fld"><label>西元日期</label><input id="d_ad" type="text" placeholder="例：2026-12-07、2026/12/7、20261207"></div>
+          <div class="result"><div>民國日期</div><div class="big" id="d_adOut" style="font-size:26px">—</div></div>
+          <div id="d_adMsg"></div>
+        </div>
+        <div class="card">
+          <h3>🎂 年齡計算</h3>
+          <div class="row">
+            <div class="fld"><label>出生日期（民國或西元都可以）</label><input id="ag_birth" type="text" placeholder="例：77/3/17、0770317、1988-03-17"></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label>算到哪一天（基準日）</label><input id="ag_base" type="text" placeholder="例：115/12/07 或 2026-12-07"></div>
+            <div class="fld" style="flex:0 0 auto;min-width:0"><button class="btn small ghost" id="ag_today">今天</button></div>
+          </div>
+          <div class="result"><div>實足年齡</div><div class="big" id="ag_out" style="font-size:26px">—</div></div>
+          <div class="kv" style="margin-top:10px" id="ag_kv"></div>
+          <div id="ag_msg"></div>
+          <p class="note">年份 1000 以上視為西元，以下視為民國；純數字 8 碼是西元，6～7 碼是民國。2/29 出生者，平年以 2/28 為生日。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 含稅/未稅 ============ -->
+    <section class="page" id="p-tax">
+      <h2>🧾 含稅／未稅</h2>
+      <p class="lead">取整方式跟「參數設定」相同。未稅 ＝ 含稅 ÷（1 ＋ 稅率），稅額 ＝ 含稅 － 未稅。</p>
+      <div class="card">
+        <div class="row">
+          <div class="fld" style="max-width:240px"><label>稅率 %</label><input id="tx_rate" type="number" step="any" min="0"></div>
+          <div class="fld"><label>取整方式</label><div id="tx_round" style="font-size:17px;font-weight:600;padding-top:6px">—</div></div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>含稅 → 未稅</h3>
+          <div class="fld"><label>含稅金額（元）</label><input id="tx_gross" type="number" step="any" placeholder="例：10500"></div>
+          <div class="result"><div>未稅金額</div><div class="big" id="tx_gOut">—</div></div>
+          <div class="kv" style="margin-top:10px" id="tx_gKv"></div>
+        </div>
+        <div class="card">
+          <h3>未稅 → 含稅</h3>
+          <div class="fld"><label>未稅金額（元）</label><input id="tx_net" type="number" step="any" placeholder="例：10000"></div>
+          <div class="result"><div>含稅金額</div><div class="big" id="tx_nOut">—</div></div>
+          <div class="kv" style="margin-top:10px" id="tx_nKv"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 匯率 ============ -->
+    <section class="page" id="p-fx">
+      <h2>💱 匯率</h2>
+      <p class="lead">自動抓國際參考匯率（中間價）。要用臺灣銀行牌價時，在「手動匯率」填銀行的數字。</p>
+      <div class="card">
+        <h3>換算</h3>
+        <div class="chips" id="fx_chips" style="margin-bottom:10px"></div>
+        <div class="row">
+          <div class="fld"><label>幣別</label><select id="fx_cur"></select></div>
+          <div class="fld"><label>手動匯率：1 外幣 ＝ ? 台幣（空白＝用自動匯率）</label><input id="fx_manual" type="number" step="any" min="0"></div>
+        </div>
+        <div class="row">
+          <div class="fld"><label id="fx_fL">外幣金額</label><input id="fx_f" type="number" step="any" value="100"></div>
+          <div class="fld"><label>台幣金額（TWD）</label><input id="fx_t" type="number" step="any"></div>
+        </div>
+        <div class="result"><div id="fx_rateL">使用匯率</div><div class="big" id="fx_rate" style="font-size:26px">—</div><div class="fxsrc" id="fx_src"></div></div>
+        <div id="fx_msg"></div>
+        <div class="row" style="margin-top:10px"><button class="btn small ghost" id="fx_reload">🔄 重新抓匯率</button></div>
+      </div>
+    </section>
+
+    <!-- ============ 參數設定 ============ -->
+    <section class="page" id="p-set">
+      <h2>⚙️ 參數設定</h2>
+      <p class="lead">修改後自動存在這台裝置（不會影響其他人）。調價時改這裡即可。</p>
+      <div class="grid">
+        <div class="card">
+          <h3>單價與計費</h3>
+          <div class="row">
+            <div class="fld"><label>民生單價（含稅，元/度）</label><input data-s="priceRes" type="number" step="any"></div>
+            <div class="fld"><label>工業單價（含稅，元/度）</label><input data-s="priceInd" type="number" step="any"></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label>民生計費月數 <span class="tbd">待確認</span></label><input data-s="cycleRes" type="number" min="1"></div>
+            <div class="fld"><label>工業計費月數 <span class="tbd">待確認</span></label><input data-s="cycleInd" type="number" min="1"></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label>工業用戶收基本費？ <span class="tbd">待確認</span></label>
+              <select data-s="indBasic"><option value="0">不收（純度數×單價）</option><option value="1">收（同民生級距）</option></select></div>
+            <div class="fld"><label>營業稅率 %</label><input data-s="taxRate" type="number" step="any"></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label>金額取整 <span class="tbd">待確認</span></label>
+              <select data-s="rounding"><option value="round">四捨五入</option><option value="floor">無條件捨去</option><option value="ceil">無條件進位</option></select></div>
+            <div class="fld"><label>比例計算分母 <span class="tbd">待確認</span></label>
+              <select data-s="dayBase"><option value="actual">當月實際天數</option><option value="30">固定 30 天</option></select></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>熱值與管網常數</h3>
+          <div class="row">
+            <div class="fld"><label>天然氣熱值（kcal/m³）</label><input data-s="heat" type="number" step="any"></div>
+            <div class="fld"><label>熱水器熱效率 %</label><input data-s="eff" type="number" step="any"></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label>1 kW ＝ ? kcal/h</label><input data-s="kw" type="number" step="any"></div>
+            <div class="fld"><label>天然氣比重 <span class="tbd">待確認</span></label><input data-s="sg" type="number" step="any"></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label>Pole 常數 K（D:cm、H:mmH₂O）<span class="tbd">待確認</span></label><input data-s="kPole" type="number" step="any"></div>
+            <div class="fld"><label>Cox 常數 K（D:cm、P:kgf/cm² 絕對）<span class="tbd">待確認</span></label><input data-s="kCox" type="number" step="any"></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label>大氣壓（kgf/cm²）</label><input data-s="atm" type="number" step="any"></div>
+            <div class="fld"><label>竹建可配表（燈，逗號分隔）</label><input data-s="meters" type="text"></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>基本費級距（元/月）</h3>
+          <table class="cards" id="s_basic"><thead><tr><th>燈數上限（含）</th><th class="num">機械表</th><th class="num">微電腦表</th></tr></thead><tbody></tbody></table>
+          <p class="note">最後一列上限留空＝以上全部。</p>
+        </div>
+        <div class="card">
+          <h3>保證金級距（元）</h3>
+          <table class="cards" id="s_dep"><thead><tr><th>燈數上限（含）</th><th class="num">上限金額</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div class="row"><button class="btn danger" id="s_reset">↺ 全部恢復預設值</button></div>
+      <div class="card">
+        <h3>📖 資料來源與說明</h3>
+        <div class="note" style="margin-top:0">
+          ・基本費、保證金：天然氣事業法第 34 條及「公用天然氣事業天然氣售價及基本收費計算準則」授權，金額依各公司營業章程（經縣市政府核定）。<br>
+          ・未滿月比例、停氣扣減（同月累計＞72 小時或單次＞24 小時）：營業章程條文。<br>
+          ・熱水器 L 數：水溫上升 25°C 時每分鐘出水量，輸出熱量 ＝ L × 25 × 60 kcal/h。<br>
+          ・Pole／Cox 常數：常見日式公制版本，尚未取得可引用之中文原始資料，請依公司設計手冊確認。
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const APP_VERSION = "1.2";
+const WHATS_NEW = "民國／西元分頁新增年齡計算（實足年齡、可指定基準日）";
+const STORE_KEY = "gasCalc_v1";
+
+const DEFAULTS = {
+  priceRes: 10.88, priceInd: 17.19, cycleRes: 2, cycleInd: 1, indBasic: "0", taxRate: 5,
+  rounding: "round", dayBase: "actual",
+  heat: 8900, eff: 83, kw: 860, sg: 0.65, kPole: 0.707, kCox: 52.31, atm: 1.0332,
+  meters: "4,6",
+  basic: [
+    {max: 5, mech: 60, micro: 100},
+    {max: 10, mech: 85, micro: 150},
+    {max: 20, mech: 120, micro: 235},
+    {max: 50, mech: 200, micro: 360},
+    {max: null, mech: 500, micro: 840}
+  ],
+  deposit: [
+    {max: 5, amt: 6000}, {max: 10, amt: 15000}, {max: 20, amt: 25000}, {max: 30, amt: 50000},
+    {max: 50, amt: 100000}, {max: 100, amt: 150000}, {max: null, amt: 250000}
+  ]
+};
+const SGP = [["15A (1/2\")",16.1],["20A (3/4\")",21.6],["25A (1\")",27.6],["32A (1-1/4\")",35.7],["40A (1-1/2\")",41.6],["50A (2\")",52.9],["65A (2-1/2\")",67.9],["80A (3\")",80.7],["100A (4\")",105.3],["150A (6\")",155.2]];
+
+/* ---------- settings storage ---------- */
+function loadS(){
+  let s = JSON.parse(JSON.stringify(DEFAULTS));
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const o = JSON.parse(raw); Object.keys(s).forEach(k=>{ if(o[k]!==undefined && o[k]!==null) s[k]=o[k]; }); }
+  }catch(e){}
+  return s;
+}
+let S = loadS();
+function saveS(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- pure calc functions ---------- */
+const N = v => { const x = parseFloat(v); return isFinite(x) ? x : NaN; };
+function money(x){
+  if(!isFinite(x)) return NaN;
+  const e = 1e-9;
+  if(S.rounding==="floor") return Math.floor(x+e);
+  if(S.rounding==="ceil") return Math.ceil(x-e);
+  return Math.round(x+e);
+}
+function fmt(x, d){ if(!isFinite(x)) return "—"; return x.toLocaleString("zh-TW",{minimumFractionDigits:d||0, maximumFractionDigits:d||0}); }
+function tierOf(list, lamp){
+  for(let i=0;i<list.length;i++){ const m=list[i].max; if(m===null||m===""||m===undefined||lamp<=Number(m)) return i; }
+  return list.length-1;
+}
+function basicFee(lamp, meter){ if(!(lamp>0)) return NaN; const t=S.basic[tierOf(S.basic,lamp)]; return Number(meter==="mech"?t.mech:t.micro); }
+function depositOf(lamp){ if(!(lamp>0)) return NaN; return Number(S.deposit[tierOf(S.deposit,lamp)].amt); }
+function tierLabel(list, i){
+  const prev = i>0 ? Number(list[i-1].max) : 0, m = list[i].max;
+  if(m===null||m==="") return "逾 "+prev+" 燈";
+  if(i===0) return Number(m)+" 燈以下";
+  return "逾 "+prev+" 至 "+Number(m)+" 燈";
+}
+function daysInMonth(ym){
+  if(!ym) return NaN; const p=ym.split("-"); return new Date(Number(p[0]), Number(p[1]), 0).getDate();
+}
+function baseDays(ym){ return S.dayBase==="30" ? 30 : daysInMonth(ym); }
+function heaterKcal(L){ return L*25*60/(S.eff/100); }
+function meterList(){ return String(S.meters).split(/[,，\s]+/).map(Number).filter(x=>x>0).sort((a,b)=>a-b); }
+function pickMeter(q){
+  const lamps = Math.ceil(q-1e-9);
+  const list = meterList();
+  for(const m of list){ if(lamps<=m) return {lamps:lamps, meter:m, over:false}; }
+  return {lamps:lamps, meter:lamps, over:true};
+}
+/* Pole: Q = K*sqrt(D^5*H/(S*L)), D cm */
+function poleDrop(q,dmm,L){ const D=dmm/10; return q*q*S.sg*L/(S.kPole*S.kPole*Math.pow(D,5)); }
+function poleMinD(q,L,H){ return 10*Math.pow(q*q*S.sg*L/(S.kPole*S.kPole*H),0.2); }
+/* Cox: Q = K*sqrt(D^5*(P1^2-P2^2)/(S*L)), P abs */
+function coxOut(q,dmm,L,p1g){ const D=dmm/10, P1=p1g+S.atm; const d2=q*q*S.sg*L/(S.kCox*S.kCox*Math.pow(D,5)); const v=P1*P1-d2; return v>0 ? Math.sqrt(v)-S.atm : NaN; }
+function coxMinD(q,L,p1g,p2g){ const P1=p1g+S.atm,P2=p2g+S.atm; const den=S.kCox*S.kCox*(P1*P1-P2*P2); if(!(den>0)) return NaN; return 10*Math.pow(q*q*S.sg*L/den,0.2); }
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+function kv(el, pairs){ el.innerHTML = pairs.map(p=>'<div class="k">'+p[0]+'</div><div class="v">'+p[1]+'</div>').join(""); }
+function thisMonth(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+
+/* ---------- menu ---------- */
+document.querySelectorAll("#menu button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#menu button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("on", s.id==="p-"+b.dataset.p));
+  $("app").querySelector("main").scrollTop=0;
+  try{ localStorage.setItem(STORE_KEY+"_tab", b.dataset.p); }catch(e){}
+}));
+
+/* ---------- 帳單 ---------- */
+let billMonthsTouched = false;
+function calcBill(){
+  const type=$("b_type").value, meter=$("b_meter").value, lamp=N($("b_lamp").value);
+  if(!billMonthsTouched) $("b_months").value = type==="ind" ? S.cycleInd : S.cycleRes;
+  const months=N($("b_months").value);
+  const price = type==="ind" ? Number(S.priceInd) : Number(S.priceRes);
+  let deg = N($("b_deg").value), src="直接輸入";
+  if(!isFinite(deg)){ const a=N($("b_prev").value), b=N($("b_cur").value); if(isFinite(a)&&isFinite(b)){ deg=b-a; src="本期 − 上期"; } }
+  const chargeBasic = !(type==="ind" && String(S.indBasic)==="0");
+  const bf = chargeBasic ? basicFee(lamp, meter) : 0;
+  const basicTotal = bf*months;
+  const msg=$("b_msg"); msg.innerHTML="";
+  document.querySelectorAll("[data-lamp]").forEach(c=>c.classList.toggle("on", Number(c.dataset.lamp)===lamp));
+  if(isFinite(deg) && deg<0){ msg.innerHTML='<div class="bad">本期指針小於上期，請確認是否抄錯或已換表／指針歸零。</div>'; }
+  if(!isFinite(deg) || deg<0 || !isFinite(months)){ $("b_total").textContent="—"; kv($("b_kv"),[["基本費", isFinite(basicTotal)?fmt(money(basicTotal))+" 元":"—"]]); renderReverse(price,basicTotal); return; }
+  const usage = deg*price;
+  const total = money(basicTotal + usage);
+  const net = money(total/(1+S.taxRate/100));
+  $("b_total").textContent = fmt(total)+" 元";
+  kv($("b_kv"),[
+    ["用氣度數（"+src+"）", fmt(deg,2).replace(/\.00$/,"")+" 度"],
+    ["從量費", fmt(deg,2).replace(/\.00$/,"")+" × "+price+" ＝ "+fmt(usage,2)+" 元"],
+    ["基本費", chargeBasic ? (fmt(bf)+" × "+months+" 月 ＝ "+fmt(basicTotal)+" 元") : "工業用戶不收"],
+    ["未稅金額", fmt(net)+" 元"],
+    ["營業稅", fmt(total-net)+" 元"]
+  ]);
+  if(type==="ind" && String(S.indBasic)==="0") msg.innerHTML += '<div class="note">工業用戶目前設定為「不收基本費」<span class="tbd">待確認</span>，可於參數設定修改。</div>';
+  renderReverse(price,basicTotal);
+}
+function renderReverse(price,basicTotal){
+  const amt=N($("r_amt").value);
+  if(!isFinite(amt)||!isFinite(basicTotal)){ $("r_deg").textContent="—"; return; }
+  const d=(amt-basicTotal)/price;
+  $("r_deg").textContent = d<0 ? "金額小於基本費" : "約 "+fmt(d,1)+" 度";
+}
+["b_type","b_meter","b_lamp","b_prev","b_cur","b_deg","r_amt"].forEach(id=>$(id).addEventListener("input",calcBill));
+$("b_type").addEventListener("change",()=>{ billMonthsTouched=false; calcBill(); });
+$("b_months").addEventListener("input",()=>{ billMonthsTouched=true; calcBill(); });
+document.querySelectorAll("[data-lamp]").forEach(c=>c.addEventListener("click",()=>{ $("b_lamp").value=c.dataset.lamp; calcBill(); }));
+
+/* ---------- 比例 ---------- */
+function calcProrate(){
+  const lamp=N($("pr_lamp").value), meter=$("pr_meter").value, ym=$("pr_month").value, days=N($("pr_days").value);
+  const bf=basicFee(lamp,meter), base=baseDays(ym);
+  if(!isFinite(bf)||!isFinite(base)||!isFinite(days)){ $("pr_out").textContent="—"; $("pr_kv").innerHTML=""; $("pr_f").textContent=""; return; }
+  const d=Math.min(days, base);
+  const v=money(bf*d/base);
+  $("pr_out").textContent=fmt(v)+" 元";
+  kv($("pr_kv"),[["月基本費",fmt(bf)+" 元"],["分母天數",base+" 天（"+(S.dayBase==="30"?"固定 30 天":"當月實際")+"）"],["使用日數",d+" 天"]]);
+  $("pr_f").textContent = fmt(bf)+" × "+d+" ÷ "+base+" ＝ "+fmt(bf*d/base,2)+" → "+fmt(v)+" 元";
+}
+function calcShutoff(){
+  const lamp=N($("so_lamp").value), meter=$("so_meter").value, ym=$("so_month").value;
+  const hrs=String($("so_hours").value).split(/[,，\s]+/).map(Number).filter(x=>isFinite(x)&&x>0);
+  const bf=basicFee(lamp,meter), base=baseDays(ym);
+  const msg=$("so_msg"); msg.innerHTML="";
+  if(!isFinite(bf)||!isFinite(base)||!hrs.length){ $("so_out").textContent="—"; $("so_kv").innerHTML=""; return; }
+  const total=hrs.reduce((a,b)=>a+b,0), maxOne=Math.max.apply(null,hrs);
+  const hit = total>72 || maxOne>24;
+  const days = hit ? Math.min(Math.ceil(total/24-1e-9), base) : 0;
+  const v = hit ? money(bf*days/base) : 0;
+  $("so_out").textContent = fmt(v)+" 元";
+  kv($("so_kv"),[["月基本費",fmt(bf)+" 元"],["停氣次數",hrs.length+" 次"],["累計時數",fmt(total,1)+" 小時"],["單次最長",fmt(maxOne,1)+" 小時"],["扣減日數",days+" 天"],["當月應收",fmt(bf-v)+" 元"]]);
+  msg.innerHTML = hit ? '<div class="good">已達扣減門檻（'+(total>72?"累計超過 72 小時":"")+(total>72&&maxOne>24?"、":"")+(maxOne>24?"單次超過 24 小時":"")+'）。</div>'
+                      : '<div class="warn">未達門檻（累計未超過 72 小時，且單次未超過 24 小時），不扣減。</div>';
+}
+["pr_lamp","pr_meter","pr_month","pr_days"].forEach(id=>$(id).addEventListener("input",calcProrate));
+["so_lamp","so_meter","so_month","so_hours"].forEach(id=>$(id).addEventListener("input",calcShutoff));
+
+/* ---------- 器具配表 ---------- */
+let AP = [{name:"熱水器", mode:"L", val:16, qty:1}, {name:"瓦斯爐", mode:"kW", val:"", qty:1}];
+function apQ(r){
+  const v=N(r.val), qty=N(r.qty)||0;
+  if(!isFinite(v)) return NaN;
+  let kcal = r.mode==="L" ? heaterKcal(v) : r.mode==="kW" ? v*S.kw : v;
+  return kcal/S.heat*qty;
+}
+function renderAP(){
+  const tb=$("ap_tbl").querySelector("tbody");
+  tb.innerHTML = AP.map((r,i)=>{
+    const q=apQ(r);
+    return '<tr><td data-label="器具"><input data-i="'+i+'" data-k="name" value="'+esc(r.name)+'"></td>'+
+      '<td data-label="輸入方式"><select data-i="'+i+'" data-k="mode"><option value="L"'+(r.mode==="L"?" selected":"")+'>熱水器 L 數</option><option value="kW"'+(r.mode==="kW"?" selected":"")+'>銘牌 kW</option><option value="kcal"'+(r.mode==="kcal"?" selected":"")+'>kcal/h</option></select></td>'+
+      '<td data-label="數值" class="num"><input class="mini" type="number" step="any" data-i="'+i+'" data-k="val" value="'+esc(r.val)+'" placeholder="'+(r.mode==="L"?"例 16":r.mode==="kW"?"例 8.5":"例 7300")+'"></td>'+
+      '<td data-label="台數" class="num"><input class="mini" type="number" min="0" step="1" data-i="'+i+'" data-k="qty" value="'+esc(r.qty)+'"></td>'+
+      '<td data-label="耗氣量 m³/h" class="num" id="apq'+i+'">'+(isFinite(q)?fmt(q,2):"—")+'</td>'+
+      '<td data-label=""><button class="btn small danger" data-del="'+i+'">刪除</button></td></tr>';
+  }).join("");
+  tb.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",e=>{
+    const i=Number(el.dataset.i), k=el.dataset.k; AP[i][k]=el.value;
+    if(k==="mode"){ renderAP(); return; }
+    const q=apQ(AP[i]); $("apq"+i).textContent=isFinite(q)?fmt(q,2):"—"; calcAP();
+  }));
+  tb.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{ AP.splice(Number(b.dataset.del),1); renderAP(); }));
+  calcAP();
+}
+let apTotal = NaN;
+function calcAP(){
+  let total=0, n=0, missing=0;
+  AP.forEach(r=>{ const q=apQ(r); if(isFinite(q)){ total+=q; n++; } else missing++; });
+  const msg=$("ap_msg"); msg.innerHTML="";
+  if(!n){ apTotal=NaN; $("ap_meter").textContent="—"; $("ap_kv").innerHTML=""; return; }
+  apTotal=total;
+  const pm=pickMeter(total);
+  $("ap_meter").textContent = pm.over ? pm.lamps+" 燈（大型表）" : pm.meter+" 燈表";
+  kv($("ap_kv"),[
+    ["耗氣量合計", fmt(total,2)+" m³/h"],
+    ["無條件進位", pm.lamps+" 燈"],
+    ["基本費（機械表）", fmt(basicFee(pm.meter,"mech"))+" 元/月"],
+    ["基本費（微電腦表）", fmt(basicFee(pm.meter,"micro"))+" 元/月"],
+    ["保證金上限（商業）", fmt(depositOf(pm.meter))+" 元"]
+  ]);
+  if(pm.over) msg.innerHTML+='<div class="bad">超過竹建常用表（'+meterList().join("／")+' 燈），需依實際燈數另行評估大型表。</div>';
+  const list=meterList(); const idx=list.indexOf(pm.meter);
+  if(!pm.over && idx>=0 && idx<list.length-1 && pm.meter-total<0.3) msg.innerHTML+='<div class="warn">合計 '+fmt(total,2)+' m³/h 已接近 '+pm.meter+' 燈上限，日後加裝器具可能要換 '+list[idx+1]+' 燈表。</div>';
+  if(missing) msg.innerHTML+='<div class="note">有 '+missing+' 項器具未填數值，未計入。</div>';
+}
+$("ap_addH").addEventListener("click",()=>{ AP.push({name:"熱水器",mode:"L",val:"",qty:1}); renderAP(); });
+$("ap_addK").addEventListener("click",()=>{ AP.push({name:"瓦斯爐",mode:"kW",val:"",qty:1}); renderAP(); });
+$("ap_addC").addEventListener("click",()=>{ AP.push({name:"其他器具",mode:"kcal",val:"",qty:1}); renderAP(); });
+$("ap_toPipe").addEventListener("click",()=>{
+  if(!isFinite(apTotal)) return;
+  PP[0].q = Number(apTotal.toFixed(2)); renderPP();
+  document.querySelector('#menu button[data-p="pipe"]').click();
+});
+function renderHW(){
+  const sizes=[10,12,13,16,20,24];
+  $("hw_tbl").querySelector("tbody").innerHTML = sizes.map(L=>{
+    const q=heaterKcal(L)/S.heat, pm=pickMeter(q);
+    return '<tr'+(L===16?' class="hl"':'')+'><td data-label="熱水器">'+L+'L</td><td data-label="耗氣量 m³/h" class="num">'+fmt(q,2)+'</td><td data-label="進位" class="num">'+pm.lamps+'</td><td data-label="竹建配表">'+(pm.over?pm.lamps+" 燈（大型表）":pm.meter+" 燈")+'</td></tr>';
+  }).join("");
+  $("hw_f").textContent = "耗氣量 ＝ L × 25 × 60 ÷ "+S.eff+"% ÷ "+S.heat+"\n例 16L：24,000 ÷ "+(S.eff/100)+" ＝ "+fmt(heaterKcal(16))+" kcal/h ÷ "+S.heat+" ＝ "+fmt(heaterKcal(16)/S.heat,2)+" m³/h";
+}
+
+/* ---------- 基本費/保證金表 ---------- */
+function renderTables(){
+  const lamp=N($("t_lamp").value);
+  const bi = lamp>0 ? tierOf(S.basic,lamp) : -1, di = lamp>0 ? tierOf(S.deposit,lamp) : -1;
+  $("t_basic").querySelector("tbody").innerHTML = S.basic.map((t,i)=>'<tr'+(i===bi?' class="hl"':'')+'><td data-label="燈數級距">'+tierLabel(S.basic,i)+'</td><td data-label="機械表" class="num">'+fmt(Number(t.mech))+'</td><td data-label="微電腦表" class="num">'+fmt(Number(t.micro))+'</td></tr>').join("");
+  $("t_dep").querySelector("tbody").innerHTML = S.deposit.map((t,i)=>'<tr'+(i===di?' class="hl"':'')+'><td data-label="燈數">'+tierLabel(S.deposit,i)+'</td><td data-label="上限（元）" class="num">'+fmt(Number(t.amt))+'</td></tr>').join("");
+  $("t_res").textContent = lamp>0 ? lamp+" 燈 → 基本費 機械 "+fmt(basicFee(lamp,"mech"))+"／微電腦 "+fmt(basicFee(lamp,"micro"))+" 元/月；保證金上限 "+fmt(depositOf(lamp))+" 元" : "—";
+  const cl=N($("c_lamp").value);
+  if(cl>0){
+    const a=basicFee(cl,"mech"), b=basicFee(cl,"micro");
+    kv($("c_kv"),[["機械表",fmt(a)+" 元/月"],["微電腦表",fmt(b)+" 元/月"],["每月差額",fmt(b-a)+" 元"],["每年差額",fmt((b-a)*12)+" 元"],["每期差額（民生 "+S.cycleRes+" 個月）",fmt((b-a)*S.cycleRes)+" 元"]]);
+  } else $("c_kv").innerHTML="";
+}
+$("t_lamp").addEventListener("input",renderTables);
+$("c_lamp").addEventListener("input",renderTables);
+
+/* ---------- 管網 ---------- */
+let PP = [{name:"表外管", q:3.25, d:16.1, l:10}];
+const PDEF = {low:{start:200, min:150}, mid:{start:2.0, min:1.0}};
+function ppMode(){ return $("pp_mode").value; }
+function sgpOptions(d){
+  return '<option value="">自訂</option>'+SGP.map(s=>'<option value="'+s[1]+'"'+(Number(d)===s[1]?" selected":"")+'>'+s[0]+' '+s[1]+'mm</option>').join("");
+}
+function renderPP(){
+  const tb=$("pp_tbl").querySelector("tbody");
+  tb.innerHTML = PP.map((r,i)=>
+    '<tr><td data-label="段名"><input data-i="'+i+'" data-k="name" value="'+esc(r.name)+'"></td>'+
+    '<td data-label="流量 m³/h" class="num"><input class="mini" type="number" step="any" data-i="'+i+'" data-k="q" value="'+esc(r.q)+'"></td>'+
+    '<td data-label="管材快選"><select data-i="'+i+'" data-k="sgp">'+sgpOptions(r.d)+'</select></td>'+
+    '<td data-label="內徑 mm" class="num"><input class="mini" type="number" step="any" data-i="'+i+'" data-k="d" value="'+esc(r.d)+'"></td>'+
+    '<td data-label="長度 m" class="num"><input class="mini" type="number" step="any" data-i="'+i+'" data-k="l" value="'+esc(r.l)+'"></td>'+
+    '<td data-label="壓力降" class="num" id="ppd'+i+'">—</td>'+
+    '<td data-label="出口壓力" class="num" id="ppo'+i+'">—</td>'+
+    '<td data-label=""><button class="btn small danger" data-del="'+i+'">刪除</button></td></tr>'
+  ).join("");
+  tb.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>{
+    const i=Number(el.dataset.i), k=el.dataset.k;
+    if(k==="sgp"){ if(el.value){ PP[i].d=Number(el.value); renderPP(); } return; }
+    PP[i][k]=el.value; calcPP();
+  }));
+  tb.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{ if(PP.length>1){ PP.splice(Number(b.dataset.del),1); renderPP(); } }));
+  calcPP();
+}
+function calcPP(){
+  const mode=ppMode(), unit = mode==="low" ? "mmH₂O" : "kgf/cm²", dig = mode==="low" ? 1 : 3;
+  let p=N($("pp_start").value); const pmin=N($("pp_min").value), fit=(N($("pp_fit").value)||0)/100;
+  const msg=$("pp_msg"); msg.innerHTML="";
+  let broken=false;
+  PP.forEach((r,i)=>{
+    const q=N(r.q), d=N(r.d), l=N(r.l)*(1+fit);
+    if(broken || !(q>=0)||!(d>0)||!(l>0)||!isFinite(p)){ $("ppd"+i).textContent="—"; $("ppo"+i).textContent="—"; broken=true; return; }
+    let out;
+    if(mode==="low"){ out = p - poleDrop(q,d,l); }
+    else { out = coxOut(q,d,l,p); }
+    const drop = p - out;
+    if(!isFinite(out)){ $("ppd"+i).textContent="壓力耗盡"; $("ppo"+i).innerHTML='<span class="seg-bad">✘</span>'; broken=true; return; }
+    $("ppd"+i).textContent = fmt(drop,dig)+" "+unit;
+    const ok = !isFinite(pmin) || out>=pmin;
+    $("ppo"+i).innerHTML = '<span class="'+(ok?"seg-ok":"seg-bad")+'">'+fmt(out,dig)+" "+unit+'</span>';
+    p = out;
+  });
+  if(!broken && isFinite(p)){
+    if(isFinite(pmin) && p<pmin) msg.innerHTML='<div class="bad">末端壓力 '+fmt(p,dig)+' '+unit+' 低於需求 '+fmt(pmin,dig)+' '+unit+'，請加大管徑或縮短管長。</div>';
+    else if(p<0) msg.innerHTML='<div class="bad">末端壓力為負值，管徑不足。</div>';
+    else msg.innerHTML='<div class="good">末端壓力 '+fmt(p,dig)+' '+unit+(isFinite(pmin)?'，符合需求（≥ '+fmt(pmin,dig)+'）':'')+'。</div>';
+  } else if(broken) msg.innerHTML='<div class="warn">有欄位未填完整或壓力已耗盡，之後各段無法計算。</div>';
+  $("pp_f").textContent = mode==="low"
+    ? "Pole（低壓）：Q ＝ K√(D⁵·H ÷ (S·L))　→　H ＝ Q²·S·L ÷ (K²·D⁵)\nQ:m³/h　D:內徑 cm　H:壓力降 mmH₂O　S:比重 "+S.sg+"　L:m　K＝"+S.kPole
+    : "Cox（中壓）：Q ＝ K√(D⁵·(P₁²－P₂²) ÷ (S·L))　→　P₂ ＝ √(P₁² － Q²·S·L ÷ (K²·D⁵))\nP:絕對壓力 kgf/cm²（＝錶壓＋"+S.atm+"）　D:cm　S:"+S.sg+"　L:m　K＝"+S.kCox;
+  calcRD();
+}
+function setModeLabels(resetVals){
+  const mode=ppMode();
+  $("pp_startL").innerHTML = "起始壓力（"+(mode==="low"?"mmH₂O":"kgf/cm² 錶壓")+"）<span class=\"tbd\">示範值・待確認</span>";
+  $("pp_minL").innerHTML = "末端最低需求（"+(mode==="low"?"mmH₂O":"kgf/cm² 錶壓")+"）<span class=\"tbd\">示範值・待確認</span>";
+  if(resetVals){ $("pp_start").value=PDEF[mode].start; $("pp_min").value=PDEF[mode].min; }
+  $("rd_aL").textContent = mode==="low" ? "容許壓力降 mmH₂O" : "入口壓力 kgf/cm²（錶壓）";
+  $("rd_p2wrap").style.display = mode==="low" ? "none" : "";
+  if(resetVals) $("rd_a").value = mode==="low" ? 20 : 2.0;
+}
+function calcRD(){
+  const mode=ppMode(), q=N($("rd_q").value), l=N($("rd_l").value), a=N($("rd_a").value);
+  let d = NaN;
+  if(q>0 && l>0 && a>0){ d = mode==="low" ? poleMinD(q,l,a) : coxMinD(q,l,a,N($("rd_p2").value)); }
+  $("rd_out").textContent = isFinite(d) ? fmt(d,1)+" mm" : "—";
+  const s = isFinite(d) ? SGP.find(x=>x[1]>=d) : null;
+  $("rd_sug").textContent = isFinite(d) ? (s ? "以 SGP 鋼管選：至少 "+s[0]+"（內徑 "+s[1]+" mm）" : "超過快選表範圍") : (mode==="mid"?"出口壓力需小於入口壓力":"");
+}
+$("pp_mode").addEventListener("change",()=>{ setModeLabels(true); calcPP(); });
+["pp_start","pp_min","pp_fit"].forEach(id=>$(id).addEventListener("input",calcPP));
+["rd_q","rd_l","rd_a","rd_p2"].forEach(id=>$(id).addEventListener("input",calcRD));
+$("pp_add").addEventListener("click",()=>{ const last=PP[PP.length-1]; PP.push({name:"第 "+(PP.length+1)+" 段", q:last?last.q:"", d:last?last.d:"", l:""}); renderPP(); });
+
+/* ---------- 設定 ---------- */
+function renderSettings(){
+  document.querySelectorAll("[data-s]").forEach(el=>{ el.value = S[el.dataset.s]; });
+  $("s_basic").querySelector("tbody").innerHTML = S.basic.map((t,i)=>
+    '<tr><td data-label="燈數上限"><input type="number" data-t="basic" data-i="'+i+'" data-k="max" value="'+(t.max===null?"":t.max)+'" placeholder="以上全部"></td>'+
+    '<td data-label="機械表" class="num"><input type="number" data-t="basic" data-i="'+i+'" data-k="mech" value="'+t.mech+'"></td>'+
+    '<td data-label="微電腦表" class="num"><input type="number" data-t="basic" data-i="'+i+'" data-k="micro" value="'+t.micro+'"></td></tr>').join("");
+  $("s_dep").querySelector("tbody").innerHTML = S.deposit.map((t,i)=>
+    '<tr><td data-label="燈數上限"><input type="number" data-t="deposit" data-i="'+i+'" data-k="max" value="'+(t.max===null?"":t.max)+'" placeholder="以上全部"></td>'+
+    '<td data-label="上限金額" class="num"><input type="number" data-t="deposit" data-i="'+i+'" data-k="amt" value="'+t.amt+'"></td></tr>').join("");
+  document.querySelectorAll("[data-t]").forEach(el=>el.addEventListener("input",()=>{
+    const v = el.value==="" ? null : Number(el.value);
+    S[el.dataset.t][Number(el.dataset.i)][el.dataset.k] = (el.dataset.k==="max") ? v : (v===null?0:v);
+    saveS(); refreshAll();
+  }));
+}
+document.querySelectorAll("[data-s]").forEach(el=>el.addEventListener("input",()=>{
+  const k=el.dataset.s, txt=["rounding","dayBase","indBasic","meters"];
+  S[k] = txt.includes(k) ? el.value : N(el.value);
+  saveS(); refreshAll();
+}));
+$("s_reset").addEventListener("click",()=>{
+  if(!confirm("確定把所有參數恢復預設值？")) return;
+  S = JSON.parse(JSON.stringify(DEFAULTS)); saveS(); renderSettings(); refreshAll();
+});
+
+/* ---------- 民國/西元 ---------- */
+function validYMD(y,m,d){ const t=new Date(y,m-1,d); return t.getFullYear()===y && t.getMonth()===m-1 && t.getDate()===d; }
+function pad2(n){ return String(n).padStart(2,"0"); }
+function parseDateParts(str, roc){
+  let t=String(str||"").trim().replace(/[民國年月]/g,"/").replace(/日/g,"").replace(/[.\-－／\s]+/g,"/").replace(/\/+/g,"/").replace(/^\/|\/$/g,"");
+  if(!t) return null;
+  let p;
+  if(/^\d+$/.test(t)){
+    if(roc){ if(t.length===7) p=[t.slice(0,3),t.slice(3,5),t.slice(5)]; else if(t.length===6) p=[t.slice(0,2),t.slice(2,4),t.slice(4)]; else return {err:"純數字請輸入 7 碼（1151207）或 6 碼（991231）"}; }
+    else { if(t.length===8) p=[t.slice(0,4),t.slice(4,6),t.slice(6)]; else return {err:"純數字請輸入 8 碼，例如 20261207"}; }
+  } else p=t.split("/");
+  if(p.length!==3) return {err:"請輸入 年/月/日 三個部分"};
+  const y=Number(p[0]), m=Number(p[1]), d=Number(p[2]);
+  if(!(y>0)||!(m>0)||!(d>0)) return {err:"年、月、日要是正整數"};
+  return {y:y,m:m,d:d};
+}
+function rocToAd(y){ return y+1911; }
+function adToRocText(y){ return y>=1912 ? "民國 "+(y-1911)+" 年" : "民國前 "+(1912-y)+" 年"; }
+function calcYear(src){
+  const msg=$("y_msg");
+  if(src==="roc"){ const r=N($("y_roc").value); if(isFinite(r)&&r>=1&&Number.isInteger(r)){ $("y_ad").value=rocToAd(r); msg.textContent="民國 "+r+" 年 ＝ 西元 "+rocToAd(r)+" 年"; } else { $("y_ad").value=""; msg.textContent=$("y_roc").value===""?"任一格輸入，另一格自動換算。":"民國年請輸入 1 以上的整數（1911 年以前請在西元欄輸入）"; } }
+  else { const a=N($("y_ad").value); if(isFinite(a)&&a>=1&&Number.isInteger(a)){ $("y_roc").value = a>=1912 ? a-1911 : ""; msg.textContent="西元 "+a+" 年 ＝ "+adToRocText(a); } else { $("y_roc").value=""; msg.textContent=$("y_ad").value===""?"任一格輸入，另一格自動換算。":"西元年請輸入正整數"; } }
+}
+function calcDRoc(){
+  const r=parseDateParts($("d_roc").value,true), out=$("d_rocOut"), msg=$("d_rocMsg"); msg.innerHTML="";
+  if(!r){ out.textContent="—"; return; }
+  if(r.err){ out.textContent="—"; msg.innerHTML='<div class="bad">'+r.err+'</div>'; return; }
+  const y=rocToAd(r.y);
+  if(!validYMD(y,r.m,r.d)){ out.textContent="—"; msg.innerHTML='<div class="bad">沒有這一天：民國 '+r.y+' 年 '+r.m+' 月 '+r.d+' 日</div>'; return; }
+  out.textContent = y+"-"+pad2(r.m)+"-"+pad2(r.d);
+  msg.innerHTML='<div class="note">也可寫成 '+y+"/"+pad2(r.m)+"/"+pad2(r.d)+"、"+y+pad2(r.m)+pad2(r.d)+'</div>';
+}
+function calcDAd(){
+  const r=parseDateParts($("d_ad").value,false), out=$("d_adOut"), msg=$("d_adMsg"); msg.innerHTML="";
+  if(!r){ out.textContent="—"; return; }
+  if(r.err){ out.textContent="—"; msg.innerHTML='<div class="bad">'+r.err+'</div>'; return; }
+  if(!validYMD(r.y,r.m,r.d)){ out.textContent="—"; msg.innerHTML='<div class="bad">沒有這一天：'+r.y+' 年 '+r.m+' 月 '+r.d+' 日</div>'; return; }
+  if(r.y<1912){ out.textContent="民國前 "+(1912-r.y)+" 年 "+r.m+" 月 "+r.d+" 日"; msg.innerHTML='<div class="warn">1912 年以前沒有民國紀年，以「民國前」表示。</div>'; return; }
+  const ry=r.y-1911;
+  out.textContent = ry+"/"+pad2(r.m)+"/"+pad2(r.d);
+  msg.innerHTML='<div class="note">也可寫成 民國 '+ry+' 年 '+r.m+' 月 '+r.d+' 日、'+String(ry).padStart(3,"0")+pad2(r.m)+pad2(r.d)+'</div>';
+}
+/* ---------- 年齡 ---------- */
+function parseAny(str){
+  const t=String(str||"").trim(); if(!t) return null;
+  const digits=t.replace(/\s/g,"");
+  let roc;
+  if(/^\d+$/.test(digits)){ if(digits.length===8) roc=false; else if(digits.length===7||digits.length===6) roc=true; else return {err:"純數字請輸入 8 碼西元（19880317）或 6～7 碼民國（0770317）"}; }
+  else { const m=t.replace(/民國/,"").match(/\d+/); if(!m) return {err:"看不懂這個日期"}; roc = Number(m[0])<1000 || /民國/.test(t); }
+  const r=parseDateParts(t, roc); if(!r||r.err) return r;
+  const y = roc ? rocToAd(r.y) : r.y;
+  if(!validYMD(y,r.m,r.d)) return {err:"沒有這一天："+(roc?"民國 "+r.y:r.y)+" 年 "+r.m+" 月 "+r.d+" 日"};
+  return {y:y,m:r.m,d:r.d,roc:roc};
+}
+function dim(y,m){ return new Date(y,m,0).getDate(); }
+function clampDate(y,m,d){ return new Date(y,m-1,Math.min(d,dim(y,m))); }
+function fmtBoth(o){ return o.y+"-"+pad2(o.m)+"-"+pad2(o.d)+"（"+(o.y>=1912?"民國 "+(o.y-1911)+" 年 "+o.m+" 月 "+o.d+" 日":"民國前 "+(1912-o.y)+" 年")+"）"; }
+function ageCalc(b,t){
+  const B=new Date(b.y,b.m-1,b.d), T=new Date(t.y,t.m-1,t.d);
+  if(T<B) return null;
+  let years=t.y-b.y;
+  let last=clampDate(t.y,b.m,b.d);
+  if(T<last){ years--; last=clampDate(t.y-1,b.m,b.d); }
+  let months=0, ly=last.getFullYear(), lm=last.getMonth()+1;
+  while(months<12){
+    const nm=lm+months+1, ny=ly+Math.floor((nm-1)/12), mm=((nm-1)%12)+1;
+    if(clampDate(ny,mm,b.d)<=T) months++; else break;
+  }
+  const am=lm+months, ay=ly+Math.floor((am-1)/12), amm=((am-1)%12)+1;
+  const anchor = months===0 ? last : clampDate(ay,amm,b.d);
+  const days=Math.round((T-anchor)/86400000);
+  return {years:years, months:months, days:days, total:Math.round((T-B)/86400000)};
+}
+function calcAge(){
+  const msg=$("ag_msg"), out=$("ag_out"); msg.innerHTML=""; $("ag_kv").innerHTML="";
+  const b=parseAny($("ag_birth").value), t=parseAny($("ag_base").value);
+  if(!b||!t){ out.textContent="—"; return; }
+  if(b.err||t.err){ out.textContent="—"; msg.innerHTML='<div class="bad">'+(b.err?"出生日期："+b.err:"基準日："+t.err)+'</div>'; return; }
+  const a=ageCalc(b,t);
+  if(!a){ out.textContent="—"; msg.innerHTML='<div class="bad">出生日期晚於基準日，請確認。</div>'; return; }
+  out.textContent = a.years+" 歲 "+a.months+" 個月 "+a.days+" 天";
+  kv($("ag_kv"),[["出生日期",fmtBoth(b)],["基準日",fmtBoth(t)],["滿歲數",a.years+" 歲"],["共活了",fmt(a.total)+" 天"]]);
+  if(b.m===2&&b.d===29) msg.innerHTML='<div class="note">2/29 出生：平年以 2/28 為生日計算。</div>';
+}
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+$("ag_birth").addEventListener("input",calcAge);
+$("ag_base").addEventListener("input",calcAge);
+$("ag_today").addEventListener("click",()=>{ $("ag_base").value=todayStr(); calcAge(); });
+$("ag_base").value = todayStr();
+
+$("y_roc").addEventListener("input",()=>calcYear("roc"));
+$("y_ad").addEventListener("input",()=>calcYear("ad"));
+$("d_roc").addEventListener("input",calcDRoc);
+$("d_ad").addEventListener("input",calcDAd);
+
+/* ---------- 含稅/未稅 ---------- */
+const RNAME={round:"四捨五入",floor:"無條件捨去",ceil:"無條件進位"};
+function calcTax(){
+  const r=N($("tx_rate").value)/100;
+  $("tx_round").textContent = RNAME[S.rounding]||"四捨五入";
+  const g=N($("tx_gross").value);
+  if(isFinite(g)&&g>=0&&r>=0){ const net=money(g/(1+r)); $("tx_gOut").textContent=fmt(net)+" 元"; kv($("tx_gKv"),[["含稅",fmt(g)+" 元"],["未稅",fmt(net)+" 元"],["稅額",fmt(g-net)+" 元"],["算式",fmt(g)+" ÷ "+(1+r).toFixed(4).replace(/0+$/,"").replace(/\.$/,"")+" ＝ "+fmt(g/(1+r),2)]]); }
+  else { $("tx_gOut").textContent="—"; $("tx_gKv").innerHTML=""; }
+  const n=N($("tx_net").value);
+  if(isFinite(n)&&n>=0&&r>=0){ const tax=money(n*r), gr=n+tax; $("tx_nOut").textContent=fmt(gr,2).replace(/\.00$/,"")+" 元"; kv($("tx_nKv"),[["未稅",fmt(n,2).replace(/\.00$/,"")+" 元"],["稅額",fmt(tax)+" 元（"+fmt(n,2).replace(/\.00$/,"")+" × "+fmt(r*100,2).replace(/\.00$/,"")+"%）"],["含稅",fmt(gr,2).replace(/\.00$/,"")+" 元"]]); }
+  else { $("tx_nOut").textContent="—"; $("tx_nKv").innerHTML=""; }
+}
+["tx_rate","tx_gross","tx_net"].forEach(id=>$(id).addEventListener("input",calcTax));
+
+/* ---------- 匯率 ---------- */
+const FX_KEY = STORE_KEY+"_fx";
+const CURS = [["USD","美元"],["JPY","日圓"],["EUR","歐元"],["CNY","人民幣"],["KRW","韓元"],["HKD","港幣"],["GBP","英鎊"],["AUD","澳幣"],["SGD","新加坡幣"],["THB","泰銖"],["VND","越南盾"],["MYR","馬來幣"],["PHP","菲律賓披索"],["IDR","印尼盾"],["CAD","加拿大幣"],["NZD","紐西蘭幣"],["CHF","瑞士法郎"]];
+const QUICK = ["USD","JPY","EUR","CNY","KRW"];
+let FX = null, fxLoading = false, fxLastEdit = "f";
+try{ const c=localStorage.getItem(FX_KEY); if(c) FX=JSON.parse(c); }catch(e){}
+function curName(c){ const x=CURS.find(a=>a[0]===c); return x?x[1]:c; }
+async function fetchJSON(url){
+  const ctrl=new AbortController(); const wd=setTimeout(()=>ctrl.abort(),8000);
+  try{ const r=await fetch(url,{cache:"no-store",signal:ctrl.signal}); if(!r.ok) throw new Error("HTTP "+r.status); return await r.json(); }
+  finally{ clearTimeout(wd); }
+}
+async function loadFX(force){
+  if(fxLoading) return;
+  if(!force && FX && Date.now()-FX.fetched < 6*3600*1000){ calcFX(); return; }
+  fxLoading=true; $("fx_msg").innerHTML='<div class="note">⏳ 正在抓匯率…（最多等 8 秒）</div>';
+  let got=null, errs=[];
+  try{
+    const j=await fetchJSON("https://open.er-api.com/v6/latest/TWD");
+    if(j && j.result==="success" && j.rates){ const rt={}; CURS.forEach(c=>{ if(j.rates[c[0]]) rt[c[0]]=j.rates[c[0]]; }); got={rates:rt, time:j.time_last_update_utc||"", src:"ExchangeRate-API（open.er-api.com）"}; }
+    else errs.push("來源一格式不符");
+  }catch(e){ errs.push("來源一連不上"); }
+  if(!got){
+    try{
+      const j=await fetchJSON("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/twd.json");
+      if(j && j.twd){ const rt={}; CURS.forEach(c=>{ const v=j.twd[c[0].toLowerCase()]; if(v) rt[c[0]]=v; }); got={rates:rt, time:j.date||"", src:"Currency API（jsDelivr）"}; }
+      else errs.push("來源二格式不符");
+    }catch(e){ errs.push("來源二連不上"); }
+  }
+  fxLoading=false;
+  if(got && Object.keys(got.rates).length){ got.fetched=Date.now(); FX=got; try{ localStorage.setItem(FX_KEY, JSON.stringify(FX)); }catch(e){} $("fx_msg").innerHTML=""; }
+  else if(FX){ $("fx_msg").innerHTML='<div class="warn">抓不到最新匯率（'+errs.join("、")+'），先用上次存的匯率。也可以在「手動匯率」直接填。</div>'; }
+  else { $("fx_msg").innerHTML='<div class="bad">抓不到匯率（'+errs.join("、")+'），這台裝置也沒有存過匯率。請在「手動匯率」填銀行牌價。</div>'; }
+  calcFX();
+}
+function fxRate(cur){
+  const m=N($("fx_manual").value);
+  if(m>0) return {r:m, manual:true};
+  if(FX && FX.rates && FX.rates[cur]) return {r:1/FX.rates[cur], manual:false};
+  return {r:NaN, manual:false};
+}
+function calcFX(){
+  const cur=$("fx_cur").value, R=fxRate(cur);
+  document.querySelectorAll("[data-cur]").forEach(c=>c.classList.toggle("on", c.dataset.cur===cur));
+  $("fx_fL").textContent = curName(cur)+"金額（"+cur+"）";
+  if(!isFinite(R.r)){ $("fx_rate").textContent="—"; $("fx_src").textContent=""; return; }
+  const dig = R.r<1 ? 4 : 2;
+  $("fx_rate").textContent = "1 "+cur+" ＝ "+fmt(R.r,dig)+" TWD";
+  $("fx_src").textContent = R.manual ? "手動輸入的匯率" : ("來源："+FX.src+"　更新："+FX.time+"　（國際中間價，與銀行買賣價不同）");
+  if(fxLastEdit==="f"){ const f=N($("fx_f").value); $("fx_t").value = isFinite(f) ? (f*R.r).toFixed(2) : ""; }
+  else { const t=N($("fx_t").value); $("fx_f").value = isFinite(t) ? (t/R.r).toFixed(dig===4?2:4).replace(/\.?0+$/,"") : ""; }
+}
+(function initFX(){
+  $("fx_cur").innerHTML = CURS.map(c=>'<option value="'+c[0]+'">'+c[1]+'（'+c[0]+'）</option>').join("");
+  $("fx_chips").innerHTML = QUICK.map(c=>'<button class="chip" data-cur="'+c+'">'+curName(c)+'</button>').join("");
+  document.querySelectorAll("[data-cur]").forEach(b=>b.addEventListener("click",()=>{ $("fx_cur").value=b.dataset.cur; calcFX(); }));
+  $("fx_cur").addEventListener("change",calcFX);
+  $("fx_manual").addEventListener("input",calcFX);
+  $("fx_f").addEventListener("input",()=>{ fxLastEdit="f"; calcFX(); });
+  $("fx_t").addEventListener("input",()=>{ fxLastEdit="t"; calcFX(); });
+  $("fx_reload").addEventListener("click",()=>loadFX(true));
+  document.querySelector('#menu button[data-p="fx"]').addEventListener("click",()=>loadFX(false));
+})();
+
+/* ---------- 卡片收合 ---------- */
+document.querySelectorAll(".card>h3").forEach(h=>{
+  h.setAttribute("tabindex","0"); h.setAttribute("role","button"); h.setAttribute("aria-expanded","true");
+  const tg=()=>{ const f=h.parentElement.classList.toggle("fold"); h.setAttribute("aria-expanded", f?"false":"true"); };
+  h.addEventListener("click",tg);
+  h.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tg(); } });
+});
+
+/* ---------- 新手教學 ---------- */
+const TOUR_KEY = STORE_KEY+"_tour";
+const TOUR = [
+  {p:"bill", sel:"#menu", t:"👋 歡迎！左邊（手機在上方）是功能選單，點一下就切換分頁。"},
+  {p:"bill", sel:"#p-bill .card", t:"💰 帳單試算：選用戶類別、表種、燈數，再輸入指針或度數，右邊馬上算出應繳金額。"},
+  {p:"meter", sel:"#ap_tbl", t:"🔧 器具配表：填熱水器 L 數或銘牌 kW，自動算燈數、配 4燈或6燈表。"},
+  {p:"pipe", sel:"#pp_tbl", t:"📐 管網壓降：一段一段填流量、內徑、長度，看末端壓力夠不夠。"},
+  {p:"fx", sel:'#menu button[data-p="year"]', t:"📆🧾💱 民國／西元（含年齡計算）、含稅／未稅、匯率三個小工具在這裡。"},
+  {p:"set", sel:"#p-set .card", t:"⚙️ 單價、熱值、常數都在參數設定。紫色「待確認」標籤是預設值，請依公司實務確認。"},
+  {p:"set", sel:"#tourBtn", t:"✅ 完成！卡片標題點一下可以收合。想再看一次教學，按這個「❓ 新手教學」。"}
+];
+let tourI=-1, tourEl=null;
+function tourShow(i){
+  if(tourEl) tourEl.classList.remove("tourHL");
+  tourI=i; const st=TOUR[i];
+  const mb=document.querySelector('#menu button[data-p="'+st.p+'"]'); if(mb) mb.click();
+  tourEl=document.querySelector(st.sel);
+  if(tourEl){ tourEl.classList.add("tourHL"); tourEl.scrollIntoView({block:"center"}); }
+  $("tourMask").style.display="block"; const box=$("tourBox"); box.style.display="block";
+  $("tourStep").textContent="第 "+(i+1)+" ／ "+TOUR.length+" 步";
+  $("tourText").textContent=st.t;
+  $("tourPrev").style.display = i===0 ? "none" : "";
+  $("tourNext").textContent = i===TOUR.length-1 ? "完成" : "下一步";
+  const r = tourEl ? tourEl.getBoundingClientRect() : null, vh=window.innerHeight, vw=window.innerWidth;
+  const bh = box.offsetHeight || 160, bw = box.offsetWidth || 360;
+  let top = r ? (r.bottom+12+bh<vh ? r.bottom+12 : Math.max(12, r.top-12-bh)) : vh/2-bh/2;
+  let left = r ? Math.min(Math.max(12, r.left), vw-bw-12) : vw/2-bw/2;
+  box.style.top=top+"px"; box.style.left=left+"px";
+  $("tourNext").focus();
+}
+function tourEnd(){
+  if(tourEl) tourEl.classList.remove("tourHL"); tourEl=null; tourI=-1;
+  $("tourMask").style.display="none"; $("tourBox").style.display="none";
+  try{ localStorage.setItem(TOUR_KEY,"done"); }catch(e){}
+  document.querySelector('#menu button[data-p="bill"]').click();
+}
+$("tourNext").addEventListener("click",()=>{ if(tourI>=TOUR.length-1) tourEnd(); else tourShow(tourI+1); });
+$("tourPrev").addEventListener("click",()=>{ if(tourI>0) tourShow(tourI-1); });
+$("tourSkip").addEventListener("click",tourEnd);
+$("tourBtn").addEventListener("click",()=>tourShow(0));
+document.addEventListener("keydown",e=>{ if(tourI<0) return; if(e.key==="Escape") tourEnd(); else if(e.key==="ArrowRight") $("tourNext").click(); else if(e.key==="ArrowLeft") $("tourPrev").click(); });
+
+function refreshAll(){ calcBill(); calcProrate(); calcShutoff(); renderAP(); renderHW(); renderTables(); calcPP(); calcTax(); if(FX) calcFX(); }
+
+/* ---------- 版本檢查 ---------- */
+function showBanner(newVer, news){
+  const b=$("verBanner");
+  b.innerHTML = "🔔 系統有新版本 v"+esc(newVer)+"（你現在是 v"+APP_VERSION+"）　本次更新："+esc(news||"")+' <button class="btn small" id="verReload">🔄 立即更新</button>';
+  b.style.display="block"; $("app").classList.add("hasBanner");
+  $("verReload").addEventListener("click",()=>{ location.href = location.pathname + "?v=" + Date.now(); });
+}
+let verChecking=false;
+async function checkVersion(){
+  if(verChecking || location.protocol==="file:") return;
+  verChecking=true;
+  const ctrl = new AbortController();
+  const wd = setTimeout(()=>ctrl.abort(), 8000);
+  try{
+    const r = await fetch(location.pathname+"?vchk="+Date.now(), {cache:"no-store", signal:ctrl.signal});
+    if(r.ok){
+      const t = await r.text();
+      const m = t.match(/const APP_VERSION = "([^"]+)"/), w = t.match(/const WHATS_NEW = "([^"]*)"/);
+      if(m && m[1]!==APP_VERSION) showBanner(m[1], w?w[1]:"");
+    }
+  }catch(e){}
+  finally{ clearTimeout(wd); verChecking=false; }
+}
+
+/* ---------- init ---------- */
+(function init(){
+  $("verLabel").textContent = "v"+APP_VERSION;
+  $("pr_month").value = thisMonth(); $("so_month").value = thisMonth();
+  setModeLabels(true);
+  renderSettings();
+  renderPP();
+  refreshAll();
+  try{ const t=localStorage.getItem(STORE_KEY+"_tab"); if(t){ const b=document.querySelector('#menu button[data-p="'+t+'"]'); if(b) b.click(); } }catch(e){}
+  $("tx_rate").value = S.taxRate;
+  calcTax();
+  try{ if(localStorage.getItem(TOUR_KEY)!=="done") setTimeout(()=>tourShow(0),300); }catch(e){}
+  checkVersion();
+  setInterval(checkVersion, 10*60*1000);
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") checkVersion(); });
+})();
+</script>
+</body>
+</html>
