@@ -363,10 +363,10 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '2.14';
-const WHATS_NEW = '📢 更新通知變簡單：只顯示這一版改了什麼；想看以前的更新，點通知裡的灰色小字「看以前的更新」';
-// v2.14：以前每一版的更新說明（通知只顯示 WHATS_NEW；點「看以前的更新」才開清單）
-const WHATS_OLD = [["2.13", "📢 更新通知只顯示這一版的內容，不再把以前每一版都列出來；以前的更新收在通知裡的「📜 以前的更新」，點開才看得到。如果你跳過好幾版沒開，會列出你錯過的那幾版"], ["2.12", "🌸 修正手機、電腦互傳備份時月經紀錄會變成兩筆的問題：同一次經期（同一個第 1 天）會併成一筆、每一天的紀錄合在一起；之前已經重複的，打開月經頁會自動併好"], ["2.11", "🏠 居家紀錄的血壓、血糖卡改成「上面今天、下面近 7 天平均」：今天量了哪幾次、正不正常一眼看到，還會提醒下一個該量的時段；7 天平均縮到下面的灰色小區，血糖另有 7 天小長條"], ["2.10", "🩸 居家血糖每一格下面加了色條（低血糖／正常／偏高／高），你填的數字落在哪一段會框起來，並寫「你的 122 在『正常』這段」；睡前寫明一般人沒有官方標準、只記錄。判斷標準沒有改"], ["2.9", "①🌸 月經紀錄改成「每天記」：來的那天按「🩸 今天來了」，之後每天按「✍️ 記今天的狀況」記經血量（點狀／少／中／多）、經痛、症狀、吃藥；結束那天按「✅ 今天結束了」，忘了按的話 3 天沒記會問你是不是結束了；月曆點哪天就記哪天，有記的日子有小圓點；歷次紀錄點開看每一天 ②選單和器官圖示換新：肝、胃、腎、膽、胰、大腸、小腸、膀胱、食道、子宮、皮膚、血脂改用看得懂的器官圖（以前是豆子、咖啡色圓點、大肚子），每台手機電腦看起來都一樣"], ["2.8", "①填寫頁每一列的 💰 拿掉，自費只從「⑥ 💰 新增自費項目」新增（以前標過的仍在「💰 自費健檢紀錄」）②「其他檢驗」不再出現「刪除」（那是報告上的項目，不是自費）③電腦版輸入框貼近項目名稱 ④辨色力改下拉（正常／色弱／色盲）；聽力、B 肝表面抗體、尿糖、尿潛血改下拉；尿糖、尿潛血的微量、1+ 以上照報告顯示、請依醫師判讀（沒有官方判讀標準，不標紅）；γ-GT、尿比重、尿液酸鹼值預設帶入馬偕報告的參考值，可以改 ⑤匯入的報告原文另外放在「④ 醫師意見」下面的「📄 健檢報告原文」，醫師意見欄只留你自己寫的"], ["2.7", "⑥ 新增自費項目可寫原因／數據，會顯示在「💰 自費健檢紀錄」；左側選單拿掉「燈號說明」（首頁上方已有）"], ["2.6", "①上方新增「🎨 外觀」：7 套主題色（竹建藍、櫻花粉、薄荷綠、薰衣草紫、暖陽橘、大地棕、海軍藍）＋6 套特別主題（童話夢境、海洋冒險、森林小屋、星空晚安、糖果樂園、毛孩派對），還有大字模式；點一下先預覽，滿意再套用；每個家人可以各自選；紅黃綠燈號顏色不會變"], ["2.5", "①新增大頭照：到「👤 個人檔案」選卡通頭像，或上傳自己的照片（可拖動、放大裁切），會顯示在上方名字旁、切換家人清單、首頁問候；頭像外圈顏色代表健康狀態（綠＝全部正常、黃＝有要注意、紅＝有紅燈）；照片只存在這台裝置，看診摘要和列印不會出現"], ["2.4", "①女性新增「🌸 月經紀錄」（左側「日常紀錄與管理」→ 居家紀錄下面）：記開始／結束日、經血量、經痛 0～10、症狀和處理方式（休息、熱敷、吃藥要記藥名、時段、有沒有改善），自動算週期、預測下次、月曆，異常照國際 FIGO 2018 和國健署標準提醒 ②居家血壓、居家血糖多了「💊 今天用藥」：記藥名、時段、有沒有吃，算最近 7 天有吃幾次，看診摘要會帶入 ③健康問答可以問 FIGO 2018、月經週期、經血量、經痛"], ["2.3", "①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②新增「💰 自費項目」：記下每一年自己加錢驗的項目、是否正常、費用，左側選單多了「💰 自費健檢紀錄」按年份列出和合計；填寫頁拿掉維生素 D；報告上有、系統原本沒有的項目放在「其他檢驗」；用「新增自費項目」加的放在「💰 我的自費項目」，結果用下拉選「正常、不正常、陰性、陽性」；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③匯入 Excel 更完整：尿潛血「(H)1+」、左右耳聽力、骨密度（沒有 T 值時照報告結論判斷，③ 新增「骨密度結論」）、肝內鈣化點、睡眠時數都會帶進來；Excel 其他內容（理學檢查、工作經歷、自覺症狀、FRS 風險…）全部照原文寫進「醫師意見・其他發現」，異常的標 ⚠；FRS 分數不再被當成新項目"], ["2.2", "外食 265 道、自動標籤、器官卡片影片位置修正"]];
+const APP_VER = '2.15';
+const WHATS_NEW = '🏃 運動管理頁最上面新增「運動帶給你的好處」：這週到 90、150 分鐘各換到什麼（衛福部資料）、你健檢哪幾項運動幫得上忙、最近 8 週運動量和血壓體重的變化；📺 衛教影片新增 9 支（新分類「代謝」「給家人看」），簡體標題都轉成繁體';
+// v2.15：以前每一版的更新說明（通知只顯示 WHATS_NEW；點「看以前的更新」才開清單）
+const WHATS_OLD = [["2.14", "📢 更新通知變簡單：只顯示這一版改了什麼；想看以前的更新，點通知裡的灰色小字「看以前的更新」"], ["2.13", "📢 更新通知只顯示這一版的內容，不再把以前每一版都列出來；以前的更新收在通知裡的「📜 以前的更新」，點開才看得到。如果你跳過好幾版沒開，會列出你錯過的那幾版"], ["2.12", "🌸 修正手機、電腦互傳備份時月經紀錄會變成兩筆的問題：同一次經期（同一個第 1 天）會併成一筆、每一天的紀錄合在一起；之前已經重複的，打開月經頁會自動併好"], ["2.11", "🏠 居家紀錄的血壓、血糖卡改成「上面今天、下面近 7 天平均」：今天量了哪幾次、正不正常一眼看到，還會提醒下一個該量的時段；7 天平均縮到下面的灰色小區，血糖另有 7 天小長條"], ["2.10", "🩸 居家血糖每一格下面加了色條（低血糖／正常／偏高／高），你填的數字落在哪一段會框起來，並寫「你的 122 在『正常』這段」；睡前寫明一般人沒有官方標準、只記錄。判斷標準沒有改"], ["2.9", "①🌸 月經紀錄改成「每天記」：來的那天按「🩸 今天來了」，之後每天按「✍️ 記今天的狀況」記經血量（點狀／少／中／多）、經痛、症狀、吃藥；結束那天按「✅ 今天結束了」，忘了按的話 3 天沒記會問你是不是結束了；月曆點哪天就記哪天，有記的日子有小圓點；歷次紀錄點開看每一天 ②選單和器官圖示換新：肝、胃、腎、膽、胰、大腸、小腸、膀胱、食道、子宮、皮膚、血脂改用看得懂的器官圖（以前是豆子、咖啡色圓點、大肚子），每台手機電腦看起來都一樣"], ["2.8", "①填寫頁每一列的 💰 拿掉，自費只從「⑥ 💰 新增自費項目」新增（以前標過的仍在「💰 自費健檢紀錄」）②「其他檢驗」不再出現「刪除」（那是報告上的項目，不是自費）③電腦版輸入框貼近項目名稱 ④辨色力改下拉（正常／色弱／色盲）；聽力、B 肝表面抗體、尿糖、尿潛血改下拉；尿糖、尿潛血的微量、1+ 以上照報告顯示、請依醫師判讀（沒有官方判讀標準，不標紅）；γ-GT、尿比重、尿液酸鹼值預設帶入馬偕報告的參考值，可以改 ⑤匯入的報告原文另外放在「④ 醫師意見」下面的「📄 健檢報告原文」，醫師意見欄只留你自己寫的"], ["2.7", "⑥ 新增自費項目可寫原因／數據，會顯示在「💰 自費健檢紀錄」；左側選單拿掉「燈號說明」（首頁上方已有）"], ["2.6", "①上方新增「🎨 外觀」：7 套主題色（竹建藍、櫻花粉、薄荷綠、薰衣草紫、暖陽橘、大地棕、海軍藍）＋6 套特別主題（童話夢境、海洋冒險、森林小屋、星空晚安、糖果樂園、毛孩派對），還有大字模式；點一下先預覽，滿意再套用；每個家人可以各自選；紅黃綠燈號顏色不會變"], ["2.5", "①新增大頭照：到「👤 個人檔案」選卡通頭像，或上傳自己的照片（可拖動、放大裁切），會顯示在上方名字旁、切換家人清單、首頁問候；頭像外圈顏色代表健康狀態（綠＝全部正常、黃＝有要注意、紅＝有紅燈）；照片只存在這台裝置，看診摘要和列印不會出現"], ["2.4", "①女性新增「🌸 月經紀錄」（左側「日常紀錄與管理」→ 居家紀錄下面）：記開始／結束日、經血量、經痛 0～10、症狀和處理方式（休息、熱敷、吃藥要記藥名、時段、有沒有改善），自動算週期、預測下次、月曆，異常照國際 FIGO 2018 和國健署標準提醒 ②居家血壓、居家血糖多了「💊 今天用藥」：記藥名、時段、有沒有吃，算最近 7 天有吃幾次，看診摘要會帶入 ③健康問答可以問 FIGO 2018、月經週期、經血量、經痛"], ["2.3", "①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②新增「💰 自費項目」：記下每一年自己加錢驗的項目、是否正常、費用，左側選單多了「💰 自費健檢紀錄」按年份列出和合計；填寫頁拿掉維生素 D；報告上有、系統原本沒有的項目放在「其他檢驗」；用「新增自費項目」加的放在「💰 我的自費項目」，結果用下拉選「正常、不正常、陰性、陽性」；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③匯入 Excel 更完整：尿潛血「(H)1+」、左右耳聽力、骨密度（沒有 T 值時照報告結論判斷，③ 新增「骨密度結論」）、肝內鈣化點、睡眠時數都會帶進來；Excel 其他內容（理學檢查、工作經歷、自覺症狀、FRS 風險…）全部照原文寫進「醫師意見・其他發現」，異常的標 ⚠；FRS 分數不再被當成新項目"], ["2.2", "外食 265 道、自動標籤、器官卡片影片位置修正"]];
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -3708,7 +3708,7 @@ function renderCmp(){
 /* ---------- 器官卡片：📺 看影片（大愛電視《發現》人體奧秘系列，只放連結、點了才開 YouTube） ---------- */
 const ORG_VIDEO = {
   brain:[['大腦地圖','https://www.youtube.com/watch?v=NwWEii9nDQo'],['主人您好，我是你的大腦，頭痛可別怪我','https://www.youtube.com/watch?v=l4SBF0NxuW4','科普圈・YouTube']],
-  heart:[['人體的幫浦－心臟','https://www.youtube.com/watch?v=2Kela-mnK38'],['主人您好，我是您的心臟','https://youtube.com/shorts/-kJ_iUjjF8c','智识科普・YouTube（短片）'],['主人你好，我是你的心臟瓣膜（走幾步就喘？聽聽我的呼喚）','https://youtu.be/UX35ZlcfK9Y','画一个健康・YouTube'],['出現這些症狀，是心臟在求救！','https://youtube.com/shorts/f1PQZzdXaqw','四維健康・YouTube（短片）']],
+  heart:[['人體的幫浦－心臟','https://www.youtube.com/watch?v=2Kela-mnK38'],['主人您好，我是您的心臟','https://youtube.com/shorts/-kJ_iUjjF8c','智識科普・YouTube（短片）'],['主人你好，我是你的心臟瓣膜（走幾步就喘？聽聽我的呼喚）','https://youtu.be/UX35ZlcfK9Y','畫一個健康・YouTube'],['出現這些症狀，是心臟在求救！','https://youtube.com/shorts/f1PQZzdXaqw','四維健康・YouTube（短片）']],
   lung:['呼吸之間－肺臟','https://www.youtube.com/watch?v=XZFKl9sIbIU'],
   stomach:[['食物的分解廠－胃','https://www.youtube.com/watch?v=RSjt_CruB7E'],['主人你好，我是你的胃，身體最沉默的苦力工人','https://youtube.com/shorts/ysPp4ZGnAbo','科學早班機・YouTube（短片）']],
   small:['人體的消化工廠－腸','https://www.youtube.com/watch?v=eXw8e_e6AL4'],
@@ -7512,12 +7512,57 @@ Object.assign(SRC, {
     s += '<polyline fill="none" stroke="#0f6a8b" stroke-width="3" points="' + vs.map((v, i) => x(i).toFixed(0) + ',' + y(v).toFixed(0)).join(' ') + '"/>';
     vs.forEach((v, i) => { s += '<circle cx="' + x(i).toFixed(0) + '" cy="' + y(v).toFixed(0) + '" r="5" fill="#0f6a8b"/>'; if (i === 0 || i === vs.length - 1 || ks.length <= 8) s += '<text x="' + x(i).toFixed(0) + '" y="' + (H - b + 20) + '" font-size="13" text-anchor="middle" fill="#6b7a86">' + ks[i].slice(5).replace('-', '/') + '</text>'; });
     return s + '</svg>'; }
+  /* v2.15：運動帶給你的好處 */
+  function exBenefit(p, ws){
+    const pc = v => Math.min(100, v / 150 * 100).toFixed(1);
+    let h = '<details class="k6 ebCard" open><summary><span>🏃 運動帶給你的好處</span>' + T(ws.eq >= 150 ? 'g' : ws.eq >= 90 ? 'g' : 'n', ws.eq >= 150 ? '✓ 達到建議量' : ws.eq >= 90 ? '✓ 過了 90 分鐘' : '本週 ' + ws.eq + ' 分') + '</summary><div class="k6b">';
+    // ① 這週走到哪了
+    h += '<div class="ebH">① 這週你走到哪了<span class="stSm">（最近 7 天）</span></div><div class="ebBar"><i style="width:' + pc(ws.eq) + '%"></i>'
+      + '<em class="ebMk" style="left:60%"><b>90 分鐘</b></em><em class="ebMk" style="left:100%"><b>150 分鐘</b></em>'
+      + '<span class="ebYou" style="left:' + Math.max(8, Math.min(92, +pc(ws.eq))) + '%">你 ' + ws.eq + ' 分鐘</span></div>'
+      + '<div class="ebSt">' + (ws.eq >= 150 ? '🎉 這週已達到建議量，繼續保持' : ws.eq >= 90 ? '✅ 已過 90 分鐘，再 ' + (150 - ws.eq) + ' 分鐘就達到建議量' : '再 ' + (90 - ws.eq) + ' 分鐘到 90 分鐘、再 ' + (150 - ws.eq) + ' 分鐘到建議量') + '</div>'
+      + '<table class="ebT"><tr><td>' + (ws.eq >= 90 ? '✅' : '⬜') + ' <b>90 分鐘</b><br><span class="stSm">每天約 15 分鐘</span></td><td>和不運動的人比：<b>總死亡少 14%、癌症死亡少 10%、心血管死亡少 20%，多活約 3 年</b></td></tr>'
+      + '<tr><td>' + (ws.eq >= 150 ? '✅' : '🎯') + ' <b>150 分鐘</b><br><span class="stSm">每天約 30 分鐘</span></td><td>世界衛生組織、國健署的建議量：降低<b>心血管疾病、糖尿病、大腸癌、乳癌、憂鬱</b>的風險</td></tr></table>';
+    // ② 對你的健檢特別有幫助的
+    const v = curVals() || {}, sx = p.sex, R = [];
+    const ab = k => { const f = flagOf(k, v[k], sx); return f === 'H' || f === 'L' ? f : ''; };
+    const val = k => '<b class="stR">' + esc(String(v[k])) + '</b>';
+    if (ab('sbp') || ab('dbp')) R.push(['❤️ 血壓 ' + (v.sbp ? val('sbp') : '') + (v.dbp ? '／' + val('dbp') : ''), '規律運動對<b>預防高血壓</b>有明顯效益']);
+    if (ab('fbg') || ab('a1c')) R.push(['🍬 ' + (ab('fbg') ? '飯前血糖 ' + val('fbg') : '糖化血色素 ' + val('a1c')), '規律運動對<b>預防糖尿病</b>有明顯效益；肌肉越常動，越能把血糖用掉']);
+    const lip = ['tg','ldl','tc','chol','hdl'].filter(k => ab(k));
+    if (lip.length) R.push(['🩸 血脂 ' + lip.map(k => ({tg:'三酸甘油酯',ldl:'LDL',tc:'總膽固醇',chol:'總膽固醇',hdl:'HDL'})[k] + ' ' + val(k)).join('、'), '規律運動對<b>預防高血脂</b>有明顯效益，也會加速代謝脂肪']);
+    const wl = sx === 'm' ? 90 : sx === 'f' ? 80 : null, wa = parseFloat(v.waist), bm = parseFloat(v.h) && parseFloat(v.w) ? +(v.w / Math.pow(v.h / 100, 2)).toFixed(1) : null;
+    if ((wl && wa >= wl) || (bm && bm >= 24)) R.push(['📏 ' + (wl && wa >= wl ? '腰圍 <b class="stR">' + wa + ' 公分</b>' : 'BMI <b class="stR">' + bm + '</b>'), '運動能<b>維持健康體重</b>；只做仰臥起坐減不到肚子，要有氧＋飲食一起來' + (window.V15 ? '　<a class="ebV" href="' + window.V15.belly[1] + '" target="_blank" rel="noopener">📺 看影片</a>' : '')]);
+    h += '<div class="ebH">② 對你的健檢特別有幫助的</div>'
+      + (!Object.keys(v).some(k => ITEM[k] && v[k] !== '' && v[k] != null) ? '<div class="stSm">填了「填寫健檢數值」之後，這裡會列出運動幫得上忙的項目。</div>'
+        : R.length ? '<table class="ebT">' + R.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>'
+        : '<div class="ebSt">👍 你的血壓、血糖、血脂、腰圍目前都正常，運動是讓它們繼續保持</div>')
+      + '<div class="stSm">只列健檢沒過、而且運動幫得上忙的項目，實際以醫師判讀為準。</div>';
+    // ③ 最近 8 週
+    const wks = []; for (let w = 7; w >= 0; w--){ const a = addDays(exDate, -(w * 7 + 6)), b = addDays(exDate, -w * 7); let eq = 0, bs = 0, bd = 0, bn = 0;
+      for (let i = 0; i < 7; i++){ const k = addDays(exDate, -(w * 7 + i)), dd = p.diary && p.diary[k]; if (dd) eq += (+dd.exMod || 0) + 2 * (+dd.exVig || 0); hbpReads(hbpOf()[k]).forEach(r => { bs += r[0]; bd += r[1]; bn++; }); }
+      wks.push({a, b, eq, bp: bn ? [Math.round(bs / bn), Math.round(bd / bn)] : null}); }
+    const mx = Math.max(150, ...wks.map(x => x.eq)) * 1.2, y150 = (150 / mx * 100).toFixed(1);
+    h += '<div class="ebH">③ 最近 8 週：運動量和血壓、體重</div><div class="ebW"><div class="ebL" style="bottom:' + y150 + '%"><b>150 分鐘</b></div>'
+      + wks.map(x => '<div class="ebC"><b>' + (x.eq || '') + '</b><i class="' + (x.eq >= 150 ? 'ok' : '') + '" style="height:' + (x.eq / mx * 100).toFixed(1) + '%"></i><span>' + x.a.slice(5).replace('-', '/') + '</span></div>').join('') + '</div>';
+    const bw = wks.filter(x => x.bp), tr = (a, b, u) => b < a ? '　<b class="stG">↓ 有在往下走</b>' : b > a ? '　<b class="stY">↑ 往上了，多留意</b>' : '　持平';
+    const rows = [];
+    if (bw.length >= 2){ const f = bw[0], l = bw[bw.length - 1]; rows.push(['🩺 居家血壓（每週平均）', f.a.slice(5).replace('-', '/') + ' 那週 <b>' + f.bp[0] + '/' + f.bp[1] + '</b> → ' + l.a.slice(5).replace('-', '/') + ' 那週 <b>' + l.bp[0] + '/' + l.bp[1] + '</b>' + tr(f.bp[0], l.bp[0])]); }
+    const W = wtOf(), wk = Object.keys(W).filter(k => W[k].w && k >= wks[0].a && k <= exDate).sort();
+    if (wk.length >= 2) rows.push(['⚖️ 體重', wk[0].slice(5).replace('-', '/') + ' <b>' + W[wk[0]].w + ' kg</b> → ' + wk[wk.length - 1].slice(5).replace('-', '/') + ' <b>' + W[wk[wk.length - 1]].w + ' kg</b>' + tr(W[wk[0]].w, W[wk[wk.length - 1]].w)]);
+    h += rows.length ? '<table class="ebT">' + rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>'
+      : '<div class="stSm">有記「居家血壓」或下面的「體重」（8 週內 2 次以上），這裡會寫出運動前後的變化。</div>';
+    h += '<div class="ebH">📺 運動相關影片</div>' + (window.V15 ? [window.V15.belly, window.V15.fat].map(x => '<a class="bmVid" href="' + x[1] + '" target="_blank" rel="noopener">📺 ' + esc(x[0]) + '<small>' + esc(x[2]) + '</small></a>').join('') : '')
+      + '<div class="src">📚 <a href="https://www.mohw.gov.tw/fp-2645-22785-1.html" target="_blank" rel="noopener">衛福部／國健署 2015-06-23：每天運動 15 分鐘（每週約 90 分鐘）減少 14% 總死亡、10% 癌症死亡、20% 心血管死亡，延長 3 年壽命（國衛院溫啟邦教授台灣追蹤研究）；適量身體活動降低心血管疾病、糖尿病、大腸癌、乳癌和憂鬱的風險</a><br>📚 <a href="https://mohw.gov.tw/cp-16-24035-1.html" target="_blank" rel="noopener">衛福部 2012-10-07：規律運動對預防心血管疾病、糖尿病、高血脂、高血壓都有顯著效益，加速代謝脂肪、維持健康體重</a></div>';
+    return h + '</div></details>';
+  }
   window.renderEx = function(){
     const el = document.getElementById('exBody'); if (!el) return; const p = prof();
     if (!p){ el.innerHTML = '<div class="card">請先建立個人檔案。</div>'; return; }
     const d = dayOfD(exDate) || {}, ws = wkStats(), st = +d.steps || 0, today = todayStr();
     const wk = ['日','一','二','三','四','五','六'], sd = ws.str.filter(x => x[1]).length;
     let h = '<div class="hbpDate" style="margin-bottom:8px"><button class="btn ghost" onclick="exDay(-1)">◀ 前一天</button><b style="font-size:17px">' + exDate + (exDate === today ? '（今天）' : '') + '</b><button class="btn ghost" onclick="exDay(1)">後一天 ▶</button>' + (exDate !== today ? '<button class="btn ghost" onclick="exDate0()">回今天</button>' : '') + '</div>';
+    h += exBenefit(p, ws);
     h += '<div class="exGoal"><b>本週目標（世界衛生組織建議）</b><span class="stSm" style="margin-left:6px">最近 7 天</span>'
       + '<div class="r"><span>🫀 有氧</span><div class="exBar"><i class="' + (ws.eq >= 150 ? 'ok' : '') + '" style="width:' + Math.min(100, ws.eq / 150 * 100) + '%"></i></div><b>' + ws.eq + ' / 150 分鐘</b>' + T(ws.eq >= 150 ? 'g' : 'b', ws.eq >= 150 ? '✓ 達標' : '還差 ' + (150 - ws.eq)) + '</div>'
       + '<div class="stSm">中等 ' + ws.mod + ' 分＋費力 ' + ws.vig + ' 分 ×2。費力 1 分鐘算 2 分鐘。</div>'
@@ -7768,7 +7813,7 @@ Object.assign(SRC, {
   setTimeout(moveGuide, 50);
 
   // 飲食衛教影片（今日飲食總結最下面）
-  const DIET_VID = window.DIET_VID = [['🧋 喝手搖飲（奶茶）身體會怎樣','https://youtube.com/shorts/hSiboKolZ4Y','万象有光・YouTube（短片）'],['🍳 不吃早餐，身體會怎樣','https://youtube.com/shorts/cbsSqeJGzuA','万象有光・YouTube（短片）'],['🥚 每天吃兩顆蛋，身體會怎樣','https://youtube.com/shorts/Jel_9GsVh3s','万象有光・YouTube（短片）'],['🍱 日本人長壽的飲食秘訣','https://youtube.com/shorts/fBoaQ32Vi2k','万象有光・YouTube（短片）'],['🧽 碗洗錯有多危險（正確洗碗）','https://youtube.com/shorts/N1AG2EYhAZg','万象有光・YouTube（短片）'],['🍱 為什麼說很多病都是「省」出來的？','https://www.youtube.com/watch?v=wL0pEEQG7kc','Lindsay貓貓看世界・YouTube'],['🥩 牛肉和羊肉，到底誰更養人？','https://www.youtube.com/watch?v=QOTSOahOz0E','Lindsay貓貓看世界・YouTube'],['🍵 喝白開水和喝茶，到底哪個更好？','https://www.youtube.com/watch?v=_5wHI0g6Km4','看見科學・YouTube']];
+  const DIET_VID = window.DIET_VID = [['🧋 喝手搖飲（奶茶）身體會怎樣','https://youtube.com/shorts/hSiboKolZ4Y','萬象有光・YouTube（短片）'],['🍳 不吃早餐，身體會怎樣','https://youtube.com/shorts/cbsSqeJGzuA','萬象有光・YouTube（短片）'],['🥚 每天吃兩顆蛋，身體會怎樣','https://youtube.com/shorts/Jel_9GsVh3s','萬象有光・YouTube（短片）'],['🍱 日本人長壽的飲食秘訣','https://youtube.com/shorts/fBoaQ32Vi2k','萬象有光・YouTube（短片）'],['🧽 碗洗錯有多危險（正確洗碗）','https://youtube.com/shorts/N1AG2EYhAZg','萬象有光・YouTube（短片）'],['🍱 為什麼說很多病都是「省」出來的？','https://www.youtube.com/watch?v=wL0pEEQG7kc','Lindsay貓貓看世界・YouTube'],['🥩 牛肉和羊肉，到底誰更養人？','https://www.youtube.com/watch?v=QOTSOahOz0E','Lindsay貓貓看世界・YouTube'],['🍵 喝白開水和喝茶，到底哪個更好？','https://www.youtube.com/watch?v=_5wHI0g6Km4','看見科學・YouTube']];
   const _rds = renderDietSum;
   renderDietSum = function(){ const r = _rds.apply(this, arguments); const el = document.getElementById('dietSum'); if (!el || el.querySelector('.dsVid')) return r;
     el.insertAdjacentHTML('beforeend', '<details class="k6 dsVid"><summary><span>📺 飲食衛教影片</span><span class="k6t n">' + DIET_VID.length + ' 支短片</span></summary><div class="k6b">'
@@ -7799,23 +7844,40 @@ Object.assign(SRC, {
   const S = (t, u, ch) => [t, u, ch + '・YouTube（短片）'];
   const add = (k, v) => { if (!ORG_VIDEO[k]) ORG_VIDEO[k] = []; else if (!Array.isArray(ORG_VIDEO[k][0])) ORG_VIDEO[k] = [ORG_VIDEO[k]]; ORG_VIDEO[k].push(v); };
   // 器官卡片（總覽人體圖）也會出現
-  add('brain',   S('神經系統：為什麼越用越聰明？','https://youtube.com/shorts/p4MKFtqApms','智识科普'));
-  add('heart',   S('血管：請不要讓我堵塞了！','https://youtube.com/shorts/9PEgUjF6c2o','智识科普'));
-  add('liver',   S('酒精：喝酒的危害到底有多大？','https://youtube.com/shorts/LE2ehfB_CYI','智识科普'));
-  add('gall',    S('膽囊：主人，您一定要規律飲食！','https://youtube.com/shorts/R-5-lGO0lgI','智识科普'));
-  add('colon',   S('長時間蹲馬桶，屁股會有什麼變化？','https://youtube.com/shorts/LLJo_tbEUfA','智识科普'));
-  add('panc',    ['不愛吃甜，血糖為什麼照樣高？先保護好這 4 個器官','https://youtu.be/JrFXS9VvhBs','小杨药师・YouTube']);
+  add('brain',   S('神經系統：為什麼越用越聰明？','https://youtube.com/shorts/p4MKFtqApms','智識科普'));
+  add('heart',   S('血管：請不要讓我堵塞了！','https://youtube.com/shorts/9PEgUjF6c2o','智識科普'));
+  add('liver',   S('酒精：喝酒的危害到底有多大？','https://youtube.com/shorts/LE2ehfB_CYI','智識科普'));
+  add('gall',    S('膽囊：主人，您一定要規律飲食！','https://youtube.com/shorts/R-5-lGO0lgI','智識科普'));
+  add('colon',   S('長時間蹲馬桶，屁股會有什麼變化？','https://youtube.com/shorts/LLJo_tbEUfA','智識科普'));
+  add('panc',    ['不愛吃甜，血糖為什麼照樣高？先保護好這 4 個器官','https://youtu.be/JrFXS9VvhBs','小楊藥師・YouTube']);
   add('brain',   ['主人你好，我是你的大腦神經：我的一舉一動，才是你情緒的來源','https://www.youtube.com/watch?v=DdTkQBomKik','天眼科學・YouTube']);
   add('brain',   ['主人你好，我是你的腦幹（心跳、呼吸都靠我）','https://www.youtube.com/watch?v=hycgxqlPWEg','畫一個健康・YouTube']);
   add('brain',   ['主人你好，我是你的大腦：世界太吵時，給我一點溫柔（偏頭痛）','https://www.youtube.com/watch?v=Nwos2PCIttg','天眼科學・YouTube']);
-  add('bladder', S('膀胱：主人，請不要再憋尿了！','https://youtube.com/shorts/6hxycC11Nf4','智识科普'));
-  add('bone',    S('關節：主人，不要讓我卡頓了！','https://youtube.com/shorts/p0LpvkjImxI','智识科普'));
-  add('bone',    S('骨骼：主人，請不要讓我受傷了！','https://youtube.com/shorts/XAOsQe2cd-M','智识科普'));
+  add('bladder', S('膀胱：主人，請不要再憋尿了！','https://youtube.com/shorts/6hxycC11Nf4','智識科普'));
+  add('bone',    S('關節：主人，不要讓我卡頓了！','https://youtube.com/shorts/p0LpvkjImxI','智識科普'));
+  add('bone',    S('骨骼：主人，請不要讓我受傷了！','https://youtube.com/shorts/XAOsQe2cd-M','智識科普'));
+
+  // v2.15：萬物說明書 9 支（標題已轉繁體）
+  const WW = (t, id) => [t, 'https://www.youtube.com/watch?v=' + id, '萬物說明書・YouTube'];
+  const V15 = window.V15 = {
+    fat:   WW('年前暴瘦30斤的正確打開方式：不挨餓、不斷碳，按這個順序吃練，雙下巴和肚腩全消失！','Q_vbU5Me5u8'),
+    kid:   WW('才20出頭就不用怕？腎壞一大半都一聲不吭！愛吃外賣和重口味的人，看完這期能救命','Inz1N3jfp9w'),
+    tea:   WW('喝奶茶不長胖才最要命？縮小1000倍鑽進身體，親眼看清你的肝和血管正在經歷什麼！','1zkjlfSdifk'),
+    gout:  WW('痛風最狠的不是啤酒海鮮，是你手裡這杯！','1xyMORp8bZw'),
+    congee:WW('喝了二十多年白粥，升血糖竟然比可樂還誇張？外星人數出5個早餐','jtaey8P9Sos'),
+    fam:   WW('爸媽身上出現遇7個信號一定要重視起來！','5Z_KIENtNIw'),
+    sleep: WW('人熬夜到什麼程度會猝死？','CjvTiBJzwJg'),
+    belly: WW('什麼才是瘦肚子最快的運動？','vurGt8vy_qQ'),
+    meat:  WW('吃肉營養排名，第一名在角落裡坐冷板凳，沒人瞧一眼！','7_v_45D9CwQ')
+  };
+  add('kid', V15.kid); add('heart', V15.sleep); add('panc', V15.tea); add('liver', V15.tea);
+  if (window.DIET_VID){ window.DIET_VID.push(['🍚 ' + V15.congee[0], V15.congee[1], V15.congee[2]], ['🥩 ' + V15.meat[0], V15.meat[1], V15.meat[2]]); }
+  const META_VID = [V15.fat, V15.belly, V15.tea, V15.congee, V15.gout], FAM_VID = [V15.fam];
 
   const WBC = ['主人你好，我是你的白血球（熬夜會拖垮我）','https://youtu.be/SZsK6Ug8smM','畫一個健康・YouTube'];
-  const PHAGE = S('主人您好，我是噬菌體（專吃細菌的病毒）','https://youtube.com/shorts/Twz6yEBAGO8','智识科普');
-  const IMMU = S('強大的免疫細胞有話對您說！','https://youtube.com/shorts/p1Oa0Ytea_0','智识科普');
-  const EAR = S('耳朵：主人，請不要再傷害我了！','https://youtube.com/shorts/TXFYWSDyaY4','智识科普');
+  const PHAGE = S('主人您好，我是噬菌體（專吃細菌的病毒）','https://youtube.com/shorts/Twz6yEBAGO8','智識科普');
+  const IMMU = S('強大的免疫細胞有話對您說！','https://youtube.com/shorts/p1Oa0Ytea_0','智識科普');
+  const EAR = S('耳朵：主人，請不要再傷害我了！','https://youtube.com/shorts/TXFYWSDyaY4','智識科普');
   const ov = k => { const r = ORG_VIDEO[k]; return !r ? [] : Array.isArray(r[0]) ? r : [r]; };
 
   // 分類（照「各科健檢解讀」的身體系統）
@@ -7835,6 +7897,8 @@ Object.assign(SRC, {
       ['暴躁易怒、性無力！男性更年期有哪些症狀？該如何檢測？（泌尿科邱鴻傑醫師）','https://www.youtube.com/watch?v=uJUQlTUugbU','健康多1點 HEALTH PLUS・YouTube'],
       ['不只 40 歲要注意！代謝症候群也可能睪固酮低下？','https://www.youtube.com/watch?v=ZvV0uKJjvM0','ME Media 美醫誌・YouTube']] : [])],
     ['👂','耳朵・眩暈',      [EAR, ['天旋地轉的真相？不是暈船，是耳石脫落！','https://youtube.com/shorts/JAaX1WdRkbI','@cch・耳鼻喉暨頭頸部范君揚醫師（YouTube 短片）']]],
+    ['⚖️','代謝（體重・血糖・尿酸）', META_VID],
+    ['👨‍👩‍👧','給家人看（長輩）', FAM_VID],
     ['🍽','吃喝・生活習慣',  [].concat(window.DIET_VID || [], ov('liver').filter(v => /酒精/.test(v[0])))]
   ].map(c => { const seen = {}; c[2] = c[2].filter(v => !seen[v[1]] && (seen[v[1]] = 1)); return c; }).filter(c => c[2].length);
 
@@ -7889,7 +7953,7 @@ Object.assign(SRC, {
   + '#achCard .ic{font-size:60px;line-height:1}#achCard h3{font-size:22px;margin:10px 0 6px}#achCard .tx{font-size:17px;line-height:1.6}#achCard .src{font-size:13px;color:#6b7a85;margin-top:10px}'
   + '#achCard button{margin-top:14px;font-size:17px;font-weight:800;background:var(--p,#0e6e8c);color:#fff;border:0;border-radius:12px;padding:10px 26px;cursor:pointer}'
   + '.cf{position:absolute;top:-8px;width:9px;height:14px;border-radius:2px;animation:cfFall 1.6s ease-in forwards}@keyframes cfFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(260px) rotate(540deg);opacity:0}}'
-  + '#updTip{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;width:min(560px,calc(100% - 24px));background:#e6f6ec;border:2px solid #22a45a;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:12px 16px;font-size:16px;line-height:1.6;display:none;z-index:9997}#updTip b{color:#13703b}#updOldLk{margin-left:14px;color:#6b7a88;font-size:14px;text-decoration:underline}#updOld{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px}#updOld .uoBox{background:#fff;border-radius:14px;width:min(620px,100%);max-height:85vh;display:flex;flex-direction:column}#updOld .uoHd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #dde;font-size:18px}#updOld .uoHd button{background:#fff;border:1px solid #99a;border-radius:8px;padding:4px 12px;font-size:15px;cursor:pointer}#updOld .uoLs{overflow:auto;padding:6px 16px 14px;font-size:16px;line-height:1.65}#updOld .uoIt{padding:8px 0;border-bottom:1px dashed #e3e6ea}#updOld .uoIt b{color:#13703b}#updTip button{margin-left:10px;background:#fff;border:1px solid #22a45a;color:#13703b;border-radius:8px;padding:4px 12px;cursor:pointer}'
+  + '#updTip{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;width:min(560px,calc(100% - 24px));background:#e6f6ec;border:2px solid #22a45a;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:12px 16px;font-size:16px;line-height:1.6;display:none;z-index:9997}#updTip b{color:#13703b}.ebCard .ebH{font-size:17px;font-weight:800;color:#1f5f86;margin:14px 0 6px}.ebCard .ebH:first-child{margin-top:2px}.ebBar{position:relative;height:24px;background:#e8edf2;border-radius:12px;margin:30px 6px 8px}.ebBar>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7cc8a0,#22a45a);border-radius:12px}.ebMk{position:absolute;top:-26px;bottom:-4px;border-left:2px dashed #8893a0;font-style:normal}.ebMk b{position:absolute;top:0;left:0;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:#445;font-weight:600;background:#fff;padding:0 2px}.ebMk[style*="100%"] b{transform:translateX(-100%)}.ebYou{position:absolute;top:50%;transform:translate(-50%,-50%);background:#13703b;color:#fff;border-radius:8px;padding:1px 8px;font-size:14px;font-weight:700;white-space:nowrap}.ebSt{font-size:16px;margin:6px 0}.ebT{border-collapse:collapse;width:100%;font-size:16px;margin:4px 0}.ebT td{padding:8px 6px;border-bottom:1px solid #e6eaee;vertical-align:top}.ebT td:first-child{width:38%}.ebW{position:relative;display:flex;align-items:flex-end;gap:8px;height:130px;margin:8px 0 30px;border-bottom:1px solid #cfd8df}.ebC{flex:1;position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.ebC i{display:block;width:100%;background:#9fd3b6;border-radius:6px 6px 0 0}.ebC i.ok{background:#22a45a}.ebC b{font-size:12px;color:#334;line-height:1.2}.ebC span{position:absolute;bottom:-22px;font-size:12.5px;color:#556;white-space:nowrap}.ebL{position:absolute;left:0;right:0;border-top:2px dashed #d93025;z-index:1;pointer-events:none}.ebL b{position:absolute;left:0;top:-17px;background:#fff;padding:0 3px;font-size:12.5px;color:#d93025}.ebV{margin-left:6px;white-space:nowrap}.stR{color:#d93025}.stG{color:#13703b}.stY{color:#b37400}#updOldLk{margin-left:14px;color:#6b7a88;font-size:14px;text-decoration:underline}#updOld{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px}#updOld .uoBox{background:#fff;border-radius:14px;width:min(620px,100%);max-height:85vh;display:flex;flex-direction:column}#updOld .uoHd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #dde;font-size:18px}#updOld .uoHd button{background:#fff;border:1px solid #99a;border-radius:8px;padding:4px 12px;font-size:15px;cursor:pointer}#updOld .uoLs{overflow:auto;padding:6px 16px 14px;font-size:16px;line-height:1.65}#updOld .uoIt{padding:8px 0;border-bottom:1px dashed #e3e6ea}#updOld .uoIt b{color:#13703b}#updTip button{margin-left:10px;background:#fff;border:1px solid #22a45a;color:#13703b;border-radius:8px;padding:4px 12px;cursor:pointer}'
   + '.achWall .achI{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}.achWall .achI .i{font-size:26px}.achWall .achI small{display:block;color:#6b7a85}.achWall .achI.no{opacity:.45}';
   document.head.appendChild(css);
   document.body.insertAdjacentHTML('beforeend', '<div id="svTip">✓ 已儲存</div><div id="achBg" onclick="if(event.target===this)achNext()"><div id="achCard"></div></div>');
