@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>竹建瓦斯｜會議暨教育訓練追蹤系統</title>
+<title>竹建瓦斯｜會議暨教育訓練追蹤系統 v10.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#182430;--ink2:#5f6d7c;--faint:#93a0ae;--line:#e3e8ee;--bg:#eef1f5;--card:#ffffff;
+  --ink:#182430;--ink2:#5f6d7c;--faint:#5d6876;--line:#e3e8ee;--bg:#eef1f5;--card:#ffffff;
   --flame:#155fbf;--flame-deep:#0c3a74;--flame-soft:#e9f1fb;--flame-line:#c9dcf3;
   --cyan:#1fa3bd;
-  --amber:#a86e0e;--amber-soft:#faf1dc;
+  --amber:#8a5a08;--amber-soft:#faf1dc;
   --violet:#6b3fa0;--violet-soft:#efe8f8;
   --red:#b8423a;--red-soft:#faecea;
   --green:#25764c;--green-soft:#e5f3ea;
@@ -29,7 +29,7 @@ body{font-family:"Noto Sans TC","Microsoft JhengHei","微軟正黑體",sans-seri
 .brand{display:flex;align-items:center;gap:12px}
 .brand .flame{flex-shrink:0;filter:drop-shadow(0 0 10px rgba(90,168,255,.45))}
 .topbar h1{font-family:"Noto Serif TC","Noto Sans TC",serif;font-size:22px;font-weight:900;letter-spacing:1.5px}
-.topbar .sub{font-size:14px;opacity:.68;letter-spacing:.14em;margin-top:1px}
+.topbar .sub{font-size:15px;opacity:.85;letter-spacing:.14em;margin-top:1px}
 .role-switch{margin-left:auto;display:flex;gap:4px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);padding:4px;border-radius:10px}
 .role-switch button{border:none;background:transparent;color:rgba(255,255,255,.82);padding:7px 15px;border-radius:7px;cursor:pointer;font-size:15px;font-family:inherit;font-weight:700;letter-spacing:.03em;transition:background .15s,color .15s}
 .role-switch button:hover{color:#fff}
@@ -40,7 +40,7 @@ body{font-family:"Noto Sans TC","Microsoft JhengHei","微軟正黑體",sans-seri
 .layout{display:flex;gap:20px;align-items:flex-start;padding:20px 26px;max-width:1680px;margin:0 auto}
 .sidebar{width:214px;flex-shrink:0;position:sticky;top:16px;display:flex;flex-direction:column;gap:14px}
 .side-group{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px}
-.side-title{font-size:13.5px;font-weight:900;letter-spacing:.2em;color:var(--faint);padding:4px 12px 8px}
+.side-title{font-size:15px;font-weight:900;letter-spacing:.2em;color:var(--faint);padding:4px 12px 8px}
 #sideNav{display:flex;flex-direction:column;gap:2px}
 .side-item{display:flex;align-items:center;gap:9px;width:100%;border:none;background:transparent;padding:9px 12px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:16px;font-weight:600;color:var(--ink2);text-align:left;transition:background .15s,color .15s}
 .side-item:hover{background:#eef2f7;color:var(--ink)}
@@ -57,7 +57,7 @@ body{font-family:"Noto Sans TC","Microsoft JhengHei","微軟正黑體",sans-seri
 .side-item[data-st="待評分"]{--c:#1fa3bd}
 .side-item[data-st="已報告"]{--c:var(--green)}
 .side-item[data-st="免報告"]{--c:#a6afb9}
-.si-n{margin-left:auto;font-size:14px;font-weight:800;background:#e9edf2;color:#5f6d7c;padding:1px 8px;border-radius:10px;font-variant-numeric:tabular-nums}
+.si-n{margin-left:auto;font-size:15px;font-weight:800;background:#e9edf2;color:#5f6d7c;padding:1px 8px;border-radius:10px;font-variant-numeric:tabular-nums}
 .side-item.active .si-n{background:#fff;color:var(--flame-deep)}
 .si-n.warn{background:var(--red-soft);color:var(--red)}
 
@@ -105,26 +105,26 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--flame);b
 .item-head{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;user-select:none;flex-wrap:wrap}
 .item-head:hover{background:#f8fafc}
 .it-title{font-size:17.5px;font-weight:700;flex:1;min-width:220px;line-height:1.5;letter-spacing:.01em}
-.it-dept{font-size:14.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.it-dept{font-size:15px;font-weight:600;color:var(--ink2);white-space:nowrap}
 .it-date{font-size:15px;font-weight:800;color:var(--flame-deep);background:var(--flame-soft);border:1px solid var(--flame-line);padding:3px 10px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0}
-.it-date.none{color:#9aa3af;background:var(--gray-soft);border-color:var(--line)}
+.it-date.none{color:#5d6876;background:var(--gray-soft);border-color:var(--line)}
 .it-date.rep{color:var(--green);background:var(--green-soft);border-color:#cfe8da}
-.it-rd{font-size:14.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.it-rd{font-size:15px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink2)}
 .item[data-st="逾期"] .it-rd{color:var(--red)}
 .chev{flex-shrink:0;width:16px;height:16px;color:var(--faint);transition:transform .2s}
 .item.open .chev{transform:rotate(180deg)}
 .item-body{display:none;border-top:1px dashed var(--line);padding:13px 18px 14px 20px;background:#fbfcfe}
 .item.open .item-body{display:block}
-.ib-meta{font-size:14.5px;color:var(--ink2);margin-bottom:10px}
+.ib-meta{font-size:15px;color:var(--ink2);margin-bottom:10px}
 .ib-row{display:flex;gap:10px;font-size:15.5px;align-items:flex-start;line-height:1.6;margin-bottom:8px}
 .ib-row:last-child{margin-bottom:0}
-.ib-row .k{flex-shrink:0;font-size:13px;font-weight:900;color:var(--faint);letter-spacing:.14em;background:#eef2f6;border-radius:5px;padding:2.5px 7px;margin-top:2px}
+.ib-row .k{flex-shrink:0;font-size:15px;font-weight:900;color:var(--faint);letter-spacing:.14em;background:#eef2f6;border-radius:5px;padding:2.5px 7px;margin-top:2px}
 .ib-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
-.apv{color:var(--green);font-size:14px;font-weight:800;margin-left:6px;white-space:nowrap}
+.apv{color:var(--green);font-size:15px;font-weight:800;margin-left:6px;white-space:nowrap}
 .rdate{margin-top:4px;font-size:15px;font-weight:700;color:var(--flame-deep);font-variant-numeric:tabular-nums}
 
 /* ── 狀態籤 ── */
-.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;font-size:14.5px;font-weight:700;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;font-size:15px;font-weight:700;white-space:nowrap}
 .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
 .tag-wait{background:var(--gray-soft);color:#63707e}
 .tag-archived{background:var(--amber-soft);color:var(--amber)}
@@ -133,14 +133,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--flame);b
 .tag-grade{background:#e2f4f7;color:#0d7a8e}
 .tag-done{background:var(--green-soft);color:var(--green)}
 .tag-overdue{background:var(--red-soft);color:var(--red)}
-.tag-none{background:var(--gray-soft);color:#8a95a1}
+.tag-none{background:var(--gray-soft);color:#5d6876}
 
 .occ{font-size:15px;color:var(--ink2);display:inline-block;margin-top:3px}
 .occ-blk{display:block;margin-top:3px;line-height:1.5}
 .occ-title{font-size:16.5px;font-weight:800;color:var(--ink)}
 .mdate{display:inline-block;font-size:15px;font-weight:700;color:var(--flame-deep);background:var(--flame-soft);border:1px solid var(--flame-line);padding:2.5px 9px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.mdate.none{color:#9aa3af;background:var(--gray-soft);border-color:var(--line)}
-.muted{color:#9aa3af}
+.mdate.none{color:#5d6876;background:var(--gray-soft);border-color:var(--line)}
+.muted{color:#5d6876}
 .namebox{display:flex;flex-wrap:wrap;gap:4px}
 .chip{background:#f1f4f8;color:#3a4756;border:1px solid #e2e8ef;padding:2.5px 9px;border-radius:6px;font-size:15px;font-weight:500}
 
@@ -149,20 +149,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--flame);b
 .mask.show{display:flex}
 .modal{background:#fff;border-radius:16px;border-top:4px solid var(--flame);width:100%;max-width:560px;padding:26px;box-shadow:0 24px 70px rgba(10,22,36,.3)}
 .modal h2{font-family:"Noto Serif TC","Noto Sans TC",serif;font-size:21px;font-weight:900;margin-bottom:4px;letter-spacing:.04em}
-.modal .desc{font-size:14.5px;color:var(--ink2);margin-bottom:18px}
+.modal .desc{font-size:15px;color:var(--ink2);margin-bottom:18px}
 .field{margin-bottom:14px}.field label{display:block;font-size:15px;font-weight:700;margin-bottom:5px;color:#2c3a48}
 .field .req{color:var(--red)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
 .checklist{border:1px solid #d9e0e8;border-radius:8px;padding:10px;max-height:200px;overflow:auto;background:#f9fafc}
-.checklist .dept-h{font-size:14px;font-weight:900;color:var(--flame-deep);letter-spacing:.1em;margin:9px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.checklist .dept-h{font-size:15px;font-weight:900;color:var(--flame-deep);letter-spacing:.1em;margin:9px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--line)}
 .checklist .dept-h:first-child{margin-top:0}
 .checklist label{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:6px;cursor:pointer;font-weight:400;font-size:15px}
 .checklist label:hover{background:#fff}.checklist input{width:auto;accent-color:var(--flame)}
 
-.empty{text-align:center;padding:56px 20px;color:#9aa3af;background:var(--card);border:1px dashed #ccd4dd;border-radius:var(--radius)}
+.empty{text-align:center;padding:56px 20px;color:#5d6876;background:var(--card);border:1px dashed #ccd4dd;border-radius:var(--radius)}
 .empty .big{font-size:17px;margin-bottom:6px;color:var(--ink2);font-weight:700}
-.footer{text-align:center;color:#a2abb6;font-size:14px;padding:26px;letter-spacing:.06em}
+.footer{text-align:center;color:#5d6876;font-size:15px;padding:26px;letter-spacing:.06em}
 .busy-pill{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-60px);background:#12212f;color:#fff;padding:9px 18px 9px 14px;border-radius:99px;font-size:15.5px;font-weight:700;z-index:120;display:flex;align-items:center;gap:9px;box-shadow:0 8px 24px rgba(10,22,36,.35);transition:transform .25s;pointer-events:none}
 .busy-pill.show{transform:translateX(-50%) translateY(0)}
 .busy-pill::before{content:"";width:14px;height:14px;border:2.5px solid rgba(255,255,255,.25);border-top-color:#6db3ff;border-radius:50%;animation:spin .7s linear infinite}
@@ -172,9 +172,24 @@ body.busy-lock .btn,body.busy-lock .side-item,body.busy-lock .item-head{pointer-
 .loading{text-align:center;padding:56px 20px;color:var(--ink2);font-size:17px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .spinner{width:42px;height:42px;margin:0 auto 16px;border:4px solid var(--flame-soft);border-top-color:var(--flame);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.loading .hint{font-size:15.5px;color:#9aa3af;margin-top:6px}
+.loading .hint{font-size:15.5px;color:#5d6876;margin-top:6px}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v10.4：版本更新提示 */
+.verbar{position:sticky;top:0;z-index:40;background:#fff6dc;border-bottom:2px solid #e8c766;color:#5c3f05;padding:10px 26px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:16px;font-weight:700}
+.verbar[hidden]{display:none}
+.verbar .vb-new{font-weight:500;color:#5c3f05;flex:1 1 300px}
+.verbar .btn{margin-left:auto}
+.ver-tag{display:inline-block;margin-left:8px;padding:0 7px;border:1px solid rgba(255,255,255,.4);border-radius:6px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+/* v10.4：鍵盤操作 */
+.item-head:focus-visible,.st-row:focus-visible{outline:3px solid var(--flame);outline-offset:-3px;background:#f3f7fd}
+/* v10.4：統計列與評分列 */
+.st-row{display:flex;align-items:center;padding:11px 10px;font-size:18px;border-bottom:1px solid #f0f3f6;cursor:pointer}
+.st-row:hover{background:#f6f9fc}
+.gr-row{display:flex;align-items:center;gap:12px;padding:11px 10px;font-size:17px;border-bottom:1px solid #f0f3f6}
+.qg-save{display:none}
+.qg-save.show{display:inline-block}
 
 /* ── 手機／窄螢幕 ── */
 @media(max-width:900px){
@@ -200,10 +215,29 @@ body.busy-lock .btn,body.busy-lock .side-item,body.busy-lock .item-head{pointer-
   .it-title{min-width:100%;order:-1}
   .item-body{padding:12px 14px}
   .ib-actions{justify-content:flex-end}
+  .verbar{padding:10px 14px}
+}
+@media(max-width:640px){
+  .mask{padding:16px 8px}
+  .modal{padding:18px 14px}
+  .st-head{display:none!important}
+  .st-row{flex-wrap:wrap;gap:4px 12px}
+  .st-row .c-name{flex:1 1 auto!important}
+  .st-row .c-dept{width:auto!important;flex:0 0 auto}
+  .st-row .c-num{width:auto!important;text-align:left!important;font-size:16px!important}
+  .st-row .c-num::before{content:attr(data-l)"：";font-size:15px;font-weight:600;color:var(--ink2)}
+  .st-row .c-brk{flex-basis:100%;height:0}
+  .st-row .c-more{width:auto!important;margin-left:auto}
+  .gr-row{flex-wrap:wrap;gap:6px 10px}
+  .gr-row .gr-name{flex:1 1 100%!important;order:2}
+  .gr-row .gr-date{order:1}
+  .gr-row .gr-who{order:1}
+  .gr-row .gr-act{order:3;margin-left:auto;display:flex;gap:8px}
 }
 </style>
 </head>
 <body>
+<div class="verbar" id="verBar" role="status" hidden></div>
 <div class="topbar">
   <div class="brand">
     <svg class="flame" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
@@ -214,7 +248,7 @@ body.busy-lock .btn,body.busy-lock .side-item,body.busy-lock .item-head{pointer-
     </svg>
     <div>
       <h1>會議暨教育訓練追蹤系統</h1>
-      <div class="sub">竹建瓦斯股份有限公司 ・ 管理部</div>
+      <div class="sub">竹建瓦斯股份有限公司 ・ 管理部<span class="ver-tag" id="verTag"></span></div>
     </div>
   </div>
   <div class="role-switch" id="roleSwitch">
@@ -371,9 +405,12 @@ body.busy-lock .btn,body.busy-lock .side-item,body.busy-lock .item-head{pointer-
 
 <div class="busy-pill" id="busy">處理中…</div>
 <div class="toast" id="toast"></div>
-<div class="footer">竹建瓦斯 · 會議追蹤系統 v10.3 · 資料儲存於 Google Sheets<div id="connInfo" style="margin-top:6px;font-size:14px;letter-spacing:.02em"></div></div>
+<div class="footer">竹建瓦斯 · 會議追蹤系統 <span id="verFoot"></span> · 資料儲存於 Google Sheets<div id="connInfo" style="margin-top:6px;font-size:15px;letter-spacing:.02em"></div></div>
 
 <script>
+/* ===== 版本（每次改版三處一起改：WEB_VER、WHATS_NEW、<title> 的 v） ===== */
+const WEB_VER="10.4";
+const WHATS_NEW="評分改成按「儲存」才寫入；新增版本更新提示；手機版統計看得清楚；字放大、灰字加深；可用鍵盤 Tab 操作";
 /* ===== 員工名冊 ===== */
 const STAFF=[
 {no:"001",name:"童政宏",dept:"總經理室",sub:"",title:"總經理"},{no:"003",name:"林昭偉",dept:"總經理室",sub:"",title:"經理"},
@@ -538,8 +575,14 @@ const OPEN=new Set();
 function shouldAutoX(){return (ROLE==="boss"&&(FSTAT==="待核准"||FSTAT==="@todo"))||(ROLE==="manager"&&FSTAT==="待指派");}
 const SIDE_ITEMS=[["","全部"],["待歸檔","待歸檔"],["待指派","待指派"],["待核准","待核准"],["已核准","已核准待報告"],["逾期","逾期"],["待評分","待評分"],["已報告","已評分"],["免報告","免報告"]];
 function setStat(v){FSTAT=v;AUTOX=shouldAutoX();render();}
+function kbdClick(e){
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  if(e.target!==e.currentTarget)return;
+  e.preventDefault();if(BUSY>0)return;e.currentTarget.click();
+}
 function toggleItem(id,el){
   const it=el.closest(".item");it.classList.toggle("open");
+  el.setAttribute("aria-expanded",it.classList.contains("open")?"true":"false");
   if(it.classList.contains("open"))OPEN.add(id);else OPEN.delete(id);
 }
 function toggleAll(){
@@ -547,6 +590,7 @@ function toggleAll(){
   const anyClosed=items.some(x=>!x.classList.contains("open"));
   items.forEach(x=>{
     x.classList.toggle("open",anyClosed);
+    const hd=x.querySelector(".item-head");if(hd)hd.setAttribute("aria-expanded",anyClosed?"true":"false");
     const id=x.dataset.id;
     if(anyClosed)OPEN.add(id);else OPEN.delete(id);
   });
@@ -640,7 +684,7 @@ function render(){
     const rd=(st==="已核准"||st==="逾期"||st==="待核准")&&r.reportDate?`<span class="it-rd">報 ${r.reportDate.slice(5).replace("-","/")}</span>`:"";
     const open=OPEN.has(String(r.id))?" open":"";
     return `<div class="item${open}" data-st="${st}" data-id="${r.id}">
-      <div class="item-head" onclick="toggleItem('${r.id}',this)">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="${open?"true":"false"}" onclick="toggleItem('${r.id}',this)" onkeydown="kbdClick(event)">
         <span class="tag ${STATUS_TAG[st]}">${stLabel(st)}</span>
         ${(st==="已報告"||st==="待評分")&&r.reportDate
           ?`<span class="it-date rep">📅 報告 ${fmtDate(r.reportDate)}</span>`
@@ -796,20 +840,30 @@ function renderStats(fd){
     ?`<div style="display:flex;align-items:center;gap:12px;background:var(--amber-soft);border:1px solid #ecd9ad;border-radius:10px;padding:11px 16px;margin:0 4px 12px"><span style="font-size:17px;font-weight:800;color:#7d5510">📌 尚有 ${ug.length} 場報告未評分</span><button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="statsUngraded()">立即評分</button></div>`
     :((!canGradeStats()&&ug.length)?`<div style="padding:4px 8px 10px;font-size:15px;color:var(--ink2)">尚有 ${ug.length} 場未評分（由總經理／管理部評定）</div>`:"");
   if(!rows.length){box.innerHTML=sel+banner+`<div style="text-align:center;padding:24px;color:var(--ink2)">${fd?`「${fd}」還沒有完成的報告紀錄`:"還沒有完成的報告紀錄"}</div>`;return;}
-  box.innerHTML=sel+banner+`<div style="display:flex;font-weight:900;font-size:15.5px;color:var(--ink2);letter-spacing:.08em;padding:8px 10px;border-bottom:2px solid var(--line)"><span style="flex:1">姓名</span><span style="width:96px">部門</span><span style="width:60px;text-align:center">次數</span><span style="width:52px;text-align:center">優</span><span style="width:52px;text-align:center">良</span><span style="width:52px;text-align:center">佳</span><span style="width:60px;text-align:center">不評</span><span style="width:60px;text-align:center">未評</span><span style="width:70px"></span></div>`+
-  rows.map(([k,v])=>`<div onclick="statsPerson('${k}')" style="display:flex;align-items:center;padding:11px 10px;font-size:18px;border-bottom:1px solid #f0f3f6;cursor:pointer" onmouseover="this.style.background='#f6f9fc'" onmouseout="this.style.background=''"><span style="flex:1;font-weight:800">${k}</span><span style="width:96px;font-size:16px;color:var(--ink2)">${v.dept}</span><span style="width:60px;text-align:center;font-weight:900;font-size:20px;font-variant-numeric:tabular-nums">${v.n}</span><span style="width:52px;text-align:center;font-size:18px;font-weight:700;color:var(--flame-deep)">${v["優"]||"·"}</span><span style="width:52px;text-align:center;font-size:18px;font-weight:700;color:var(--green)">${v["良"]||"·"}</span><span style="width:52px;text-align:center;font-size:18px;font-weight:700;color:var(--amber)">${v["佳"]||"·"}</span><span style="width:60px;text-align:center;font-size:17px;color:var(--ink2)">${v["免"]||"·"}</span><span style="width:60px;text-align:center">${v["未"]?`<span style="background:var(--red-soft);color:var(--red);font-weight:800;font-size:16px;padding:2px 10px;border-radius:10px">${v["未"]}</span>`:`<span style="color:var(--faint)">·</span>`}</span><span style="width:70px;text-align:right;color:var(--flame);font-size:15.5px;font-weight:700">明細 ›</span></div>`).join("");
+  box.innerHTML=sel+banner+`<div class="st-head" style="display:flex;font-weight:900;font-size:15.5px;color:var(--ink2);letter-spacing:.08em;padding:8px 10px;border-bottom:2px solid var(--line)"><span style="flex:1">姓名</span><span style="width:96px">部門</span><span style="width:60px;text-align:center">次數</span><span style="width:52px;text-align:center">優</span><span style="width:52px;text-align:center">良</span><span style="width:52px;text-align:center">佳</span><span style="width:60px;text-align:center">不評</span><span style="width:60px;text-align:center">未評</span><span style="width:70px"></span></div>`+
+  rows.map(([k,v])=>`<div class="st-row" role="button" tabindex="0" aria-label="${k} 的報告明細" onclick="statsPerson('${k}')" onkeydown="kbdClick(event)"><span class="c-name" style="flex:1;font-weight:800">${k}</span><span class="c-dept" style="width:96px;font-size:16px;color:var(--ink2)">${v.dept}</span><span class="c-brk"></span><span class="c-num" data-l="次數" style="width:60px;text-align:center;font-weight:900;font-size:20px;font-variant-numeric:tabular-nums">${v.n}</span><span class="c-num" data-l="優" style="width:52px;text-align:center;font-size:18px;font-weight:700;color:var(--flame-deep)">${v["優"]||"·"}</span><span class="c-num" data-l="良" style="width:52px;text-align:center;font-size:18px;font-weight:700;color:var(--green)">${v["良"]||"·"}</span><span class="c-num" data-l="佳" style="width:52px;text-align:center;font-size:18px;font-weight:700;color:var(--amber)">${v["佳"]||"·"}</span><span class="c-num" data-l="不評" style="width:60px;text-align:center;font-size:17px;color:var(--ink2)">${v["免"]||"·"}</span><span class="c-num" data-l="未評" style="width:60px;text-align:center">${v["未"]?`<span style="background:var(--red-soft);color:var(--red);font-weight:800;font-size:16px;padding:2px 10px;border-radius:10px">${v["未"]}</span>`:`<span style="color:var(--faint)">·</span>`}</span><span class="c-more" style="width:70px;text-align:right;color:var(--flame);font-size:15.5px;font-weight:700">明細 ›</span></div>`).join("");
 }
 function gradeRow_(r,can,showWho){
-  const who=showWho?`<span style="flex-shrink:0;background:#f1f4f8;border:1px solid #e2e8ef;border-radius:6px;padding:2px 9px;font-size:15.5px;font-weight:700">${(r.reporters||[]).map(fullName).join("、")}</span>`:"";
+  const who=showWho?`<span class="gr-who" style="flex-shrink:0;background:#f1f4f8;border:1px solid #e2e8ef;border-radius:6px;padding:2px 9px;font-size:15.5px;font-weight:700">${(r.reporters||[]).map(fullName).join("、")}</span>`:"";
+  /* v10.4：選等第不再自動儲存，要按「儲存」才寫入雲端 */
   const gsel=can
-    ?`<select onchange="quickGrade('${r.id}',this.value)" onclick="event.stopPropagation()" style="width:118px;padding:7px 9px;font-size:16.5px"><option value=""${!r.grade?" selected":""}>未評等</option><option${r.grade==="優"?" selected":""}>優</option><option${r.grade==="良"?" selected":""}>良</option><option${r.grade==="佳"?" selected":""}>佳</option><option value="免評"${r.grade==="免評"?" selected":""}>不評等</option></select>`
+    ?`<span class="gr-act"><select id="qg_${r.id}" data-orig="${r.grade||""}" aria-label="${r.name} 的等第" onchange="qgDirty('${r.id}')" onclick="event.stopPropagation()" style="width:118px;padding:7px 9px;font-size:16.5px"><option value=""${!r.grade?" selected":""}>未評等</option><option${r.grade==="優"?" selected":""}>優</option><option${r.grade==="良"?" selected":""}>良</option><option${r.grade==="佳"?" selected":""}>佳</option><option value="免評"${r.grade==="免評"?" selected":""}>不評等</option></select><button class="btn btn-primary btn-sm qg-save" id="qgb_${r.id}" onclick="event.stopPropagation();qgSave('${r.id}')">儲存</button></span>`
     :(r.grade?`<span class="tag tag-assigned" style="padding:3px 12px;font-size:16px">${gText(r.grade)}</span>`:`<span class="muted">未評</span>`);
-  return `<div style="display:flex;align-items:center;gap:12px;padding:11px 10px;font-size:17px;border-bottom:1px solid #f0f3f6">
-    <span style="width:92px;flex-shrink:0;font-variant-numeric:tabular-nums;color:var(--flame-deep);font-weight:700">${r.reportDate?r.reportDate.replace(/-/g,"/"):"—"}</span>
+  return `<div class="gr-row">
+    <span class="gr-date" style="width:92px;flex-shrink:0;font-variant-numeric:tabular-nums;color:var(--flame-deep);font-weight:700">${r.reportDate?r.reportDate.replace(/-/g,"/"):"—"}</span>
     ${who}
-    <span style="flex:1;min-width:0">${r.name}<span class="muted" style="font-size:15px">　${r.occ}${r.gcomment?`　💬 ${r.gcomment}`:""}</span></span>
+    <span class="gr-name" style="flex:1;min-width:0">${r.name}<span class="muted" style="font-size:15px">　${r.occ}${r.gcomment?`　💬 ${r.gcomment}`:""}</span></span>
     ${gsel}
   </div>`;
+}
+function qgDirty(id){
+  const sel=document.getElementById("qg_"+id),b=document.getElementById("qgb_"+id);
+  if(sel&&b)b.classList.toggle("show",sel.value!==sel.dataset.orig);
+}
+function qgSave(id){
+  const sel=document.getElementById("qg_"+id);if(!sel)return;
+  if(sel.value===sel.dataset.orig)return;
+  quickGrade(id,sel.value);
 }
 function statsUngraded(){
   STATS_MODE="ug";STATS_KEY="";
@@ -817,9 +871,9 @@ function statsUngraded(){
   const can=canGradeStats();
   const box=document.getElementById("statsList");
   if(!items.length){renderStats(STATS_FD);return;}
-  box.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:2px 4px 12px">
+  box.innerHTML=`<div style="display:flex;align-items:center;gap:8px 10px;padding:2px 4px 12px;flex-wrap:wrap">
     <button class="btn btn-ghost btn-sm" onclick="renderStats(STATS_FD)">← 返回統計</button>
-    <b style="font-size:19px">待評分報告</b><span style="color:var(--ink2);font-size:16px">共 ${items.length} 場——選好等第即自動儲存</span></div>`+
+    <b style="font-size:19px;white-space:nowrap">待評分報告</b><span style="color:var(--ink2);font-size:16px">共 ${items.length} 場——選好等第後按「儲存」</span></div>`+
   items.map(r=>gradeRow_(r,can,true)).join("");
 }
 function statsPerson(k){
@@ -828,9 +882,9 @@ function statsPerson(k){
     .sort((a,b)=>String(b.reportDate||"").localeCompare(String(a.reportDate||"")));
   const can=canGradeStats();
   const box=document.getElementById("statsList");
-  box.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:2px 4px 12px">
+  box.innerHTML=`<div style="display:flex;align-items:center;gap:8px 10px;padding:2px 4px 12px;flex-wrap:wrap">
     <button class="btn btn-ghost btn-sm" onclick="renderStats(STATS_FD)">← 返回統計</button>
-    <b style="font-size:19px">${k}</b><span style="color:var(--ink2);font-size:16px">共 ${items.length} 場報告${can?"——選好等第即自動儲存":"（唯讀，評分由總經理／管理部評定）"}</span></div>`+
+    <b style="font-size:19px;white-space:nowrap">${k}</b><span style="color:var(--ink2);font-size:16px">共 ${items.length} 場報告${can?"——選好等第後按「儲存」":"（唯讀，評分由總經理／管理部評定）"}</span></div>`+
   items.map(r=>gradeRow_(r,can,false)).join("");
 }
 async function quickGrade(id,g){
@@ -974,8 +1028,8 @@ async function openImport(){
     box.innerHTML=todo.map(x=>{
       const r=x.r,md=r.date.slice(5).replace("-","/");
       const opts=`<option value="">選部門</option>`+DEPTS.map(d=>`<option>${d}</option>`).join("");
-      return `<label style="align-items:center;gap:8px"><input type="checkbox" class="impCk" value="${x.i}" checked onchange="impCount()"> <span style="flex:1;min-width:0">${md}｜<span class="chip" style="padding:1px 7px;font-size:14px">${r.cal}</span> ${r.name}</span><select class="impDept" data-i="${x.i}" style="width:96px;flex-shrink:0;padding:4px 6px;font-size:14.5px">${opts}</select></label>`;
-    }).join("")+(doneN?`<div style="padding:8px 6px 2px;font-size:14px;color:var(--faint)">另有 ${doneN} 筆已在系統中，不再顯示。</div>`:"");
+      return `<label style="align-items:center;gap:8px"><input type="checkbox" class="impCk" value="${x.i}" checked onchange="impCount()"> <span style="flex:1;min-width:0">${md}｜<span class="chip" style="padding:1px 7px;font-size:15px">${r.cal}</span> ${r.name}</span><select class="impDept" data-i="${x.i}" style="width:104px;flex-shrink:0;padding:4px 6px;font-size:15px">${opts}</select></label>`;
+    }).join("")+(doneN?`<div style="padding:8px 6px 2px;font-size:15px;color:var(--faint)">另有 ${doneN} 筆已在系統中，不再顯示。</div>`:"");
     impCount();
   }catch(e){
     box.innerHTML=`<div style="text-align:center;padding:24px;color:var(--red)">行事曆讀取失敗，請確認後端已更新至 v9。</div>`;impCount();
@@ -1038,6 +1092,36 @@ document.querySelectorAll("#roleSwitch button").forEach(b=>{
     applyRoleUI();render();
   };
 });
+
+/* ===== v10.4：版本更新提示（開頁、每 10 分鐘、切回畫面時檢查） ===== */
+function escH(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+let VER_SHOWN="";
+async function checkVer(){
+  if(location.protocol==="file:")return;
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),8000);
+  try{
+    const r=await fetch(location.pathname+"?vchk="+Date.now(),{cache:"no-store",signal:ctrl.signal});
+    if(!r.ok)return;
+    const txt=await r.text();
+    const m=txt.match(/const WEB_VER="([^"]+)"/);
+    if(!m||m[1]===WEB_VER||m[1]===VER_SHOWN)return;
+    const w=(txt.match(/const WHATS_NEW="([^"]*)"/)||[])[1]||"";
+    VER_SHOWN=m[1];
+    const bar=document.getElementById("verBar");
+    bar.innerHTML=`🔔 有新版本 v${escH(m[1])}（你現在是 v${WEB_VER}）${w?`<span class="vb-new">本次更新：${escH(w)}</span>`:""}<button class="btn btn-primary btn-sm" onclick="reloadNew()">🔄 立即更新</button>`;
+    bar.hidden=false;
+  }catch(e){}finally{clearTimeout(timer);}
+}
+function reloadNew(){
+  if(BUSY>0){alert("正在儲存到雲端，請等「處理中」消失後再更新。");return;}
+  location.replace(location.pathname+"?v="+Date.now());
+}
+document.getElementById("verTag").textContent="v"+WEB_VER;
+document.getElementById("verFoot").textContent="v"+WEB_VER;
+checkVer();
+setInterval(checkVer,10*60*1000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVer();});
 
 initSelects();
 // 後端網址已內建，隱藏設定列；預設「總經理」唯讀開場
