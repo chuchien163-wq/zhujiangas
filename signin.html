@@ -275,6 +275,7 @@ button.sf-day{cursor:pointer}button.sf-day:hover{border-color:var(--blue)}
 .ver-bar{display:none;background:#fff3c4;color:#6b4a00;font-size:16px;padding:10px 14px;text-align:center;line-height:1.6}
 .ver-bar button{font:inherit;font-weight:700;min-height:44px;padding:4px 14px;border:none;border-radius:8px;background:var(--blue);color:#fff;cursor:pointer;margin-left:8px}
 .hd .ver{font-size:12px;font-weight:400;opacity:.85}
+.mm{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--border);padding:10px 0}.mm b{flex:1 0 90px;font-size:17px}.sf-card .mm select{width:auto}.mm.offm b{color:var(--gray-600);font-weight:400}.sf-entry.alt{background:#fff;color:var(--blue-d);border:1.5px solid var(--blue)}.sf-entry.alt:hover{background:var(--blue-l)}
 </style>
 </head>
 <body>
@@ -287,7 +288,7 @@ button.sf-day{cursor:pointer}button.sf-day:hover{border-color:var(--blue)}
 <div class="hd">
   <div class="hd-row">
     <div>
-      <h1>竹建瓦斯 乙級導管配管自主練習 <span class="ver">v2.1</span></h1>
+      <h1>竹建瓦斯 乙級導管配管自主練習 <span class="ver">v2.2</span></h1>
       <p>13:30–17:30 ｜ 顯示 7/27–9/30 ｜ 第四批 9/1–9/30 ｜ 每場2人+空白位</p>
     </div>
     <div class="hd-btns">
@@ -431,6 +432,7 @@ button.sf-day{cursor:pointer}button.sf-day:hover{border-color:var(--blue)}
     <button class="hd-btn" style="margin-top:10px;font-size:16px;min-height:44px" onclick="SF.logout()">登出</button>
   </div>
   <button class="sf-entry" onclick="SF.open()"><span class="i">🎲</span><span><b>一鍵重排</b>選日期、按一下，自動排好整批</span></button>
+  <button class="sf-entry alt" onclick="SF.memOpen()"><span class="i">👥</span><span><b>學員名單</b>新增、停用學員，改抄表梯次</span></button>
   <div class="mgr-stats" id="mgrStats"></div>
   <div class="mgr-add-box">
     <h3>＋ 幫學員補登記錄</h3>
@@ -518,6 +520,18 @@ button.sf-day{cursor:pointer}button.sf-day:hover{border-color:var(--blue)}
   <div class="sf-act"><button class="sf-btn" onclick="document.getElementById('sfDlg').close()">先不要</button><button class="sf-btn solid" id="sfGo" onclick="SF.publish()">發布</button></div>
 </dialog>
 <dialog class="sf-dlg" id="sfRe"><h3>要換掉這份班表嗎？</h3><p>這份已經下載過 Excel。再排一次，結果就會跟送去呈核的不一樣。</p><div class="sf-act"><button class="sf-btn solid" onclick="document.getElementById('sfRe').close()">保留這份</button><button class="sf-btn" onclick="document.getElementById('sfRe').close();SF.draw(true)">重新排</button></div></dialog>
+<!-- 學員名單 -->
+<div id="scr-mem" class="scr" style="font-size:16px;line-height:1.6">
+  <button class="back-btn" style="font-size:16px;min-height:44px" onclick="go('mgr')">← 返回管理總覽</button>
+  <div class="sf-card"><h3>新增學員</h3>
+    <form onsubmit="SF.memAdd();return false">
+    <label for="mmN">姓名</label><input id="mmN" maxlength="12" autocomplete="off" style="width:100%;font:inherit;padding:10px;border:1px solid #b9b5ad;border-radius:8px;min-height:46px">
+    <label for="mmG" style="margin-top:10px">抄表梯次</label><select id="mmG"><option value="">不抄表</option><option value="1">第一梯</option><option value="2">第二梯</option></select>
+    <div class="sf-msg" id="mmErr" role="alert"></div>
+    <div class="sf-act"><button class="sf-btn solid">＋ 新增</button></div></form>
+  </div>
+  <div class="sf-card"><h3>目前名單</h3><p class="h">考上或離職的人按「停用」，以前的簽到紀錄都會留著。</p><div id="mmList"></div></div>
+</div>
 <dialog class="sf-dlg" id="sfUndo"><h3>要收回最新這一批嗎？</h3><p>整批班表會從網頁消失，試算表會留一份備份。</p><div class="sf-act"><button class="sf-btn" onclick="document.getElementById('sfUndo').close()">先不要</button><button class="sf-btn solid" onclick="SF.undo()">收回</button></div></dialog>
 <dialog class="sf-dlg" id="dlLogin"><form onsubmit="SF.login();return false"><h3>管理者登入</h3><label for="dlPw">密碼</label><input type="password" id="dlPw" autocomplete="current-password"><div class="sf-msg" id="dlErr" role="alert"></div><div class="sf-act"><button type="button" class="sf-btn" onclick="document.getElementById('dlLogin').close()">取消</button><button class="sf-btn solid" id="dlGo">登入</button></div></form></dialog>
 <dialog class="sf-dlg" id="dlSwap"><h3 id="swT"></h3><label for="sw1">人員 1</label><select id="sw1"></select><label for="sw2">人員 2</label><select id="sw2"></select><div class="sf-msg" id="swErr" role="alert"></div><div class="sf-act"><button class="sf-btn" onclick="document.getElementById('dlSwap').close()">取消</button><button class="sf-btn solid" onclick="SF.swap()">儲存</button></div></dialog>
@@ -549,7 +563,7 @@ button.sf-day{cursor:pointer}button.sf-day:hover{border-color:var(--blue)}
 
 <script>
 const SCHED_API='https://script.google.com/macros/s/AKfycbwt2qqmyo9ebMcrzdqjms8GHnNg1KlaKTzBF7Nm1FlhM8m-1sekXULYca8qPBFIrn-U/exec'; // 乙級導管排班 後端
-const WEB_VER='2.1', WHATS_NEW='新增呈核用 Excel；排好的班表會保留到發布';
+const WEB_VER='2.2', WHATS_NEW='管理者可以自己新增、停用學員';
 const SCHED = [
   {seq: 1, date:'05/15', wd:'五', m1:'林孟賢', m2:'陳人豪'},
   {seq: 2, date:'05/18', wd:'一', m1:'張鈞豪', m2:'劉建彣'},
@@ -1473,6 +1487,9 @@ const SF=(function(){
     P('👉 沒排到你的名字，也歡迎來！每場都有「＋ 空白位」，現場簽到即可。','hl');
     P('📌 如果臨時有異動、需要調開，請跟管理者說一聲。\n—— 排班：'+last.by,'hl2');
   }
+  let ros=[];
+  function memShow(){$('mmList').innerHTML=ros.map((m,i)=>'<div class="mm'+(m.on?'':' offm')+'"><b>'+m.name+(m.on?'':'（停用）')+'</b><select aria-label="'+m.name+' 抄表梯次" onchange="SF.memSet('+i+',\'grp\',this.value)">'+[['','不抄表'],['1','第一梯'],['2','第二梯']].map(g=>'<option value="'+g[0]+'"'+(m.grp===g[0]?' selected':'')+'>'+g[1]+'</option>').join('')+'</select><button class="'+(m.on?'sf-del':'sf-btn')+'" onclick="SF.memSet('+i+',\'on\','+!m.on+')">'+(m.on?'停用':'恢復')+'</button></div>').join('');}
+  function memSave(q,t,b,done){write(Object.assign({action:'member'},q),'存檔中').then(o=>{ros=o.roster;memShow();redraw();if(done)done();msg(t,b);}).catch(()=>memShow());}
   function redraw(){renderCal();renderGrid();}
   function load(){return call().then(o=>{apply(o);redraw();if($('scr-mgr').classList.contains('on'))renderMgr();return o;});}
   function recKey(v){v=String(v||'');let m=v.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
@@ -1604,6 +1621,13 @@ const SF=(function(){
         go('shuf');if(restore())return;const run=pub&&pub.to>todayISO();setMode(run?'rest':'new');}).catch(e=>msg('讀不到資料',why(e))).finally(sendingOff);
     },
     lock(s){if(busy||stale)return;const x=res.slot.find(q=>q.iso===s);if(locks[s]){delete locks[s];}else locks[s]=x.p.slice();show(false);draft();},
+    memOpen(){sendingOn('讀取學員名單');call({action:'roster',token:tok}).then(o=>{ros=o.roster;memShow();$('mmErr').textContent='';go('mem');})
+      .catch(e=>{if(e.re){clear();$('dlErr').textContent='登入已失效，請重新登入。';$('dlLogin').showModal();}else msg('打不開學員名單',/未知動作/.test(e.message)?'後端還沒更新到 v1.1，請先重新部署 Apps Script。':why(e));}).finally(sendingOff);},
+    memAdd(){const n=$('mmN').value.trim();if(n.length<2){$('mmErr').textContent='請填姓名。';return;}$('mmErr').textContent='';
+      memSave({add:true,name:n,grp:$('mmG').value},n+' 已加入',pub&&pub.to>todayISO()?'目前這批班表還沒有他。要排進去，請到「一鍵重排」選「只重排還沒到的場次」。':'下次排班就會排到他。',()=>{$('mmN').value='';$('mmG').value='';});},
+    memSet(i,k,v){const m=ros[i],q={name:m.name,on:m.on,grp:m.grp};q[k]=v;
+      const left=k==='on'&&!v&&pub?pub.list.filter(x=>x.iso>=todayISO()&&(x.m1===m.name||x.m2===m.name)).length:0;
+      memSave(q,m.name+(k==='on'?(v?' 已恢復':' 已停用'):' 的梯次已更新'),left?'他還有 '+left+' 場排在目前的班表裡，請到「一鍵重排」重排還沒到的場次。':'已存好。');},
     undo(){$('sfUndo').close();write({action:'undo',batch:pub.no},'收回中').then(()=>{dropDraft();redraw();setMode('new');go('mgr');msg('已收回','這一批班表已經從網頁拿掉，試算表有備份。');}).catch(()=>{});},
     askSwap(d){swapD=d;$('swT').textContent=d.y+'/'+d.date+'（'+d.wd+'）第'+d.seq+'場';$('swErr').textContent='';
       [['sw1',d.m1],['sw2',d.m2]].forEach(([i,n])=>{const e=$(i);e.textContent='';[...new Set([n].concat(NAMES))].forEach(x=>{const o=document.createElement('option');o.textContent=o.value=x;e.appendChild(o);});e.value=n;});$('dlSwap').showModal();},
