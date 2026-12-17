@@ -351,13 +351,13 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
 <body>
 <div class="app">
   <header>
-    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v5.7</span>
+    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v5.8</span>
     <div class="period">
       <span>統計期間</span>
       <select id="pY"></select><span>年</span>
       <select id="pM1"></select><span>～</span><select id="pM2"></select><span>月</span>
       <button class="hbtn" id="btnReload" title="重新讀取雲端資料">🔄 更新</button>
-      <button class="hbtn lockpill" id="btnLock">🔒 唯讀</button>
+      <button class="hbtn lockpill" id="btnLock">🔒 登入</button>
       <button class="hbtn" id="btnTour" title="新手教學">❓ 教學</button>
     </div>
   </header>
@@ -391,9 +391,9 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
 "use strict";
 /* ====== 設定：部署 GAS 後把 /exec 網址貼在這裡 ====== */
 // 網頁版本：每次改網頁都要一起改（舊版提醒靠它比對 GitHub 上的最新檔）
-var WEB_VER = "5.7";
+var WEB_VER = "5.8";
 // 本次更新內容（每次改版都要改，舊版提醒會顯示）
-var WHATS_NEW = "每個工程多了「📷 施工照片」：現場用手機照 MIS 九宮格分類上傳，修建課下載後傳進 MIS 並核對張數";
+var WHATS_NEW = "加強資料安全：要先登入才看得到工程資料，拿掉「只看不改」；密碼連錯 10 次會鎖 10 分鐘";
 var API_URL = "https://script.google.com/macros/s/AKfycbzH46DNlo1DatqaOw0vYq-Pl6eeCtc5tJgZuu4ftqthOh6f-QoyoqUSgLVgp0whLDDS/exec";
 var PHOTO_API = "https://script.google.com/macros/s/AKfycbz_VuCYW_ecpZSaintirmuM_uhk8PtHX14ZLNJ0Wy_m_wwZtoN6TRQM0UeLwNucU5Pv/exec"; // 施工照片 GAS（chuchien.work）的 /exec 網址
 var LS_API = "pipeline_api_v1", LS_UI = "pipeline_ui_v1", SS_PW = "pipeline_me_v1"; // v5.0 個人帳號：存 {id,name,pw}
@@ -518,18 +518,35 @@ function setData(d) {
   DB.pipes.forEach(function (p) { (PB[p["案件UID"]] = PB[p["案件UID"]] || []).push(p); });
   $("#navFoot").innerHTML = "案件 " + DB.cases.length + " 筆<br>讀取於 " + new Date().toLocaleTimeString("zh-TW", { hour12: false });
 }
+// v5.8：沒登入不讀任何資料，只拿登入用的姓名；登入後才讀工程資料
+var LOADED = false;
 function load() {
   if (!apiUrl()) { renderSetup(); return Promise.resolve(); }
+  if (!PW || !ME_ID) return showGate();
   showLoading("讀取雲端資料中…");
-  return req("GET").then(function (d) {
+  var id = ME_ID, pw = PW;
+  return req("POST", { action: "getAll", pw: pw }).then(function (d) {
     hideLoading();
-    if (!d.ok) throw new Error(d.msg || "讀取失敗");
-    setData(d); fillPeriod(); render(); if (PW) phLoad();
-    gateCheck();
+    if (id !== ME_ID || pw !== PW) return; // 讀取途中登出或換人，這批資料不用
+    if (d.ok === false && d.mustChange) { askChangePw(true, load); return; }
+    if (!d.ok) {
+      if (/密碼/.test(d.msg || "")) { wipe(); return showGate(d.msg); }
+      throw new Error(/未知動作/.test(d.msg || "") ? "後端還沒更新到 v2.8，請通知管理者" : d.msg || "讀取失敗");
+    }
+    if (d.me) saveMe(d.me.id || ME_ID, d.me.name || ME_NAME, PW, d.me.role || "");
+    LOADED = true; hideGate(); setData(d); fillPeriod(); render(); updLock();
+    if (!lsGet(TOUR_KEY)) setTimeout(function () { if (LOADED) startTour(); }, 400);
   }).catch(function (e) {
-    hideLoading();
+    hideLoading(); hideGate();
     $("#content").innerHTML = '<div class="errbox">⚠ ' + esc(e.message) + '</div><button class="btn pri" onclick="load()">重試</button> <button class="btn" onclick="renderSetup(true)">重新設定後端網址</button>';
   });
+}
+// 登出：記住的登入、畫面和記憶體裡的資料一起清掉
+function wipe() {
+  LOADED = false; clearMe(); PENDING = {}; EDIT = null; PHV = null; PHD = null; ADM = [];
+  Object.keys(PH_FULL).forEach(function (k) { if (/^blob:/.test(PH_FULL[k])) try { URL.revokeObjectURL(PH_FULL[k]); } catch (e) {} }); PH_FULL = {}; PHS = {};
+  ["tourMask", "tourHole", "tourTip"].forEach(function (id) { var t = $("#" + id); if (t) t.style.display = "none"; });
+  closeModal(); closeModal2(); setData({}); $("#content").innerHTML = ""; $("#navFoot").innerHTML = "尚未登入"; updLock();
 }
 function post(action, data, okMsg) {
   showLoading("存檔中…");
@@ -1005,7 +1022,7 @@ function renderMmap() {
   var dept = "工務部";
   var h = '<h2 class="pg">🔗 換表對照<span class="muted" style="font-size:16px;font-weight:500">把換表系統的建案名稱，對應到工程管線的工程（換表系統不會被修改）</span></h2>';
   if (!DB.meter) h += '<div class="errbox">後端還沒更新到 v1.7，暫時讀不到換表系統。</div>';
-  else if (!DB.meter.ok) h += '<div class="errbox">⚠ ' + esc(DB.meter.msg) + '<br>請確認換表系統的試算表已共用給 daine0317@gmail.com（編輯者）。</div>';
+  else if (!DB.meter.ok) h += '<div class="errbox">⚠ ' + esc(DB.meter.msg) + '<br>請確認換表系統的試算表已共用給本系統的後端帳號（編輯者）。</div>';
   var list = meterList().filter(function (m) { return dept === "全部" || m.dept === dept; });
   var q = (UI.mq2 || "").trim().toLowerCase();
   if (q) list = list.filter(function (m) { return m.name.toLowerCase().indexOf(q) > -1; });
@@ -1674,7 +1691,7 @@ function renderSet() {
     '</div><h3 style="margin-top:18px">報告(六)地下閥箱安全檢查</h3><div class="form">' + '<div class="f w6"><label>備註文字</label><input data-k="閥箱備註" value="' + esc(P["閥箱備註"] || "") + '"></div></div>' +
     (ME_ROLE === "管理者" ? '<h3 style="margin-top:18px">新人預設密碼（主管理者）</h3><div class="form"><div class="f w3"><label>預設密碼（不改請留空）</label><input data-k="編輯密碼" type="password" autocomplete="new-password"><span class="hint">新加入或被重設密碼的人，用這組登入一次後會被要求改成自己的密碼</span></div></div>' : "") +
     '<div style="margin-top:16px;display:flex;gap:10px"><button class="btn pri" onclick="saveParams()">💾 儲存參數</button></div></div>';
-  h += '<div class="card"><h3>👤 我的帳號</h3>' + (ME_ID ? '<p style="margin:0 0 10px">目前登入：<b>' + esc(ME_ID + " " + ME_NAME) + '</b></p><button class="btn pri" onclick="askChangePw(false)">🔑 修改我的密碼</button>' : '<p class="muted" style="margin:0 0 10px">尚未登入（唯讀）</p><button class="btn pri" onclick="needLogin(function(){renderSet()})">🔓 登入</button>') +
+  h += '<div class="card"><h3>👤 我的帳號</h3>' + (ME_ID ? '<p style="margin:0 0 10px">目前登入：<b>' + esc(ME_ID + " " + ME_NAME) + '</b></p><button class="btn pri" onclick="askChangePw(false)">🔑 修改我的密碼</button>' : '<p class="muted" style="margin:0 0 10px">尚未登入</p><button class="btn pri" onclick="needLogin(function(){renderSet()})">🔓 登入</button>') +
     (ME_ROLE === "管理者" ? '<h3 style="margin-top:18px">👑 人員管理（主管理者）</h3><div id="admBox"><button class="btn" onclick="admLoad()">載入人員清單</button></div>' :
     '<h3 style="margin-top:18px">可編輯人員（維護者）</h3><p class="muted" style="margin:0 0 8px">' + ((DB.users || []).map(function (u) { return esc(u["工號"] + " " + u["姓名"]); }).join("、") || "（後端尚未更新到 v2.3）") + '</p><p class="hint" style="margin:0">新增／停用人員、忘記密碼重設：請找主管理者。</p>') + '</div>';
   h += '<div class="card"><h3>後端連線</h3><p class="muted" style="margin:0 0 8px;word-break:break-all">目前網址：' + esc(apiUrl() || "未設定") + '</p><button class="btn" onclick="pingApi()">測試連線</button> <button class="btn" onclick="renderSetup(true)">更換網址</button><div id="pingOut" class="muted" style="margin-top:8px"></div></div>';
@@ -1743,10 +1760,11 @@ function saveApi() {
 }
 
 /* ---------- 登入 ---------- */
-function updLock() { if (phOn()) { if (PW) { clearTimeout(PH_WAIT); PH_WAIT = setTimeout(function () { phRetry(); phLoad(); }, 300); } else { PH_TK = ""; PHS = {}; phFloat(); } } var b = $("#btnLock"); b.textContent = PW ? "🔓 " + (ME_NAME || "編輯中") : "🔒 唯讀"; b.title = PW ? "目前以 " + ME_ID + " " + ME_NAME + " 編輯中，點一下登出" : "點一下登入編輯"; }
+function updLock() { if (phOn()) { if (PW) { clearTimeout(PH_WAIT); PH_WAIT = setTimeout(function () { phRetry(); phLoad(); }, 300); } else { PH_TK = ""; PHS = {}; phFloat(); } } var b = $("#btnLock"); b.textContent = PW ? "🔓 " + (ME_NAME || "已登入") : "🔒 登入"; b.title = PW ? "目前登入：" + ME_ID + " " + ME_NAME + "，點一下登出" : "點一下登入"; }
 function pwInline() { return ""; }
 function needLogin(cb) {
   if (PW && ME_ID) { cb(); return; }
+  if (!LOADED) { showGate(); return; }
   var us = DB.users || [];
   var who = us.length ? '<select id="uidIn"><option value="">— 選擇你的名字 —</option>' + us.map(function (u) { return '<option value="' + esc(u["工號"]) + '">' + esc(u["工號"] + " " + u["姓名"]) + "</option>"; }).join("") + "</select>"
     : '<input id="uidIn" placeholder="工號，例如 0070" inputmode="numeric" autocomplete="username">';
@@ -1771,7 +1789,7 @@ function needLogin(cb) {
 // 修改個人密碼；force＝第一次登入一定要改（取消就登出）
 function askChangePw(force, cb) {
   modal2('<div class="mh">🔑 ' + (force ? "第一次登入：請設定自己的密碼" : "修改我的密碼") + '</div><div class="mb"><div class="form"><div class="f w6"><label>新密碼（至少 4 碼）</label><input id="np1" type="password" autocomplete="new-password"></div><div class="f w6"><label>再輸入一次</label><input id="np2" type="password" autocomplete="new-password"></div></div><div class="hint" style="margin-top:6px">' + esc(ME_ID + " " + ME_NAME) + (force ? "：目前用的是預設密碼，改好才能存檔。" : "") + '</div></div><div class="mf"><button class="btn" id="npNo">取消</button><button class="btn pri" id="npOk">確定修改</button></div>');
-  $("#npNo").onclick = function () { closeModal2(); if (force) { clearMe(); updLock(); toast("尚未設定密碼，已回到唯讀", 3000); } };
+  $("#npNo").onclick = function () { closeModal2(); if (force) { wipe(); showGate("要先設定自己的密碼，才能看資料"); } };
   var go = function () {
     var a = $("#np1").value, b = $("#np2").value;
     if (a.length < 4) { toast("新密碼至少 4 碼", 2500); return; }
@@ -1789,49 +1807,43 @@ function askChangePw(force, cb) {
   setTimeout(function () { $("#np1").focus(); }, 50);
 }
 
-/* ---------- v5.5 登入首頁：開網頁先登入一次，之後不再問 ---------- */
-var GATE_SKIP = false;
-function gateCheck() {
-  var tour = function () { if (!lsGet(TOUR_KEY)) setTimeout(startTour, 400); };
-  if (PW && ME_ID) {
-    // 記住的登入先跟後端確認一次；密碼被改過就回登入畫面（避免做到一半才說密碼錯）
-    req("POST", { action: "login", uid: ME_ID, me: ME_ID, pw: PW }).then(function (j) {
-      if (j.ok) { saveMe(j.id || ME_ID, j.name || ME_NAME, PW, j.role || ""); updLock(); if (j.mustChange) askChangePw(true); else tour(); }
-      else { clearMe(); updLock(); showGate("密碼已變更，請重新登入"); }
-    }).catch(function () { tour(); });
-    return;
-  }
-  if (GATE_SKIP) { tour(); return; }
-  showGate();
-}
+/* ---------- v5.8 登入首頁：沒登入就沒有資料；這台裝置會記住，之後不再問 ---------- */
+var GATE_NAMES = [], GATE_SEQ = 0;
 function showGate(msg) {
-  var g = $("#gate");
+  var g = $("#gate"), seq = ++GATE_SEQ;
   if (!g) { g = document.createElement("div"); g.id = "gate"; document.body.appendChild(g); }
-  var us = DB.users || [];
-  var who = us.length ? '<select id="gUid"><option value="">— 選擇你的名字 —</option>' + us.map(function (u) { return '<option value="' + esc(u["工號"]) + '">' + esc(u["工號"] + " " + u["姓名"]) + "</option>"; }).join("") + "</select>"
-    : '<input id="gUid" placeholder="工號，例如 0070" autocomplete="username">';
+  var last = lsGet("pipeline_last_name") || "";
   g.innerHTML = '<div class="gcard"><div class="gtt">🔧 工程管線管理系統</div><div class="gsub">竹建瓦斯｜v' + esc(WEB_VER) + '</div>' + (msg ? '<div class="gmsg">' + esc(msg) + "</div>" : "") +
-    '<label>人員</label>' + who + '<label>密碼</label><input id="gPw" type="password" placeholder="個人密碼（第一次用預設密碼）" autocomplete="current-password">' +
-    '<button class="btn pri" id="gOk">登入</button><div class="ghint">這台電腦會記住，下次打開不用再登入；在別人的電腦用完請按右上角登出。</div>' +
-    '<a href="javascript:void(0)" id="gRo" class="gro">只看不改（唯讀瀏覽）</a></div>';
-  g.style.display = "flex";
+    '<label for="gUid">人員</label><span id="gWho"></span><label for="gPw">密碼</label><input id="gPw" type="password" placeholder="個人密碼（第一次用預設密碼）" autocomplete="current-password">' +
+    '<button class="btn pri" id="gOk">登入</button><div class="ghint">要登入才看得到工程資料。這台裝置會記住，下次不用再登入；在別人的電腦用完請按右上角登出。<br>沒有帳號或忘記密碼，請找管理者。</div></div>';
+  var who = function (wait) {
+    var cur = $("#gUid") ? $("#gUid").value : last;
+    $("#gWho").innerHTML = GATE_NAMES.length ? '<select id="gUid"><option value="">— 選擇你的名字 —</option>' + GATE_NAMES.map(function (n) { return "<option" + (n === cur ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select>" : '<input id="gUid" placeholder="' + (wait ? "名單讀取中，也可以直接打姓名或工號" : "打你的姓名或工號") + '" autocomplete="username" value="' + esc(cur) + '">';
+  };
+  who(true); g.style.display = "flex";
   var go = function () {
-    var id = ($("#gUid").value || "").trim(), v = $("#gPw").value;
+    var id = ($("#gUid").value || "").trim(), v = $("#gPw").value, ok = $("#gOk");
     if (!id) { toast("請先選擇人員", 2500); return; }
     if (!v) { toast("請輸入密碼", 2500); return; }
-    showLoading("登入中…");
+    if (ok.disabled) return;
+    ok.disabled = true; showLoading("登入中…");
     req("POST", { action: "login", uid: id, me: id, pw: v }).then(function (j) {
-      hideLoading();
-      if (!j.ok) { toast("❌ " + (j.msg || "工號或密碼錯誤"), 3500); $("#gPw").value = ""; $("#gPw").focus(); return; }
-      saveMe(j.id || id, j.name || "", v, j.role || ""); updLock(); hideGate();
-      if (j.mustChange) { askChangePw(true); return; }
-      toast("🔓 " + (j.name || "") + "，歡迎"); if (!lsGet(TOUR_KEY)) setTimeout(startTour, 400);
-    }).catch(function (e) { hideLoading(); toast("❌ " + e.message, 4000); });
+      hideLoading(); ok.disabled = false;
+      if (!j.ok) { toast("❌ " + (j.msg || "姓名或密碼錯誤"), 3500); $("#gPw").value = ""; $("#gPw").focus(); return; }
+      saveMe(j.id || id, j.name || "", v, j.role || ""); lsSet("pipeline_last_name", j.name || ""); updLock(); hideGate();
+      if (j.mustChange) { askChangePw(true, load); return; }
+      load().then(function () { if (LOADED) toast("🔓 " + ME_NAME + "，歡迎"); });
+    }).catch(function (e) { hideLoading(); ok.disabled = false; toast("❌ " + e.message, 4000); });
   };
   $("#gOk").onclick = go;
   $("#gPw").addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
-  $("#gRo").onclick = function () { GATE_SKIP = true; hideGate(); toast("目前是唯讀，要修改時按右上角 🔒 登入", 3500); };
-  setTimeout(function () { var f = $("#gUid"); if (f) f.focus(); }, 50);
+  setTimeout(function () { var f = $("#gUid"); if (f && !f.value) f.focus(); else if ($("#gPw")) $("#gPw").focus(); }, 50);
+  return gateNames().then(function () { if (seq === GATE_SEQ && g.style.display !== "none") who(false); });
+}
+function gateNames() {
+  var ctl = window.AbortController ? new AbortController() : null, dog = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+  return fetch(apiUrl() + "?action=names&t=" + Date.now(), { cache: "no-store", signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.names) GATE_NAMES = j.names; }).catch(function () {}).then(function () { clearTimeout(dog); });
 }
 function hideGate() { var g = $("#gate"); if (g) g.style.display = "none"; }
 
@@ -1888,7 +1900,8 @@ function showVerBar(v, news) {
   b.style.display = "flex";
 }
 function modal2(html, wide) { $("#modal2").classList.toggle("small", !wide); $("#modal2").innerHTML = html; $("#mask2").classList.add("show"); }
-function closeModal2() { $("#mask2").classList.remove("show"); $("#modal2").innerHTML = ""; }
+function closeModal2() { $("#mask2").classList.remove("show"); $("#modal2").innerHTML = "";
+  if (LOADED && !PW) setTimeout(function () { if (LOADED && !PW && !$("#mask2").classList.contains("show")) { wipe(); showGate("請重新登入"); } }, 0); }
 function confirmBox(msg, okText, cb) {
   modal2('<div class="mh">確認</div><div class="mb">' + msg + '</div><div class="mf"><button class="btn" onclick="closeModal2()">取消</button><button class="btn pri" id="cfOk">' + (okText || "確定") + "</button></div>");
   $("#cfOk").onclick = function () { closeModal2(); cb(); };
@@ -2594,7 +2607,7 @@ var TOUR = [
   { t: "👋 歡迎使用工程管線管理系統", d: "這套系統取代原本的工程進度表、汰換彙總、施工追蹤表，也能一鍵產生董監事會和主管會議的報告。<br>花 2 分鐘跟著看一遍，隨時可以按「跳過」。" },
   { p: "dash", s: ".period", t: "📅 統計期間", d: "選年度和月份。總覽的長度、董監事會報告、探漏紀錄都依這個期間計算（以<b>完工日</b>為準）。" },
   { p: "dash", s: "#btnReload", t: "🔄 更新", d: "同事剛改過資料、或你覺得畫面不是最新的，按這裡重新讀取雲端資料。" },
-  { p: "dash", s: "#btnLock", t: "🔒 唯讀／🔓 編輯中", d: "看資料不用登入。第一次按「編輯」會要你選<b>自己的名字＋個人密碼</b>（第一次用預設密碼，登入後改成自己的），這台電腦會記住。<br>在別人的電腦用完，點這裡登出。" },
+  { p: "dash", s: "#btnLock", t: "🔓 你的名字", d: "要登入才看得到資料。這台裝置會記住，下次打開不用再登入。<br>在別人的電腦或手機用完，<b>點這裡登出</b>，畫面上的資料會一起清掉。" },
   { p: "dash", s: "#dq", t: "🔍 搜尋全部工程", d: "打工程編號、名稱、位置、管種都可以，<b>可以用注音打字</b>，選完字就會搜尋。" },
   { p: "dash", s: ".kpis", t: "📊 數字都可以點", d: "點「本期管線施設總長」會列出是哪些案子；新設的「中壓／低壓」、汰換的「計畫性／非計畫性」也都能點。" },
   { p: "dash", s: ".bars", t: "📏 各管種長度", d: "藍色＝新設、橘色＝汰換。點色塊或下面的數字，可以分開看新設或汰換的明細。" },
@@ -2969,8 +2982,8 @@ window.addEventListener("beforeunload", function (e) { if (phMine().length) { e.
   $("#btnTour").addEventListener("click", startTour);
   document.addEventListener("keydown", function (e) { if ($("#tourTip").style.display === "block") { if (e.key === "Escape") endTour(); if (e.key === "ArrowRight" && tourI < TOUR.length - 1) { tourI++; showTour(); } if (e.key === "ArrowLeft" && tourI) { tourI--; showTour(); } } });
   $("#btnLock").addEventListener("click", function () {
-    if (PW) { clearMe(); updLock(); GATE_SKIP = false; showGate("已登出"); }
-    else needLogin(function () {});
+    if (PW) guardLeave(function () { wipe(); showGate("已登出"); });
+    else showGate();
   });
   // 編輯視窗不因點到背景或按 Esc 而關閉（避免填到一半消失）；只有 ✕／取消／存檔成功才關
   var downOn2 = null;
