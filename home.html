@@ -227,7 +227,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
       <div class="stat b">
         <div class="stat-label">距離考試</div>
         <div class="stat-num" id="statExam">-<span style="font-size:18px;color:#aaa;font-weight:400;"> 天</span></div>
-        <div class="stat-sub">115/07/05</div>
+        <div class="stat-sub" id="statExamD"></div>
       </div>
       <div class="stat p">
         <div class="stat-label">課程進度</div>
@@ -245,11 +245,8 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
           <div class="leg"><div class="leg-dot" style="background:#d63031;"></div>3天內</div>
           <div class="leg"><div class="leg-dot" style="background:#ccc;"></div>已過</div>
         </div>
-        <div class="cd-grid">
-          <div class="cd" id="c1"><div class="cd-lbl">📅 第四次上課</div><div class="cd-num" id="cd1">-</div><div class="cd-date">115/06/23（二）</div></div>
-          <div class="cd" id="c2"><div class="cd-lbl">📮 准考證寄送</div><div class="cd-num" id="cd2">-</div><div class="cd-date">115/06/16（二）</div></div>
-          <div class="cd" id="c3"><div class="cd-lbl">📝 考試日期</div><div class="cd-num" id="cd3">-</div><div class="cd-date">115/07/05（日）</div></div>
-          <div class="cd" id="c4"><div class="cd-lbl">📊 成績公告</div><div class="cd-num" id="cd4">-</div><div class="cd-date">115/07/31（五）</div></div>
+        <div class="cd-grid" id="cdBox">
+          
         </div>
       </div>
 
@@ -310,10 +307,12 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 
     <div class="sched-box reveal" style="animation-delay:.32s">
       <div class="sched-header">📅 課程梯次</div>
+<div id="schedRows">
       <div class="sched-row"><div class="sched-dot dot-done"></div><div class="sched-date">115 / 03 / 17</div><div class="sched-label">第一次上課</div><div class="sched-tag t-done">已結束</div></div>
       <div class="sched-row"><div class="sched-dot dot-done"></div><div class="sched-date">115 / 04 / 24</div><div class="sched-label">第二次上課</div><div class="sched-tag t-done">已結束</div></div>
       <div class="sched-row"><div class="sched-dot dot-now"></div><div class="sched-date">115 / 05 / 13</div><div class="sched-label">第三次上課</div><div class="sched-tag t-now">已完成</div></div>
       <div class="sched-row"><div class="sched-dot dot-done"></div><div class="sched-date">115 / 06 / 23</div><div class="sched-label">第四次上課</div><div class="sched-tag t-done">已結束</div></div>
+</div>
     </div>
   </div>
 </div>
@@ -437,32 +436,19 @@ function calcDays(y,m,d){
   const n=new Date();n.setHours(0,0,0,0);
   return Math.ceil((t-n)/(1000*60*60*24));
 }
-const dates=[
-  {cid:'c1',nd:'cd1',y:115,m:6,d:23},
-  {cid:'c2',nd:'cd2',y:115,m:6,d:16},
-  {cid:'c3',nd:'cd3',y:115,m:7,d:5},
-  {cid:'c4',nd:'cd4',y:115,m:7,d:31}
-];
-const suffix='<span style="font-size:1.1rem;font-weight:400;opacity:.55;"> 天</span>';
-dates.forEach(({cid,nd,y,m,d})=>{
-  const days=calcDays(y,m,d);
-  const card=document.getElementById(cid);
-  const el=document.getElementById(nd);
-  card.classList.remove('done','urgent','warning');
-  if(days<0){el.textContent='已過';card.classList.add('done');}
-  else if(days===0){el.textContent='今天！';card.classList.add('urgent');}
-  else{
-    if(days<=3)card.classList.add('urgent');
-    else if(days<=10)card.classList.add('warning');
-    animateNum(el,days,v=>v+suffix,1000);
-  }
-});
-
-const exam=calcDays(115,7,5);
-const examEl=document.getElementById('statExam');
-if(exam<=3)examEl.style.color='#ff453a';
-else if(exam<=10)examEl.style.color='#ff9f0a';
-animateNum(examEl,exam,v=>v+'<span style="font-size:14px;color:#aaa;font-weight:400;"> 天</span>',1000);
+const DATE_DEFAULT=[{"編號": "01", "日期": "2027-04-26", "事項": "第 2 梯次報名開始"}, {"編號": "02", "日期": "2027-05-06", "事項": "第 2 梯次報名截止"}, {"編號": "03", "日期": "2027-06-15", "事項": "第 2 梯次准考證寄送"}, {"編號": "04", "日期": "2027-07-01", "事項": "第 2 梯次公告試場位置"}, {"編號": "05", "日期": "2027-07-04", "事項": "第 2 梯次學科測試"}, {"編號": "06", "日期": "2027-07-05", "事項": "第 2 梯次試題疑義開始"}, {"編號": "07", "日期": "2027-07-11", "事項": "第 2 梯次試題疑義截止"}, {"編號": "08", "日期": "2027-07-30", "事項": "第 2 梯次學科成績公告"}, {"編號": "09", "日期": "2027-08-03", "事項": "第 2 梯次成績單寄送"}, {"編號": "10", "日期": "2027-08-27", "事項": "第 3 梯次報名開始"}, {"編號": "11", "日期": "2027-09-07", "事項": "第 3 梯次報名截止"}, {"編號": "12", "日期": "2027-10-19", "事項": "第 3 梯次准考證寄送"}, {"編號": "13", "日期": "2027-11-04", "事項": "第 3 梯次公告試場位置"}, {"編號": "14", "日期": "2027-11-07", "事項": "第 3 梯次學科測試"}, {"編號": "15", "日期": "2027-11-08", "事項": "第 3 梯次試題疑義開始"}, {"編號": "16", "日期": "2027-11-14", "事項": "第 3 梯次試題疑義截止"}, {"編號": "17", "日期": "2027-12-03", "事項": "第 3 梯次學科成績公告"}, {"編號": "18", "日期": "2027-12-07", "事項": "第 3 梯次成績單寄送"}];
+const dayLeft=s=>{const a=s.split('-'),n=new Date();n.setHours(0,0,0,0);return Math.round((new Date(+a[0],a[1]-1,+a[2])-n)/864e5)};
+const rocWk=s=>{const a=s.split('-');return rocDate(s)+'（'+'日一二三四五六'[new Date(+a[0],a[1]-1,+a[2]).getDay()]+'）'};
+const datesOf=o=>((o&&o.dates)||DATE_DEFAULT).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x['日期'])).sort((a,b)=>a['日期']<b['日期']?-1:1);
+const nextExam=datesOf(learnCached()).find(x=>/學科測試/.test(x['事項'])&&dayLeft(x['日期'])>=0);
+function drawDates(o){const L=datesOf(o).filter(x=>dayLeft(x['日期'])>=0),B=document.getElementById('cdBox');B.replaceChildren();
+  L.slice(0,4).forEach(x=>{const n=dayLeft(x['日期']),c=document.createElement('div');c.className='cd'+(n<=3?' urgent':n<=10?' warning':'');
+    c.innerHTML='<div class="cd-lbl"></div><div class="cd-num"></div><div class="cd-date"></div>';c.children[0].textContent=x['事項'];c.children[1].textContent=n?n+' 天':'今天！';c.children[2].textContent=rocWk(x['日期']);B.appendChild(c)});
+  const e=L.find(x=>/學科測試/.test(x['事項'])),E=document.getElementById('statExam'),n=e?dayLeft(e['日期']):0;E.textContent=e?(n?n+' 天':'今天'):'—';
+  E.style.color=e&&n<=3?'#ff453a':e&&n<=10?'#ff9f0a':'';document.getElementById('statExamD').textContent=e?rocDate(e['日期'])+' 學科測試':'還沒有日期';
+  const S=document.getElementById('schedRows');if(o&&o.lessons){S.replaceChildren();o.lessons.slice().sort((a,b)=>a['日期']<b['日期']?-1:1).forEach(l=>{const p=dayLeft(l['日期'])<0,r=document.createElement('div');r.className='sched-row';
+    r.innerHTML='<div class="sched-dot '+(p?'dot-done':'dot-next')+'"></div><div class="sched-date"></div><div class="sched-label"></div><div class="sched-tag '+(p?'t-done">已結束':'t-next">即將上課')+'</div>';r.children[1].textContent=rocDate(l['日期']);r.children[2].textContent=l['標題'];S.appendChild(r)})}}
+drawDates(learnCached());
 
 // 👀 總經理觀摩視角（其他人完全不受影響）
 if(user.name==='總經理'){
@@ -478,7 +464,7 @@ if(user.name==='總經理'){
   const pt=document.querySelector('.prog-title'); if(pt)pt.textContent='📢 公告';
   const bt=document.querySelector('.bul-title');  if(bt)bt.style.display='none';
   // 訓練概況面板（資料皆為真實、現成）
-  const examDays=calcDays(115,7,5);
+  const examDays=nextExam?dayLeft(nextExam['日期']):'—';
   const trainees=['林孟賢','陳人豪','張鈞豪','劉建彣','黃禹竣','王璽凱','林琮炫','蔡凱程','陳東彥'];
   const u=t=>'<span style="font-size:18px;color:#aaa;font-weight:400;"> '+t+'</span>';
   const panel=document.createElement('div');
@@ -489,7 +475,7 @@ if(user.name==='總經理'){
     '<div class="stats-row" style="margin-bottom:14px;">'+
       '<div class="stat g"><div class="stat-label">受訓學員</div><div class="stat-num">9'+u('位')+'</div><div class="stat-sub">乙級導管配管</div></div>'+
       '<div class="stat o"><div class="stat-label">上課進度</div><div class="stat-num">3'+u('/ 4 次')+'</div><div class="stat-sub">第四次 6/23</div></div>'+
-      '<div class="stat b"><div class="stat-label">距離學科測試</div><div class="stat-num">'+examDays+u('天')+'</div><div class="stat-sub">115/07/05</div></div>'+
+      '<div class="stat b"><div class="stat-label">距離學科測試</div><div class="stat-num">'+examDays+u('天')+'</div><div class="stat-sub">'+(nextExam?rocDate(nextExam['日期']):'')+'</div></div>'+
       '<div class="stat p"><div class="stat-label">影片教材</div><div class="stat-num">'+TOTAL_VIDEOS+u('部')+'</div><div class="stat-sub">線上隨時看</div></div>'+
     '</div>'+
     '<div style="font-size:15px;color:#888;font-weight:700;margin-bottom:8px;">👥 受訓學員名單</div>'+
@@ -509,7 +495,7 @@ function logout(){
 
 
 // 公告、影片總數：跟著管理後台更新
-function useLearn(o){const e=document.getElementById('notice');
+function useLearn(o){if(o)drawDates(o);const e=document.getElementById('notice');
   if(!o){if(!learnCached())e.textContent='公告暫時讀不到，請重新整理。';return;}
   e.textContent=(o.site||{})['首頁公告']||'目前沒有公告。';document.getElementById('featVideo').textContent=o.videos.length+' 部課程';
   if(o.videos.length!==TOTAL_VIDEOS){const k='homeN',n=String(o.videos.length);if(sessionStorage.getItem(k)!==n&&learnCached()){sessionStorage.setItem(k,n);location.reload();}}}

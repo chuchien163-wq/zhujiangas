@@ -88,7 +88,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 .notice-item::before{content:'•';position:absolute;left:0;color:#FFD60A;}
 
 /* 倒數區 */
-.countdown-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem;max-width:700px;}
+.countdown-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;max-width:1000px;}
 .cd-card{background:#fff;border-radius:12px;padding:1rem;border:1px solid #e8e8e0;text-align:center;}
 .cd-label{font-size:20px;color:#444;margin-bottom:8px;font-weight:600;}
 .cd-date{font-size:15px;color:#777;margin-bottom:8px;}
@@ -153,9 +153,9 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
   .main{max-width:100%;padding:1rem;}
   .countdown-grid{grid-template-columns:repeat(2,1fr);}
   .schedule-table{font-size:12px;}
-  .schedule-table th,.schedule-table td{padding:13px 16px;border:1px solid #b0ada5;font-size:20px;background:#fff;vertical-align:middle;}
+  .schedule-table td,.schedule-table th{padding:10px;font-size:17px;white-space:normal;}
   .cal-cell{min-height:50px;}
-  .cal-event{font-size:9px;}
+  .cal-event{font-size:12px;padding:2px;overflow-wrap:anywhere;}.cal-grid{grid-template-columns:repeat(7,minmax(0,1fr));}
   .cal-wrap{grid-template-columns:1fr;}
 }
 /* 側欄 */
@@ -175,6 +175,8 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 .sb-role{font-size:13px;color:#999;}
 .sb-logout{background:transparent;border:none;color:#bbb;font-size:12px;cursor:pointer;font-family:inherit;padding:0;margin-top:2px;}
 .sb-logout:hover{color:#d63031;}
+.m-back{display:none;}
+@media(max-width:700px){.sidebar{display:none;}.main{max-width:100%;}.countdown-grid{grid-template-columns:repeat(2,1fr);}.m-back{display:inline-flex;align-items:center;min-height:44px;color:#1a5fa8;font-weight:700;font-size:17px;}}
 </style>
 </head>
 <body>
@@ -197,34 +199,11 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
   </div>
 
   <div class="main">
+    <a class="m-back" href="home.html">← 回主頁</a>
     <div class="main-title">📅 考試資訊</div>
 
     <!-- 倒數 -->
-    <div class="countdown-grid">
-      <div class="cd-card reveal" id="cd-permit" style="animation-delay:0s">
-        <div class="cd-label">📮 准考證寄送</div>
-        <div class="cd-date">115/06/16（二）</div>
-        <div class="cd-num" id="cdNum1">-</div>
-        <div class="cd-unit">天</div>
-      </div>
-      <div class="cd-card reveal" id="cd-exam" style="animation-delay:.07s">
-        <div class="cd-label">📝 學科測試</div>
-        <div class="cd-date">115/07/05（日）</div>
-        <div class="cd-num" id="cdNum2">-</div>
-        <div class="cd-unit">天</div>
-      </div>
-      <div class="cd-card reveal" id="cd-result" style="animation-delay:.14s">
-        <div class="cd-label">📊 成績公告</div>
-        <div class="cd-date">115/07/31（五）</div>
-        <div class="cd-num" id="cdNum3">-</div>
-        <div class="cd-unit">天</div>
-      </div>
-      <div class="cd-card reveal" id="cd-mail" style="animation-delay:.21s">
-        <div class="cd-label">📬 成績單寄送</div>
-        <div class="cd-date">115/08/04（二）</div>
-        <div class="cd-num" id="cdNum4">-</div>
-        <div class="cd-unit">天</div>
-      </div>
+    <div class="countdown-grid" id="cdGrid">
     </div>
 
     <div class="cat-bar reveal" style="animation-delay:.2s">
@@ -235,21 +214,13 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 
     <!-- 考試行事曆 -->
     <div id="tab-calendar">
-      <div class="section-title reveal" style="animation-delay:.24s">115年度 第二梯次 考試行事曆</div>
-
-      <!-- 凡例 -->
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1rem;" class="reveal" id="calLegend">
-        <div style="display:flex;align-items:center;gap:6px;font-size:13px;"><div style="width:12px;height:12px;background:var(--green);border-radius:3px;"></div><span style="color:#888;">准考證寄送</span></div>
-        <div style="display:flex;align-items:center;gap:6px;font-size:13px;"><div style="width:12px;height:12px;background:var(--blue);border-radius:3px;"></div><span style="color:#888;">公告 / 疑義</span></div>
-        <div style="display:flex;align-items:center;gap:6px;font-size:13px;"><div style="width:12px;height:12px;background:var(--amber);border-radius:3px;"></div><span style="color:#888;">考試日</span></div>
-        <div style="display:flex;align-items:center;gap:6px;font-size:13px;"><div style="width:12px;height:12px;background:var(--purple);border-radius:3px;"></div><span style="color:#888;">成績相關</span></div>
-      </div>
+      <div class="section-title reveal" style="animation-delay:.24s">考試行事曆</div>
 
       <div class="exam-notice reveal" style="animation-delay:.28s">
         <span class="exam-notice-icon">🔧</span>
         <div>
           <div class="exam-notice-title">術科（實作）測試・日期待公布</div>
-          <div class="exam-notice-text">術科測試日期將標示於准考證，確定後會更新到月曆。</div>
+          <div class="exam-notice-text">術科日期以准考證為準，確定後會加到月曆。</div>
         </div>
       </div>
 
@@ -258,28 +229,9 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 
     <!-- 日程總表 -->
     <div id="tab-schedule" style="display:none;">
-      <div class="section-title">115年度 技術士技能檢定 重要日程表</div>
-      <table class="schedule-table">
-        <thead>
-          <tr>
-            <th style="width:30%">重要工作內容</th>
-            <th><span class="badge badge-1">第一梯次</span></th>
-            <th><span class="badge badge-2">第二梯次</span></th>
-            <th><span class="badge badge-3">第三梯次</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>簡章及報名書表發售</td><td>114/12/26–115/01/13</td><td style="color:#30d158;font-weight:700;">115/04/17–05/05</td><td>115/08/20–09/07</td></tr>
-          <tr><td>報名日期</td><td>115/01/02–01/13</td><td style="color:#30d158;font-weight:700;">115/04/24–05/05</td><td>115/08/27–09/07</td></tr>
-          <tr><td>准考證寄送日期</td><td>115/02/24（二）</td><td style="color:#FFD60A;font-weight:700;">115/06/16（二）</td><td>115/10/20（二）</td></tr>
-          <tr><td>網站公告試場位置</td><td>115/03/12（四）</td><td style="color:#FFD60A;font-weight:700;">115/07/02（四）</td><td>115/11/05（四）</td></tr>
-          <tr><td>學科測試日期</td><td>115/03/15（日）</td><td style="color:#ff9f0a;font-weight:700;">⭐ 115/07/05（日）</td><td>115/11/08（日）</td></tr>
-          <tr><td>學科試題疑義提出期限</td><td>115/03/16–03/22</td><td style="color:#FFD60A;font-weight:700;">115/07/06–07/12</td><td>115/11/09–11/15</td></tr>
-          <tr><td>學科成績網路公告</td><td>115/04/10（五）</td><td style="color:#bf5af2;font-weight:700;">115/07/31（五）</td><td>115/12/04（五）</td></tr>
-          <tr><td>學科測試成績單寄送</td><td>115/04/14（二）</td><td style="color:#bf5af2;font-weight:700;">115/08/04（二）</td><td>115/12/08（二）</td></tr>
-        </tbody>
-      </table>
-      <p style="font-size:13px;color:#777;margin-top:8px;">※ 並非所有職類、級別每梯次皆有辦理　※ 我們參加的是<span style="color:#FFD60A;font-weight:700;">第二梯次</span></p>
+      <div class="section-title">重要日程表</div>
+      <table class="schedule-table"><thead><tr><th>日期</th><th>事項</th><th>還有幾天</th></tr></thead><tbody id="dateRows"></tbody></table>
+      <p style="font-size:16px;color:#666;margin-top:8px;">日期如有異動，以 <a href="https://skill.tcte.edu.tw/" target="_blank" rel="noopener" style="color:#1a5fa8;font-weight:700;">全國技術士技能檢定官網</a> 為準。</p>
     </div>
 
     <!-- 注意事項 -->
@@ -290,34 +242,22 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
         <div class="notice-item">術科測試日期並非固定全國統一日，各考區會依簡章時程及報名人數安排術科（實作）測試。</div>
         <div class="notice-item">術科通常安排於學科測試後數週至數月內完成，准考證上會標示詳細術科測試日期與地點。</div>
       </div>
-      <div class="notice-box" style="margin-top:1rem;">
-        <div class="notice-title">📅 我們的考試梯次（第二梯次）</div>
-        <div class="notice-item">准考證寄送：115/06/16（二）</div>
-        <div class="notice-item">網站公告試場位置:115/07/02（四）</div>
-        <div class="notice-item">學科測試日期：115/07/05（日）⭐</div>
-        <div class="notice-item">學科試題疑義提出：115/07/06–07/12</div>
-        <div class="notice-item">學科成績公告：115/07/31（五）</div>
-        <div class="notice-item">學科成績單寄送：115/08/04（二）</div>
-      </div>
-
       <div class="notice-box" style="margin-top:1rem;border-left:4px solid #2c6da3;background:#eef4fa;">
-        <div class="notice-title" style="color:#2c6da3;">📌 未參加 7/05 學科測試者・即測即評補考說明</div>
-        <div class="notice-item">本次術科與學科為分開辦理。若您未報名參加 115/07/05（日）的學科測試，仍可先完成術科測試。</div>
+        <div class="notice-title" style="color:#2c6da3;">📌 沒參加學科測試的人：即測即評補考說明</div>
+        <div class="notice-item">術科與學科分開辦理。沒有報名當梯次學科測試的人，仍可先完成術科測試。</div>
         <div class="notice-item">待<strong>術科測試通過後</strong>，再由本人自行上網報名「即測即評及發證」學科考試，完成學科即可取得證照。</div>
         <div class="notice-item">即測即評採個人報名、隨到隨考、考後快速發證，時間較有彈性。建議就近選擇「<strong>君毅高級中學</strong>」考場應試。</div>
         <div class="notice-item" style="margin-top:10px;">
           <a href="https://etest.wdasec.gov.tw/eTest/Forms/" target="_blank" style="display:inline-block;background:#2c6da3;color:#fff;padding:10px 20px;border-radius:8px;font-weight:700;text-decoration:none;margin:4px 8px 4px 0;">🖥 即測即評報名系統 →</a>
           <a href="https://etest.wdasec.gov.tw/eTest/TestPlace/TestPlaceDetail?PID=024" target="_blank" style="display:inline-block;background:#fff;color:#2c6da3;border:1.5px solid #2c6da3;padding:10px 20px;border-radius:8px;font-weight:700;text-decoration:none;margin:4px 0;">📍 君毅高中考場資訊 →</a>
         </div>
-        <div class="notice-item" style="margin-top:8px;color:#888;font-size:18px;">如有疑問請洽管理部 沛豫。</div>
+        <div class="notice-item" style="margin-top:8px;color:#888;font-size:18px;">如有疑問請洽工務部 沛豫。</div>
       </div>
 
       <div class="notice-box" style="margin-top:1rem;border-left:4px solid #e0a020;background:#fff8ec;">
         <div class="notice-title">⏰ 測試日期及時間</div>
-        <div class="notice-item"><strong>學科測試：115/07/05（日）下午 1:50 入場，14:00–15:40 測試</strong></div>
+        <div class="notice-item">學科測試：日期看「日程總表」，入場時間以准考證為準</div>
         <div class="notice-item">術科測試：測試單位於測試前 14 天掛號通知</div>
-        <div class="notice-item">學科成績網路公告：115/07/31（五）</div>
-        <div class="notice-item">學科成績單寄出：115/08/04（二）</div>
       </div>
 
       <div class="notice-box" style="margin-top:1rem;">
@@ -353,7 +293,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 
       <div class="notice-box" style="margin-top:1rem;background:#fff9e6;border-left:4px solid #FFD60A;">
         <div class="notice-title">🔗 報檢人資料查詢</div>
-        <div class="notice-item">115 年度全國技術士技能檢定報檢人資料（含團體報名、個別報名）</div>
+        <div class="notice-item">全國技術士技能檢定報檢人資料（含團體報名、個別報名）</div>
         <div class="notice-item" style="margin-top:8px;"><a href="https://skill.tcte.edu.tw/reprint/index_prove.php" target="_blank" style="display:inline-block;background:#FFD60A;color:#000;padding:10px 20px;border-radius:8px;font-weight:700;text-decoration:none;">🔍 前往查詢系統 →</a></div>
       </div>
     </div>
@@ -376,93 +316,38 @@ function showTab(tab,btn){
   btn.classList.add('active');
 }
 
-// 倒數
-function calcDays(y,m,d){
-  const t=new Date(y+1911,m-1,d);
-  const n=new Date();n.setHours(0,0,0,0);
-  return Math.ceil((t-n)/(1000*60*60*24));
-}
-const cdItems=[
-  {id:'cd-permit',numId:'cdNum1',y:115,m:6,d:16},
-  {id:'cd-exam',numId:'cdNum2',y:115,m:7,d:5},
-  {id:'cd-result',numId:'cdNum3',y:115,m:7,d:31},
-  {id:'cd-mail',numId:'cdNum4',y:115,m:8,d:4},
-];
-// 數字跳動
-function animateNum(el,target,dur){
-  if(!el)return;
-  dur=dur||900;const t0=performance.now();
-  function tick(now){const p=Math.min((now-t0)/dur,1);el.textContent=Math.round(target*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick);}
-  requestAnimationFrame(tick);
-}
-cdItems.forEach(({id,numId,y,m,d})=>{
-  const days=calcDays(y,m,d);
-  const card=document.getElementById(id);
-  const el=document.getElementById(numId);
-  if(days<0){el.textContent='已過';card.classList.add('done');}
-  else if(days<=3){animateNum(el,days);card.classList.add('urgent');}
-  else if(days<=10){animateNum(el,days);card.classList.add('warning');}
-  else{animateNum(el,days);card.classList.add('normal');}
-});
+const LEARN_API='https://script.google.com/macros/s/AKfycbwt2qqmyo9ebMcrzdqjms8GHnNg1KlaKTzBF7Nm1FlhM8m-1sekXULYca8qPBFIrn-U/exec';
+/* 公告、影片放在試算表「乙級導管排班」，由管理後台維護 */
+function learnCached(){try{const o=JSON.parse(localStorage.getItem('zjLearn_v1'));return o&&o.videos&&o.videos.length?o:null}catch(e){return null}}
+async function learnLoad(){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{const o=await(await fetch(LEARN_API+'?action=learn&_='+Date.now(),{cache:'no-store',signal:c.signal})).json();
+    if(!o.ok||!o.videos)return null;try{localStorage.setItem('zjLearn_v1',JSON.stringify(o))}catch(e){}return o}
+  catch(e){return null}finally{clearTimeout(t)}}
+const rocDate=s=>{const a=String(s).split('-');return a.length===3?(a[0]-1911)+'/'+a[1]+'/'+a[2]:s};
+const DATE_DEFAULT=[{"編號": "01", "日期": "2027-04-26", "事項": "第 2 梯次報名開始"}, {"編號": "02", "日期": "2027-05-06", "事項": "第 2 梯次報名截止"}, {"編號": "03", "日期": "2027-06-15", "事項": "第 2 梯次准考證寄送"}, {"編號": "04", "日期": "2027-07-01", "事項": "第 2 梯次公告試場位置"}, {"編號": "05", "日期": "2027-07-04", "事項": "第 2 梯次學科測試"}, {"編號": "06", "日期": "2027-07-05", "事項": "第 2 梯次試題疑義開始"}, {"編號": "07", "日期": "2027-07-11", "事項": "第 2 梯次試題疑義截止"}, {"編號": "08", "日期": "2027-07-30", "事項": "第 2 梯次學科成績公告"}, {"編號": "09", "日期": "2027-08-03", "事項": "第 2 梯次成績單寄送"}, {"編號": "10", "日期": "2027-08-27", "事項": "第 3 梯次報名開始"}, {"編號": "11", "日期": "2027-09-07", "事項": "第 3 梯次報名截止"}, {"編號": "12", "日期": "2027-10-19", "事項": "第 3 梯次准考證寄送"}, {"編號": "13", "日期": "2027-11-04", "事項": "第 3 梯次公告試場位置"}, {"編號": "14", "日期": "2027-11-07", "事項": "第 3 梯次學科測試"}, {"編號": "15", "日期": "2027-11-08", "事項": "第 3 梯次試題疑義開始"}, {"編號": "16", "日期": "2027-11-14", "事項": "第 3 梯次試題疑義截止"}, {"編號": "17", "日期": "2027-12-03", "事項": "第 3 梯次學科成績公告"}, {"編號": "18", "日期": "2027-12-07", "事項": "第 3 梯次成績單寄送"}];
+const dayLeft=s=>{const a=s.split('-'),n=new Date();n.setHours(0,0,0,0);return Math.round((new Date(+a[0],a[1]-1,+a[2])-n)/864e5)};
+const rocWk=s=>{const a=s.split('-');return rocDate(s)+'（'+'日一二三四五六'[new Date(+a[0],a[1]-1,+a[2]).getDay()]+'）'};
+const datesOf=o=>((o&&o.dates)||DATE_DEFAULT).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x['日期'])).sort((a,b)=>a['日期']<b['日期']?-1:1);
 
-// 行事曆
-const EVENTS = {
-  '06/16': [{text:'📮 准考證寄送',type:'permit'}],
-  '07/02': [{text:'📢 公告試場位置',type:'info'}],
-  '07/05': [{text:'⭐ 學科測試',type:'exam'},{text:'考試加油！',type:'exam'}],
-  '07/06': [{text:'📝 疑義提出開始',type:'info'}],
-  '07/12': [{text:'📝 疑義提出截止',type:'info'}],
-  '07/31': [{text:'📊 成績公告',type:'result'}],
-  '08/04': [{text:'📬 成績單寄送',type:'result'}],
-};
-
-const WD=['一','二','三','四','五','六','日'];
-const MONTHS=[
-  {year:2026,month:6,label:'2026年6月'},
-  {year:2026,month:7,label:'2026年7月'},
-  {year:2026,month:8,label:'2026年8月'},
-  {year:2026,month:9,label:'2026年9月'},
-];
-
-const container=document.getElementById('calContainer');
-MONTHS.forEach(m=>{
-  const days=new Date(m.year,m.month,0).getDate();
-  const firstDow=new Date(m.year,m.month-1,1).getDay();
-  const startDow=firstDow===0?6:firstDow-1;
-
-  let html=`<div class="cal-month"><div class="cal-header">${m.label}</div><div class="cal-grid">`;
-  ['一','二','三','四','五','六','日'].forEach((d,i)=>{
-    html+=`<div class="cal-dow${i>=5?' we':''}">{d}</div>`;
-  });
-  html=html.replace('{d}','一').replace('{d}','二').replace('{d}','三').replace('{d}','四').replace('{d}','五').replace('{d}','六').replace('{d}','日');
-
-  // 重新生成
-  html=`<div class="cal-month"><div class="cal-header">${m.label}</div><div class="cal-grid">`;
-  ['一','二','三','四','五','六','日'].forEach((d,i)=>{
-    html+=`<div class="cal-dow${i>=5?' we':''}">${d}</div>`;
-  });
-
-  for(let i=0;i<startDow;i++) html+=`<div class="cal-cell empty"></div>`;
-  for(let day=1;day<=days;day++){
-    const dow=(startDow+day-1)%7;
-    const isWE=dow>=5;
-    const mmdd=String(m.month).padStart(2,'0')+'/'+String(day).padStart(2,'0');
-    const evs=EVENTS[mmdd]||[];
-    const hasEv=evs.length>0;
-    html+=`<div class="cal-cell${isWE?' holiday':''}${hasEv?' has-event':''}">`;
-    html+=`<div class="cal-daynum">${day}</div>`;
-    evs.forEach(ev=>{ html+=`<div class="cal-event ${ev.type}">${ev.text}</div>`; });
-    html+=`</div>`;
-  }
-  const total=startDow+days;
-  const rem=total%7;
-  if(rem>0){for(let i=0;i<7-rem;i++) html+=`<div class="cal-cell empty"></div>`;}
-  html+=`</div></div>`;
-
-  const div=document.createElement('div');
-  div.innerHTML=html;
-  container.appendChild(div.firstChild);
-});
+const kind=s=>/學科測試|術科/.test(s)?['exam','⭐']:/准考證/.test(s)?['permit','📮']:/成績/.test(s)?['result','📊']:['info','📢'];
+const mk=(g,c,x)=>{const e=document.createElement(g);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function drawExam(o){
+  const all=datesOf(o),next=all.filter(x=>dayLeft(x['日期'])>=0);
+  const G=document.getElementById('cdGrid');G.replaceChildren();
+  const top=next.slice(0,3),ex=next.find(x=>/學科測試/.test(x['事項']));if(ex&&!top.includes(ex))top.push(ex);
+  top.forEach(x=>{const n=dayLeft(x['日期']),c=mk('div','cd-card '+(n<=3?'urgent':n<=10?'warning':'normal'));
+    c.append(mk('div','cd-label',kind(x['事項'])[1]+' '+x['事項']),mk('div','cd-date',rocWk(x['日期'])),mk('div','cd-num',n||'今天'),mk('div','cd-unit',n?'天':''));G.appendChild(c)});
+  if(!next.length)G.appendChild(mk('div','cd-label','目前沒有新的考試日期。'));
+  const B=document.getElementById('dateRows');B.replaceChildren();
+  all.forEach(x=>{const n=dayLeft(x['日期']),r=mk('tr');r.append(mk('td','',rocWk(x['日期'])),mk('td','',x['事項']),mk('td','',n<0?'已過':n?n+' 天':'今天'));if(kind(x['事項'])[0]==='exam')r.style.fontWeight='700';B.appendChild(r)});
+  const C=document.getElementById('calContainer');C.replaceChildren();
+  [...new Set(next.map(x=>x['日期'].slice(0,7)))].forEach(ym=>{const [y,m]=ym.split('-').map(Number),M=mk('div','cal-month'),g=mk('div','cal-grid');
+    M.append(mk('div','cal-header',(y-1911)+' 年 '+m+' 月'),g);'一二三四五六日'.split('').forEach((d,i)=>g.appendChild(mk('div','cal-dow'+(i>4?' we':''),d)));
+    const s=(new Date(y,m-1,1).getDay()+6)%7,L=new Date(y,m,0).getDate();for(let i=0;i<s;i++)g.appendChild(mk('div','cal-cell empty'));
+    for(let d=1;d<=L;d++){const ev=next.filter(x=>x['日期']===ym+'-'+String(d).padStart(2,'0')),c=mk('div','cal-cell'+((s+d-1)%7>4?' holiday':'')+(ev.length?' has-event':''));c.appendChild(mk('div','cal-daynum',d));
+      ev.forEach(x=>{const k=kind(x['事項']);c.appendChild(mk('div','cal-event '+k[0],k[1]+' '+x['事項']))});g.appendChild(c)}
+    C.appendChild(M)})}
+drawExam(learnCached());learnLoad().then(o=>{if(o)drawExam(o)});
 </script>
 </body>
 </html>
