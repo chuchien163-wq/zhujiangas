@@ -346,12 +346,27 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
 .phq .btn{margin-left:auto;font-weight:400;color:var(--ink)}
 #phFloat{display:none;background:#8a5a12;color:#fff;border:0;width:100%;text-align:left;padding:7px 18px;font-size:16px;font-weight:700}
 #phFloat.show{display:block}#phFloat.err{background:var(--bad)}
+
+/* v5.9 放入檔案 */
+.modal.lkwide{width:min(1500px,100%)}
+.lkdrop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed #8aa4c2;border-radius:12px;padding:20px;text-align:center;cursor:pointer;background:#f6f9fd;font-size:17px;position:relative}
+.lkdrop span{font-size:15px;color:var(--sub)} .lkdrop.on,.lkdrop:focus-within{border-color:var(--brand);background:#e8f0fa} .lkdrop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.lkh{margin:18px 0 8px;font-size:17.5px} .lkck{width:22px;height:22px} .lkyl{background:#fff3c4} .lkp{font-size:15px;line-height:1.6}
+.lkbar{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:12px}
+.lkstat{font-size:15.5px;margin-bottom:8px} .lkthumb{display:flex;gap:6px;flex-wrap:wrap;max-height:120px;overflow:auto;margin-bottom:12px} .lkthumb .chip{font-size:15px;padding:4px 12px}
+.lkrev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start} .lkimg{position:sticky;top:64px} .lkit{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--sub);margin-bottom:6px;overflow-wrap:anywhere}
+.lkpic{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:calc(100vh - 170px);background:#eef1f5} .lkpic img{display:block;width:100%} .lkpic.big img{width:210%;max-width:none}
+.lkmsg{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:16px;line-height:1.6} .lkmsg.ok{background:#e6f4ea;color:#1b5e20} .lkmsg.new{background:#fff3c4;color:#5c4300}
+.hwf input,.hwf textarea{background:#fffbe6;border-color:#e0b93a} .hw{color:#7a5200;font-size:14px} .lkdone{padding:26px;text-align:center;font-size:17px;background:#f4f6f9;border-radius:10px}
+.ppl{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff} .pplv{display:inline} .pplc{display:inline-flex;align-items:center;gap:2px;background:#e8f0fa;border-radius:999px;padding:2px 4px 2px 12px;margin:2px 6px 2px 0;font-size:16px} .pplc button{border:0;background:transparent;cursor:pointer;font-size:14px;color:#44505c;min-width:28px;min-height:28px}
+.pplm{margin-top:8px;border-top:1px solid var(--line);padding-top:8px} .ppll{display:flex;gap:6px;flex-wrap:wrap;max-height:190px;overflow:auto} .ppll .chip{font-size:16px;padding:6px 12px} .ppla{display:flex;gap:6px;margin-top:8px} .ppla input{flex:1;min-width:0}
+@media(max-width:900px){.lkrev{grid-template-columns:minmax(0,1fr)} .lkimg{position:static} .lkpic{max-height:55vh}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v5.8</span>
+    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v5.9</span>
     <div class="period">
       <span>統計期間</span>
       <select id="pY"></select><span>年</span>
@@ -391,9 +406,9 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
 "use strict";
 /* ====== 設定：部署 GAS 後把 /exec 網址貼在這裡 ====== */
 // 網頁版本：每次改網頁都要一起改（舊版提醒靠它比對 GitHub 上的最新檔）
-var WEB_VER = "5.8";
+var WEB_VER = "5.9";
 // 本次更新內容（每次改版都要改，舊版提醒會顯示）
-var WHATS_NEW = "加強資料安全：要先登入才看得到工程資料，拿掉「只看不改」；密碼連錯 10 次會鎖 10 分鐘";
+var WHATS_NEW = "查漏可以直接放檔案：Word 自動建案、掃描檔自動找到案件；承辦、查漏、處理人員都可以選很多人";
 var API_URL = "https://script.google.com/macros/s/AKfycbzH46DNlo1DatqaOw0vYq-Pl6eeCtc5tJgZuu4ftqthOh6f-QoyoqUSgLVgp0whLDDS/exec";
 var PHOTO_API = "https://script.google.com/macros/s/AKfycbz_VuCYW_ecpZSaintirmuM_uhk8PtHX14ZLNJ0Wy_m_wwZtoN6TRQM0UeLwNucU5Pv/exec"; // 施工照片 GAS（chuchien.work）的 /exec 網址
 var LS_API = "pipeline_api_v1", LS_UI = "pipeline_ui_v1", SS_PW = "pipeline_me_v1"; // v5.0 個人帳號：存 {id,name,pw}
@@ -513,6 +528,7 @@ function req(method, payload) {
   });
 }
 function setData(d) {
+  if (d.ver) DB.ver = d.ver;
   DB.cases = d.cases || []; DB.pipes = d.pipes || []; DB.leaks = d.leaks || []; DB.params = d.params || {}; DB.logs = d.logs || []; DB.mmap = d.mmap || []; DB.meter = d.meter || null; DB.tickets = d.tickets || []; DB.tstat = d.tstat || []; DB.dlogs = d.dlogs || []; DB.dchks = d.dchks || []; DB.users = d.users || []; AUTOMAP = null;
   PB = {};
   DB.pipes.forEach(function (p) { (PB[p["案件UID"]] = PB[p["案件UID"]] || []).push(p); });
@@ -1234,7 +1250,7 @@ function exportTrackXlsx() {
 function renderLeak() {
   var list = DB.leaks.filter(function (l) { return inPeriod(l["日期"], UI.y, UI.m1, UI.m2); }).sort(function (a, b) { return String(a["日期"]).localeCompare(String(b["日期"])); });
   var a = 0, b = 0;
-  var h = '<h2 class="pg">🔎 管線探漏搶修<span class="muted" style="font-size:16px;font-weight:500">' + periodText() + '</span><span class="sp"></span><button class="btn pri" onclick="openLeak()">＋ 新增探漏紀錄</button></h2><div class="card"><div class="tblwrap"><table class="t cardify"><thead><tr><th>日期</th><th>起訖時間</th><th>探漏供氣區域</th><th class="num">立即修護件數</th><th class="num">轉工務部件數</th><th class="num">合計</th><th>備註</th></tr></thead><tbody>';
+  var h = '<h2 class="pg">🔎 管線探漏搶修<span class="muted" style="font-size:16px;font-weight:500">' + periodText() + '</span><span class="sp"></span><button class="btn" onclick="UI.page=\'tk\';UI.tkt=\'查漏\';render();openLkImport()">📥 放入漏氣修護表</button><button class="btn pri" onclick="openLeak()">＋ 新增探漏紀錄</button></h2><div class="card"><div class="tblwrap"><table class="t cardify"><thead><tr><th>日期</th><th>起訖時間</th><th>探漏供氣區域</th><th class="num">立即修護件數</th><th class="num">轉工務部件數</th><th class="num">合計</th><th>備註</th></tr></thead><tbody>';
   list.forEach(function (l) {
     var x = num(l["立即修護件數"]), y = num(l["轉工務部件數"]); a += x; b += y;
     h += '<tr class="row" onclick="openLeak(\'' + l.UID + '\')"><td data-l="日期">' + roc(l["日期"]) + '</td><td data-l="起訖時間">' + esc(l["起訖時間"]) + '</td><td data-l="區域">' + esc(l["探漏供氣區域"]) + '</td><td class="num" data-l="立即修護">' + x + '</td><td class="num" data-l="轉工務部">' + y + '</td><td class="num" data-l="合計">' + (x + y) + '</td><td data-l="備註">' + esc(l["備註"]) + "</td></tr>";
@@ -2155,10 +2171,11 @@ function renderTk() {
   var mDone = all.filter(function (t) { var a = ymOf(t["處理日"]); return !tkPending(t) && a && a.y === now.y && a.m === now.m; }).length;
   var list = all.filter(function (t) { return st === "全部" ? true : st === "未處理" ? tkPending(t) : !tkPending(t); });
   if (isLk && gf) list = list.filter(function (t) { return (t["分級"] || "") === gf; });
-  if (q) list = list.filter(function (t) { return [t["單號"], t["用戶名稱"], t["用戶編號"], t["裝置地址"], t["說明"], t["預定施工時間"], t["備註"], t["處理說明"], t["漏氣點"]].join(" ").toLowerCase().indexOf(q) > -1; });
+  if (q) list = list.filter(function (t) { return [t["單號"], t["用戶名稱"], t["用戶編號"], t["裝置地址"], t["說明"], t["預定施工時間"], t["備註"], t["處理說明"], t["漏氣點"], t["承辦人員"], t["查漏人員"], t["處理人員"]].join(" ").toLowerCase().indexOf(q) > -1; });
+  if (isLk && UI.tkp) list = list.filter(function (t) { return LK_PPL.some(function (k) { return lkNames(t[k]).indexOf(UI.tkp) > -1; }); });
   var gr = { A: 0, B: 1, C: 2 };
   list.sort(function (a, b) { if (st === "已處理") return String(b["處理日"]).localeCompare(String(a["處理日"])); if (isLk) { var d = (gr[a["分級"]] === undefined ? 3 : gr[a["分級"]]) - (gr[b["分級"]] === undefined ? 3 : gr[b["分級"]]); if (d) return d; return String(a["接單日"]).localeCompare(String(b["接單日"])); } return String(a["單號"]).localeCompare(String(b["單號"])); });
-  var h = '<h2 class="pg">🚨 轉單處理<span class="sp"></span><button class="btn" onclick="exportTkXlsx()">⬇ 下載統計表 Excel</button><button class="btn pri" onclick="openTk()">＋ 新增' + type + "</button></h2>";
+  var h = '<h2 class="pg">🚨 轉單處理<span class="sp"></span><button class="btn" onclick="exportTkXlsx()">⬇ 下載統計表 Excel</button>' + (isLk ? '<button class="btn pri" onclick="openLkImport()">📥 放入檔案</button>' : "") + '<button class="btn' + (isLk ? "" : " pri") + '" onclick="openTk()">＋ 新增' + type + "</button></h2>";
   h += '<div class="tabs">' + TK_TYPES.map(function (x) { return '<button class="tab' + (type === x ? " on" : "") + '" onclick="UI.tkt=\'' + x + '\';UI.tkg=\'\';renderTk()">' + (x === "搶修" ? "🔧 搶修" : "🔎 查漏") + '<span class="n">' + tkPendingNow(x) + "</span></button>"; }).join("") + "</div>";
   if (!DB.tstat || (!DB.tstat.length && !(DB.tickets || []).length)) h += '<div class="errbox">後端還沒更新（請貼 GAS v2.2 並執行 upgradeV22），目前沒有轉單資料。</div>';
   var unreg = pendNow - pend.length;
@@ -2168,8 +2185,8 @@ function renderTk() {
     '<div class="kpi new"><div class="lb">' + now.m + '月新增</div><div class="v">' + mAdd + '<small>件</small></div><div class="d">依' + (isLk ? "發現日" : "接單日") + '</div></div>' +
     '<div class="kpi ok"><div class="lb">' + now.m + '月已處理</div><div class="v">' + mDone + '<small>件</small></div><div class="d">依處理日</div></div></div>';
   h += '<div class="tabs">' + ["未處理", "已處理", "全部"].map(function (x) { var n = x === "全部" ? all.length : x === "未處理" ? pend.length : all.length - pend.length; return '<button class="tab' + (st === x ? " on" : "") + '" onclick="UI.tks=\'' + x + '\';renderTk()">' + x + '<span class="n">' + n + "</span></button>"; }).join("") + "</div>";
-  h += '<div class="toolbar"><input type="search" id="tkq" name="srch_tkq" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="搜尋 ' + (isLk ? "案件序號／用戶編號／地址／漏氣點／說明" : "單號／用戶／地址／說明") + '" value="' + esc(UI.tkq || "") + '">' +
-    (isLk ? ["", "A", "B", "C"].map(function (g) { return '<button class="chip c-all' + (gf === g ? " on" : "") + '" onclick="UI.tkg=\'' + g + '\';renderTk()">' + (g ? g + " " + LK_GRADE[g] : "全部分級") + "</button>"; }).join("") : "") + "</div>";
+  h += '<div class="toolbar"><input type="search" id="tkq" name="srch_tkq" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="搜尋 ' + (isLk ? "案件序號／用戶編號／地址／人名／說明" : "單號／用戶／地址／說明") + '" value="' + esc(UI.tkq || "") + '">' +
+    (isLk ? ["", "A", "B", "C"].map(function (g) { return '<button class="chip c-all' + (gf === g ? " on" : "") + '" onclick="UI.tkg=\'' + g + '\';renderTk()">' + (g ? g + " " + LK_GRADE[g] : "全部分級") + "</button>"; }).join("") + '<select aria-label="依人員篩選" style="font-size:16px" onchange="UI.tkp=this.value;renderTk()"><option value="">全部人員</option>' + lkPeople().map(function (x) { return "<option" + (UI.tkp === x ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select>" : "") + "</div>";
   var cols = isLk ? "<th>分級</th><th>案件序號</th><th>用戶編號／地址</th><th>發現日</th><th>漏氣點</th><th>說明</th>" : "<th>#</th><th>單號</th><th>用戶名稱</th><th>裝置地址</th><th>接單日</th><th>預定施工時間</th><th>說明</th>";
   h += '<div class="card"><div class="tblwrap"><table class="t cardify"><thead><tr>' + cols + (st !== "未處理" ? "<th>處理</th>" : "") + "<th></th></tr></thead><tbody>";
   list.forEach(function (t, i) {
@@ -2177,7 +2194,7 @@ function renderTk() {
     var dcell = '<td class="nw" data-l="' + (isLk ? "發現日" : "接單日") + '">' + roc(t["接單日"]) + (isLk && t["發現時間"] ? " " + esc(t["發現時間"]) : "") + (days !== null ? '<div class="' + (days > 30 ? "red" : "muted") + '" style="font-size:13px">已 ' + days + " 天</div>" : "") + "</td>";
     var note = t["備註"] && t["備註"] !== "接單日依單號前 6 碼推算" ? '<div class="muted" style="font-size:13.5px">' + esc(t["備註"]) + "</div>" : "";
     h += '<tr class="row" onclick="openTk(\'' + t.UID + '\')">';
-    if (isLk) h += '<td data-l="分級">' + (gradeBadge(t["分級"]) || '<span class="muted">未分</span>') + '</td><td class="nw" data-l="案件序號">' + esc(t["單號"]) + '<div class="muted" style="font-size:13px">' + esc(t["事件來源"] || "") + '</div></td><td data-l="用戶／地址">' + esc(t["用戶編號"] || "") + "<div>" + esc(t["裝置地址"] || "") + "</div></td>" + dcell + '<td data-l="漏氣點">' + esc(t["漏氣點"] || "") + '</td><td data-l="說明">' + esc(t["說明"] || "") + note + "</td>";
+    if (isLk) h += '<td data-l="分級">' + (gradeBadge(t["分級"]) || '<span class="muted">未分</span>') + '</td><td class="nw" data-l="案件序號">' + esc(t["單號"]) + '<div class="muted" style="font-size:13px">' + esc(t["事件來源"] || "") + (t["掃描檔"] ? "　📎 " + t["掃描檔"].split(",").length : "") + '</div></td><td data-l="用戶／地址">' + esc(t["用戶編號"] || "") + "<div>" + esc(t["裝置地址"] || "") + "</div></td>" + dcell + '<td data-l="漏氣點">' + esc(t["漏氣點"] || "") + '</td><td data-l="說明">' + esc(t["說明"] || "") + note + "</td>";
     else h += '<td data-l="項次">' + (i + 1) + '</td><td class="nw" data-l="單號">' + esc(t["單號"]) + '</td><td data-l="用戶名稱">' + esc(t["用戶名稱"]) + '</td><td data-l="裝置地址">' + esc(t["裝置地址"]) + "</td>" + dcell + '<td data-l="預定施工時間">' + esc(isISO(t["預定施工時間"]) ? roc(t["預定施工時間"]) : t["預定施工時間"]) + '</td><td data-l="說明">' + esc(t["說明"]) + note + "</td>";
     if (st !== "未處理") h += '<td data-l="處理">' + (tkPending(t) ? '<span class="badge b-warn">未處理</span>' : roc(t["處理日"]) + (t["處理方式"] ? '<div class="muted" style="font-size:13px">' + esc(t["處理方式"]) + "</div>" : "") + (t["處理說明"] ? '<div style="font-size:13.5px">' + esc(t["處理說明"]) + "</div>" : "")) + "</td>";
     h += '<td class="act" data-l="">' + (tkPending(t) ? '<button class="btn sm pri" onclick="event.stopPropagation();doneTk(\'' + t.UID + '\')">✅ 處理完成</button> ' : "") + '<button class="btn sm" onclick="event.stopPropagation();openTk(\'' + t.UID + '\')">✏️ 編輯</button></td></tr>';
@@ -2204,12 +2221,7 @@ function openTkNow(uid) {
   var sel = function (k, lb, opts, w) { var cur = it[k] || ""; if (cur && opts.indexOf(cur) < 0) opts = opts.concat([cur]); return '<div class="f ' + (w || "") + '"><label>' + lb + '</label><select data-t="' + k + '"><option value="">—</option>' + opts.map(function (o) { return "<option" + (cur === o ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></div>"; };
   var body;
   if (isLk) {
-    body = '<div class="f w3"><label>分級 <span class="req">*</span></label><div class="seg2">' + ["A", "B", "C"].map(function (g) { return '<label class="' + (it["分級"] === g ? (g === "A" ? "on-bad" : "on-gen") : "") + '"><input type="radio" name="tkg" data-t="分級" value="' + g + '"' + (it["分級"] === g ? " checked" : "") + ">" + g + " " + LK_GRADE[g] + "</label>"; }).join("") + "</div></div>" +
-      inp("單號", '案件序號 <span class="req">*</span>', "", "text", "例：2607220006") + inp("接單日", "發現日期", "", "date") + inp("發現時間", "發現時間", "w1", "text", "06:30") +
-      sel("事件來源", "事件來源", LK_SRC) + inp("承辦人員", "承辦人員", "", "text", "陳炳宏、劉德泓") + inp("用戶編號", "用戶編號", "", "text", "7-1259-00") + inp("裝置地址", "地址", "w3") +
-      sel("漏氣點", "漏氣點", LK_PT) + inp("查漏人員", "查漏人員") + '<div class="f w6"><label>漏氣說明</label><textarea data-t="說明" rows="2">' + esc(it["說明"] || "") + "</textarea></div>" +
-      '<div class="f"><label>狀態</label><select data-t="狀態">' + ["未處理", "已處理"].map(function (x) { return "<option" + (it["狀態"] === x ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></div>" + inp("預定施工時間", "預定施工時間", "", "text", "待安排／115/11/10") +
-      sel("處理方式", "處理方式", LK_DO) + inp("處理日", "處理日（已處理才填）", "", "date") + inp("處理人員", "處理人員") + inp("處理說明", "處理說明", "w3", "text", "例：已請包商處理完畢") + inp("備註", "備註", "w3");
+    body = lkFields(it) + (t ? lkScans(t) : "");
   } else {
     body = inp("單號", '單號 <span class="req">*</span>', "", "text", "例：2611030123") + inp("用戶名稱", "用戶名稱") + inp("接單日", "接單日", "", "date") +
       inp("裝置地址", "裝置地址", "w3") + inp("預定施工時間", "預定施工時間", "w3", "text", "待安排施工 或 115/11/10") +
@@ -2218,8 +2230,9 @@ function openTkNow(uid) {
   }
   modal('<div class="mh">' + (t ? "✏️ 編輯" : "＋ 新增") + type + (isLk ? "案件" : "轉單") + '<span style="flex:1"></span><button class="btn sm" onclick="closeModal()">✕</button></div><div class="mb"><div class="form">' + body +
     '</div></div><div class="mf">' + (t ? '<button class="btn danger" id="tkDel" style="margin-right:auto">🗑 刪除</button>' : "") + '<button class="btn" onclick="closeModal()">取消</button><button class="btn pri" id="tkOk">💾 儲存</button></div>');
-  $$('#modal input[name=tkg]').forEach(function (r) { r.addEventListener("change", function () { $$('#modal input[name=tkg]').forEach(function (x) { x.parentNode.className = x.checked ? (x.value === "A" ? "on-bad" : "on-gen") : ""; }); }); });
+  if (isLk) lkBind($("#modal"));
   $("#tkOk").onclick = function () {
+    if (isLk) lkRead($("#modal"), it);
     $$("#modal [data-t]").forEach(function (el) { if (el.type === "radio") { if (el.checked) it[el.dataset.t] = el.value; } else it[el.dataset.t] = el.value.trim(); });
     it["類型"] = type;
     ["接單日", "處理日"].forEach(function (k) { it[k] = normDate(it[k]); });
@@ -2285,6 +2298,356 @@ function exportTkXlsx() {
     XLSX.writeFile(wb, "轉單處理統計表_" + todayRoc().replace(/\//g, "") + ".xlsx");
   });
 }
+/* ========== v5.9 漏氣修護表：放 Word 自動建案、放掃描檔補手寫（全部在這台電腦上讀，不送給任何 AI） ========== */
+var TESS_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+var PDF_BASE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/";
+var LKI = null, LK_PPL = ["承辦人員", "查漏人員", "處理人員"];
+function lkScript(url, ok, name) {
+  if (ok()) return Promise.resolve();
+  return new Promise(function (res, rej) {
+    var s = document.createElement("script"), t = setTimeout(function () { s.remove(); rej(new Error(name + "下載逾時")); }, 30000);
+    s.src = url; s.onload = function () { clearTimeout(t); ok() ? res() : rej(new Error(name + "載入失敗")); };
+    s.onerror = function () { clearTimeout(t); s.remove(); rej(new Error(name + "載入失敗（公司網路可能擋住 jsdelivr.net）")); };
+    document.head.appendChild(s);
+  });
+}
+/* ---- 讀 Word：.doc（舊格式）和 .docx，表格每一格用 \x07 分開 ---- */
+function docText(u8) {
+  var d = new DataView(u8.buffer, u8.byteOffset, u8.length), SS = 1 << d.getUint16(30, true), MS = 1 << d.getUint16(32, true), fat = [], MAX = u8.length / 64 + 10;
+  var sec = function (i) { return (i + 1) * SS; }, addFat = function (s) { for (var j = 0; j < SS / 4; j++) fat.push(d.getInt32(sec(s) + j * 4, true)); };
+  for (var i = 0; i < 109; i++) { var s0 = d.getInt32(76 + i * 4, true); if (s0 >= 0) addFat(s0); }
+  for (var dif = d.getInt32(68, true), g = 0; dif >= 0 && g < 1000; g++) { for (i = 0; i < SS / 4 - 1; i++) { s0 = d.getInt32(sec(dif) + i * 4, true); if (s0 >= 0) addFat(s0); } dif = d.getInt32(sec(dif) + SS - 4, true); }
+  var chain = function (s, f) { var o = []; while (s >= 0 && o.length < MAX) { o.push(s); s = f[s]; } return o; };
+  var read = function (s) { var c = chain(s, fat), o = new Uint8Array(c.length * SS); c.forEach(function (x, k) { o.set(u8.subarray(sec(x), sec(x) + SS), k * SS); }); return o; };
+  var dir = read(d.getInt32(48, true)), dv = new DataView(dir.buffer), E = {}, root = null;
+  for (i = 0; i + 128 <= dir.length; i += 128) {
+    var l = dv.getUint16(i + 64, true); if (!l || l > 64) continue;
+    var n = ""; for (var j = 0; j < l - 2; j += 2) n += String.fromCharCode(dv.getUint16(i + j, true));
+    var e = { s: dv.getInt32(i + 116, true), z: dv.getUint32(i + 120, true) }; if (dir[i + 66] === 5) root = e; E[n] = e;
+  }
+  if (!E.WordDocument || !root) throw new Error("不是 Word 檔");
+  var mini = null, mf = [];
+  var stream = function (e) {
+    if (e.z >= d.getUint32(56, true)) return read(e.s).subarray(0, e.z);
+    if (!mini) { mini = read(root.s); var b = read(d.getInt32(60, true)), v = new DataView(b.buffer); for (var k = 0; k + 4 <= b.length; k += 4) mf.push(v.getInt32(k, true)); }
+    var c = chain(e.s, mf), o = new Uint8Array(c.length * MS); c.forEach(function (x, k) { o.set(mini.subarray(x * MS, x * MS + MS), k * MS); }); return o.subarray(0, e.z);
+  };
+  var w = stream(E.WordDocument), wv = new DataView(w.buffer, w.byteOffset, w.length), fl = wv.getUint16(10, true);
+  if (fl & 0x100) throw new Error("這個 Word 有設密碼，打不開");
+  var t = stream(E[(fl & 0x200) ? "1Table" : "0Table"]), tv = new DataView(t.buffer, t.byteOffset, t.length), p = wv.getUint32(0x1A2, true);
+  while (t[p] === 1) p += 3 + tv.getUint16(p + 1, true);
+  var cnt = (tv.getUint32(p + 1, true) - 4) / 12, out = ""; p += 5;
+  for (i = 0; i < cnt; i++) {
+    var a = tv.getUint32(p + i * 4, true), z = tv.getUint32(p + i * 4 + 4, true), fc = tv.getUint32(p + (cnt + 1) * 4 + i * 8 + 2, true), q = fc & 0x3fffffff;
+    out += (fc & 0x40000000) ? new TextDecoder("windows-1252").decode(w.subarray(q / 2, q / 2 + z - a)) : new TextDecoder("utf-16le").decode(w.subarray(q, q + (z - a) * 2));
+  }
+  return out;
+}
+function docxText(buf) {
+  return lkScript(JSZIP_URL, function () { return !!window.JSZip; }, "Word 元件").then(function () { return JSZip.loadAsync(buf); }).then(function (z) {
+    var f = z.file("word/document.xml"); if (!f) throw new Error("不是 Word 檔"); return f.async("string");
+  }).then(function (x) {
+    var d = new DOMParser().parseFromString(x, "application/xml"), o = "";
+    (function walk(n) {
+      var k = n.localName;
+      if (k === "Fallback") return;
+      if (k === "t") o += n.textContent; else if (k === "br") o += "\r"; else if (k === "tab") o += "\t";
+      for (var c = n.firstChild; c; c = c.nextSibling) if (c.nodeType === 1) walk(c);
+      if (k === "p") o += "\r"; if (k === "tc" || k === "tr") o += "\x07";
+    })(d.documentElement);
+    return o;
+  });
+}
+function lkClean(s) { return String(s || "").replace(/\x13[^\x14\x15]*\x14?|\x15/g, "").replace(/[\x00-\x06\x08\x0e-\x1f]/g, "").replace(/[\r\n\x0b\x0c\x07\t]+/g, " ").replace(/[ 　]{2,}/g, " ").trim(); }
+function lkKey(s) { return String(s || "").replace(/（/g, "(").replace(/）/g, ")").replace(/[\s　_：:]/g, ""); }
+function lkOpt(v, opts) { var k = lkKey(v), hit = ""; if (!k) return ""; opts.forEach(function (o) { if (!hit && k.indexOf(lkKey(o)) === 0) hit = o; }); return hit; }
+function lkNames(s) {
+  var o = []; String(s || "").split(/[、,，;；\/\r\n\x0b\x07\t 　]+/).forEach(function (x) { x = x.replace(/[\x00-\x1f]/g, "").trim(); if (x && o.indexOf(x) < 0) o.push(x); }); return o;
+}
+function lkCnNames(s) { return lkNames(s).filter(function (x) { return /^[\u3400-\u9fff\uf900-\ufaff]{2,5}$/.test(x); }); }
+function lkDate(s) {
+  var m = /(\d{4})\s*[\/\-.年]\s*(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})/.exec(s || ""), o = { d: "", t: "" }; if (!m) return o;
+  var iso = m[1] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[3]).slice(-2), dt = new Date(iso + "T00:00:00Z");
+  if (isNaN(dt) || dt.toISOString().slice(0, 10) !== iso) return o; o.d = iso;
+  var h = /(上午|下午)?\s*(\d{1,2}):(\d{2})/.exec(s.slice(m.index + m[0].length));
+  if (h) { var hh = +h[2]; if (h[1] === "下午" && hh < 12) hh += 12; if (h[1] === "上午" && hh === 12) hh = 0; if (hh < 24 && (hh || +h[3])) o.t = ("0" + hh).slice(-2) + ":" + h[3]; }
+  return o;
+}
+var LK_NO = /(?:^|\D)([1-9]\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{4})(?!\d)/;
+// 一個 Word 檔可能有好幾張表，用標題切開
+function lkParseDoc(text) {
+  var parts = text.split(/管\s*線\s*漏\s*氣\s*修\s*護\s*表/).slice(1);
+  if (!parts.length) throw new Error("裡面沒有「管線漏氣修護表」");
+  return parts.map(function (x) {
+    var c = x.split("\x07"), at = function (re, from) { for (var i = from || 0; i < c.length; i++) if (re.test(c[i])) return i; return -1; };
+    var line = function (re) { var m = re.exec(x); return m ? lkClean(m[1]) : ""; }, dt = lkDate(line(/日\s*期\s*[：:]([^\r\n\x07]*)/));
+    var i1 = at(/□\s*客戶來電/), i2 = at(/□\s*輸配管線/), i3 = at(/□\s*現場修復/), h2 = at(/二、\s*漏氣點/);
+    var loc = i1 >= 0 && h2 > i1 ? lkClean(c.slice(i1 + 2, h2).concat([c[h2].split(/二、/)[0]]).join(" ")).replace(/^位\s*置\s*/, "") : "";
+    var no = LK_NO.exec(line(/案件序號\s*[：:]([^\r\n\x07]*)/));
+    return {
+      UID: "", 類型: "查漏", 單號: no ? no[1] : "", 接單日: dt.d, 發現時間: dt.t,
+      事件來源: lkOpt(line(/事件來源\s*[：:]([^\r\n\x07]*)/), LK_SRC), 漏氣點: lkOpt(line(/漏氣點\s*[：:]([^\r\n\x07]*)/), LK_PT), 處理方式: lkOpt(line(/處理方式\s*[：:]([^\r\n\x07]*)/), LK_DO),
+      承辦人員: i1 < 0 ? "" : lkCnNames(c[i1 + 1]).join("、"), 查漏人員: i2 < 0 ? "" : lkCnNames(c[i2 + 2]).join("、"), 處理人員: i3 < 0 ? "" : lkCnNames(c[i3 + 2]).join("、"),
+      裝置地址: loc, 說明: i2 < 0 ? "" : lkClean(c[i2 + 1]), 處理說明: i3 < 0 ? "" : lkClean(c[i3 + 1]), 分級: "", 狀態: "未處理"
+    };
+  });
+}
+/* ---- 人員：可以選很多人 ---- */
+function lkPeople() {
+  var n = {}, add = function (t) { LK_PPL.forEach(function (k) { lkNames(t[k]).forEach(function (x) { n[x] = (n[x] || 0) + 1; }); }); };
+  tkOf("查漏").forEach(add); if (LKI) LKI.words.forEach(function (w) { if (w.rec) add(w.rec); });
+  return Object.keys(n).sort(function (a, b) { return n[b] - n[a] || a.localeCompare(b, "zh-Hant"); });
+}
+function pplBox(it, k, w) {
+  var v = lkNames(it[k]).join("、");
+  return '<div class="f ' + (w || "w3") + '"><label>' + k + '（可以選很多人）</label><div class="ppl"><input type="hidden" data-t="' + k + '" value="' + esc(v) + '"><span class="pplv"></span><button type="button" class="btn sm" onclick="pplOpen(this)">＋ 選人</button><div class="pplm" hidden></div></div></div>';
+}
+function pplDraw(box) {
+  var h = box.querySelector("input[type=hidden]"), cur = lkNames(h.value), m = box.querySelector(".pplm");
+  box.querySelector(".pplv").innerHTML = cur.map(function (x) { return '<span class="pplc">' + esc(x) + '<button type="button" aria-label="拿掉' + esc(x) + '" data-n="' + esc(x) + '" onclick="pplTog(this)">✕</button></span>'; }).join("") || '<span class="muted">還沒選</span>';
+  if (!m.hidden) m.querySelector(".ppll").innerHTML = lkPeople().concat(cur).filter(function (x, i, a) { return a.indexOf(x) === i; }).map(function (x) { var on = cur.indexOf(x) > -1; return '<button type="button" class="chip' + (on ? " on c-all" : "") + '" aria-pressed="' + on + '" data-n="' + esc(x) + '" onclick="pplTog(this)">' + (on ? "✓ " : "") + esc(x) + "</button>"; }).join("");
+}
+function pplOpen(b) {
+  var box = b.closest(".ppl"), m = box.querySelector(".pplm"); m.hidden = !m.hidden; b.textContent = m.hidden ? "＋ 選人" : "選好了";
+  if (!m.hidden && !m.innerHTML) m.innerHTML = '<div class="ppll"></div><div class="ppla"><input placeholder="名單沒有的人，打名字" aria-label="新增人名" onkeydown="if(event.key===\'Enter\'){event.preventDefault();pplAdd(this.nextElementSibling)}"><button type="button" class="btn sm" onclick="pplAdd(this)">加入</button></div>';
+  pplDraw(box);
+}
+function pplTog(b) { var box = b.closest(".ppl"), h = box.querySelector("input[type=hidden]"), a = lkNames(h.value), n = b.dataset.n, i = a.indexOf(n); if (i < 0) a.push(n); else a.splice(i, 1); h.value = a.join("、"); pplDraw(box); }
+function pplAdd(b) { var i = b.previousElementSibling, box = b.closest(".ppl"), h = box.querySelector("input[type=hidden]"); var a = lkNames(h.value); lkNames(i.value).forEach(function (x) { if (a.indexOf(x) < 0) a.push(x); }); h.value = a.join("、"); i.value = ""; pplDraw(box); }
+function pplInit(root) { root.querySelectorAll(".ppl").forEach(pplDraw); }
+/* ---- 查漏案件欄位（編輯視窗、核對掃描檔共用） ---- */
+function lkFields(it, hand) {
+  var hw = hand ? ' <span class="hw">✍ 手寫</span>' : "";
+  var inp = function (k, lb, w, ty, ph, cls) { return '<div class="f ' + (w || "") + (cls || "") + '"><label>' + lb + '</label><input data-t="' + k + '" type="' + (ty || "text") + '" value="' + esc(ty === "date" ? normDate(it[k]) : (it[k] || "")) + '"' + (ph ? ' placeholder="' + ph + '"' : "") + "></div>"; };
+  var sel = function (k, opts) { var cur = it[k] || "", o = cur && opts.indexOf(cur) < 0 ? opts.concat([cur]) : opts; return '<div class="f"><label>' + k + '</label><select data-t="' + k + '"><option value="">—</option>' + o.map(function (x) { return "<option" + (cur === x ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></div>"; };
+  var hc = hand ? " hwf" : "";
+  return '<div class="f w6"><label>分級 <span class="req">*</span></label><div class="seg2">' + ["A", "B", "C"].map(function (g) { return '<label class="' + (it["分級"] === g ? (g === "A" ? "on-bad" : "on-gen") : "") + '"><input type="radio" name="tkg" data-t="分級" value="' + g + '"' + (it["分級"] === g ? " checked" : "") + ">" + g + " " + LK_GRADE[g] + "</label>"; }).join("") + "</div></div>" +
+    inp("單號", '案件序號 <span class="req">*</span>', "", "text", "例：2607220006") + inp("接單日", "發現日期", "", "date") + inp("發現時間", "發現時間", "", "text", "06:30") +
+    sel("事件來源", LK_SRC) + inp("用戶編號", "用戶編號", "", "text", "7-1259-00") + sel("漏氣點", LK_PT) + pplBox(it, "承辦人員") + pplBox(it, "查漏人員") +
+    inp("裝置地址", "位置（地址）" + hw, "w6", "", "", hc) + '<div class="f w6' + hc + '"><label>漏氣說明' + hw + '</label><textarea data-t="說明" rows="2">' + esc(it["說明"] || "") + "</textarea></div>" +
+    sel("處理方式", LK_DO) + '<div class="f"><label>狀態</label><select data-t="狀態">' + ["未處理", "已處理"].map(function (x) { return "<option" + (it["狀態"] === x ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></div>" + inp("處理日", "處理日（已處理才填）", "", "date") +
+    pplBox(it, "處理人員") + inp("預定施工時間", "預定施工時間", "w3", "text", "待安排／115/11/10") + inp("處理說明", "處理說明" + hw, "w6", "text", "例：已請包商處理完畢", hc) + inp("備註", "備註", "w6");
+}
+function lkBind(root) {
+  pplInit(root);
+  root.querySelectorAll("input[name=tkg]").forEach(function (r) { r.addEventListener("change", function () { root.querySelectorAll("input[name=tkg]").forEach(function (x) { x.parentNode.className = x.checked ? (x.value === "A" ? "on-bad" : "on-gen") : ""; }); }); });
+}
+function lkRead(root, it) {
+  root.querySelectorAll(".ppla input").forEach(function (i) { if (i.value.trim()) pplAdd(i.nextElementSibling); }); // 名字打了忘記按加入，也算
+  root.querySelectorAll("[data-t]").forEach(function (el) { if (el.type === "radio") { if (el.checked) it[el.dataset.t] = el.value; } else it[el.dataset.t] = el.value.trim(); });
+  it["類型"] = "查漏"; ["接單日", "處理日"].forEach(function (k) { it[k] = normDate(it[k]); });
+  if (it["狀態"] !== "已處理") it["處理日"] = "";
+  return it;
+}
+function lkCheck(it) {
+  if (!it["單號"]) return "請填案件序號";
+  if (!it["分級"]) return "請選分級 A／B／C";
+  if (it["狀態"] === "已處理" && !isISO(it["處理日"])) return "已處理要填處理日，統計才算得到";
+  return "";
+}
+/* ---- 放入檔案 ---- */
+function lkByNo(no) { var r = null; tkOf("查漏").forEach(function (t) { if (String(t["單號"]).trim() === no) r = t; }); return r; }
+function lkLeft() { return LKI ? LKI.pages.filter(function (p) { return p.st !== "saved" && p.st !== "skip"; }).length + LKI.words.filter(function (w) { return w.rec && w.st !== "done" && w.use; }).length : 0; }
+function openLkImport() {
+  needLogin(function () {
+    if (verCmp(DB.ver || "0", "2.9") < 0) { modal2('<div class="mh">還差一步</div><div class="mb">後端還是 v' + esc(DB.ver || "舊版") + '，要先把 GAS 換成 v2.9，才能放入檔案。<br>請找管理者（白沛豫）。</div><div class="mf"><button class="btn pri" onclick="closeModal2()">知道了</button></div>'); return; }
+    LKI = { words: [], pages: [], cur: -1, busy: 0, run: Date.now(), ocrErr: "" };
+    modal('<div class="mh">📥 放入漏氣修護表<span style="flex:1"></span><button class="btn sm" onclick="lkClose()" aria-label="關閉">✕</button></div><div class="mb"><label class="lkdrop" id="lkDrop"><input type="file" id="lkFile" multiple accept=".doc,.docx,.pdf,image/*"><b>把檔案拖到這裡，或按這裡選檔案</b><span>Word（自動建案）、掃描的 PDF 或照片（補手寫、存檔），可以一次很多個</span></label><div id="lkW"></div><div id="lkS"></div><div id="lkR"></div></div>');
+    $("#modal").classList.add("lkwide");
+    $("#lkFile").onchange = function () { var f = Array.prototype.slice.call(this.files); this.value = ""; lkAdd(f); };
+    var d = $("#lkDrop");
+    ["dragover", "dragenter"].forEach(function (e) { d.addEventListener(e, function (x) { x.preventDefault(); d.classList.add("on"); }); });
+    ["dragleave", "drop"].forEach(function (e) { d.addEventListener(e, function (x) { x.preventDefault(); d.classList.remove("on"); }); });
+    d.addEventListener("drop", function (x) { lkAdd(Array.prototype.slice.call(x.dataTransfer.files)); });
+  });
+}
+function lkEnd() { if (LKI && LKI.wk) Object.keys(LKI.wk).forEach(function (k) { LKI.wk[k].then(function (w) { w.terminate(); }, function () {}); }); LKI = null; $("#modal").classList.remove("lkwide"); closeModal(); render(); }
+function lkClose() { var n = lkLeft(); if (!n) { lkEnd(); return; } confirmBox("還有 <b>" + n + "</b> 張沒有存，關掉就要重新放。確定關掉？", "關掉", lkEnd); }
+async function lkAdd(files) {
+  var S = LKI; if (!S || !files.length) return;
+  S.busy++;
+  for (var i = 0; i < files.length; i++) {
+    var f = files[i]; if (LKI !== S) return;
+    $("#lkDrop span").textContent = "讀取中：" + f.name + "（" + (i + 1) + "／" + files.length + "）";
+    try {
+      if (f.size > 60 * 1048576) throw new Error("檔案太大（上限 60 MB）");
+      var buf = await f.arrayBuffer(), u = new Uint8Array(buf), sig = u[0] * 256 + u[1];
+      if (sig === 0xD0CF || sig === 0x504B) {
+        var tx = sig === 0xD0CF ? docText(u) : await docxText(buf); if (LKI !== S) return;
+        lkParseDoc(tx).forEach(function (r) {
+          var dup = S.words.some(function (w) { return w.rec && w.rec["單號"] === r["單號"]; }), old = lkByNo(r["單號"]);
+          S.words.push({ name: f.name, rec: r, old: old, err: !r["單號"] ? "讀不到案件序號" : dup ? "跟上面那張重複" : "", use: !!r["單號"] && !dup && !old, st: "" });
+        });
+        lkDrawW();
+      } else if (sig === 0x2550) await lkPdf(S, f, u);
+      else if (/^image\//.test(f.type)) await lkPage(S, f.name, await lkImg(URL.createObjectURL(f)));
+      else throw new Error("只能放 Word、PDF、照片");
+    } catch (e) { if (LKI !== S) return; S.words.push({ name: f.name, err: (e && e.message) || "打不開", use: false }); lkDrawW(); }
+  }
+  if (LKI !== S) return;
+  S.busy--; $("#lkDrop span").textContent = "還可以繼續放，Word、PDF、照片都可以";
+}
+function lkImg(src) { return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { no(new Error("這張照片打不開")); }; im.src = src; }); }
+function lkCanvas(im, rot, max) {
+  var w = im.width, h = im.height, k = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas"), t = rot % 180 !== 0;
+  c.width = Math.round((t ? h : w) * k); c.height = Math.round((t ? w : h) * k);
+  var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.translate(c.width / 2, c.height / 2); g.rotate(rot * Math.PI / 180); g.drawImage(im, -w * k / 2, -h * k / 2, w * k, h * k); return c;
+}
+async function lkPdf(S, f, u) {
+  await lkScript(PDF_BASE + "build/pdf.min.js", function () { return !!window.pdfjsLib; }, "PDF 元件");
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_BASE + "build/pdf.worker.min.js";
+  var pdf = await pdfjsLib.getDocument({ data: u, cMapUrl: PDF_BASE + "cmaps/", cMapPacked: true, standardFontDataUrl: PDF_BASE + "standard_fonts/" }).promise;
+  if (pdf.numPages > 150) throw new Error("這個 PDF 有 " + pdf.numPages + " 頁，請分開放（一次 150 頁以內）");
+  for (var n = 1; n <= pdf.numPages; n++) {
+    if (LKI !== S) return;
+    var p = await pdf.getPage(n), v = p.getViewport({ scale: 1 }); v = p.getViewport({ scale: 2200 / Math.max(v.width, v.height) });
+    var c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height);
+    var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    await p.render({ canvasContext: g, viewport: v }).promise; p.cleanup();
+    lkPage(S, f.name + (pdf.numPages > 1 ? " 第 " + n + " 頁" : ""), c);
+  }
+  pdf.destroy();
+}
+function lkPage(S, name, im) {
+  if (LKI !== S) return;
+  S.pages.push({ name: name, img: lkCanvas(im, 0, 2200).toDataURL("image/jpeg", 0.82), st: "wait", no: "", rec: null });
+  if (S.cur < 0) lkGo(0); else lkDrawS(); lkOcr(S);
+}
+/* ---- 在這台電腦上認印刷字：先找案件序號；系統沒有這筆才多讀人名 ---- */
+function lkWorker(S, lang) {
+  S.wk = S.wk || {};
+  return S.wk[lang] = S.wk[lang] || lkScript(TESS_URL, function () { return !!window.Tesseract; }, "認字元件").then(function () { return Tesseract.createWorker(lang, 1); }).then(function (w) { return w.setParameters({ tessedit_pageseg_mode: "6" }).then(function () { return w; }); });
+}
+function lkWait(p, ms) { return new Promise(function (ok, no) { var t = setTimeout(function () { no(new Error("認字太久沒有回應")); }, ms); p.then(function (x) { clearTimeout(t); ok(x); }, function (e) { clearTimeout(t); no(e); }); }); }
+function lkFindNo(text) {
+  var all = [], t = String(text || "").replace(/(\d)[ \t]+(?=\d)/g, "$1"), re = new RegExp(LK_NO.source, "g"), m;
+  while ((m = re.exec(t))) { all.push(m[1]); re.lastIndex = m.index + 1; }
+  return all.filter(function (x) { return lkByNo(x); })[0] || all[0] || "";
+}
+function lkOcrText(S, p, lang) { return lkWait(lkWorker(S, lang).then(function (w) { return w.recognize(p); }).then(function (r) { return r.data.text; }), 90000); }
+function lkParseScan(text, rec) {
+  var x = String(text || "").replace(/[ \t　]+/g, ""), a = x.search(/承辦|客戶來電/), b = x.search(/二、|漏氣點/), c = x.search(/三、|處理方式/), all = lkPeople();
+  var who = function (s, e) { if (s < 0) return ""; var t = x.slice(s, e > s ? e : undefined); return all.filter(function (n) { return t.indexOf(n) > -1; }).sort(function (m, n) { return t.indexOf(m) - t.indexOf(n); }).join("、"); };
+  rec["承辦人員"] = who(a < 0 ? 0 : a, b); rec["查漏人員"] = who(b, c); rec["處理人員"] = who(c, -1);
+  var g = function (re, o) { var m = re.exec(x); return m ? lkOpt(m[1], o) : ""; };
+  rec["事件來源"] = g(/事件來源[：:;；.]?([^\n]*)/, LK_SRC); rec["漏氣點"] = g(/漏氣點[：:;；.]?([^\n]*)/, LK_PT); rec["處理方式"] = g(/處理方式[：:;；.]?([^\n]*)/, LK_DO);
+  var d = lkDate(text); rec["接單日"] = d.d; rec["發現時間"] = d.t;
+}
+async function lkOcr(S) {
+  if (S.ocr) return; S.ocr = true;
+  for (var i = 0; i < S.pages.length && LKI === S; i++) {
+    var p = S.pages[i]; if (p.st !== "wait") continue;
+    p.st = "ocr"; lkDrawS();
+    if (!S.ocrErr) try {
+      var im = await lkImg(p.img), rots = im.width > im.height ? [90, 270, 0, 180] : [0, 180, 90, 270];
+      for (var r = 0; r < rots.length && !p.no && LKI === S; r++) {
+        var src = rots[r] ? lkCanvas(im, rots[r], 2200).toDataURL("image/jpeg", 0.82) : p.img, no = lkFindNo(await lkOcrText(S, src, "eng"));
+        if (no) { p.no = no; p.img = src; }
+      }
+      if (p.no && !lkByNo(p.no) && LKI === S) { p.auto = {}; try { lkParseScan(await lkOcrText(S, p.img, "chi_tra"), p.auto); } catch (e) {} }
+    } catch (e) { S.ocrErr = (e && e.message) || "認字元件不能用"; }
+    if (LKI !== S) return;
+    if (p.st === "ocr") p.st = "ready";
+    if (S.cur === i) lkGo(i, true); else lkDrawS();
+  }
+  S.ocr = false;
+}
+/* ---- 畫面：Word 清單 ---- */
+function lkDrawW() {
+  var S = LKI, b = $("#lkW"); if (!S || !b) return;
+  if (!S.words.length) { b.innerHTML = ""; return; }
+  var n = S.words.filter(function (w) { return w.use && w.st !== "done"; }).length;
+  b.innerHTML = '<h3 class="lkh">① Word 讀到的資料</h3><div class="tblwrap"><table class="t cardify"><thead><tr><th>匯入</th><th>案件序號</th><th>日期</th><th>來源／漏氣點／處理</th><th>人員</th><th>分級</th><th>結果</th></tr></thead><tbody>' + S.words.map(function (w, i) {
+    var r = w.rec; if (!r) return '<tr><td data-l="匯入">—</td><td colspan="5" data-l="檔案">' + esc(w.name) + '</td><td data-l="結果" class="red">' + esc(w.err) + "</td></tr>";
+    var msg = w.st === "done" ? '<span class="badge b-st">✅ ' + esc(w.msg) + "</span>" : w.err ? '<span class="red">' + esc(w.err) + "</span>" : w.old ? "系統已經有了，<b>勾選＝只補空白的欄位</b>" : "新的，會建案";
+    return '<tr><td data-l="匯入"><input type="checkbox" class="lkck" aria-label="匯入 ' + esc(r["單號"]) + '"' + (w.use ? " checked" : "") + (w.err || w.st === "done" ? " disabled" : "") + ' onchange="LKI.words[' + i + '].use=this.checked;lkDrawW()"></td><td class="nw" data-l="案件序號"><b>' + esc(r["單號"] || "—") + '</b><div class="muted" style="font-size:13px">' + esc(w.name) + '</div></td><td class="nw" data-l="日期">' + (roc(r["接單日"]) || "—") + '</td><td data-l="內容">' + esc([r["事件來源"], r["漏氣點"], r["處理方式"]].map(function (x) { return x || "—"; }).join("／")) + (r["裝置地址"] || r["說明"] ? '<div class="muted" style="font-size:14px">' + esc([r["裝置地址"], r["說明"]].filter(Boolean).join("｜")) + "</div>" : "") + '</td><td data-l="人員"><div class="lkp">' + LK_PPL.map(function (k) { return "<div><span class=\"muted\">" + k.slice(0, 2) + "</span> " + (esc(r[k]) || "—") + "</div>"; }).join("") + '</div></td><td data-l="分級"' + (!r["分級"] && w.use ? ' class="lkyl"' : "") + '><select aria-label="分級"' + (w.st === "done" ? " disabled" : "") + ' onchange="LKI.words[' + i + '].rec[\'分級\']=this.value;lkDrawW()"><option value="">未選</option>' + ["A", "B", "C"].map(function (g) { return '<option value="' + g + '"' + (r["分級"] === g ? " selected" : "") + ">" + g + " " + LK_GRADE[g] + "</option>"; }).join("") + '</select></td><td data-l="結果">' + msg + "</td></tr>";
+  }).join("") + '</tbody></table></div><div class="lkbar"><span class="muted">分級可以先不選，掃描檔回來再補</span><button class="btn pri" onclick="lkSendW()"' + (n ? "" : " disabled") + ">匯入 " + n + " 筆</button></div>";
+}
+function lkSendW() {
+  var S = LKI, L = S.words.filter(function (w) { return w.use && w.st !== "done"; }); if (!L.length) return;
+  showLoading("匯入中…");
+  req("POST", { action: "importTickets", pw: PW, items: L.map(function (w) { return Object.assign({}, w.rec, { fill: !!w.old }); }) }).then(function (j) {
+    hideLoading(); if (!j.ok) { toast("❌ " + (j.msg || "匯入失敗"), 5000); return; }
+    if (j.data) setData(j.data); if (LKI !== S) return;
+    L.forEach(function (w) { var no = w.rec["單號"]; w.st = "done"; w.msg = j.added.indexOf(no) > -1 ? "已建案" : j.filled.indexOf(no) > -1 ? "已補空白" : "沒有空白可補"; });
+    lkDrawW(); if (S.cur >= 0 && S.pages[S.cur].st === "ready" && !S.pages[S.cur].touched) lkGo(S.cur, true);
+    toast("✅ 新增 " + j.added.length + " 筆" + (j.filled.length ? "、補空白 " + j.filled.length + " 筆" : ""), 3500);
+  }).catch(function (e) { hideLoading(); toast("❌ " + e.message + "。重按一次沒關係，不會重複建", 6000); });
+}
+/* ---- 畫面：掃描檔逐張核對 ---- */
+var LK_ST = { wait: "⏳", ocr: "🔍", ready: "✏️", saved: "✅", skip: "➖" };
+function lkDrawS() {
+  var S = LKI, b = $("#lkS"); if (!S || !b) return; if (!S.pages.length) { b.innerHTML = ""; return; }
+  var wait = S.pages.filter(function (p) { return p.st === "wait" || p.st === "ocr"; }).length, ok = S.pages.filter(function (p) { return p.st === "saved"; }).length;
+  b.innerHTML = '<h3 class="lkh">② 掃描檔：看著紙本，把黃色的手寫欄位打進去</h3><div class="lkstat">共 ' + S.pages.length + " 張，已存 " + ok + " 張" + (wait && !S.ocrErr ? "，正在找案件序號（還有 " + wait + " 張，可以先做前面的）" : "") + (S.ocrErr ? '<div class="red">自動找序號不能用：' + esc(S.ocrErr) + "。請自己打案件序號，其他照常。</div>" : "") + '</div><div class="lkthumb">' + S.pages.map(function (p, i) { return '<button type="button" class="chip' + (i === S.cur ? " on c-all" : "") + '" title="' + esc(p.name) + '" onclick="lkGo(' + i + ')">' + LK_ST[p.st] + " " + (i + 1) + (p.no ? "｜" + esc(p.no) : "") + "</button>"; }).join("") + "</div>";
+}
+function lkKeep() { var S = LKI, p = S && S.pages[S.cur], r = $("#lkForm"); if (p && r && p.rec && p.st !== "saved" && p.st !== "skip") { lkRead(r, p.rec); p.touched = true; } }
+function lkGo(i, fresh) {
+  var S = LKI; if (!S) return; if (!fresh) lkKeep();
+  S.cur = i; var p = S.pages[i], b = $("#lkR"); lkDrawS(); if (!p) { b.innerHTML = ""; return; }
+  if (p.st === "saved" || p.st === "skip") { b.innerHTML = '<div class="lkdone">' + (p.st === "saved" ? "✅ 這張存好了：" + esc(p.no) : '➖ 這張略過了 <button class="btn sm" onclick="LKI.pages[' + i + "].st='ready';lkGo(" + i + ')">還是要做</button>') + "</div>"; return; }
+  if (!p.touched) {
+    var t = p.no ? lkByNo(p.no) : null;
+    p.orig = t ? Object.assign({}, t) : null;
+    p.rec = t ? Object.assign({}, t) : Object.assign({ UID: "", 類型: "查漏", 單號: p.no, 接單日: "", 事件來源: "", 狀態: "未處理", 分級: "" }, p.auto || {});
+  }
+  var has = p.orig, reading = p.st === "wait" || p.st === "ocr";
+  b.innerHTML = '<div class="lkrev"><div class="lkimg"><div class="lkit"><span>' + esc(p.name) + '</span><span style="flex:1"></span><button class="btn sm" onclick="lkRot()">↻ 轉正</button><button class="btn sm" onclick="lkZoom()">🔍 放大</button></div><div class="lkpic"><img src="' + p.img + '" alt="掃描的漏氣修護表"></div></div><div><div class="lkmsg ' + (has ? "ok" : "new") + '">' +
+    (reading ? "🔍 正在找案件序號…也可以自己先打" : has ? "✅ 找到案件 <b>" + esc(p.no) + "</b>，印刷的欄位帶好了，補黃色的手寫欄位就好" : p.no ? "系統還沒有 <b>" + esc(p.no) + "</b>，存檔會<b>新建一筆</b>。人名是認字認的，<b>請對照紙本，漏掉的自己選</b>" : "找不到案件序號，請看紙本自己打，再按「找這一筆」") +
+    '</div><div class="form" id="lkForm">' + lkFields(p.rec, true) + '</div><div class="lkbar"><button class="btn" onclick="lkSkip()">這張不要</button><button class="btn" onclick="lkFind()">🔎 找這一筆</button><button class="btn pri" onclick="lkSend()">💾 存好，下一張</button></div></div></div>';
+  lkBind($("#lkForm"));
+}
+function lkRot() { var S = LKI, p = S.pages[S.cur]; lkKeep(); lkImg(p.img).then(function (im) { p.img = lkCanvas(im, 90, 2200).toDataURL("image/jpeg", 0.85); if (LKI === S) lkGo(S.cur, true); }); }
+function lkZoom() { $(".lkpic").classList.toggle("big"); }
+// 序號打錯或認錯：照現在填的序號重新找案件，已經打的手寫內容會留著
+function lkFind() {
+  var S = LKI, p = S.pages[S.cur]; lkKeep(); var no = p.rec["單號"], t = lkByNo(no), w = p.rec; p.no = no;
+  if (!no) { toast("請先打案件序號", 3000); return; }
+  if (!t) { p.orig = null; w.UID = ""; w["掃描檔"] = ""; toast("系統沒有 " + no + "，存檔會新建一筆", 3500); lkGo(S.cur, true); return; }
+  p.rec = Object.assign({}, t); p.orig = Object.assign({}, t);
+  ["裝置地址", "說明", "處理說明", "分級", "用戶編號"].forEach(function (k) { if (w[k] && !p.rec[k]) p.rec[k] = w[k]; });
+  lkGo(S.cur, true);
+}
+function lkNext() { var S = LKI, n = S.pages.length, i, j; for (i = 1; i <= n; i++) { j = (S.cur + i) % n; if (S.pages[j].st !== "saved" && S.pages[j].st !== "skip") { lkGo(j, true); $("#lkS").scrollIntoView({ block: "start" }); return; } } lkGo(S.cur, true); }
+function lkSkip() { var S = LKI, p = S.pages[S.cur]; lkKeep(); p.st = "skip"; lkNext(); }
+function lkSend() {
+  var S = LKI, p = S.pages[S.cur]; lkKeep(); var it = p.rec, m = lkCheck(it);
+  if (m) { toast(m, 3500); return; }
+  if (!/^\d{6,12}$/.test(it["單號"])) { toast("案件序號要是數字，例如 2612020001", 4000); return; }
+  var t = lkByNo(it["單號"]);
+  if (t && (!p.orig || p.orig.UID !== t.UID)) { toast("系統已經有 " + it["單號"] + "，幫你帶出來了，請再看一次再存", 5000); lkFind(); return; }
+  if (p.orig && p.orig["單號"] !== it["單號"]) { it.UID = ""; it["掃描檔"] = ""; p.orig = null; }
+  var go = function () {
+    showLoading("存檔中…（第 " + (S.cur + 1) + " 張）");
+    lkImg(p.img).then(function (im) {
+      return req("POST", { action: "saveTicketScan", pw: PW, item: it, orig: p.orig || undefined, data: lkCanvas(im, 0, 1800).toDataURL("image/jpeg", 0.78) });
+    }).then(function (j) {
+      hideLoading(); if (j.data) setData(j.data);
+      if (!j.ok) { if (j.conflict && LKI === S) { p.touched = false; lkGo(S.cur, true); } toast((j.conflict ? "⚠️ 這筆剛被別人改過，已重新帶出，請再看一次" : "❌ " + (j.msg || "存檔失敗")), 6000); return; }
+      p.st = "saved"; p.no = it["單號"]; if (LKI !== S) return;
+      toast("✅ 已存：" + it["單號"]); lkNext();
+      if (!lkLeft() && !S.busy) toast("🎉 全部存好了", 3500);
+    }).catch(function (e) { hideLoading(); toast("❌ " + e.message + "。你打的還在，請再按一次", 6000); });
+  };
+  if (t && t["掃描檔"]) confirmBox("<b>" + esc(it["單號"]) + "</b> 已經有 " + t["掃描檔"].split(",").length + " 張掃描檔，這張要再加進去嗎？", "再加一張", go); else go();
+}
+/* ---- 看案件裡的掃描檔 ---- */
+var LK_IMG = {};
+function lkScans(t) {
+  var ids = String((t && t["掃描檔"]) || "").split(",").filter(Boolean);
+  return '<div class="f w6"><label>掃描檔</label><div class="lkbar" style="justify-content:flex-start;margin:0">' + (ids.length ? ids.map(function (id, i) { return '<button type="button" class="btn sm" onclick="lkView(\'' + esc(t.UID) + "','" + esc(id) + '\')">📎 看第 ' + (i + 1) + " 張</button>"; }).join("") : '<span class="muted">還沒有（按「📥 放入檔案」放掃描檔，會自動找到這一筆）</span>') + "</div></div>";
+}
+function lkView(uid, id) {
+  var show = function (src) { modal2('<div class="mh">📎 掃描檔<span style="flex:1"></span><button class="btn sm" onclick="closeModal2()">✕</button></div><div class="mb" style="text-align:center"><img src="' + src + '" alt="漏氣修護表掃描檔" style="max-width:100%"></div><div class="mf"><button class="btn danger" style="margin-right:auto" onclick="lkDelScan(\'' + uid + "','" + id + '\')">🗑 刪除這張</button><button class="btn" onclick="closeModal2()">關閉</button></div>', true); };
+  if (LK_IMG[id]) { show(LK_IMG[id]); return; }
+  showLoading("讀取掃描檔…");
+  req("POST", { action: "getScan", pw: PW, id: id }).then(function (j) { hideLoading(); if (!j.ok) { toast("❌ " + (j.msg || "讀不到"), 4000); return; } LK_IMG[id] = j.data; show(j.data); }).catch(function (e) { hideLoading(); toast("❌ " + e.message, 4000); });
+}
+function lkDelScan(uid, id) {
+  confirmBox("確定刪除這張掃描檔？<br><span class=\"muted\">會移到雲端垃圾桶，30 天內可以救回。案件資料不會動。</span>", "刪除", function () { post("deleteScan", { uid: uid, id: id }, "🗑 掃描檔已刪除").then(function (ok) { if (ok && $("#mask").classList.contains("show")) openTkNow(uid); }); });
+}
+window.addEventListener("beforeunload", function (e) { if (lkLeft()) { e.preventDefault(); e.returnValue = ""; } });
+
 function openLeak(uid) { needLogin(function () { openLeakNow(uid); }); }
 function openLeakNow(uid) {
   var l = null; DB.leaks.forEach(function (x) { if (x.UID === uid) l = x; });
@@ -2622,6 +2985,7 @@ var TOUR = [
   { p: "track", s: "#content", t: "💾 最後一起儲存", d: "改完後畫面底部會出現黃色提示列，列出改了哪些，每一項都能「↩ 改回」。<br>按「💾 儲存修改」→ 確認框 →「確定修改」才會存。忘了存就換頁，會跳提醒。" },
   { p: "rep", s: "table.t", t: "🔁 汰換彙總", d: "依年度、計畫性／非計畫性自動整理。<b>紅字</b>＝尚未竣工。計畫性汰換要呈報能源署。右上角可以匯出 Excel。" },
   { p: "leak", s: "h2.pg", t: "🔎 探漏搶修", d: "每次探漏的區域、立即修護件數、轉工務部件數，會自動進董監事會報告。" },
+  { p: "tk", s: "h2.pg", t: "📥 查漏：直接放檔案", d: "在「🔎 查漏」按<b>📥 放入檔案</b>。<br>① 放 <b>Word</b>：序號、日期、人員自動建好。<br>② 簽完名<b>掃描</b>再放一次：自動找到那一筆，看著紙本把手寫的打進去就好。" },
   { p: "report", s: ".tabs", t: "📄 產生報告（兩種）", d: "<b>董監事會</b>：依統計期間產生「二、工程報告」，下載 Word 或複製貼上。<br><b>主管會議</b>：勾選狀態／類別／廠商，下載跟簡報一樣格式的 Excel。" },
   { p: "log", s: "h2.pg", t: "🕘 修改紀錄", d: "誰在什麼時候改了哪一筆、從什麼改成什麼，都記在這裡。不確定剛剛改了什麼時來這裡查。" },
   { p: "set", s: "h2.pg", t: "⚙️ 參數設定", d: "鉛封戶數、閥箱備註（報告用）、新人預設密碼、修改我的密碼都在這裡。" },
