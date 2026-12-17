@@ -27,6 +27,12 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 .sb-role{font-size:12px;color:#999;}
 .sb-logout{background:transparent;border:none;color:#bbb;font-size:12px;cursor:pointer;font-family:inherit;padding:0;margin-top:2px;}
 .sb-logout:hover{color:#d63031;}
+.sb-acts{display:flex;gap:12px;}.sb-acts.m-acts{display:none;}.sb-acts button{background:none;border:0;padding:0;min-height:32px;font:inherit;font-size:14px;color:#555;text-decoration:underline;text-underline-offset:4px;cursor:pointer;white-space:nowrap;}.sb-acts button:hover{color:#102C63;}
+#pwd{margin:auto;width:min(440px,calc(100vw - 32px));padding:28px;border:0;border-radius:8px;color:#2c2c2e;}#pwd::backdrop{background:rgba(16,44,99,.6);}
+#pwd h2{font-size:25px;color:#102C63;margin-bottom:6px;}#pwd p{font-size:16px;line-height:1.6;}#pwd label{display:block;margin:14px 0 4px;font-size:17px;font-weight:700;}
+#pwd input[type=password],#pwd input[type=text]{width:100%;min-height:50px;padding:0 12px;border:2px solid #102C63;border-radius:4px;font:inherit;font-size:18px;}
+#pwd .sh{display:flex;align-items:center;gap:8px;font-weight:400;font-size:16px;min-height:44px;margin:6px 0 0;}#pwd .sh input{width:20px;height:20px;}
+#pwe{color:#b3261e;font-weight:700;min-height:26px;}#pwd .ac{display:flex;gap:10px;margin-top:10px;}#pwd .ac button{flex:1;min-height:50px;border:2px solid #102C63;border-radius:4px;background:#fff;color:#102C63;font:inherit;font-size:17px;font-weight:700;cursor:pointer;}#pwd .ac .go{background:#102C63;color:#fff;}#pwd button:disabled{opacity:.6;}#pwd :focus-visible,.sb-acts :focus-visible{outline:3px solid #FFB400;outline-offset:2px;}
 
 /* 主區 */
 .main{flex:1;padding:1.5rem;overflow:auto;max-width:calc(100% - 200px);}
@@ -162,6 +168,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 /* RWD */
 @media(max-width:700px){
   .sidebar{display:none;}
+  .main-title{display:flex;justify-content:space-between;align-items:center;}.sb-acts.m-acts{display:flex;gap:18px;}.m-acts button{min-height:44px;font-size:16px;}
   .main{max-width:100%;padding:1rem;}
   .stats-row{grid-template-columns:repeat(2,1fr);}
   .row2{grid-template-columns:1fr;}
@@ -181,7 +188,6 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
       <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAAGoklEQVR42oWW244U1xWGv32oqu7qnumZhnGPmRkmZsAOUozjQGwwSeQ4mATFF1HkSHmBvIcfIld5guTKF5ZI7MSxScAYjHEgIA7mZA4DDMyxp6vrsA+5qOqedoiULW3t0q6q/a9/rX+ttYUGD+Cp45B4HAgDWPAgCBgPQoqiy/PAAvCTmWn++OARj4FVQCJpIZFIMjTrpOWhsQBhASAFZUEaAeWWK1/gKJEcCIcQkNkMBWjgIJoXdczR7TFtIAKMcKQ4+hhSDAqFAuhbqGwvLQCNBu/AWYfC4XFY70ACEpzLMc4TAfPAWxMdOo8TZqem6XGL94Gehq515aHeEKCoITHekeblOaLiIxGAoDLBoPAoBj8DwlMH5oAjEy12OcF02mWhm/D2eIsFIC7KQ6mr0kgsAoFGEfrKlQwAKw/KKoLgSvc50LZcJ4GfA0cYY7vLaClLs7fCPqH5JXX2AbEBrAXpsAJ6OHIEruI0CJYcMFEVUYerXpR7oYcXgF9M7GI+cYR5gncpgclpFxk/m9zJazRojspAOpwQ5IBF4iteWy6tAAQCCxgJuQIroAXsbU+xa2yCep7j8oTcg5UQYtiB5OWozQ5VAdpqrVTmxZZm/CigQ1WbsvxYgQmg8/IszZ3TLKebZHhEEBBGlOrF8bBYx3RimnNtRKP0kvAD/2m2NCIrYiU1ciSGEF2Lyg80sEOx+7fHuP6c5kx/ibVWnVXvMB6cgSSK+KpdcLKd8MrvfkVtdxsvoCkE0nnIzVaWVbgSA3iJliFeCkxWQAAE8Nq777DcUoy/+Spn25arnYjVKMKGY9jJNl9HgpNxQv/He7jTtBz6zTFoCfre44e+3VKnAqSwEIgQ6QTOVerxMP7GXtp75unieDIRsHj0e/whvcNKc5x7m4brY3U+chusvb7AvV0tnnbqbLRq/PDXRzER0AxBe1BVAanCqhqI97wHgcLiIHTQiTn87jFWyDCBwtZC9NQYRS9BXL3P7Isvcbz7mBt7OpifvsqTbTFrpsA7wUzrOZ6urNF/+AS0LKuKB1lxkXUgxKGkAGlAGw68eYh6HBCEAhdp+tJhwxo7Dh7g4tw47zdzPltok77xCt2oRiAiAqNoNVqsSsd333odJsPSpWqol7J45XgcnsylECoWDh1gdu8LyFhjhEMFku5mgvGCNa2Jjxzk9zeuYQ59n+7sDKkOMZs57WiMdCNBhJrW9BT7j75dovhhGEvhdoFMCywWfIaarLFse+Q1QWJScJ6JuInoW3wUcTuWsH+ee1rRr8VYGRAFNcxKj7gQkBuaKkT1s6FCGc1DXxcY55ChAue5/uFJ+ms9niwuMdYYp9jMCC3EYcRqv8/nd2+y750jXPv6CqvdVbIiJ1SaWAXUnWCbrrP+4DFnPzoBeUXLlYsp06JMEmFduZPAuT/9lY7cjtyAMRlh+xlFUXDz/m3GZqbou5RDh/dz5fN/EIUSY3KKtM9kVCNY63Hu+N+hWyDEVmvyoqxcEg9CBzhr0R5CCyz1+OzPJxiXDWRqGa/FdLtdHi4+YPo7c7SmJkmSLnNzM1y+cIFmo4FGYLoJq98ssnrlbqkQ9+0YIqpuIZ0disk7oID1c5dYunOPWGi0FXx56jQ/OPwjZK3GatqjNT3F9NwMeS9l8cZdmkFMkRZ88sHx8nADWlWV08vhlFIKXFFWhFCqsktoCQa++vgkKrFcPHuOzo5ZOp3nMQrWsxQRRTSa4+zeuYu7V24S5HDq4xPQdWUN82CM28qJAUkN3rOVLh6gpsiEBQ3b9u9lcn6a+X0vkdQ9T4McqQXNAsLMEbuIJ7cf8ODyDZbPXC1jloIaFPCRTjss4aFSAzER6QCT2vLHApa/uELDaiInqAc1rPGoIAIEvvBMhA0aTrN89mpZ8HNQUiK9RI5m/QDQA0JJLIPLVMmWgrIHScGFv/wNkVqyjYTxuIFwHptbxoKYYmWT85+eASkhKa22hSPUAf9rSC8gyYuqsgoSU5S3Kw+kHhIPXc8Xn5yiQYjKPaSWyGsCK7n172tk95cgcZVQAgSQFQVSyGcBXdmk8ID1Hj/SVJSvrpUClr68zNKtu7j1PhOqTpRB79Eylz44AZtVCCyYvKiaLFhvnwUcdsZqupEyBBAHAWRABv/68FPiQtLyIU0fcP6fZ4ZAg3iICsw/m4JVuBTvDQFHvhoAC+e22mg/Z0NYOtu2c+v8JR6dvFjG2sihxaPHlHPrSeBH76X/NUYY18NgIGHWT1/k8TeL3Dh1uorDtxz0f8d/AOrHB/EJvWFhAAAAAElFTkSuQmCC" width="28" height="28" style="object-fit:contain;flex-shrink:0;"/>
       <div>
         <div class="sb-brand">竹建學習網</div>
-        <div class="sb-sub">乙級導管配管培訓</div>
       </div>
     </div>
     <div class="sb-section">學習</div>
@@ -201,12 +207,12 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
       <div>
         <div class="sb-uname" id="sbName">載入中</div>
         <div class="sb-role" id="sbRole">—</div>
-        <button class="sb-logout" onclick="logout()">登出</button>
+        <div class="sb-acts"><button onclick="pwOpen()">變更密碼</button><button onclick="logout()">登出</button></div>
       </div>
     </div>
   </div>
   <div class="main">
-    <div class="main-title">儀表板</div>
+    <div class="main-title">儀表板<div class="sb-acts m-acts"><button onclick="pwOpen()">變更密碼</button><button onclick="logout()">登出</button></div></div>
 
     <div class="welcome-banner reveal" style="animation-delay:0s">
       <div class="wb-greeting" id="wbGreeting">歡迎回來！</div>
@@ -503,6 +509,49 @@ function useLearn(o){if(o)drawDates(o);const e=document.getElementById('notice')
   e.textContent=(o.site||{})['首頁公告']||'目前沒有公告。';document.getElementById('featVideo').textContent=o.videos.length+' 部影片';
   const bn=o.videos.filter(v=>catOf(v)===CAT0).length;if(bn!==TOTAL_VIDEOS||o.videos.length!==ALL_VIDEOS){const k='homeN',n=bn+'/'+o.videos.length;if(sessionStorage.getItem(k)!==n&&learnCached()){sessionStorage.setItem(k,n);location.reload();}}}
 if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);
+</script>
+<dialog id="pwd" aria-labelledby="pwt">
+  <form id="pwf" novalidate><h2 id="pwt">變更密碼</h2><p>想改再改，不改也可以照舊登入。</p>
+    <label for="pw0">現在的密碼</label><input id="pw0" type="password" autocomplete="current-password"><p id="pwh"></p>
+    <label for="pw1">新密碼</label><input id="pw1" type="password" maxlength="20" autocomplete="new-password"><p id="pwh1"></p>
+    <label for="pw2">再打一次新密碼</label><input id="pw2" type="password" maxlength="20" autocomplete="new-password">
+    <label class="sh"><input type="checkbox" id="pws">顯示我打的字</label>
+    <p id="pwe" role="alert"></p><div class="ac"><button type="button" id="pwx">先不改</button><button class="go" id="pwg">變更密碼</button></div></form>
+  <div id="pwok" hidden><h2>密碼改好了</h2><p id="pwm"></p><div class="ac"><button type="button" class="go" id="pwc">知道了</button></div></div>
+</dialog>
+<script>
+/* 變更密碼（不強制）：後端要先核對現在的密碼 */
+(function(){const $=i=>document.getElementById(i),d=$('pwd');let busy=false,mgr=false;
+ window.pwOpen=()=>{try{mgr=user.isAdmin&&!!localStorage.getItem('mgrToken')&&user.name!=='總經理'}catch(e){mgr=false}
+  $('pwf').reset();$('pws').onchange();$('pwe').textContent='';$('pwf').hidden=false;$('pwok').hidden=true;
+  $('pwh').textContent=mgr?'請填你的管理密碼。':'沒改過的人，填工號。';
+  $('pwh1').textContent=mgr?'6～20 個英文或數字。這會改掉管理密碼，排班網頁也一起換。試算表上看得到，請不要用私人帳號的密碼。':'4～20 個英文或數字。想改回用工號，就填工號。';d.showModal();$('pw0').focus()};
+ $('pws').onchange=()=>['pw0','pw1','pw2'].forEach(i=>$(i).type=$('pws').checked?'text':'password');
+ $('pwx').onclick=()=>{if(!busy)d.close()};$('pwc').onclick=()=>d.close();d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+ $('pwf').onsubmit=async e=>{e.preventDefault();if(busy)return;const a=$('pw0').value.trim(),b=$('pw1').value.trim(),bad=(t,i)=>{$('pwe').textContent=t;if(i)$(i).focus()};
+  if(!a)return bad('請填現在的密碼。','pw0');if(!b)return bad('請填新密碼。','pw1');if(b!==$('pw2').value.trim())return bad('兩次打的新密碼不一樣，請再打一次。','pw2');
+  bad('');busy=true;$('pwg').disabled=$('pwx').disabled=true;$('pwg').textContent='儲存中…';const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);let o=null;
+  try{o=await(await fetch(LEARN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'setpw',name:user.name,pw:a,npw:b}),signal:c.signal})).json()}catch(x){}
+  clearTimeout(t);busy=false;$('pwg').disabled=$('pwx').disabled=false;$('pwg').textContent='變更密碼';
+  if(!o)return bad('連不到系統，不確定有沒有改成功。請登出再登入，先試新密碼，不行再用舊的。');
+  if(!o.ok)return bad(o.relogin?'系統正在更新，密碼還沒改。請過幾分鐘再試。':o.error,o.relogin?'':/現在的密碼/.test(o.error)?'pw0':'pw1');
+  if(o.token)try{localStorage.setItem('mgrToken',o.token)}catch(x){}
+  $('pwm').textContent=o.back?'以後照舊用工號登入。':'下次登入請用新密碼。忘記了，請找沛豫或語珉重設。';$('pwf').hidden=true;$('pwok').hidden=false;$('pwc').focus()}})();
+</script>
+<script>
+/* 版本檢查：開頁、每 10 分鐘、切回這頁時。剛開頁就發現是舊的，自動換新 */
+(function(){const WEB_VER="4.7",WHATS_NEW="可以自己改密碼";let at=0;const t0=Date.now();
+ async function chk(){if(location.protocol==='file:'||Date.now()-at<30000)return;at=Date.now();const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+  try{const x=await(await fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',signal:c.signal})).text(),v=(x.match(/WEB_VER="([\d.]+)"/)||[])[1],n=(x.match(/WHATS_NEW="([^"]+)"/)||[])[1];
+   if(!v||v===WEB_VER||document.getElementById('nvbar'))return;
+   const go=async()=>{try{await fetch(location.href,{cache:'reload'})}catch(e){}location.reload()};
+   let did=null;const k='nv_'+location.pathname;try{did=sessionStorage.getItem(k)}catch(e){did=v}
+   const a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);
+   if(Date.now()-t0<5000&&!typing&&did!==v){try{sessionStorage.setItem(k,v)}catch(e){}return go()}
+   const d=document.createElement('div');d.id='nvbar';d.setAttribute('role','status');d.style.cssText='position:fixed;z-index:9999;top:0;left:0;right:0;background:#102C63;color:#fff;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px;padding:10px 20px;font-size:17px';
+   d.textContent='有新版本 v'+v+'（你現在是 v'+WEB_VER+'）　'+(n||'');const b=document.createElement('button');b.textContent='立即更新';b.style.cssText='min-height:44px;padding:0 20px;border:0;border-radius:4px;background:#FFD60A;color:#102C63;font:inherit;font-weight:700;cursor:pointer';b.onclick=go;d.appendChild(b);document.body.appendChild(d)}
+  catch(e){}finally{clearTimeout(t)}}
+ chk();setInterval(chk,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
 </body>
 </html>
