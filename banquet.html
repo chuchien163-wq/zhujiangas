@@ -994,7 +994,7 @@ select.inline-sel {
     <div class="lock-logo">ZHUJIAN GAS</div>
     <div class="lock-title">餐會管理系統</div>
     <div class="lock-sub">竹建瓦斯股份有限公司</div>
-    <div class="lock-sub" style="font-size:11px;color:var(--gold,#d9b56a);margin-top:4px">版本 0528 ⋅ 場地費6000・並行加速</div>
+    <div class="lock-sub" style="font-size:11px;color:var(--gold,#d9b56a);margin-top:4px">版本 1217-3 ⋅ 三類餐會分頁</div>
     <i class="ti ti-lock lock-icon"></i>
     <input class="lock-input" id="lockInput" type="password" maxlength="10"
       placeholder="••••" onkeydown="if(event.key==='Enter')tryUnlock()">
@@ -1042,17 +1042,20 @@ select.inline-sel {
   </div>
 
   <nav class="sb-nav">
-    <div class="sb-section">主選單</div>
+    <div class="sb-section">餐會分類</div>
+    <div class="sb-item" onclick="showPage('gov')"><i class="ti ti-building-bank"></i> 主管機關餐會</div>
+    <div class="sb-item" onclick="showPage('gas')"><i class="ti ti-flame"></i> 瓦斯聯誼餐會</div>
+    <div class="sb-item" onclick="showPage('weiya')"><i class="ti ti-confetti"></i> 公司尾牙</div>
+    <div class="sb-section">目前這場的內容</div>
+    <div class="sb-item" onclick="showPage('dashboard')"><i class="ti ti-layout-dashboard"></i> 總覽</div>
     <div class="sb-item" onclick="showPage('venue')"><i class="ti ti-building-store"></i> 場地資訊</div>
     <div class="sb-item" onclick="showPage('menu')"><i class="ti ti-clipboard-list"></i> 菜單比較</div>
     <div class="sb-item" onclick="showPage('fee')"><i class="ti ti-calculator"></i> 費用試算</div>
-    <div class="sb-section">邀請管理</div>
     <div class="sb-item" id="nav-invite" onclick="showPage('invite')"><i class="ti ti-mail"></i> 邀請卡</div>
     <div class="sb-item" onclick="showPage('attend')"><i class="ti ti-users"></i> 出席管理</div>
-    <div class="sb-section">記錄</div>
     <div class="sb-item" onclick="showPage('after')"><i class="ti ti-camera"></i> 餐後紀錄</div>
     <div class="sb-item" onclick="showPage('seating')"><i class="ti ti-layout-grid"></i> 桌位圖</div>
-    <div class="sb-item" onclick="showPage('history')"><i class="ti ti-history"></i> 歷史紀錄</div>
+    <div class="sb-section">共用</div>
     <div class="sb-item" onclick="showPage('staff')"><i class="ti ti-id-badge"></i> 公司人員</div>
   </nav>
 
@@ -1386,9 +1389,9 @@ select.inline-sel {
       </div>
     </div>
 
-    <div id="page-history" class="page">
-      <div id="history-content" class="loading"><i class="ti ti-loader spin"></i> 載入中...</div>
-    </div>
+    <div id="page-gov" class="page"><div id="cat-gov"></div></div>
+    <div id="page-gas" class="page"><div id="cat-gas"></div></div>
+    <div id="page-weiya" class="page"><div id="cat-weiya"></div></div>
 
     <!-- ── 公司人員 ── -->
     <div id="page-staff" class="page">
@@ -1412,40 +1415,69 @@ select.inline-sel {
   <div class="modal">
     <div class="modal-title">新增活動</div>
     <div class="form-field">
+      <label class="form-label" for="new-cat">類別 *</label>
+      <select class="form-input" id="new-cat"><option value="gov">主管機關餐會</option><option value="gas">瓦斯聯誼餐會</option><option value="weiya">公司尾牙</option></select>
+    </div>
+    <div class="form-field">
       <label class="form-label">活動名稱 *</label>
       <input class="form-input" id="new-name" placeholder="例：115年第2次苗栗縣公用事業管線聯繫會報餐敘">
     </div>
     <div class="form-row">
       <div class="form-field">
         <label class="form-label">日期（民國）*</label>
-        <input class="form-input" id="new-date" placeholder="115/12/10">
+        <input class="form-input" id="new-date" inputmode="numeric" oninput="newDateSync()" onblur="newDateSync(true)" placeholder="例：115/12/10">
       </div>
       <div class="form-field">
         <label class="form-label">星期</label>
-        <input class="form-input" id="new-week" placeholder="星期三">
+        <input class="form-input" id="new-week" placeholder="填日期自動帶出" readonly tabindex="-1">
       </div>
     </div>
     <div class="form-field">
       <label class="form-label">地點（含地址）</label>
-      <input class="form-input" id="new-place" placeholder="千璽會館 苗栗縣苗栗市國華路947號">
+      <input class="form-input" id="new-place" list="dl-place" onchange="newPlaceFill()" placeholder="例：千璽會館 苗栗縣苗栗市國華路947號">
     </div>
     <div class="form-row">
       <div class="form-field">
         <label class="form-label">廳別/包廂</label>
-        <input class="form-input" id="new-hall" placeholder="呈祥廳">
+        <input class="form-input" id="new-hall" placeholder="例：呈祥廳">
       </div>
       <div class="form-field">
         <label class="form-label">桌數範圍</label>
-        <input class="form-input" id="new-tables" placeholder="7-9桌">
+        <input class="form-input" id="new-tables" oninput="newFeeSync()" placeholder="例：7-9桌">
       </div>
+    </div>
+    <datalist id="dl-place"></datalist>
+    <div id="new-hint" style="font-size:13px;color:#b3261e;margin:-4px 0 8px"></div>
+    <div class="form-row">
+      <div class="form-field">
+        <label class="form-label">每桌費用（元）</label>
+        <input class="form-input" id="new-price" type="number" min="0" inputmode="numeric" oninput="newFeeSync()" placeholder="例：8000">
+      </div>
+      <div class="form-field">
+        <label class="form-label">服務費（%）</label>
+        <input class="form-input" id="new-svc" type="number" min="0" max="100" inputmode="numeric" oninput="newFeeSync()" value="10">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label class="form-label">場地費（元）</label>
+        <input class="form-input" id="new-room" type="number" min="0" inputmode="numeric" oninput="newFeeSync()" placeholder="沒有就留空">
+      </div>
+      <div class="form-field">
+        <label class="form-label">其他費用（酒水、卡拉OK等）</label>
+        <input class="form-input" id="new-other" type="number" min="0" inputmode="numeric" oninput="newFeeSync()" placeholder="沒有就留空">
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:#faf5e6;border:1px solid #e3d3a0;border-radius:10px;padding:10px 14px;margin-bottom:14px">
+      <span style="font-size:14px">預估總費用</span><b id="new-total" style="font-size:18px">填桌數和每桌費用就會算</b>
     </div>
     <div class="form-field">
       <label class="form-label">承辦聯絡人</label>
-      <input class="form-input" id="new-contact" placeholder="江副總 03-736-9288">
+      <input class="form-input" id="new-contact" placeholder="例：江副總 03-736-9288">
     </div>
     <div class="form-field">
       <label class="form-label">備註</label>
-      <input class="form-input" id="new-note" placeholder="卡拉OK、停車等">
+      <input class="form-input" id="new-note" placeholder="例：卡拉OK、停車等">
     </div>
     <div class="modal-footer">
       <button class="btn" onclick="closeModal()">取消</button>
@@ -1514,9 +1546,9 @@ function fixDate(d) {
 const pageTitles = {
   after: '餐後紀錄',
   seating: '桌位配置圖',
-  dashboard:'儀錶板', venue:'場地資訊', menu:'菜單比較',
+  dashboard:'總覽', venue:'場地資訊', menu:'菜單比較',
   fee:'費用試算', invite:'邀請卡版本', attend:'出席管理',
-  history:'歷史紀錄', staff:'公司人員'
+  gov:'主管機關餐會', gas:'瓦斯聯誼餐會', weiya:'公司尾牙', staff:'公司人員'
 };
 
 
@@ -1544,11 +1576,13 @@ function showPage(id) {
       item.classList.add('active');
   });
   document.getElementById('topbar-title').textContent = pageTitles[id] || id;
+  document.querySelectorAll('.topbar .btn').forEach(b => b.style.display = CATS[id] ? 'none' : '');
   if(id === 'menu') renderMenuPage();
   if(id === 'fee') renderFeePage();
   if(id === 'invite') renderInvitePage();
   if(id === 'attend') renderAttendPage();
-  if(id === 'history') renderHistoryPage();
+  if(CATS[id]) { renderCat(id); document.getElementById('topbar-sub').textContent = '點一場就能看內容'; }
+  else if(currentActId) setTopSub();
   if(id === 'staff') renderStaffPage();
   if(id === 'venue') renderVenuePage();
   if(id === 'after') renderAfterPage();
@@ -1567,13 +1601,18 @@ async function init() {
   showBoot();
   try {
     bootText('讀取活動清單…');
-    allActivities = await api({action:'getActivities'});
+    allActivities = fixActs(await api({action:'getActivities'}));
     bootText('讀取人員資料…');
     allStaff = await api({action:'getStaff'});
     // 每場專屬網址：?act=EVT001 直接開到該場（找不到就用預設）
     var urlAct = new URLSearchParams(window.location.search).get('act');
     if(urlAct && allActivities.some(function(a){ return a['活動ID'] === urlAct; })) {
       currentActId = urlAct;
+    }
+    else {
+      // 沒指定哪一場：先選最近要辦的，沒有就選最新的一場，並停在它的分類頁
+      const l = allActivities.slice().sort((a, b) => actTime(a) - actTime(b)), up = l.find(a => a['狀態'] !== '已完成') || l[l.length - 1];
+      if(up) { currentActId = up['活動ID']; showPage(actCat(up)); }
     }
     populateActivitySelect();
     bootText('載入活動內容…');
@@ -1590,9 +1629,14 @@ function populateActivitySelect() {
   const sel = document.getElementById('activitySelect');
   sel.innerHTML = allActivities.map(a =>
     `<option value="${a['活動ID']}" ${a['活動ID']===currentActId?'selected':''}>
-      ${a['活動ID']} ${a['活動名稱'].substring(0,12)}...
+      ${a['活動名稱']}
     </option>`
   ).join('');
+}
+
+function setTopSub() {
+  const act = allActivities.find(a => a['活動ID'] === currentActId) || {};
+  document.getElementById('topbar-sub').textContent = [act['活動名稱'], fixDate(act['日期']||''), (act['地點']||'').split(' ')[0]].filter(Boolean).join('　');
 }
 
 async function loadActivityData(actId) {
@@ -1601,8 +1645,7 @@ async function loadActivityData(actId) {
   document.getElementById('sb-act-name').textContent = act['活動名稱'] || '—';
   document.getElementById('sb-act-date').textContent =
     fixDate(act['日期'] || '') + (act['星期'] ? '（'+act['星期']+'）' : '');
-  document.getElementById('topbar-sub').textContent =
-    fixDate(act['日期']||'') + '　' + (act['地點']||'').split(' ')[0] + '　' + (act['廳別']||'');
+  if(!document.querySelector('#page-gov.active,#page-gas.active,#page-weiya.active')) setTopSub();
 
   const [ext, intAtt, menu, inv] = await Promise.all([
     api({action:'getExternal', actId}),
@@ -1649,6 +1692,7 @@ async function loadActivityData(actId) {
 }
 
 async function switchActivity(actId) {
+  { const s = document.getElementById('activitySelect'); if(s) s.value = actId; }
   document.getElementById('dash-loading').style.display = 'flex';
   document.getElementById('dash-content').style.display = 'none';
   // 同步更新網址（不重整），方便複製這場的專屬連結分享
@@ -1685,20 +1729,25 @@ function renderDashboard() {
 
   // 狀態chips（菜單＝定案菜單，邀請卡＝單一定案版）
   const chips = [];
-  const menuPicked = menuData.find(m => m['老闆選定'] === '✓') || menuData[0] || { '方案名稱':'璀璨廳定案菜單', '每桌單價':8000 };
+  const menuPicked = menuData.find(m => m['老闆選定'] === '✓') || menuData[0] || (currentActId === 'EVT001' ? { '方案名稱':'璀璨廳定案菜單', '每桌單價':8000 } : null);
+  const fee = actFee(act), inviteOk = currentActId === 'EVT001' || !!pickedInvite;
   if(menuPicked) chips.push([menuPicked['方案名稱']+'（定案）','chip-green']);
   else chips.push(['菜單未設定','chip-amber']);
-  chips.push(['邀請卡已定案','chip-green']);
+  chips.push(inviteOk ? ['邀請卡已定案','chip-green'] : ['邀請卡未設定','chip-amber']);
   const pendingExt = externalData.filter(e => e['出席狀態']==='待確認').length;
   if(pendingExt > 0) chips.push([`出席確認中(${pendingExt})`, 'chip-blue']);
   if(act['備註'] && act['備註'].includes('待確認')) chips.push(['KTV費待確認','chip-gray']);
+  if(act['狀態'] === '已完成') chips.splice(0, chips.length, ['已完成', 'chip-green']);
   document.getElementById('dash-chips').innerHTML =
     chips.map(([t,c]) => `<span class="chip ${c}">${t}</span>`).join('');
 
   // 統計
   document.getElementById('stat-units').textContent = externalData.length;
   document.getElementById('stat-tables').textContent = act['桌數範圍'] || '—';
-  if(!menuPicked) {
+  if(fee && fee.price) {
+    document.getElementById('stat-fee').textContent = feeText(fee, act['桌數範圍']) || '$' + fee.price.toLocaleString() + '／桌';
+    document.getElementById('stat-fee-note').textContent = '每桌 ' + fee.price.toLocaleString() + (fee.noSvc ? '，服務費未記載，所以沒算' : '，含服務費、場地費、其他');
+  } else if(!menuPicked) {
     document.getElementById('stat-fee').textContent = '—';
     document.getElementById('stat-fee-note').textContent = '菜單未設定';
   } else {
@@ -1710,14 +1759,17 @@ function renderDashboard() {
   let progress = 0;
   if(act['地點']) progress += 20;
   if(externalData.length > 0) progress += 10;
-  if(menuPicked) progress += 20;
-  progress += 20; // 邀請卡已定案
+  if(menuPicked || (fee && fee.price)) progress += 20;
+  if(inviteOk) progress += 20; // 邀請卡已定案
   const confirmed = externalData.filter(e=>e['出席狀態']==='確認出席').length;
   if(confirmed > 0) progress += Math.min(20, Math.round(confirmed/externalData.length*20));
   if(progress < 10) progress = 10;
   document.getElementById('stat-progress').textContent = progress + '%';
   document.getElementById('stat-progress-note').innerHTML =
     '<span class="' + (progress>=80?'hi':'warn') + '">' + (progress>=80?'即將完成':'進行中') + '</span>';
+
+  ['dash-todos','dash-progress'].forEach(id => { document.getElementById(id).closest('.panel').style.display = act['狀態'] === '已完成' ? 'none' : ''; });
+  if(act['狀態'] === '已完成') { document.getElementById('stat-progress').textContent = '100%'; document.getElementById('stat-progress-note').innerHTML = '<span class="hi">已完成</span>'; }
 
   // 菜單卡（單一定案）
   document.getElementById('dash-menu-cards').innerHTML = (menuPicked ? [menuPicked] : []).map(m => {
@@ -1740,8 +1792,8 @@ function renderDashboard() {
     {done: !!(act['地點']), text: '確認場地及廳別檔期', tag: '完成'},
     {done: externalData.length > 0, text: '盤點邀請單位名單', tag: externalData.length>0?'完成':'未開始'},
     {done: !!menuPicked, text: '確認定案菜單', tag: menuPicked?'完成':'未設定', urgent: !menuPicked},
-    {done: true, text: '邀請卡定案', tag: '完成'},
-    {done: false, text: '確認卡拉OK等額外費用', tag: '待確認'},
+    {done: inviteOk, text: '邀請卡定案', tag: inviteOk?'完成':'未設定'},
+    {done: !!(fee && fee.price), text: '確認每桌費用、卡拉OK等額外費用', tag: fee && fee.price ? '完成' : '待確認'},
     {done: confirmed===externalData.length && externalData.length>0,
      text: '發送邀請卡並收回回覆', tag: confirmed>0?`${confirmed}/${externalData.length}已確認`:'未開始'},
   ];
@@ -1787,13 +1839,20 @@ function renderDashboard() {
       <div class="fee-range-row">9桌：$${Math.round(9*(fPrice||8000)*1.1+VENUE_FEE).toLocaleString()}</div>
     </div>`;
 
+  if(currentActId !== 'EVT001') {
+    const row = (l, v, w) => '<div class="fee-row"><span class="fee-lbl">' + l + '</span><span class="fee-val ' + (w ? 'fee-warn' : '') + '">' + v + '</span></div>', r = tableRange(act['桌數範圍']), ok = fee && fee.price;
+    let rows = '';
+    if(ok && r) for(let t = r[0]; t <= Math.min(r[1], r[0] + 9); t++) rows += '<div class="fee-range-row">' + t + '桌：$' + feeTotal(fee, t).toLocaleString() + '</div>';
+    document.getElementById('dash-fee').innerHTML = row('每桌費用', ok ? '$' + fee.price.toLocaleString() : '未填', !ok) + row('桌數', r ? (r[0] === r[1] ? r[0] : r[0] + '-' + r[1]) + '桌' : '待確認', !r) + row('服務費', fee ? (fee.noSvc ? '未記載' : fee.svc + '%') : '未填', !fee) + row('場地費', fee ? (fee.noSvc && !fee.room ? '未記載' : '$' + fee.room.toLocaleString()) : '未填', !fee) + row('其他（酒水、卡拉OK等）', fee ? (fee.noSvc && !fee.other ? '未記載' : '$' + fee.other.toLocaleString()) : '未填', !fee) + (rows ? '<hr class="fee-divider"><div class="fee-range-box"><div class="fee-range-title">' + (fee.noSvc ? '餐費估算（不含服務費）' : '預估總費用（全部含在內）') + '</div>' + rows + '</div>' : '');
+  }
+
   // 進度條
   const progItems = [
     {label:'場地確認', pct: act['地點']?100:0},
-    {label:'菜單（已定案）', pct: menuPicked?100:50},
-    {label:'邀請卡（已定案）', pct: 100},
+    {label:'菜單'+(menuPicked?'（已定案）':''), pct: menuPicked?100:0},
+    {label:'邀請卡'+(inviteOk?'（已定案）':''), pct: inviteOk?100:0},
     {label:'出席名單確認', pct: externalData.length>0 ? Math.round(confirmed/externalData.length*100)||5 : 5},
-    {label:'費用確認', pct: menuPicked?40:20},
+    {label:'費用確認', pct: fee && fee.price?100:menuPicked?40:0},
   ];
   document.getElementById('dash-progress').innerHTML = progItems.map(p => `
     <div class="prog-item">
@@ -1966,7 +2025,8 @@ async function renderVenuePage() {
     ['承辦聯絡人', act['承辦聯絡人']||''],
     ['桌數範圍', act['桌數範圍']||''],
     ['狀態', act['狀態']||''],
-    ['備註', act['備註']||'']
+    ['費用', actFee(act) ? '每桌 ' + actFee(act).price.toLocaleString() + '｜服務費 ' + (actFee(act).noSvc ? '未記載' : actFee(act).svc + '%') + (actFee(act).noSvc ? '' : '｜場地費 ' + actFee(act).room.toLocaleString() + '｜其他 ' + actFee(act).other.toLocaleString()) + (feeText(actFee(act), act['桌數範圍']) ? '｜預估 ' + feeText(actFee(act), act['桌數範圍']) : '') : '未填'],
+    ['備註', actNote(act)]
   ];
 
   var infoCards = fields.map(function(f) {
@@ -2606,28 +2666,39 @@ function renderFeePage() {
       <span class="fee-total-val" id="fee-grand">—</span>
     </div>
     <div style="font-size:11px;color:var(--text-muted);margin-top:8px" id="fee-ktv-note"></div>`;
+  const f = actFee(act);
+  if(currentActId !== 'EVT001') {
+    const r = tableRange(act['桌數範圍']), ts = document.getElementById('fee-tables'), ps = document.getElementById('fee-plan');
+    const lo = r ? r[0] : 1, hi = r ? r[1] : 20;
+    ts.innerHTML = Array.from({length: Math.min(hi - lo + 1, 60)}, (_, i) => '<option value="' + (lo + i) + '">' + (lo + i) + '桌</option>').join('');
+    if(f && f.price) ps.innerHTML = '<option value="' + f.price + '">新增活動時填的 - $' + f.price.toLocaleString() + '/桌</option>' + ps.innerHTML;
+    else if(!menuData.length) ps.innerHTML = '<option value="0">還沒填每桌費用</option>';
+    document.getElementById('fee-room').value = f ? f.room : 0;
+    document.getElementById('fee-ktv').value = f ? f.other : 0;
+  }
   calcFee();
 }
 
 function calcFee() {
   const t = parseInt((document.getElementById('fee-tables')||{value:8}).value||8);
   const price = parseInt((document.getElementById('fee-plan')||{value:8000}).value||8000);
+  const cf = actFee(allActivities.find(a => a['活動ID'] === currentActId)), rate = cf ? cf.svc / 100 : 0.1, pct = +(rate * 100).toFixed(2);
   const svcMode = (document.getElementById('fee-svc')||{value:'per'}).value||'per';
   const hasRoom = parseInt((document.getElementById('fee-hasroom')||{value:0}).value||0);
   const room = hasRoom ? parseInt((document.getElementById('fee-room')||{value:0}).value||0) : 0;
   const ktv = parseInt((document.getElementById('fee-ktv')||{value:0}).value||0);
   const base = price * t;
-  const svc = svcMode==='per' ? price*0.1*t : base*0.1;
-  const total = base + svc + room;
+  const svc = svcMode==='per' ? price*rate*t : base*rate;
+  const total = base + svc + room + (cf ? ktv : 0);
   const rows = document.getElementById('fee-result-rows');
   if(!rows) return;
   rows.innerHTML = `
     <div class="fee-row"><span class="fee-lbl">桌費（$${price.toLocaleString()}×${t}桌）</span><span class="fee-val">NT$ ${base.toLocaleString()}</span></div>
-    <div class="fee-row"><span class="fee-lbl">服務費（${svcMode==='per'?'每桌×10%':'合計×10%'}）</span><span class="fee-val">NT$ ${Math.round(svc).toLocaleString()}</span></div>
+    <div class="fee-row"><span class="fee-lbl">服務費（${svcMode==='per'?'每桌×'+pct+'%':'合計×'+pct+'%'}）</span><span class="fee-val">NT$ ${Math.round(svc).toLocaleString()}</span></div>
     <div class="fee-row"><span class="fee-lbl">場地費</span><span class="fee-val ${room?'':'fee-warn'}">${room?'NT$ '+room.toLocaleString():'—'}</span></div>
     <hr class="fee-divider">`;
-  document.getElementById('fee-grand').textContent = 'NT$ ' + Math.round(total).toLocaleString() + (ktv===0?' ＋KTV待確認':'');
-  document.getElementById('fee-ktv-note').textContent = ktv>0?'卡拉OK：NT$ '+ktv.toLocaleString():'＊卡拉OK費用待確認，尚未計入合計';
+  document.getElementById('fee-grand').textContent = 'NT$ ' + Math.round(total).toLocaleString() + (ktv===0 && !cf?' ＋KTV待確認':'');
+  document.getElementById('fee-ktv-note').textContent = cf?'已含其他費用（酒水、卡拉OK等）NT$ '+ktv.toLocaleString():ktv>0?'卡拉OK：NT$ '+ktv.toLocaleString():'＊卡拉OK費用待確認，尚未計入合計';
 }
 
 
@@ -2983,24 +3054,17 @@ function confirmImport() {
 }
 
 // ── 歷史紀錄頁 ──
-function renderHistoryPage() {
-  document.getElementById('history-content').innerHTML = allActivities.map(act => {
-    return `<div class="history-card" onclick="switchActivity('${act['活動ID']}');showPage('dashboard')">
-      <div class="hc-header">
-        <div>
-          <div class="hc-date">${act['活動ID']} ｜ ${act['日期']} ${act['星期']||''}</div>
-          <div class="hc-name">${act['活動名稱']}</div>
-        </div>
-        <span class="hc-status ${act['狀態']==='已完成'?'hc-done':'hc-progress'}">${act['狀態']||'籌備中'}</span>
-      </div>
-      <div class="hc-grid">
-        <div class="hc-stat"><div class="hc-stat-label">地點</div><div class="hc-stat-val" style="font-size:12px">${(act['地點']||'—').split(' ')[0]}</div></div>
-        <div class="hc-stat"><div class="hc-stat-label">廳別</div><div class="hc-stat-val" style="font-size:12px">${act['廳別']||'—'}</div></div>
-        <div class="hc-stat"><div class="hc-stat-label">桌數</div><div class="hc-stat-val" style="font-size:12px">${act['桌數範圍']||'—'}</div></div>
-        <div class="hc-stat"><div class="hc-stat-label">承辦</div><div class="hc-stat-val" style="font-size:12px">${(act['承辦聯絡人']||'—').split(' ')[0]}</div></div>
-      </div>
-    </div>`;
-  }).join('') || '<div class="empty-state"><i class="ti ti-history"></i>尚無歷史紀錄</div>';
+// 沒有日期的舊尾牙，只列餐廳和價格（來源：112、113、114 年尾牙簽呈）
+const OLD_WEIYA = [[111,'千八日式料理','10,000'],[110,'英吉利','10,000'],[109,'英吉利','因疫情取消'],[108,'千八日式料理','10,000'],[107,'後龍太興活海鮮餐廳','8,000'],[106,'頭份尚順君樂飯店','沒有紀錄'],[105,'英吉利','沒有紀錄'],[104,'頭份范頭家','沒有紀錄']];
+function renderCat(k) {
+  const w = k === 'weiya', acts = allActivities.filter(a => actCat(a) === k).sort((a, b) => actTime(b) - actTime(a));
+  const rows = acts.map(a => {
+    const m = String(a['活動名稱'] || '').match(/^(\d{3})年/), f = actFee(a);
+    return { y: m ? +m[1] : parseInt(a['日期']) || '—', name: a['活動名稱'], place: String(a['地點'] || '—').split(' ')[0], price: f && f.price ? f.price.toLocaleString() : a['活動ID'] === 'EVT001' ? '8,000' : '沒有紀錄', tables: a['桌數範圍'] || '—', date: a['日期'] ? a['日期'] + (a['星期'] ? '（' + String(a['星期']).replace('星期', '') + '）' : '') : '—', st: a['狀態'] || '籌備中', id: a['活動ID'] };
+  });
+  if(w) { OLD_WEIYA.filter(o => !rows.some(r => r.y === o[0])).forEach(o => rows.push({ y:o[0], place:o[1], price:o[2] === '因疫情取消' ? '—' : o[2], tables:'—', date:'—', st:o[2] === '因疫情取消' ? '因疫情取消' : '只有餐廳紀錄', id:'' })); rows.sort((a, b) => b.y - a.y); }
+  const cols = [['年度', r => '<b>' + esc(r.y) + '</b>']].concat(w ? [] : [['餐會名稱', r => esc(r.name)]], [['日期', r => esc(r.date)], [w ? '餐廳' : '地點', r => esc(r.place)], ['桌數', r => esc(r.tables)], ['每桌（元）', r => esc(r.price)], ['狀態', r => r.id ? '<span class="hc-status ' + (r.st === '已完成' ? 'hc-done' : 'hc-progress') + '">' + esc(r.st) + '</span>' : '<span style="color:#6b6558">' + esc(r.st) + '</span>'], ['內容', r => r.id ? '<button class="btn" onclick="openAct(\'' + esc(r.id) + '\')" aria-label="看' + esc(r.name) + '的內容">看內容</button>' : '']]);
+  document.getElementById('cat-' + k).innerHTML = '<style>.wy{width:100%;border-collapse:collapse;font-size:16px}.wy th,.wy td{text-align:left;padding:10px 8px;border-bottom:1px solid #e8e4da;vertical-align:middle}.wy th{font-size:15px;color:#6b6558;white-space:nowrap}.wy .hc-status{font-size:14px;white-space:nowrap}.wy .btn{font-size:15px;white-space:nowrap}@media(max-width:700px){.wy thead{display:none}.wy tr{display:block;padding:10px 0;border-bottom:1px solid #e8e4da}.wy td{display:flex;justify-content:space-between;align-items:center;gap:16px;border:0;padding:4px 0;text-align:right}.wy td:empty{display:none}.wy td::before{content:attr(data-l);color:#6b6558;flex:none}}</style><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px"><div class="panel-title" style="margin:0;font-size:18px">' + CATS[k] + '</div><button class="btn btn-gold" onclick="openNewActivity(\'' + k + '\')">＋ 新增</button></div>' + (rows.length ? '<table class="wy"><thead><tr>' + cols.map(c => '<th>' + c[0] + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + cols.map(c => '<td data-l="' + c[0] + '">' + c[1](r) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' : '<div style="padding:36px 0;text-align:center;font-size:16px;color:#6b6558">還沒有資料，按右上角「＋ 新增」建立第一場</div>') + '</div>';
 }
 
 // ── 公司人員頁 ──
@@ -3016,32 +3080,90 @@ function renderStaffPage() {
 }
 
 // ── 新增活動 ──
-function openNewActivity() { document.getElementById('newActModal').classList.add('open'); }
+function openNewActivity(k) {
+  const on = Object.keys(CATS).find(c => document.getElementById('page-' + c).classList.contains('active'));
+  document.getElementById('new-cat').value = k || on || actCat(allActivities.find(a => a['活動ID'] === currentActId) || {});
+  document.getElementById('dl-place').innerHTML = [...new Set(allActivities.map(a => a['地點']).filter(Boolean))].map(p => '<option value="' + String(p).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;') + '"></option>').join('');
+  document.getElementById('newActModal').classList.add('open');
+}
+// 民國或西元都看得懂：115/12/30、1151230、2026-12-30
+function parseRoc(s) {
+  s = String(s || '').trim();
+  let m = s.match(/^(\d{2,4})\s*[\/.\-年]\s*(\d{1,2})\s*[\/.\-月]\s*(\d{1,2})\s*日?$/) || s.match(/^(\d{3}|\d{4})(\d{2})(\d{2})$/);
+  if(!m) return null;
+  const y = +m[1] + (+m[1] < 1911 ? 1911 : 0), d = new Date(y, m[2]-1, +m[3]);
+  if(d.getFullYear() !== y || d.getMonth() !== m[2]-1 || d.getDate() !== +m[3]) return null;
+  return { d, roc: (y-1911) + '/' + String(+m[2]).padStart(2,'0') + '/' + String(+m[3]).padStart(2,'0'), week: '星期' + '日一二三四五六'[d.getDay()] };
+}
+function newDateSync(done) {
+  const el = document.getElementById('new-date'), r = parseRoc(el.value), hint = document.getElementById('new-hint');
+  document.getElementById('new-week').value = r ? r.week : '';
+  const t = new Date(); t.setHours(0,0,0,0);
+  hint.textContent = done && el.value.trim() && !r ? '日期不對，請填像 115/12/30 這樣' : r && r.d < t ? '提醒：這天已經過了，確認一下年份' : '';
+  if(done && r) el.value = r.roc;
+}
+// 選以前辦過的地點，自動帶入廳別和聯絡人（只補空白的）
+function newPlaceFill() {
+  const p = document.getElementById('new-place').value.trim(), a = allActivities.slice().reverse().find(x => x['地點'] === p);
+  if(!a) return;
+  [['new-hall','廳別'],['new-contact','承辦聯絡人']].forEach(x => { const el = document.getElementById(x[0]); if(!el.value) el.value = a[x[1]] || ''; });
+}
+// 費用：存在備註最後面，例「［費用］每桌8000,服務費10%,場地費6000,其他0」，後端不用改
+const FEE_RE = /\s*［費用］每桌(\d+),服務費(?:([\d.]+)%|未記載),場地費(\d+),其他(\d+)/;
+function fixActs(l) { if(Array.isArray(l)) l.forEach(a => { const r = parseRoc(String(a['日期'] || '').replace(/^0+/, '')); if(r) { a['日期'] = r.roc; const t = new Date(); t.setHours(0,0,0,0); if(r.d < t) a['狀態'] = '已完成'; } }); return l; }
+function actFee(act) { const m = String(act && act['備註'] || '').match(FEE_RE); return m ? { price:+m[1], svc:+(m[2]||0), noSvc:!m[2], room:+m[3], other:+m[4] } : null; }
+function actNote(act) { return String(act && act['備註'] || '').replace(FEE_RE, '').replace(CAT_RE, ''); }
+const CATS = { gov:'主管機關餐會', gas:'瓦斯聯誼餐會', weiya:'公司尾牙' };
+const CAT_RE = /\s*［類別］(主管機關餐會|瓦斯聯誼餐會|公司尾牙)/;
+function actCat(a) {
+  const m = String(a['備註'] || '').match(CAT_RE), n = String(a['活動名稱'] || '');
+  if(m) return Object.keys(CATS).find(k => CATS[k] === m[1]);
+  return n.includes('尾牙') ? 'weiya' : n.includes('聯誼') ? 'gas' : 'gov';
+}
+function actTime(a) { const r = parseRoc(a['日期']); return r ? r.d.getTime() : 0; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function openAct(id) { switchActivity(id); showPage('dashboard'); }
+function tableRange(s) { const n = (String(s || '').match(/\d+/g) || []).map(Number).filter(x => x > 0); return n.length ? [Math.min(...n), Math.max(...n)] : null; }
+function feeTotal(f, t) { return Math.round(f.price * t * (1 + f.svc / 100) + f.room + f.other); }
+function feeText(f, tables) { const r = tableRange(tables); if(!f || !f.price || !r) return ''; const a = feeTotal(f, r[0]), b = feeTotal(f, r[1]); return '$' + a.toLocaleString() + (a === b ? '' : '～' + b.toLocaleString()); }
+function newFee() { const v = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0); return { price: Math.round(v('new-price')), svc: v('new-svc'), room: Math.round(v('new-room')), other: Math.round(v('new-other')) }; }
+function newFeeSync() { document.getElementById('new-total').textContent = feeText(newFee(), document.getElementById('new-tables').value) || '填桌數和每桌費用就會算'; }
 function closeModal() { document.getElementById('newActModal').classList.remove('open'); }
 
+let newBusy = false;
 async function submitNewActivity() {
   if(!checkAdmin()) return;
   const name = document.getElementById('new-name').value.trim();
   if(!name) { showToast('請填寫活動名稱'); return; }
+  const dt = parseRoc(document.getElementById('new-date').value);
+  if(!dt) { newDateSync(true); showToast('請填寫日期，例如 115/12/30'); document.getElementById('new-date').focus(); return; }
+  const fee = newFee(), hasFee = fee.price || fee.room || fee.other;
+  if(newBusy) return;
+  newBusy = true;
   const body = {
     action: 'addActivity',
     活動名稱: name,
-    日期: document.getElementById('new-date').value,
-    星期: document.getElementById('new-week').value,
+    日期: dt.roc,
+    星期: dt.week,
     地點: document.getElementById('new-place').value,
     廳別: document.getElementById('new-hall').value,
     桌數範圍: document.getElementById('new-tables').value,
     承辦聯絡人: document.getElementById('new-contact').value,
-    備註: document.getElementById('new-note').value,
+    備註: document.getElementById('new-note').value.trim() + ' ［類別］' + CATS[document.getElementById('new-cat').value] + (hasFee ? ' ［費用］每桌' + fee.price + ',服務費' + fee.svc + '%,場地費' + fee.room + ',其他' + fee.other : ''),
     狀態: '籌備中'
   };
-  const res = await apiPost(body);
+  let res;
+  try { res = await apiPost(body); } catch(e) { res = { error: '連不上雲端，請先按重新整理看有沒有存進去，再決定要不要重按' }; }
+  newBusy = false;
   if(res.actId) {
     showToast('✓ 已新增活動：' + res.actId);
     closeModal();
-    allActivities = await api({action:'getActivities'});
+    ['name','date','week','place','hall','tables','contact','note','price','room','other'].forEach(k => document.getElementById('new-' + k).value = '');
+    document.getElementById('new-svc').value = 10; document.getElementById('new-hint').textContent = ''; newFeeSync();
+    allActivities = fixActs(await api({action:'getActivities'}));
+    await switchActivity(res.actId);
+    showPage('dashboard');
     populateActivitySelect();
-    await loadActivityData(res.actId);
     showPage('dashboard');
   } else showToast('新增失敗：'+(res.error||''));
 }
