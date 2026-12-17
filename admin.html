@@ -1,361 +1,165 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-<meta charset="UTF-8"/>
-<link rel="icon" type="image/png" href="data:image/png;base64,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"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>管理者後台 — 竹建學習網</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<title>管理後台 — 竹建學習網</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;background:#f5f5f0;color:#2c2c2e;}
-.nav{background:#1a5c2a;padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
-.nav-title{color:#fff;font-size:20px;font-weight:700;}
-.nav-title span{color:#FFB830;}
-.nav-right{display:flex;align-items:center;gap:10px;}
-.nav-tag{background:rgba(255,255,255,0.2);color:#fff;font-size:20px;padding:4px 12px;border-radius:20px;}
-.logout-btn{background:transparent;border:1.5px solid rgba(255,255,255,0.4);color:#fff;padding:6px 14px;border-radius:20px;font-size:20px;cursor:pointer;font-family:inherit;}
-
-.page{max-width:900px;margin:0 auto;padding:1.5rem;}
-
-/* 統計卡片 */
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem;}
-.stat-card{background:#fff;border-radius:14px;padding:1.2rem;text-align:center;border:1.5px solid #e8e8e8;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
-.stat-num{font-size:2rem;font-weight:700;color:#d4a843;}
-.stat-label{font-size:20px;color:#606060;margin-top:4px;}
-
-/* 分頁 */
-.tabs{display:flex;gap:4px;margin-bottom:1.2rem;background:#fff;border-radius:12px;padding:6px;border:1.5px solid #e8e8e8;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
-.tab{flex:1;padding:10px;text-align:center;border-radius:8px;cursor:pointer;font-size:20px;font-weight:700;color:#707070;border:none;background:transparent;font-family:inherit;transition:all 0.2s;}
-.tab.active{background:#e8e8e0;color:#d4a843;}
-
-/* 表格 */
-.section{background:#fff;border-radius:14px;border:1.5px solid #e8e8e0;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
-.section-header{background:#e8e8e0;color:#d4a843;padding:0.8rem 1.2rem;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:space-between;}
-.refresh-btn{background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 12px;border-radius:8px;font-size:20px;cursor:pointer;font-family:inherit;}
-table{width:100%;border-collapse:collapse;font-size:17px;}
-th{background:#e8e8e0;padding:10px 12px;text-align:left;font-weight:700;color:#9a9a9a;border-bottom:1px solid #e8e8e0;}
-td{padding:10px 12px;border-bottom:1px solid #e8e8e0;color:#444;}
-tr:last-child td{border-bottom:none;}
-tr:hover td{background:#e8e8e0;}
-.badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:17px;font-weight:700;}
-.badge-done{background:#e8f5ec;color:#d4a843;}
-.badge-none{background:#f5f5f0;color:#606060;}
-.rank-1{color:#FFB830;font-weight:700;}
-.rank-2{color:#707070;font-weight:700;}
-.rank-3{color:#CD7F32;font-weight:700;}
-
-/* 公告編輯 */
-.announce-box{padding:1.2rem;}
-.announce-label{font-size:17px;font-weight:700;color:#9a9a9a;margin-bottom:8px;}
-.announce-textarea{width:100%;border:1.5px solid #e8e8e8;border-radius:10px;padding:10px;font-size:20px;font-family:inherit;resize:vertical;min-height:120px;outline:none;line-height:1.7;}
-.announce-textarea:focus{border-color:#d4a843;}
-.announce-btn{background:#e8e8e0;color:#d4a843;border:none;padding:10px 24px;border-radius:10px;font-size:20px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:10px;}
-.announce-note{font-size:20px;color:#606060;margin-top:8px;}
-.save-ok{color:#d4a843;font-size:17px;font-weight:700;display:none;margin-top:8px;}
-
-.loading{text-align:center;padding:2rem;color:#606060;font-size:20px;}
-.empty{text-align:center;padding:2rem;color:#606060;font-size:20px;}
-
-footer{background:#fff;color:#606060;border-top:1px solid #e8e8e0;text-align:center;padding:1.2rem;font-size:17px;margin-top:1rem;}
-
-/* ===== RWD 手機版 ===== */
-@media(max-width:600px){
-  /* 首頁 */
-  .hero-title{font-size:2.5rem !important;}
-  .hero-sub{font-size:15px !important;}
-  .login-box{padding:1.2rem !important;}
-  .cards-grid{grid-template-columns:repeat(2,1fr) !important;}
-  .sched-date{min-width:80px !important;font-size:13px !important;}
-
-  /* Nav */
-  .nav{padding:0 1rem !important;}
-  .brand-name{font-size:16px !important;}
-  .brand-tag{display:none !important;}
-  .nav-btn{padding:7px 14px !important;font-size:13px !important;}
-
-  /* home */
-  .banner-name{font-size:24px !important;}
-  .banner-msg{font-size:15px !important;}
-  .prog-row{grid-template-columns:1fr 1fr !important;}
-  .prog-num{font-size:1.5rem !important;}
-  .countdown-grid{grid-template-columns:1fr 1fr !important;}
-  .cd-num{font-size:2.2rem !important;}
-  .cd-label{font-size:15px !important;}
-  .cd-date{font-size:13px !important;}
-  .cards-grid{grid-template-columns:1fr 1fr !important;}
-  .card-name{font-size:15px !important;}
-  .card-sub{font-size:12px !important;}
-  .enc-text{font-size:14px !important;}
-
-  /* videos */
-  .video-top{flex-direction:column !important;}
-  .video-embed{width:100% !important;}
-  .video-embed iframe{width:100% !important;height:200px !important;}
-  .overall-progress{flex-direction:column !important;gap:0.8rem !important;}
-  .section-count{display:none !important;}
-
-  /* admin */
-  .stats-grid{grid-template-columns:repeat(2,1fr) !important;}
-  .tabs{flex-wrap:wrap !important;}
-  .tab{font-size:13px !important;padding:8px 6px !important;}
-  table{font-size:13px !important;}
-  th,td{padding:8px 6px !important;}
-
-  /* games */
-  .games-grid{grid-template-columns:1fr !important;}
-
-  /* progress */
-  .stats-grid{grid-template-columns:repeat(3,1fr) !important;}
-  .stat-num{font-size:1.5rem !important;}
-
-  /* header */
-  .header{padding:0.8rem 1rem !important;}
-  .htitle{font-size:17px !important;}
-  .back-btn{padding:7px 12px !important;font-size:13px !important;}
-
-  /* game */
-  .drop-row{gap:4px !important;}
-  .slot{min-height:55px !important;}
-  .board{gap:5px !important;}
-
-  /* 通用 */
-  .page{padding:1rem !important;}
-  .game{padding:0.8rem !important;}
-  .section-title{font-size:15px !important;}
-  footer{font-size:12px !important;padding:1rem !important;}
-}
-/* 側欄 */
-.sidebar{width:200px;background:#fff;border-right:1px solid #e0e0d8;padding:1.2rem 0;flex-shrink:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;}
-.sb-logo{padding:0 1rem 1.2rem;border-bottom:1px solid #e0e0d8;margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
-.sb-brand{font-size:16px;font-weight:700;color:#b87a00;letter-spacing:1px;}
-.sb-sub{font-size:13px;color:#999;margin-top:2px;}
-.sb-section{font-size:14px;color:#999;font-weight:700;letter-spacing:1px;padding:0 1rem;margin:1rem 0 0.4rem;}
-.sb-item{display:flex;align-items:center;gap:10px;padding:0.65rem 1rem;font-size:16px;color:#555;cursor:pointer;border-left:3px solid transparent;transition:all 0.15s;text-decoration:none;}
-.sb-item:hover{background:#f0f0ea;color:#2c2c2e;}
-.sb-item.active{background:#fff9e6;color:#b87a00;border-left-color:#FFD60A;font-weight:700;}
-.sb-icon{font-size:17px;width:22px;text-align:center;flex-shrink:0;}
-.sb-flex{flex:1;}
-.sb-user{padding:1rem;border-top:1px solid #e0e0d8;display:flex;align-items:center;gap:8px;}
-.sb-av{width:36px;height:36px;border-radius:50%;background:#FFD60A;color:#000;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.sb-uname{font-size:15px;font-weight:700;color:#2c2c2e;}
-.sb-role{font-size:13px;color:#999;}
-.sb-logout{background:transparent;border:none;color:#bbb;font-size:12px;cursor:pointer;font-family:inherit;padding:0;margin-top:2px;}
-.sb-logout:hover{color:#d63031;}
+:root{--yellow:#F5B400;--navy:#102C63;--zinc:#DDE3E5;--red:#C4202B;--line:#B9C3CC}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 18px/1.7 "Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",sans-serif;color:var(--navy);background:var(--zinc)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--yellow);padding:12px clamp(16px,4vw,48px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header strong{font-size:22px;font-weight:900;margin-right:auto;display:flex;align-items:center;gap:10px}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(20px,4vw,56px);padding:34px clamp(16px,4vw,48px) 70px;max-width:1280px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{text-align:left;min-height:52px;padding:0 16px;border:0;background:none;font-weight:700;font-size:19px;border-radius:4px;cursor:pointer}
+nav button:hover{background:#cbd4d8}nav button.on{background:var(--navy);color:#fff}
+h1{font-size:clamp(30px,3.4vw,44px);font-weight:900;line-height:1.2;margin-bottom:8px}
+h2{font-size:24px;font-weight:900;margin:38px 0 10px}
+.lead{margin-bottom:22px}
+.btn{min-height:50px;padding:0 24px;border:0;border-radius:4px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+.btn:hover{background:#06183d}.btn:disabled{opacity:.55;cursor:wait}
+.btn.line{background:none;color:var(--navy);border:2px solid var(--navy);min-height:44px;padding:0 16px}.btn.line:hover{background:#fff}
+.btn.red{border-color:var(--red);color:var(--red)}
+.paper{background:#fff;border-radius:4px;padding:clamp(18px,2.6vw,32px)}
+label{display:block;font-weight:700;margin:16px 0 4px}label:first-child{margin-top:0}.two label,#nl label{margin-top:16px}
+input,select,textarea{width:100%;min-height:52px;padding:10px 14px;border:2px solid #7C8CAB;border-radius:4px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 3px var(--yellow)}
+textarea{min-height:240px;line-height:1.7;resize:vertical}textarea.s{min-height:96px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.ok{font-weight:700}.err{color:var(--red);font-weight:700}
+.prev{display:flex;gap:16px;align-items:center;margin-top:12px}.prev img{width:200px;aspect-ratio:16/9;object-fit:cover;background:var(--zinc);border-radius:4px}
+.day{font-size:22px;font-weight:900;margin:30px 0 6px}
+.vid{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:18px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.vid img{width:128px;aspect-ratio:16/9;object-fit:cover;background:#fff;border-radius:3px}
+.vid b{display:block;overflow-wrap:anywhere}.vid a{color:inherit;font-size:16px}
+.vid .row{margin:0}
+.nums{display:flex;gap:44px;flex-wrap:wrap;margin-bottom:24px}.nums b{display:block;font-size:44px;font-weight:900;line-height:1.1}
+table{width:100%;border-collapse:collapse;background:#fff}th{background:var(--navy);color:#fff;text-align:left}th,td{padding:12px 14px;border-bottom:1px solid var(--line);font-size:17px}
+dialog{margin:auto;border:0;border-radius:6px;padding:30px;width:min(520px,calc(100vw - 32px));color:var(--navy)}dialog::backdrop{background:rgba(10,27,64,.75)}
+dialog h2{margin:0 0 10px}dialog p{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:800px){.wrap{grid-template-columns:1fr;padding-top:18px}nav{flex-direction:row;flex-wrap:wrap}nav button{min-height:46px;padding:0 14px;font-size:17px;background:#cbd4d8}.two{grid-template-columns:1fr}
+.vid{grid-template-columns:96px minmax(0,1fr)}.vid img{width:96px}.vid .row{grid-column:1/-1}
+table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:2px solid var(--line);padding:8px 0}td{border:0;padding:4px 14px}td::before{content:attr(data-l)"：";font-weight:700}}
 </style>
 </head>
 <body>
-
-<nav class="nav">
-  <button class="logout-btn" onclick="location.href='home.html'" style="margin-right:8px;">← 返回</button>
-  <div class="nav-title">⚙️ 竹建學習網 <span>管理後台</span></div>
-  <div class="nav-right">
-    <div class="nav-tag" id="adminName">管理者</div>
-    <button class="logout-btn" onclick="logout()">登出</button>
-  </div>
-</nav>
-
-<div class="page">
-
-  <!-- 統計卡片 -->
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-num" id="statEmployee">-</div>
-      <div class="stat-label">👥 員工人數</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" id="statActive">-</div>
-      <div class="stat-label">📺 有看影片</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" id="statGame">-</div>
-      <div class="stat-label">🧩 玩過遊戲</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" id="statVideo">13</div>
-      <div class="stat-label">🎬 影片總數</div>
-    </div>
-  </div>
-
-  <!-- 分頁 -->
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('progress')">📊 學員進度</button>
-    <button class="tab" onclick="switchTab('game')">🏆 遊戲排行</button>
-    <button class="tab" onclick="switchTab('videos')">📺 觀看記錄</button>
-    <button class="tab" onclick="switchTab('announce')">📢 公告欄</button>
-  </div>
-
-  <!-- 學員進度 -->
-  <div id="tab-progress" class="section">
-    <div class="section-header">
-      📊 學員觀看進度
-      <button class="refresh-btn" onclick="loadProgress()">🔄 重新整理</button>
-    </div>
-    <div id="progressContent"><div class="loading">載入中...</div></div>
-  </div>
-
-  <!-- 遊戲排行 -->
-  <div id="tab-game" class="section" style="display:none;">
-    <div class="section-header">
-      🏆 排序遊戲排行榜
-      <button class="refresh-btn" onclick="loadGame()">🔄 重新整理</button>
-    </div>
-    <div id="gameContent"><div class="loading">載入中...</div></div>
-  </div>
-
-  <!-- 觀看記錄 -->
-  <div id="tab-videos" class="section" style="display:none;">
-    <div class="section-header">
-      📺 影片觀看記錄
-      <button class="refresh-btn" onclick="loadVideos()">🔄 重新整理</button>
-    </div>
-    <div id="videosContent"><div class="loading">載入中...</div></div>
-  </div>
-
-  <!-- 公告欄 -->
-  <div id="tab-announce" class="section" style="display:none;">
-    <div class="section-header">📢 公告欄管理</div>
-    <div class="announce-box">
-      <div class="announce-label">目前公告內容：</div>
-      <textarea class="announce-textarea" id="announceText" placeholder="輸入公告內容..."></textarea>
-      <br/>
-      <button class="announce-btn" onclick="saveAnnounce()">💾 儲存公告</button>
-      <div class="announce-note">⚠️ 儲存後需要重新上傳 home.html 才會生效</div>
-      <div class="save-ok" id="saveOk">✅ 已複製到剪貼簿！請貼到 home.html 的公告欄位置</div>
-    </div>
-  </div>
-
-</div>
-
-<footer>竹建瓦斯股份有限公司　|　管理者後台　|　僅限授權人員使用</footer>
-
+<header><strong><img src="data:image/png;base64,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" alt="" width="32" height="32">管理後台</strong><span id="who"></span><button class="btn line" id="home">回學習網</button><button class="btn line" id="out">登出</button></header>
+<div class="wrap">
+<nav id="nav"><button data-t="notice" class="on">公告</button><button data-t="video">訓練影片</button><button data-t="prog">學員進度</button><button data-t="game">遊戲排行</button><button data-t="log">觀看記錄</button></nav>
+<main>
+ <section id="t-login" hidden><h1>先輸入管理密碼</h1><p class="lead">改公告、加影片需要管理密碼，跟簽到排班用的是同一組。這台電腦會記住 30 天。</p>
+  <form class="paper" id="lf"><label for="pw">管理密碼</label><input id="pw" type="password" autocomplete="current-password"><p class="err" id="lerr" role="alert"></p><div class="row"><button class="btn" id="lgo">確定</button></div></form></section>
+ <section id="t-notice"><h1>公告</h1><p class="lead">存檔後，學習網首頁和登入後的主頁會一起換。</p>
+  <form class="paper" id="nf"><label for="nt">公告內容</label><textarea id="nt" maxlength="2000" disabled>讀取中…</textarea><div class="row"><button class="btn" id="ngo" disabled>存公告</button><span id="nmsg" class="ok" role="status"></span></div></form></section>
+ <section id="t-video" hidden><h1>訓練影片</h1><p class="lead">影片先上傳到 YouTube，再把網址貼過來。</p>
+  <form class="paper" id="vf" novalidate><h2 id="vt" style="margin-top:0">新增影片</h2>
+   <label for="vu">YouTube 網址</label><input id="vu" inputmode="url" placeholder="https://youtu.be/…"><div class="prev" id="vp" hidden><img alt=""><span></span></div>
+   <label for="vn">標題</label><input id="vn" maxlength="80">
+   <div class="two"><div><label for="vd">哪一天上課</label><select id="vd"></select></div><div id="nd" hidden><label for="vdate">新的上課日期</label><input id="vdate" type="date"></div></div>
+   <div id="nl" hidden><label for="vl">這次課程的名稱</label><input id="vl" maxlength="80" placeholder="例：第五次上課"></div>
+   <label for="vs">說明（可以不填）</label><textarea id="vs" class="s" maxlength="400"></textarea>
+   <p class="err" id="verr" role="alert"></p><div class="row"><button class="btn" id="vgo">新增影片</button><button class="btn line" type="button" id="vx" hidden>不改了</button><span id="vmsg" class="ok" role="status"></span></div></form>
+  <div id="vlist"></div></section>
+ <section id="t-prog" hidden><h1>學員進度</h1><div class="nums" id="nums"></div><div id="progC"></div></section>
+ <section id="t-game" hidden><h1>排序遊戲排行</h1><div id="gameC"></div></section>
+ <section id="t-log" hidden><h1>觀看記錄</h1><p class="lead">最新 50 筆。</p><div id="logC"></div></section>
+</main></div>
+<dialog id="dlg"><h2 id="dt"></h2><p id="dp"></p><div class="row"><button class="btn" id="dy"></button><button class="btn line" id="dn">取消</button></div></dialog>
 <script>
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbzYOYilJM0lEGcp7-_O0Nn1hG5eUA2OuJBnzA2jCuTC3eFxtdlaux8PeZo4qcERFaFn/exec';
+const LEARN_API='https://script.google.com/macros/s/AKfycbwt2qqmyo9ebMcrzdqjms8GHnNg1KlaKTzBF7Nm1FlhM8m-1sekXULYca8qPBFIrn-U/exec';
+/* 公告、影片放在試算表「乙級導管排班」，由管理後台維護 */
+function learnCached(){try{const o=JSON.parse(localStorage.getItem('zjLearn_v1'));return o&&o.videos&&o.videos.length?o:null}catch(e){return null}}
+async function learnLoad(){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{const o=await(await fetch(LEARN_API+'?action=learn&_='+Date.now(),{cache:'no-store',signal:c.signal})).json();
+    if(!o.ok||!o.videos)return null;try{localStorage.setItem('zjLearn_v1',JSON.stringify(o))}catch(e){}return o}
+  catch(e){return null}finally{clearTimeout(t)}}
+const rocDate=s=>{const a=String(s).split('-');return a.length===3?(a[0]-1911)+'/'+a[1]+'/'+a[2]:s};
 
-// 驗證管理者
-const userStr = sessionStorage.getItem('user');
-if(!userStr){window.location.href='index.html';}
-const user = JSON.parse(userStr||'{}');
-if(!user.isAdmin){window.location.href='home.html';}
-document.getElementById('adminName').textContent = '👤 ' + user.name;
+const OLD_API='https://script.google.com/macros/s/AKfycbzYOYilJM0lEGcp7-_O0Nn1hG5eUA2OuJBnzA2jCuTC3eFxtdlaux8PeZo4qcERFaFn/exec';
+const $=i=>document.getElementById(i);
+const user=JSON.parse(sessionStorage.getItem('user')||'null');
+if(!user)location.replace('index.html');else if(!user.isAdmin)location.replace('home.html');
+$('who').textContent=user?user.name:'';
+let data=learnCached(),fresh=false,tab='notice',edit=null,busy=false,noticeOld=null;
+let token='';try{token=localStorage.getItem('mgrToken')||''}catch(e){}
 
-// 初始化公告
-document.getElementById('announceText').value = '🎉 第二次上課（115/04/24）已順利完成！\n📺 4/24 課程影片已上傳，快去複習吧！\n🧩 組裝排序遊戲開放挑戰，看誰最快！';
+function ask(t,p,yes,no){return new Promise(ok=>{$('dt').textContent=t;$('dp').textContent=p;$('dy').textContent=yes||'知道了';$('dn').hidden=!no;
+  const end=v=>{$('dlg').oncancel=null;$('dlg').close();ok(v)};$('dy').onclick=()=>end(true);$('dn').onclick=()=>end(false);$('dlg').oncancel=e=>{e.preventDefault();end(false)};$('dlg').showModal()})}
+async function call(b){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);let o;
+  try{o=await(await fetch(LEARN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token},b)),signal:c.signal})).json()}
+  catch(e){throw new Error('連不到後端，不確定有沒有存成功。請先重新整理確認，再決定要不要重按。')}finally{clearTimeout(t)}
+  if(!o.ok){if(o.relogin){token='';try{localStorage.removeItem('mgrToken')}catch(e){}}throw Object.assign(new Error(o.error||'沒有存成功'),{relogin:!!o.relogin})}return o}
+function keep(o){data=Object.assign({},data,o);delete data.ok;try{localStorage.setItem('zjLearn_v1',JSON.stringify(data))}catch(e){}}
 
-function switchTab(tab) {
-  ['progress','game','videos','announce'].forEach(t => {
-    document.getElementById('tab-'+t).style.display = t===tab?'block':'none';
-  });
-  document.querySelectorAll('.tab').forEach((btn,i) => {
-    btn.classList.toggle('active', ['progress','game','videos','announce'][i]===tab);
-  });
-  if(tab==='progress') loadProgress();
-  if(tab==='game') loadGame();
-  if(tab==='videos') loadVideos();
-}
+function show(t){tab=t;const need=(t==='notice'||t==='video')&&!token;
+  ['login','notice','video','prog','game','log'].forEach(k=>$('t-'+k).hidden=need?k!=='login':k!==t);
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(need){$('pw').focus();return}if(t==='prog')loadProg();if(t==='game')loadGame();if(t==='log')loadLog()}
+const dirty=()=>(noticeOld!==null&&$('nt').value!==noticeOld)||!!($('vu').value||$('vn').value||$('vs').value);
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(t)show(t)};
+$('home').onclick=()=>location.href='home.html';
+$('out').onclick=async()=>{if(await ask('要登出嗎？','這台電腦記住的管理密碼也會一起清掉。','登出','取消')){sessionStorage.removeItem('user');try{localStorage.removeItem('mgrToken')}catch(e){}location.href='index.html'}};
+addEventListener('beforeunload',e=>{if(busy||(token&&dirty()))e.preventDefault()});
 
-async function fetchGAS(action) {
-  try {
-    const res = await fetch(`${GAS_URL}?action=${encodeURIComponent(action)}`);
-    const data = await res.json();
-    return data.data || [];
-  } catch(e) {
-    return null;
-  }
-}
+$('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';$('lgo').disabled=true;$('lgo').textContent='確認中…';
+  try{const o=await call({action:'login',pw:$('pw').value});token=o.token;try{localStorage.setItem('mgrToken',token)}catch(x){}$('pw').value='';show(tab)}
+  catch(x){$('lerr').textContent=x.message}finally{$('lgo').disabled=false;$('lgo').textContent='確定'}};
+async function failed(x,what){await ask(what+'沒有存',x.message+'\n\n你打的內容還在畫面上。');if(x.relogin)show(tab)}
 
-async function loadProgress() {
-  document.getElementById('progressContent').innerHTML = '<div class="loading">載入中...</div>';
-  const data = await fetchGAS('取得學員進度');
-  if(!data || data.length === 0) {
-    document.getElementById('progressContent').innerHTML = '<div class="empty">尚無學員資料</div>';
-    // 更新統計
-    document.getElementById('statEmployee').textContent = '15';
-    document.getElementById('statActive').textContent = '0';
-    return;
-  }
-  const active = data.filter(r => r['看完影片數'] > 0).length;
-  document.getElementById('statActive').textContent = active;
-  document.getElementById('statEmployee').textContent = '15';
+/* 公告 */
+function drawNotice(){if(!fresh)return;const v=(data.site||{})['首頁公告']||'';$('nt').disabled=false;$('ngo').disabled=false;$('nt').value=v;noticeOld=v}
+$('nt').oninput=()=>$('nmsg').textContent='';
+$('nf').onsubmit=async e=>{e.preventDefault();if(busy)return;const t=$('nt').value.trim();
+  if(!t)return ask('公告是空的','請至少填一個字。');busy=true;$('ngo').disabled=true;$('ngo').textContent='儲存中…';
+  try{const o=await call({action:'notice',where:'首頁公告',text:t,old:noticeOld});keep(o);drawNotice();$('nmsg').textContent='已經存好，網站上看得到了。'}
+  catch(x){busy=false;await failed(x,'公告')}finally{busy=false;$('ngo').disabled=false;$('ngo').textContent='存公告'}};
 
-  let html = '<table><thead><tr><th>姓名</th><th>部門</th><th>看完影片</th><th>完成率</th><th>最後登入</th></tr></thead><tbody>';
-  data.forEach(r => {
-    const pct = parseInt(r['影片完成率']) || 0;
-    const color = pct >= 80 ? '#2d8a42' : pct >= 50 ? '#FF8C00' : '#e53935';
-    html += `<tr>
-      <td><strong>${r['姓名']}</strong></td>
-      <td>${r['部門']||'-'}</td>
-      <td>${r['看完影片數']||0} / 13</td>
-      <td style="color:${color};font-weight:700;">${r['影片完成率']||'0%'}</td>
-      <td style="font-size:20px;color:#606060;">${r['最後登入時間']||'-'}</td>
-    </tr>`;
-  });
-  html += '</tbody></table>';
-  document.getElementById('progressContent').innerHTML = html;
-}
+/* 影片 */
+function yid(u){const m=String(u).match(/(?:youtu\.be\/|shorts\/|live\/|embed\/|[?&]v=)([\w-]{6,})/);return m?m[1]:''}
+function drawDays(sel){const L=(data.lessons||[]).slice().sort((a,b)=>a['日期']<b['日期']?1:-1),s=$('vd');s.replaceChildren();
+  const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)};add('new','＋ 新的上課日');L.forEach(l=>add(l['日期'],rocDate(l['日期'])+'　'+l['標題']));
+  s.value=sel||(L[0]?L[0]['日期']:'new');dayUI()}
+function dayUI(){const n=$('vd').value==='new';$('nd').hidden=$('nl').hidden=!n}
+$('vd').onchange=dayUI;
+$('vu').oninput=()=>{const i=yid($('vu').value);$('vp').hidden=!i;if(i){$('vp').querySelector('img').src='https://img.youtube.com/vi/'+i+'/mqdefault.jpg';$('vp').querySelector('span').textContent='確認一下是不是這支影片。'}$('vmsg').textContent=''};
+function reset(){edit=null;$('vf').reset();$('vt').textContent=$('vgo').textContent='新增影片';$('vx').hidden=true;$('vp').hidden=true;$('verr').textContent='';drawDays()}
+$('vx').onclick=reset;
+function drawVideos(){const box=$('vlist');box.replaceChildren();const name={};(data.lessons||[]).forEach(l=>name[l['日期']]=l['標題']);
+  const days=[...new Set(data.videos.map(v=>v['日期']))].sort().reverse();const h=document.createElement('h2');h.textContent='現在有 '+data.videos.length+' 支影片';box.appendChild(h);
+  days.forEach(d=>{const t=document.createElement('div');t.className='day';t.textContent=rocDate(d)+'　'+(name[d]||'');box.appendChild(t);
+    data.videos.filter(v=>v['日期']===d).forEach(v=>{const r=document.createElement('div');r.className='vid';
+      r.innerHTML='<img alt="" loading="lazy"><div><b></b><a target="_blank" rel="noopener">在 YouTube 看</a></div><div class="row"><button class="btn line">修改</button><button class="btn line red">移除</button></div>';
+      r.querySelector('img').src='https://img.youtube.com/vi/'+yid(v['網址'])+'/mqdefault.jpg';r.querySelector('b').textContent=v['標題'];r.querySelector('a').href=v['網址'];
+      const [m,x]=r.querySelectorAll('button');m.setAttribute('aria-label','修改 '+v['標題']);x.setAttribute('aria-label','移除 '+v['標題']);
+      m.onclick=()=>{edit=v;$('vu').value=v['網址'];$('vn').value=v['標題'];$('vs').value=v['說明'];drawDays(v['日期']);$('vu').oninput();$('verr').textContent='';$('vt').textContent='修改影片';$('vgo').textContent='存修改';$('vx').hidden=false;$('vf').scrollIntoView({behavior:'smooth'});$('vn').focus({preventScroll:true})};
+      x.onclick=()=>remove(v);box.appendChild(r)})})}
+async function remove(v){if(busy)return;if(!await ask('要移除這支影片嗎？','「'+v['標題']+'」\n\n學習網上會看不到，YouTube 上的影片不會刪。試算表「內容備份」會留一份紀錄。','移除','取消'))return;
+  busy=true;try{keep(await call({action:'content',tab:'影片',op:'del',id:v['編號'],old:v['標題']}));if(edit===v)reset();drawVideos();drawDays();$('vmsg').textContent=''}catch(x){busy=false;await failed(x,'移除')}finally{busy=false}}
+$('vf').onsubmit=async e=>{e.preventDefault();if(busy)return;const n=$('vd').value==='new',v={'網址':$('vu').value.trim(),'標題':$('vn').value.trim(),'說明':$('vs').value.trim(),'日期':n?$('vdate').value:$('vd').value,'課名':n?$('vl').value.trim():''};
+  const bad=!/^https:\/\//.test(v['網址'])||!yid(v['網址'])?['vu','請貼完整的 YouTube 網址，開頭是 https://']:data.videos.some(x=>x!==edit&&yid(x['網址'])===yid(v['網址']))?['vu','這支影片已經在清單裡了。']:!v['標題']?['vn','請填標題。']:!v['日期']?['vdate','請選上課日期。']:n&&!v['課名']&&!(data.lessons||[]).some(l=>l['日期']===v['日期'])?['vl','請填這次課程的名稱。']:null;
+  $('verr').textContent=bad?bad[1]:'';if(bad){$(bad[0]).focus();return}
+  busy=true;$('vgo').disabled=true;$('vgo').textContent='儲存中…';const was=edit;
+  try{keep(await call(Object.assign({action:'content',tab:'影片',op:was?'edit':'add',v},was?{id:was['編號'],old:was['標題']}:{})));reset();drawVideos();$('vmsg').textContent=was?'已經改好了。':'已經加進學習網，現在共 '+data.videos.length+' 支。'}
+  catch(x){busy=false;$('vgo').textContent=was?'存修改':'新增影片';await failed(x,'影片')}finally{busy=false;$('vgo').disabled=false}};
 
-async function loadGame() {
-  document.getElementById('gameContent').innerHTML = '<div class="loading">載入中...</div>';
-  const data = await fetchGAS('取得遊戲排行');
-  if(!data || data.length === 0) {
-    document.getElementById('gameContent').innerHTML = '<div class="empty">尚無遊戲記錄</div>';
-    document.getElementById('statGame').textContent = '0';
-    return;
-  }
-  document.getElementById('statGame').textContent = data.length;
-  let html = '<table><thead><tr><th>名次</th><th>姓名</th><th>最佳時間</th><th>日期</th></tr></thead><tbody>';
-  data.forEach((r,i) => {
-    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':`${i+1}`;
-    const cls = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'';
-    html += `<tr>
-      <td class="${cls}" style="font-size:20px;">${medal}</td>
-      <td><strong>${r['姓名']}</strong></td>
-      <td style="font-size:20px;font-weight:700;color:#FF8C00;">${r['時間']||'-'}</td>
-      <td style="font-size:20px;color:#606060;">${String(r['日期']).split(' ')[0]||'-'}</td>
-    </tr>`;
-  });
-  html += '</tbody></table>';
-  document.getElementById('gameContent').innerHTML = html;
-}
+/* 進度、排行、記錄（沿用舊後端） */
+async function old(a){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{return (await(await fetch(OLD_API+'?action='+encodeURIComponent(a),{signal:c.signal})).json()).data||[]}catch(e){return null}finally{clearTimeout(t)}}
+function table(box,cols,rows,none){box.replaceChildren();if(!rows||!rows.length){box.textContent=rows?none:'讀不到資料，請稍後再試。';return}
+  const T=document.createElement('table');T.innerHTML='<thead><tr></tr></thead><tbody></tbody>';cols.forEach(c=>{const h=document.createElement('th');h.textContent=c;T.tHead.rows[0].appendChild(h)});
+  rows.forEach(r=>{const tr=T.tBodies[0].insertRow();r.forEach((v,i)=>{const d=tr.insertCell();d.dataset.l=cols[i];d.textContent=v})});box.appendChild(T)}
+async function loadProg(){$('progC').textContent='讀取中…';const d=await old('取得學員進度'),all=data&&data.videos?data.videos.length:19;
+  const N=$('nums');N.replaceChildren();[[all,'支訓練影片'],[d?d.filter(r=>r['看完影片數']>0).length:'—','人看過影片']].forEach(([a,b])=>{const x=document.createElement('div');x.innerHTML='<b></b>';x.firstChild.textContent=a;x.append(b);N.appendChild(x)});
+  table($('progC'),['姓名','部門','看完影片','完成率','最後登入'],d&&d.map(r=>{const n=Number(r['看完影片數'])||0;return[r['姓名'],r['部門']||'—',n+' / '+all,Math.min(100,Math.round(n/all*100))+'%',r['最後登入時間']||'—']}),'還沒有學員資料。')}
+async function loadGame(){$('gameC').textContent='讀取中…';const d=await old('取得遊戲排行');table($('gameC'),['名次','姓名','最佳時間','日期'],d&&d.map((r,i)=>[i+1,r['姓名'],r['時間']||'—',String(r['日期']||'—').split(' ')[0]]),'還沒有遊戲記錄。')}
+async function loadLog(){$('logC').textContent='讀取中…';const d=await old('取得觀看記錄');table($('logC'),['時間','姓名','影片','狀態'],d&&d.slice(-50).reverse().map(r=>[String(r['時間']).substring(0,16),r['姓名'],r['影片名稱']||r['影片編號'],r['完成狀態']]),'還沒有觀看記錄。')}
 
-async function loadVideos() {
-  document.getElementById('videosContent').innerHTML = '<div class="loading">載入中...</div>';
-  const data = await fetchGAS('取得觀看記錄');
-  if(!data || data.length === 0) {
-    document.getElementById('videosContent').innerHTML = '<div class="empty">尚無觀看記錄</div>';
-    return;
-  }
-  // 最新50筆
-  const recent = data.slice(-50).reverse();
-  let html = '<table><thead><tr><th>時間</th><th>姓名</th><th>影片</th><th>狀態</th></tr></thead><tbody>';
-  recent.forEach(r => {
-    html += `<tr>
-      <td style="font-size:20px;color:#606060;">${String(r['時間']).substring(0,16)}</td>
-      <td><strong>${r['姓名']}</strong></td>
-      <td style="font-size:20px;">${r['影片名稱']||r['影片編號']}</td>
-      <td><span class="badge badge-done">${r['完成狀態']}</span></td>
-    </tr>`;
-  });
-  html += '</tbody></table>';
-  document.getElementById('videosContent').innerHTML = html;
-}
-
-function saveAnnounce() {
-  const text = document.getElementById('announceText').value;
-  navigator.clipboard.writeText(text).then(()=>{
-    document.getElementById('saveOk').style.display = 'block';
-    setTimeout(()=>document.getElementById('saveOk').style.display='none', 3000);
-  });
-}
-
-function logout() {
-  if(confirm('確定要登出嗎？')) {
-    sessionStorage.removeItem('user');
-    window.location.href = 'index.html';
-  }
-}
-
-// 初始載入
-loadProgress();
+(async()=>{show('notice');const o=await learnLoad();if(!o){$('nt').value='讀不到公告。請重新整理；還是不行的話，請沛豫確認後端 v1.4 有沒有部署。';$('vlist').textContent='讀不到影片清單，請重新整理。';$('vgo').disabled=true;data=data||{videos:[]};return}
+  data=o;fresh=true;drawNotice();drawDays();drawVideos()})();
 </script>
-</body>
-</html>
+</body></html>

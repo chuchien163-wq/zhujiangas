@@ -115,7 +115,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 
     <div class="stats-row">
       <div class="stat g">
-        <div class="stat-num" id="statVideo">0<span style="font-size:15px;color:#888;font-weight:400;">/15</span></div>
+        <div class="stat-num" id="statVideo">0<span style="font-size:15px;color:#888;font-weight:400;">/19</span></div>
         <div class="stat-label">已看影片</div>
       </div>
       <div class="stat b">
@@ -127,7 +127,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
         <div class="stat-label">遊戲挑戰</div>
       </div>
       <div class="stat p">
-        <div class="stat-num" id="statRemain">13<span style="font-size:15px;color:#888;font-weight:400;">部</span></div>
+        <div class="stat-num" id="statRemain">19<span style="font-size:15px;color:#888;font-weight:400;">部</span></div>
         <div class="stat-label">剩餘影片</div>
       </div>
     </div>
@@ -137,7 +137,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
       <div class="prog-row">
         <div class="prog-label">影片觀看</div>
         <div class="prog-bar"><div class="prog-fill fill-g" id="videoFill" style="width:0%"></div></div>
-        <div class="prog-val" style="color:#30d158;" id="videoVal">0/13</div>
+        <div class="prog-val" style="color:#30d158;" id="videoVal">0/19</div>
       </div>
       <div class="prog-row">
         <div class="prog-label">遊戲挑戰</div>
@@ -165,7 +165,7 @@ document.getElementById('sbAv').textContent=user.name?user.name[0]:'?';
 document.getElementById('sbName').textContent=user.name||'訪客';
 document.getElementById('sbRole').textContent=user.isAdmin?'管理者':'學員';
 
-const VIDEOS=[
+let VIDEOS=[
   {no:'01',name:'1150317-01',date:'115/03/17'},{no:'02',name:'1150317-02',date:'115/03/17'},
   {no:'03',name:'1150317-03',date:'115/03/17'},{no:'04',name:'1150317-04',date:'115/03/17'},
   {no:'05',name:'1150317-05',date:'115/03/17'},{no:'06',name:'1150317-06',date:'115/03/17'},
@@ -174,37 +174,56 @@ const VIDEOS=[
   {no:'11',name:'1150424-05',date:'115/04/24'},{no:'12',name:'1150424-06',date:'115/04/24'},
   {no:'13',name:'1150424-07',date:'115/04/24'},
   {no:'14',name:'1150513-01',date:'115/05/13'},
-  {no:'15',name:'1150513-02',date:'115/05/13'},
+  {no:'15',name:'1150513-02',date:'115/05/13'},{no:'16',name:'1150623-01',date:'115/06/23'},
+  {no:'17',name:'1150623-02',date:'115/06/23'},{no:'18',name:'1150623-03',date:'115/06/23'},{no:'19',name:'1150623-04',date:'115/06/23'},
 ];
+const LEARN_API='https://script.google.com/macros/s/AKfycbwt2qqmyo9ebMcrzdqjms8GHnNg1KlaKTzBF7Nm1FlhM8m-1sekXULYca8qPBFIrn-U/exec';
+/* 公告、影片放在試算表「乙級導管排班」，由管理後台維護 */
+function learnCached(){try{const o=JSON.parse(localStorage.getItem('zjLearn_v1'));return o&&o.videos&&o.videos.length?o:null}catch(e){return null}}
+async function learnLoad(){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{const o=await(await fetch(LEARN_API+'?action=learn&_='+Date.now(),{cache:'no-store',signal:c.signal})).json();
+    if(!o.ok||!o.videos)return null;try{localStorage.setItem('zjLearn_v1',JSON.stringify(o))}catch(e){}return o}
+  catch(e){return null}finally{clearTimeout(t)}}
+const rocDate=s=>{const a=String(s).split('-');return a.length===3?(a[0]-1911)+'/'+a[1]+'/'+a[2]:s};
+
 
 const watched=JSON.parse(localStorage.getItem('watched_'+user.name)||'[]');
 const watchedSet=new Set(watched);
-const pct=Math.round(watched.length/15*100);
+function drawVideos(){
+const isDone=v=>watchedSet.has(v.no)||watchedSet.has(Number(v.no));
+const all=VIDEOS.length,n=VIDEOS.filter(isDone).length,pct=all?Math.round(n/all*100):0;
 
-document.getElementById('statVideo').innerHTML=watched.length+'<span style="font-size:15px;color:#888;font-weight:400;">/15</span>';
+document.getElementById('statVideo').innerHTML=n+'<span style="font-size:15px;color:#888;font-weight:400;">/'+all+'</span>';
 document.getElementById('statPct').innerHTML=pct+'<span style="font-size:15px;color:#888;font-weight:400;">%</span>';
-document.getElementById('statRemain').innerHTML=(13-watched.length)+'<span style="font-size:15px;color:#888;font-weight:400;">部</span>';
+document.getElementById('statRemain').innerHTML=(all-n)+'<span style="font-size:15px;color:#888;font-weight:400;">部</span>';
 document.getElementById('videoFill').style.width=pct+'%';
-document.getElementById('videoVal').textContent=watched.length+'/13';
+document.getElementById('videoVal').textContent=n+'/'+all;
+drawList(isDone);
+}
 
 const gameCount=parseInt(localStorage.getItem('game_'+user.name)||'0');
 document.getElementById('statGame').innerHTML=gameCount+'<span style="font-size:15px;color:#888;font-weight:400;">次</span>';
 document.getElementById('gameFill').style.width=Math.min(gameCount/10*100,100)+'%';
 document.getElementById('gameVal').textContent=gameCount+'次';
 
-const list=document.getElementById('videoList');
+function drawList(isDone){
+const list=document.getElementById('videoList');list.innerHTML='';
 VIDEOS.forEach(v=>{
-  const done=watchedSet.has(v.no)||watchedSet.has(Number(v.no))||watchedSet.has(v.name);
+  const done=isDone(v);
   const row=document.createElement('div');
   row.className='video-row';
   row.innerHTML=`
     <div class="v-num">${v.no}</div>
-    <div class="v-name">${v.name}</div>
+    <div class="v-name"></div>
     <div class="v-date">${v.date}</div>
     <div class="v-tag ${done?'v-done':'v-wait'}">${done?'已看完':'未觀看'}</div>
     <div class="${done?'v-done-check':'v-wait-check'}">${done?'✓':'○'}</div>`;
+  row.querySelector('.v-name').textContent=v.name;
   list.appendChild(row);
 });
+}
+function useLearn(o){if(!o)return;VIDEOS=o.videos.map(v=>({no:v['編號'],name:v['標題'],date:rocDate(v['日期'])}));drawVideos();}
+drawVideos();useLearn(learnCached());learnLoad().then(useLearn);
 
 const gameEl=document.getElementById('gameRecord');
 if(gameCount===0){

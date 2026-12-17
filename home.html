@@ -279,18 +279,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
         </div>
         <div style="margin-top:14px;border-top:1px solid #e8e8e0;padding-top:12px;">
           <div class="bul-title">📢 公告</div>
-          <div class="bul-item">📺 第四次上課（115/06/23）上課影片已上傳，快去複習！<br/>
-📚 學科資料已開放，記得多練習線上測驗！<br/>
-📅 考試資訊頁面已上線，重要日期一目瞭然！<br/>
-<br/>
-📅 <strong>第四次上課：115/06/23（二）</strong><br/>
-🔧 本次重點：PE電融導管訓練＋馬蹄脂操作<br/>
-⚠️ 提醒：馬蹄脂會弄髒衣服，請穿不要的衣服來！<br/>
-<br/>
-📣 <strong>關於產學計畫：</strong><br/>
-因學校特殊因素，本次產學計畫已終止。<br/>
-公司會持續關注是否有考前衝刺班資訊並通知大家！<br/>
-但最重要的還是多練習組裝，熟能生巧！💪</div>
+          <div class="bul-item" id="notice" style="white-space:pre-line;overflow-wrap:anywhere">公告載入中…</div>
         </div>
       </div>
     </div>
@@ -308,7 +297,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
     <div class="feat-box reveal" style="animation-delay:.24s">
       <div class="feat-box-title">🚀 學習功能</div>
       <div class="feat-grid" id="featGrid">
-        <div class="feat" onclick="location.href='videos.html'"><div class="feat-icon">🎬</div><div class="feat-name">訓練影片</div><div class="feat-sub">19 部課程</div></div>
+        <div class="feat" onclick="location.href='videos.html'"><div class="feat-icon">🎬</div><div class="feat-name">訓練影片</div><div class="feat-sub" id="featVideo">19 部課程</div></div>
         <div class="feat" onclick="location.href='games.html'"><div class="feat-icon">🎮</div><div class="feat-name">遊戲挑戰</div><div class="feat-sub">2 款遊戲</div></div>
         <div class="feat" onclick="location.href='notes.html'"><div class="feat-icon">📝</div><div class="feat-name">上課筆記</div><div class="feat-sub">老師重點</div></div>
         <div class="feat" onclick="location.href='photos.html'"><div class="feat-icon">📸</div><div class="feat-name">實作照片</div><div class="feat-sub">課程記錄</div></div>
@@ -380,7 +369,15 @@ function drawDonut(id,pctVal){
 }
 
 // 進度
-const TOTAL_VIDEOS=19, GAME_GOAL=10;
+const LEARN_API='https://script.google.com/macros/s/AKfycbwt2qqmyo9ebMcrzdqjms8GHnNg1KlaKTzBF7Nm1FlhM8m-1sekXULYca8qPBFIrn-U/exec';
+/* 公告、影片放在試算表「乙級導管排班」，由管理後台維護 */
+function learnCached(){try{const o=JSON.parse(localStorage.getItem('zjLearn_v1'));return o&&o.videos&&o.videos.length?o:null}catch(e){return null}}
+async function learnLoad(){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{const o=await(await fetch(LEARN_API+'?action=learn&_='+Date.now(),{cache:'no-store',signal:c.signal})).json();
+    if(!o.ok||!o.videos)return null;try{localStorage.setItem('zjLearn_v1',JSON.stringify(o))}catch(e){}return o}
+  catch(e){return null}finally{clearTimeout(t)}}
+const rocDate=s=>{const a=String(s).split('-');return a.length===3?(a[0]-1911)+'/'+a[1]+'/'+a[2]:s};
+const TOTAL_VIDEOS=(learnCached()||{videos:{length:19}}).videos.length, GAME_GOAL=10;
 const sub=(t)=>'<span style="font-size:14px;color:#aaa;font-weight:400;">'+t+'</span>';
 const watched=JSON.parse(localStorage.getItem('watched_'+user.name)||'[]').length;
 const pct=Math.round(watched/TOTAL_VIDEOS*100);
@@ -493,7 +490,7 @@ if(user.name==='總經理'){
       '<div class="stat g"><div class="stat-label">受訓學員</div><div class="stat-num">9'+u('位')+'</div><div class="stat-sub">乙級導管配管</div></div>'+
       '<div class="stat o"><div class="stat-label">上課進度</div><div class="stat-num">3'+u('/ 4 次')+'</div><div class="stat-sub">第四次 6/23</div></div>'+
       '<div class="stat b"><div class="stat-label">距離學科測試</div><div class="stat-num">'+examDays+u('天')+'</div><div class="stat-sub">115/07/05</div></div>'+
-      '<div class="stat p"><div class="stat-label">影片教材</div><div class="stat-num">15'+u('部')+'</div><div class="stat-sub">線上隨時看</div></div>'+
+      '<div class="stat p"><div class="stat-label">影片教材</div><div class="stat-num">'+TOTAL_VIDEOS+u('部')+'</div><div class="stat-sub">線上隨時看</div></div>'+
     '</div>'+
     '<div style="font-size:15px;color:#888;font-weight:700;margin-bottom:8px;">👥 受訓學員名單</div>'+
     '<div style="display:flex;flex-wrap:wrap;gap:8px;">'+
@@ -510,6 +507,13 @@ function logout(){
   }
 }
 
+
+// 公告、影片總數：跟著管理後台更新
+function useLearn(o){const e=document.getElementById('notice');
+  if(!o){if(!learnCached())e.textContent='公告暫時讀不到，請重新整理。';return;}
+  e.textContent=(o.site||{})['首頁公告']||'目前沒有公告。';document.getElementById('featVideo').textContent=o.videos.length+' 部課程';
+  if(o.videos.length!==TOTAL_VIDEOS){const k='homeN',n=String(o.videos.length);if(sessionStorage.getItem(k)!==n&&learnCached()){sessionStorage.setItem(k,n);location.reload();}}}
+if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);
 </script>
 </body>
 </html>
