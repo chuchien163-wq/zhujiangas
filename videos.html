@@ -67,6 +67,10 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
   .cat-bar{padding:0.8rem 1rem;gap:8px;}
   .cat-btn{padding:6px 14px;}
 }
+.top-cats{display:flex;flex-wrap:wrap;gap:10px;padding:18px 20px 14px;}
+.top-cats[hidden]{display:none;}
+.top-cats button{min-height:52px;padding:0 22px;border:2px solid #102C63;border-radius:6px;background:#fff;color:#102C63;font:inherit;font-size:20px;font-weight:700;cursor:pointer;}
+.top-cats button[aria-pressed=true]{background:#102C63;color:#fff;}
 </style>
 </head>
 <body>
@@ -95,6 +99,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
   </div>
 
   <div class="main">
+    <div class="top-cats" id="topCats" role="group" aria-label="影片類別" hidden></div>
     <div class="cat-bar">
       <button class="cat-btn active" onclick="filterVid('all',this)">全部 <i id="allBtn" style="font-style:normal">19</i> 部</button>
       <span id="catBtns" style="display:contents"></span>
@@ -132,19 +137,27 @@ async function learnLoad(){const c=new AbortController(),t=setTimeout(()=>c.abor
     if(!o.ok||!o.videos)return null;try{localStorage.setItem('zjLearn_v1',JSON.stringify(o))}catch(e){}return o}
   catch(e){return null}finally{clearTimeout(t)}}
 const rocDate=s=>{const a=String(s).split('-');return a.length===3?(a[0]-1911)+'/'+a[1]+'/'+a[2]:s};
+const CAT0='01',catOf=v=>v['類別']||CAT0;  // 01＝乙級導管配管，照上課日排；其他類別不分日期
+const catsOf=o=>((o&&o.cats&&o.cats.length)?o.cats:[{'編號':CAT0,'名稱':'乙級導管配管'}]).filter(c=>c['編號']===CAT0||o.videos.some(v=>catOf(v)===c['編號']));
 const watchKey='watched_'+user.name;
 let watchedSet=new Set(JSON.parse(localStorage.getItem(watchKey)||'[]'));
 let curFilter='all';
 
-function updateCount(){document.getElementById('doneCount').textContent=VIDEOS.filter(v=>watchedSet.has(v.no)).length;document.getElementById('allCount').textContent=document.getElementById('allBtn').textContent=VIDEOS.length;}
-function drawCats(){const m=new Map();VIDEOS.forEach(v=>m.set(v.cat,(m.get(v.cat)||0)+1));
+let curTop=new URLSearchParams(location.search).get('c')||CAT0,TOPS=[];
+const inTop=()=>VIDEOS.filter(v=>(v.top||CAT0)===curTop);
+function updateCount(){const L=inTop();document.getElementById('doneCount').textContent=L.filter(v=>watchedSet.has(v.no)).length;document.getElementById('allCount').textContent=document.getElementById('allBtn').textContent=L.length;}
+function drawTops(){const b=document.getElementById('topCats');b.replaceChildren();b.hidden=TOPS.length<2;
+  if(TOPS.length&&!TOPS.some(c=>c['編號']===curTop))curTop=CAT0;
+  TOPS.forEach(c=>{const e=document.createElement('button');e.setAttribute('aria-pressed',c['編號']===curTop);e.textContent=c['名稱'];e.onclick=()=>{curTop=c['編號'];curFilter='all';drawTops();drawCats();updateCount();render();};b.appendChild(e);});}
+function drawCats(){const m=new Map();if(curTop===CAT0)inTop().forEach(v=>m.set(v.cat,(m.get(v.cat)||0)+1));
   if(curFilter!=='all'&&!m.has(curFilter))curFilter='all';
+  document.querySelector('.cat-bar>.cat-btn').classList.toggle('active',curFilter==='all');
   const b=document.getElementById('catBtns');b.innerHTML='';
   m.forEach((n,c)=>{const v=VIDEOS.find(x=>x.cat===c),d=v.date.split('/'),e=document.createElement('button');e.className='cat-btn'+(curFilter===c?' active':'');
     e.textContent='📅 '+(+d[1])+'/'+(+d[2])+' 上課（'+n+'部）';e.onclick=()=>filterVid(c,e);b.appendChild(e);});}
 function useLearn(o){if(!o)return;VIDEOS=o.videos.slice().sort((a,b)=>a['日期']===b['日期']?a['編號']-b['編號']:a['日期']<b['日期']?-1:1)
-  .map(v=>({no:v['編號'],name:v['標題'],title:v['標題'],url:v['網址'],cat:v['日期'],date:rocDate(v['日期']),desc:v['說明']}));
-  drawCats();updateCount();render();}
+  .map(v=>({no:v['編號'],name:v['標題'],title:v['標題'],url:v['網址'],top:catOf(v),cat:v['日期'],date:v['日期']?rocDate(v['日期']):'',desc:v['說明']}));
+  TOPS=catsOf(o);drawTops();drawCats();updateCount();render();}
 
 function saveWatched(no){
   watchedSet.add(no);
@@ -165,7 +178,7 @@ function getYtId(url){
 
 function render(){
   const grid=document.getElementById('videoGrid');
-  const filtered=curFilter==='all'?VIDEOS:VIDEOS.filter(v=>v.cat===curFilter);
+  const filtered=curFilter==='all'?inTop():inTop().filter(v=>v.cat===curFilter);
   grid.innerHTML='';
   filtered.forEach(v=>{
     const watched=watchedSet.has(v.no);
@@ -181,7 +194,7 @@ function render(){
       </div>
       <div class="v-body"><div class="v-num"></div><div class="v-name"></div><div class="v-date"></div></div>`;
     const q=s=>card.querySelector(s);
-    q('.v-num').textContent='NO. '+v.no;q('.v-name').textContent=v.title||v.name;q('.v-date').textContent='📅 '+v.date;
+    q('.v-num').textContent='NO. '+v.no;q('.v-name').textContent=v.title||v.name;q('.v-date').textContent=v.date?'📅 '+v.date:'';
     if(v.desc&&v.cat!=='317'){const d=document.createElement('div');d.className='v-desc';d.textContent=v.desc;q('.v-body').appendChild(d);}
     q('.v-thumb').onclick=()=>openModal(v.url,v.title||v.name,v.no);
     grid.appendChild(card);

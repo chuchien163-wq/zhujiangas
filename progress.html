@@ -185,13 +185,16 @@ async function learnLoad(){const c=new AbortController(),t=setTimeout(()=>c.abor
     if(!o.ok||!o.videos)return null;try{localStorage.setItem('zjLearn_v1',JSON.stringify(o))}catch(e){}return o}
   catch(e){return null}finally{clearTimeout(t)}}
 const rocDate=s=>{const a=String(s).split('-');return a.length===3?(a[0]-1911)+'/'+a[1]+'/'+a[2]:s};
+const CAT0='01',catOf=v=>v['類別']||CAT0;  // 01＝乙級導管配管，照上課日排；其他類別不分日期
+const catsOf=o=>((o&&o.cats&&o.cats.length)?o.cats:[{'編號':CAT0,'名稱':'乙級導管配管'}]).filter(c=>c['編號']===CAT0||o.videos.some(v=>catOf(v)===c['編號']));
 
 
 const watched=JSON.parse(localStorage.getItem('watched_'+user.name)||'[]');
 const watchedSet=new Set(watched);
+let CATS=[{'編號':CAT0,'名稱':'乙級導管配管'}];
 function drawVideos(){
 const isDone=v=>watchedSet.has(v.no)||watchedSet.has(Number(v.no));
-const all=VIDEOS.length,n=VIDEOS.filter(isDone).length,pct=all?Math.round(n/all*100):0;
+const B=VIDEOS.filter(v=>(v.top||CAT0)===CAT0),all=B.length,n=B.filter(isDone).length,pct=all?Math.round(n/all*100):0;
 
 document.getElementById('statVideo').innerHTML=n+'<span style="font-size:15px;color:#888;font-weight:400;">/'+all+'</span>';
 document.getElementById('statPct').innerHTML=pct+'<span style="font-size:15px;color:#888;font-weight:400;">%</span>';
@@ -208,7 +211,9 @@ document.getElementById('gameVal').textContent=gameCount+'次';
 
 function drawList(isDone){
 const list=document.getElementById('videoList');list.innerHTML='';
-VIDEOS.forEach(v=>{
+CATS.forEach(c=>{const L=VIDEOS.filter(v=>(v.top||CAT0)===c['編號']);
+if(CATS.length>1){const h=document.createElement('div');h.className='cat-head';h.style.cssText='font-size:19px;font-weight:700;color:#102C63;padding:20px 0 8px';h.textContent=c['名稱']+'　已看 '+L.filter(isDone).length+' / '+L.length;list.appendChild(h);}
+L.forEach(v=>{
   const done=isDone(v);
   const row=document.createElement('div');
   row.className='video-row';
@@ -221,8 +226,9 @@ VIDEOS.forEach(v=>{
   row.querySelector('.v-name').textContent=v.name;
   list.appendChild(row);
 });
+});
 }
-function useLearn(o){if(!o)return;VIDEOS=o.videos.map(v=>({no:v['編號'],name:v['標題'],date:rocDate(v['日期'])}));drawVideos();}
+function useLearn(o){if(!o)return;CATS=catsOf(o);VIDEOS=o.videos.map(v=>({no:v['編號'],name:v['標題'],date:v['日期']?rocDate(v['日期']):'',top:catOf(v)}));drawVideos();}
 drawVideos();useLearn(learnCached());learnLoad().then(useLearn);
 
 const gameEl=document.getElementById('gameRecord');

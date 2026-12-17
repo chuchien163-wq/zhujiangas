@@ -376,9 +376,12 @@ async function learnLoad(){const c=new AbortController(),t=setTimeout(()=>c.abor
     if(!o.ok||!o.videos)return null;try{localStorage.setItem('zjLearn_v1',JSON.stringify(o))}catch(e){}return o}
   catch(e){return null}finally{clearTimeout(t)}}
 const rocDate=s=>{const a=String(s).split('-');return a.length===3?(a[0]-1911)+'/'+a[1]+'/'+a[2]:s};
-const TOTAL_VIDEOS=(learnCached()||{videos:{length:19}}).videos.length, GAME_GOAL=10;
+const CAT0='01',catOf=v=>v['類別']||CAT0;  // 01＝乙級導管配管，照上課日排；其他類別不分日期
+const catsOf=o=>((o&&o.cats&&o.cats.length)?o.cats:[{'編號':CAT0,'名稱':'乙級導管配管'}]).filter(c=>c['編號']===CAT0||o.videos.some(v=>catOf(v)===c['編號']));
+const LC=learnCached(),B_NOS=LC?LC.videos.filter(v=>catOf(v)===CAT0).map(v=>Number(v['編號'])):Array.from({length:19},(_,i)=>i+1);
+const TOTAL_VIDEOS=B_NOS.length, ALL_VIDEOS=LC?LC.videos.length:19, GAME_GOAL=10;  // 完成率只算乙級
 const sub=(t)=>'<span style="font-size:14px;color:#aaa;font-weight:400;">'+t+'</span>';
-const watched=JSON.parse(localStorage.getItem('watched_'+user.name)||'[]').length;
+const watched=new Set(JSON.parse(localStorage.getItem('watched_'+user.name)||'[]').map(Number).filter(n=>B_NOS.includes(n))).size;
 const pct=Math.round(watched/TOTAL_VIDEOS*100);
 animateNum(document.getElementById('statVideo'),watched,v=>v+sub(' / '+TOTAL_VIDEOS));
 document.getElementById('statVideoSub').textContent='完成率 '+pct+'%';
@@ -476,7 +479,7 @@ if(user.name==='總經理'){
       '<div class="stat g"><div class="stat-label">受訓學員</div><div class="stat-num">9'+u('位')+'</div><div class="stat-sub">乙級導管配管</div></div>'+
       '<div class="stat o"><div class="stat-label">上課進度</div><div class="stat-num">3'+u('/ 4 次')+'</div><div class="stat-sub">第四次 6/23</div></div>'+
       '<div class="stat b"><div class="stat-label">距離學科測試</div><div class="stat-num">'+examDays+u('天')+'</div><div class="stat-sub">'+(nextExam?rocDate(nextExam['日期']):'')+'</div></div>'+
-      '<div class="stat p"><div class="stat-label">影片教材</div><div class="stat-num">'+TOTAL_VIDEOS+u('部')+'</div><div class="stat-sub">線上隨時看</div></div>'+
+      '<div class="stat p"><div class="stat-label">影片教材</div><div class="stat-num">'+ALL_VIDEOS+u('部')+'</div><div class="stat-sub">線上隨時看</div></div>'+
     '</div>'+
     '<div style="font-size:15px;color:#888;font-weight:700;margin-bottom:8px;">👥 受訓學員名單</div>'+
     '<div style="display:flex;flex-wrap:wrap;gap:8px;">'+
@@ -497,8 +500,8 @@ function logout(){
 // 公告、影片總數：跟著管理後台更新
 function useLearn(o){if(o)drawDates(o);const e=document.getElementById('notice');
   if(!o){if(!learnCached())e.textContent='公告暫時讀不到，請重新整理。';return;}
-  e.textContent=(o.site||{})['首頁公告']||'目前沒有公告。';document.getElementById('featVideo').textContent=o.videos.length+' 部課程';
-  if(o.videos.length!==TOTAL_VIDEOS){const k='homeN',n=String(o.videos.length);if(sessionStorage.getItem(k)!==n&&learnCached()){sessionStorage.setItem(k,n);location.reload();}}}
+  e.textContent=(o.site||{})['首頁公告']||'目前沒有公告。';document.getElementById('featVideo').textContent=o.videos.length+' 部影片';
+  const bn=o.videos.filter(v=>catOf(v)===CAT0).length;if(bn!==TOTAL_VIDEOS||o.videos.length!==ALL_VIDEOS){const k='homeN',n=bn+'/'+o.videos.length;if(sessionStorage.getItem(k)!==n&&learnCached()){sessionStorage.setItem(k,n);location.reload();}}}
 if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);
 </script>
 </body>
