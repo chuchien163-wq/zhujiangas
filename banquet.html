@@ -140,6 +140,8 @@ body {
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
+.me-b { background:transparent; border:1px solid rgba(255,255,255,.25); color:#e8e5dc; border-radius:6px; font-size:13px; padding:4px 8px; cursor:pointer; font-family:inherit; }
+.me-b:hover { border-color:var(--gold); color:var(--gold); }
 .sb-uname { font-size: 12px; color: rgba(255,255,255,0.75); }
 .sb-urole { font-size: 10px; color: rgba(255,255,255,0.3); margin-top: 1px; }
 
@@ -895,6 +897,12 @@ select.inline-sel {
   cursor: pointer;
   font-family: 'Noto Sans TC', sans-serif;
 }
+.lk-l { display:block; text-align:left; font-size:15px; color:#d8d5cc; margin:0 0 6px; }
+.lock-input.lk-i { font-size:18px; letter-spacing:0; text-align:left; font-family:inherit; }
+.lock-box { max-width:calc(100vw - 32px); max-height:100vh; overflow:auto; }
+.lock-btn { font-size:16px; min-height:46px; }
+.lock-btn:disabled { opacity:.6; }
+.lock-error { font-size:15px; color:#ff9a94; }
 .lock-view-btn:hover { color: rgba(255,255,255,0.7); border-color: rgba(255,255,255,0.3); }
 
 /* ══ RWD 手機版 ══ */
@@ -994,13 +1002,27 @@ select.inline-sel {
     <div class="lock-logo">ZHUJIAN GAS</div>
     <div class="lock-title">餐會管理系統</div>
     <div class="lock-sub">竹建瓦斯股份有限公司</div>
-    <div class="lock-sub" style="font-size:11px;color:var(--gold,#d9b56a);margin-top:4px">版本 1217-3 ⋅ 三類餐會分頁</div>
+    <div class="lock-sub" style="font-size:11px;color:var(--gold,#d9b56a);margin-top:4px">版本 2.0 ⋅ 登入保護・座位圖</div>
     <i class="ti ti-lock lock-icon"></i>
-    <input class="lock-input" id="lockInput" type="password" maxlength="10"
-      placeholder="••••" onkeydown="if(event.key==='Enter')tryUnlock()">
-    <button class="lock-btn" onclick="tryUnlock()">進入系統</button>
-    <div class="lock-error" id="lockError"></div>
-    <button class="lock-view-btn" onclick="enterViewMode()">僅供瀏覽（無法編輯）</button>
+    <form id="loginForm" onsubmit="tryUnlock();return false">
+      <label class="lk-l" for="lockName">姓名</label>
+      <input class="lock-input lk-i" id="lockName" autocomplete="username" maxlength="20">
+      <label class="lk-l" for="lockInput">密碼</label>
+      <input class="lock-input lk-i" id="lockInput" type="password" autocomplete="current-password" maxlength="64">
+      <button class="lock-btn" id="lockBtn" type="submit">登入</button>
+    </form>
+    <form id="pwdForm" style="display:none" onsubmit="submitPwd();return false">
+      <div id="pwdMsg" style="color:#e8d9a8;font-size:15px;line-height:1.6;margin-bottom:14px"></div>
+      <label class="lk-l" for="pwdOld">現在的密碼</label>
+      <input class="lock-input lk-i" id="pwdOld" type="password" autocomplete="current-password" maxlength="64">
+      <label class="lk-l" for="pwdNew">新密碼（至少 6 個字）</label>
+      <input class="lock-input lk-i" id="pwdNew" type="password" autocomplete="new-password" maxlength="64">
+      <label class="lk-l" for="pwdNew2">再打一次新密碼</label>
+      <input class="lock-input lk-i" id="pwdNew2" type="password" autocomplete="new-password" maxlength="64">
+      <button class="lock-btn" id="pwdBtn" type="submit">改密碼</button>
+      <button class="lock-view-btn" id="pwdCancel" type="button" onclick="closePwd()" style="font-size:14px;color:rgba(255,255,255,.7)">先不改</button>
+    </form>
+    <div class="lock-error" id="lockError" role="alert"></div>
   </div>
 </div>
 
@@ -1033,7 +1055,7 @@ select.inline-sel {
   </div>
 
   <div class="sb-activity">
-    <div class="sb-activity-label">當前活動</div>
+    <div class="sb-activity-label" id="sb-act-label">當前活動</div>
     <div class="sb-activity-name" id="sb-act-name">載入中...</div>
     <div class="sb-activity-date" id="sb-act-date"></div>
     <select class="sb-activity-select" id="activitySelect" onchange="switchActivity(this.value)">
@@ -1061,10 +1083,14 @@ select.inline-sel {
 
   <div class="sb-bottom">
     <div class="sb-user">
-      <div class="sb-avatar">YU</div>
-      <div>
-        <div class="sb-uname">行政管理</div>
-        <div class="sb-urole">竹建瓦斯</div>
+      <div class="sb-avatar" id="me-ic">—</div>
+      <div style="flex:1;min-width:0">
+        <div class="sb-uname" id="me-name">—</div>
+        <div class="sb-urole" id="me-role"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button class="me-b" onclick="openPwd(false)">改密碼</button>
+        <button class="me-b" onclick="logout()">登出</button>
       </div>
     </div>
   </div>
@@ -1321,6 +1347,17 @@ select.inline-sel {
 
     <!-- ── 桌位圖 ── -->
     <div id="page-seating" class="page" style="padding-top:0">
+      <div class="panel" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div style="font-size:17px;font-weight:600">座位圖檔案</div>
+          <button class="btn btn-gold" id="seat-up" style="font-size:15px" onclick="document.getElementById('seat-file').click()">＋ 放座位圖（PDF、圖片）</button>
+          <input type="file" id="seat-file" accept="application/pdf,image/jpeg,image/png" style="display:none" onchange="uploadSeatFile(this)">
+        </div>
+        <div style="font-size:14px;color:#6b6558;margin:4px 0 10px">登入後才看得到，每場最多 5 個</div>
+        <div id="seat-list"></div>
+        <div id="seat-view"></div>
+      </div>
+      <div style="font-size:17px;font-weight:600;margin:0 0 10px">自己排桌位</div>
       <!-- 工具列 -->
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
         <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -1506,36 +1543,31 @@ let pickedInvite = null;
 let importMethod = 'excel';
 let importRows = [];
 
-// ── API ──
-function api(params) {
-  return new Promise((resolve, reject) => {
-    const cbName = 'cb_' + Math.random().toString(36).slice(2);
-    const script = document.createElement('script');
-    const p = Object.assign({}, params, {callback: cbName});
-    const qs = Object.entries(p).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
-    window[cbName] = (data) => {
-      delete window[cbName];
-      document.body.removeChild(script);
-      resolve(data);
-    };
-    script.onerror = () => { delete window[cbName]; reject(new Error('載入失敗')); };
-    script.src = API + '?' + qs;
-    document.body.appendChild(script);
-  });
+// ── API ──（全部用 POST，帶登入通行證）
+const WEB_VER = '2.0';
+const TK = 'bq_login_v2';
+let me = null, token = '';
+try { token = localStorage.getItem(TK) || ''; } catch(e) {}
+function setToken(t) { token = t || ''; try { t ? localStorage.setItem(TK, t) : localStorage.removeItem(TK); } catch(e) {} }
+async function api(body) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), body.base64Data ? 120000 : 45000);
+  let r;
+  try {
+    const res = await fetch(API, { method:'POST', redirect:'follow', headers:{ 'Content-Type':'text/plain' }, body:JSON.stringify({ ...body, token }), signal:ctl.signal });
+    const t = await res.text();
+    try { r = JSON.parse(t); } catch(e) { throw new Error('雲端回覆看不懂，請再試一次'); }
+  } catch(e) { throw new Error(e.name === 'AbortError' ? '連線太久沒有回應，請再試一次' : e.message === 'Failed to fetch' ? '連不上雲端，請檢查網路' : e.message); }
+  finally { clearTimeout(timer); }
+  if(r && r.error === 'needLogin') { if(token) { setToken(''); showLogin('登入已過期，請重新登入'); } else if($id('lockScreen').style.display === 'none') showLogin('請先登入'); }
+  if(r && r.error === 'mustChange') openPwd(true);
+  return r;
 }
-function apiPost(body) {
-  // 圖片上傳：先壓縮再用 fetch POST
-  if(body.base64Data || body.action === 'uploadVenuePhoto') {
-    return fetch(API, {
-      method: 'POST',
-      redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(body)
-    }).then(r => r.text()).then(t => {
-      try { return JSON.parse(t); } catch(e) { return {success:false, error:t}; }
-    });
-  }
-  return api(body);
+const apiPost = api;
+// 私人照片（餐後照片、座位圖）要登入才拿得到
+const fileCache = {};
+async function fileData(id) {
+  if(!fileCache[id]) fileCache[id] = api({ action:'getFile', fileId:id }).then(r => { if(!r.success) throw new Error(r.error || '讀不到檔案'); return r; }).catch(e => { delete fileCache[id]; throw e; });
+  return fileCache[id];
 }
 function fixDate(d) {
   if(!d) return '';
@@ -1586,7 +1618,7 @@ function showPage(id) {
   if(id === 'staff') renderStaffPage();
   if(id === 'venue') renderVenuePage();
   if(id === 'after') renderAfterPage();
-  if(id === 'seating') requestAnimationFrame(() => requestAnimationFrame(renderSeatingPage));
+  if(id === 'seating') { loadSeatFiles(); loadLayout(); }
 }
 
 // ── 初始化 ──
@@ -1601,17 +1633,20 @@ async function init() {
   showBoot();
   try {
     bootText('讀取活動清單…');
-    allActivities = fixActs(await api({action:'getActivities'}));
-    bootText('讀取人員資料…');
-    allStaff = await api({action:'getStaff'});
+    const bt = await api({action:'boot'});
+    if(!bt || bt.error) { if(bt && (bt.error === 'needLogin' || bt.error === 'mustChange')) return; throw new Error((bt && bt.error) || ''); }
+    me = bt.me; applyMe();
+    allActivities = fixActs(bt.activities); allStaff = bt.staff;
     // 每場專屬網址：?act=EVT001 直接開到該場（找不到就用預設）
     var urlAct = new URLSearchParams(window.location.search).get('act');
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if(nav && nav.type === 'reload' && nextAct()) urlAct = '';
     if(urlAct && allActivities.some(function(a){ return a['活動ID'] === urlAct; })) {
       currentActId = urlAct;
     }
     else {
       // 沒指定哪一場：先選最近要辦的，沒有就選最新的一場，並停在它的分類頁
-      const l = allActivities.slice().sort((a, b) => actTime(a) - actTime(b)), up = l.find(a => a['狀態'] !== '已完成') || l[l.length - 1];
+      const l = allActivities.slice().sort((a, b) => actTime(a) - actTime(b)), up = nextAct() || l[l.length - 1];
       if(up) { currentActId = up['活動ID']; showPage(actCat(up)); }
     }
     populateActivitySelect();
@@ -1619,7 +1654,7 @@ async function init() {
     await loadActivityData(currentActId);
     bootText('完成');
   } catch(e) {
-    showToast('⚠️ 無法連接後端，請確認網路或重新整理');
+    showToast('⚠️ ' + (e.message || '連不上雲端') + '，請重新整理');
   } finally {
     hideBoot();
   }
@@ -1634,6 +1669,8 @@ function populateActivitySelect() {
   ).join('');
 }
 
+// 當前活動：還沒辦的裡面，日期最近的那一場
+function nextAct() { return allActivities.filter(a => a['狀態'] !== '已完成' && a['狀態'] !== '取消').sort((a, b) => actTime(a) - actTime(b))[0] || null; }
 function setTopSub() {
   const act = allActivities.find(a => a['活動ID'] === currentActId) || {};
   document.getElementById('topbar-sub').textContent = [act['活動名稱'], fixDate(act['日期']||''), (act['地點']||'').split(' ')[0]].filter(Boolean).join('　');
@@ -1642,17 +1679,17 @@ function setTopSub() {
 async function loadActivityData(actId) {
   currentActId = actId;
   const act = allActivities.find(a => a['活動ID'] === actId) || {};
+  const nx = nextAct();
+  document.getElementById('sb-act-label').textContent = act['狀態'] === '取消' ? '正在看（已取消）' : act['狀態'] !== '已完成' ? (nx && nx['活動ID'] === actId ? '當前活動' : '正在看（籌備中）') : nx || allActivities.some(a => actTime(a) > actTime(act)) ? '正在看（已完成）' : '目前沒有籌備中的餐會，最近一場：';
   document.getElementById('sb-act-name').textContent = act['活動名稱'] || '—';
   document.getElementById('sb-act-date').textContent =
     fixDate(act['日期'] || '') + (act['星期'] ? '（'+act['星期']+'）' : '');
   if(!document.querySelector('#page-gov.active,#page-gas.active,#page-weiya.active')) setTopSub();
 
-  const [ext, intAtt, menu, inv] = await Promise.all([
-    api({action:'getExternal', actId}),
-    api({action:'getInternal', actId}),
-    api({action:'getMenu', actId}),
-    api({action:'getInviteCards', actId})
-  ]);
+  const ad = await api({action:'getActData', actId});
+  if(ad.error) throw new Error(ad.error);
+  if(actId !== currentActId) return;
+  const ext = ad.external, intAtt = ad.internal, menu = ad.menu, inv = ad.invite;
   externalData = ext;
   menuData = menu;
   // 若後端 inviteData 為空，自動填入8個預設版本
@@ -1701,7 +1738,7 @@ async function switchActivity(actId) {
     url.searchParams.set('act', actId);
     history.replaceState(null, '', url);
   } catch(e) {}
-  await loadActivityData(actId);
+  try { await loadActivityData(actId); } catch(e) { showToast('⚠️ ' + e.message); }
 }
 
 // ── 儀錶板 ──
@@ -1724,7 +1761,7 @@ function renderDashboard() {
     daysLeft = diff > 0 ? `距離活動還有 ${diff} 天` : diff === 0 ? '今天！' : `已結束 ${Math.abs(diff)} 天前`;
   }
   document.getElementById('dash-status-text').textContent =
-    act['狀態'] === '已完成' ? '活動已完成' : '籌備進行中';
+    act['狀態'] === '已完成' ? '活動已完成' : act['狀態'] === '取消' ? '這場已取消' : '籌備進行中';
   document.getElementById('dash-status-sub').textContent = daysLeft;
 
   // 狀態chips（菜單＝定案菜單，邀請卡＝單一定案版）
@@ -1898,9 +1935,10 @@ async function saveAllVenueCaptions(silent) {
     if(el && el.value) captions.push({idx: i, text: el.value});
   }
   try {
-    await apiPost({action:'saveVenueCaptions', actId: currentActId, captions: captions});
+    const r = await api({action:'saveVenueCaptions', actId: currentActId, captions: captions});
+    if(!r.success) throw new Error(r.error || '');
     if(!silent) showToast('✓ 說明文字已儲存');
-  } catch(e) { if(!silent) showToast('❌ 儲存失敗'); }
+  } catch(e) { showToast('❌ 說明文字沒有存成功：' + e.message); }
 }
 
 async function loadVenuePhotos() {
@@ -1964,7 +2002,8 @@ async function saveYoutube() {
   }
   // 存到 Sheets
   try {
-    await apiPost({action:'saveVenueYoutube', actId: currentActId, urls: urls});
+    const r = await api({action:'saveVenueYoutube', actId: currentActId, urls: urls});
+    if(!r.success) throw new Error(r.error || '');
     venueYoutubeCache[currentActId] = urls;
     var preview = document.getElementById('venue-yt-preview');
     if(preview) preview.innerHTML = urls.map(function(u){ return getYoutubeEmbed(u.url); }).join('');
@@ -2032,19 +2071,26 @@ async function renderVenuePage() {
   var infoCards = fields.map(function(f) {
     return '<div style="background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:10px 12px">' +
       '<div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">'+f[0]+'</div>' +
-      '<div style="font-size:13px;font-weight:500;color:var(--text)">'+f[1]+'</div>' +
+      '<div style="font-size:15px;font-weight:500;color:var(--text);line-height:1.6">'+esc(f[1])+'</div>' +
       '</div>';
   }).join('');
 
   // ── 編輯表單（預設隱藏）──
-  var editRows = [
-    ['活動名稱','活動名稱'],['日期','日期'],['星期','星期'],
-    ['地點','地點'],['廳別','廳別'],['承辦聯絡人','承辦聯絡人'],
-    ['桌數範圍','桌數範圍'],['狀態','狀態'],['備註','備註']
-  ].map(function(p){
-    return '<tr><td style="width:110px;color:var(--text-muted);font-size:12px">'+p[0]+'</td>' +
-    '<td><input class="editable" id="vfield-'+p[1]+'" value="'+(act[p[1]]||'').replace(/"/g,'&quot;')+'"></td></tr>';
-  }).join('');
+  var fe = actFee(act) || { price:'', svc:'', room:'', other:'' };
+  var ef = function(l, inner) { return '<div class="form-field"><label class="form-label" style="font-size:14px">'+l+'</label>'+inner+'</div>'; };
+  var ei = function(k, v, x) { return '<input class="form-input" style="font-size:16px" id="ve-'+k+'" value="'+esc(v === undefined ? '' : v)+'" '+(x||'')+'>'; };
+  var num = 'type="number" min="0" inputmode="numeric"';
+  var opt = function(list, cur) { return list.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'; }).join(''); };
+  var editRows = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 14px">' +
+    ef('類別','<select class="form-input" style="font-size:16px" id="ve-cat">'+opt(Object.entries(CATS), actCat(act))+'</select>') +
+    ef('活動名稱', ei('name', act['活動名稱'])) +
+    ef('日期（民國）', ei('date', act['日期'], 'oninput="veWeek()"')) + ef('星期（自動）', ei('week', act['星期'], 'readonly tabindex="-1"')) +
+    ef('地點', ei('place', act['地點'])) + ef('廳別', ei('hall', act['廳別'])) +
+    ef('桌數', ei('tables', act['桌數範圍'])) + ef('承辦聯絡人', ei('contact', act['承辦聯絡人'])) +
+    ef('每桌費用（元）', ei('price', fe.price, num)) + ef('服務費（%，不知道就留空）', ei('svc', fe.noSvc ? '' : fe.svc, num)) +
+    ef('場地費（元）', ei('room', fe.room, num)) + ef('其他費用（酒水、卡拉OK等）', ei('other', fe.other, num)) +
+    ef('狀態','<select class="form-input" style="font-size:16px" id="ve-status">'+opt([['籌備中','籌備中'],['已完成','已完成'],['取消','取消']], act['狀態']||'籌備中')+'</select>') +
+    '</div>' + ef('備註','<textarea class="form-input" style="font-size:16px;min-height:90px;resize:vertical" id="ve-note">'+esc(actNote(act))+'</textarea>');
 
   // ── 照片格 ──
   var photoSlots = Array.from({length:20}, function(_,i) {
@@ -2078,7 +2124,7 @@ async function renderVenuePage() {
     '</div>' +
     // 編輯表單（隱藏）
     '<div id="venue-edit-form" style="display:none;margin-bottom:20px">' +
-    '<table class="attend-table"><tbody>' + editRows + '</tbody></table></div>' +
+    editRows + '</div>' +
     // 照片
     '<div style="font-size:13px;font-weight:500;margin-bottom:10px;display:flex;align-items:center;gap:6px">' +
     '<i class="ti ti-photo" style="font-size:15px"></i> 場地照片' +
@@ -2155,7 +2201,9 @@ let afterCapTimers = {};
 async function loadAfterPhotos() {
   try {
     const res = await apiPost({action:'getAfterPhotos', actId: currentActId});
-    afterPhotosCache[currentActId] = (res && res.success) ? (res.photos||[]) : [];
+    const id = currentActId, list = (res && res.success) ? (res.photos||[]) : [];
+    await Promise.all(list.map(p => fileData(p.fileId).then(f => { p.url = 'data:' + f.mime + ';base64,' + f.data; }).catch(() => {})));
+    afterPhotosCache[id] = list;
   } catch(e) { afterPhotosCache[currentActId] = []; }
 }
 async function loadAfterCaptions() {
@@ -2168,8 +2216,7 @@ async function loadAfterCaptions() {
 function getAfterPhotoUrl(slotIdx) {
   const photos = afterPhotosCache[currentActId] || [];
   const found = photos.find(p => p.slotIdx === slotIdx);
-  if(found) return found.url;
-  return localStorage.getItem('after_local_' + currentActId + '_' + slotIdx) || '';
+  return found ? found.url : '';
 }
 function getAfterCaption(idx) {
   const cache = afterCaptionsCache[currentActId];
@@ -2181,7 +2228,7 @@ async function saveAllAfterCaptions() {
     const el = document.getElementById('after-cap-'+i);
     if(el && el.value) captions.push({idx:i, text:el.value});
   }
-  try { await apiPost({action:'saveAfterCaptions', actId:currentActId, captions}); } catch(e){}
+  try { const r = await api({action:'saveAfterCaptions', actId:currentActId, captions}); if(!r.success) throw new Error(r.error || ''); } catch(e) { showToast('❌ 說明文字沒有存成功：' + e.message); }
 }
 
 async function renderAfterPage() {
@@ -2242,23 +2289,29 @@ async function handleAfterImg(input, idx) {
         mimeType: 'image/jpeg'
       });
       if(res && res.success) {
-        localStorage.setItem('after_local_' + currentActId + '_' + idx, compressed);
         if(!afterPhotosCache[currentActId]) afterPhotosCache[currentActId] = [];
         const cache = afterPhotosCache[currentActId];
         const ex = cache.findIndex(p => p.slotIdx === idx);
-        if(ex >= 0) cache[ex].url = res.url; else cache.push({slotIdx:idx, url:res.url, fileId:res.fileId});
-        showToast('✓ 餐後照片已上傳到 Google Drive');
+        fileCache[res.fileId] = Promise.resolve({ success:true, mime:'image/jpeg', data:compressed.split(',')[1] });
+        if(ex >= 0) cache[ex].url = compressed; else cache.push({slotIdx:idx, url:compressed, fileId:res.fileId});
+        showToast('✓ 餐後照片已存到雲端');
         renderAfterPage();
       } else {
-        showToast('❌ 上傳失敗');
+        showToast('❌ 上傳失敗：' + ((res||{}).error || '請再試一次'));
       }
     } catch(err) { showToast('❌ 上傳失敗：' + err.toString()); }
   };
   reader.readAsDataURL(file);
 }
 
+async function delOk(body) {
+  if(!checkAdmin() || !confirm('確定刪除這張照片？（會移到雲端垃圾桶，30 天內可救回）')) return false;
+  let r; try { r = await api(body); } catch(e) { r = { error:e.message }; }
+  if(r.success) return true;
+  alert('沒有刪除成功：' + (r.error || '請再試一次')); return false;
+}
 async function removeAfterImg(idx) {
-  try { await apiPost({action:'deleteAfterPhoto', actId:currentActId, slotIdx:idx}); } catch(e){}
+  if(!await delOk({action:'deleteAfterPhoto', actId:currentActId, slotIdx:idx})) return;
   if(afterPhotosCache[currentActId])
     afterPhotosCache[currentActId] = afterPhotosCache[currentActId].filter(p => p.slotIdx !== idx);
   localStorage.removeItem('after_local_' + currentActId + '_' + idx);
@@ -2377,13 +2430,9 @@ function saveVenueCaption(idx) {
 }
 
 async function removeVenueImg(idx) {
-  try {
-    await apiPost({ action:'deleteVenuePhoto', actId: currentActId, slotIdx: idx });
-    // 更新快取
-    if(venuePhotosCache[currentActId]) {
-      venuePhotosCache[currentActId] = venuePhotosCache[currentActId].filter(p => p.slotIdx !== idx);
-    }
-  } catch(e) {}
+  if(!await delOk({ action:'deleteVenuePhoto', actId: currentActId, slotIdx: idx })) return;
+  localStorage.removeItem('venue_local_' + currentActId + '_' + idx);
+  if(venuePhotosCache[currentActId]) venuePhotosCache[currentActId] = venuePhotosCache[currentActId].filter(p => p.slotIdx !== idx);
   const area = document.getElementById('venue-imgarea-' + idx);
   const img = area.querySelector('img');
   if(img) img.remove();
@@ -2397,17 +2446,26 @@ async function removeVenueImg(idx) {
   showToast('照片已刪除');
 }
 
+function veWeek() { const r = parseRoc($id('ve-date').value); $id('ve-week').value = r ? r.week : ''; }
+let veBusy = false;
 async function saveVenue() {
-  if(!checkAdmin()) return;
-  const fieldDefs = ['活動名稱','日期','星期','地點','廳別','承辦聯絡人','桌數範圍','狀態','備註'];
-  const act = allActivities.find(a => a['活動ID'] === currentActId);
-  if(act) {
-    fieldDefs.forEach(fk => {
-      const el = document.getElementById('vfield-' + fk);
-      if(el) act[fk] = el.value;
-    });
-  }
-  showToast('✓ 場地資訊已儲存');
+  if(!checkAdmin() || veBusy) return;
+  const act = allActivities.find(a => a['活動ID'] === currentActId), v = k => $id('ve-' + k).value.trim(), r = parseRoc(v('date'));
+  if(!act) return;
+  if(!v('name')) { alert('請填活動名稱'); return; }
+  if(!r) { alert('日期不對，請填像 115/12/30 這樣'); $id('ve-date').focus(); return; }
+  const n = k => Math.max(0, Math.round(parseFloat(v(k)) || 0)), has = v('price') || v('svc') || +v('room') || +v('other');
+  const fields = { 活動名稱:v('name'), 日期:r.roc, 星期:r.week, 地點:v('place'), 廳別:v('hall'), 承辦聯絡人:v('contact'), 桌數範圍:v('tables'), 狀態:v('status'),
+    備註: v('note') + ' ［類別］' + CATS[v('cat')] + (has ? ' ［費用］每桌' + n('price') + ',服務費' + (v('svc') === '' ? '未記載' : Math.min(100, Math.max(0, parseFloat(v('svc')) || 0)) + '%') + ',場地費' + n('room') + ',其他' + n('other') : '') };
+  veBusy = true; $id('venue-save-btn').disabled = true; showToast('⏳ 儲存中…');
+  let res;
+  try { res = await api({ action:'updateActivity', actId:currentActId, _v:act._v, fields }); } catch(e) { res = { error:e.message }; }
+  veBusy = false; const sb = $id('venue-save-btn'); if(sb) sb.disabled = false;
+  if(res.activities) {
+    allActivities = fixActs(res.activities); populateActivitySelect(); await switchActivity(currentActId); renderVenuePage(); showToast('✓ 已存到雲端');
+  } else if(res.error === 'changed') {
+    alert(res.msg); const al = await api({ action:'getActivities' }); if(Array.isArray(al)) allActivities = fixActs(al); renderVenuePage();
+  } else if(res.error !== 'needLogin') alert('沒有存成功：' + (res.error || '請再試一次') + '\n你填的內容還在，可以再按一次儲存。');
 }
 
 // ── 菜單頁 ──
@@ -2467,21 +2525,24 @@ async function renderMenuPage() {
 
   // 單一定案展示：優先老闆選定 → 第一筆 → 內建預設（璀璨廳 8000）
   const picked = menuData.find(m => m['老闆選定'] === '✓');
-  const m = picked || menuData[0] || { '方案名稱':'璀璨廳定案菜單', '每桌單價':8000, '老闆選定':'✓' };
+  const af = actFee(allActivities.find(a => a['活動ID'] === currentActId)), old = currentActId === 'EVT001';
+  const m = picked || menuData[0] || (old ? { '方案名稱':'璀璨廳定案菜單', '每桌單價':8000, '老闆選定':'✓' } : { '方案名稱':'本場菜單', '每桌單價': af ? af.price : 0 });
   const i = Math.max(0, menuData.indexOf(m));
-  const price = parseInt(m['每桌單價']) || 8000;
+  const price = parseInt(m['每桌單價']) || (old ? 8000 : 0);
   const savedImg = getMenuPhotoUrl(m['方案名稱']);
   const savedDetail = getMenuDetailVal(m['方案名稱']);
 
   document.getElementById('menu-content').innerHTML = `
     <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">
-      本場次菜單（已定案）。可上傳菜單照片、編輯菜色明細，內容會自動儲存並跨裝置同步。
+      ${picked || old ? '本場次菜單（已定案）。' : ''}可上傳菜單照片、編輯菜色明細，內容會自動儲存並跨裝置同步。
     </p>
     <div class="menu-card selected-boss" id="menu-opt-${i}" style="max-width:520px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
         <div class="menu-tag tag-a">${m['方案名稱']}</div>
-        <div class="menu-boss-badge">✓ 定案菜單</div>
+        ${picked || old ? '<div class="menu-boss-badge">✓ 定案菜單</div>' : ''}
       </div>
+      ${old ? '' : '<div class="menu-price">' + (price ? '$' + price.toLocaleString() : '還沒填每桌費用') + '</div><div class="menu-unit">每桌費用在「場地資訊」修改</div>'}
+      <div style="${old ? '' : 'display:none'}">
       <div class="menu-price">$${price.toLocaleString()}</div>
       <div class="menu-unit">每桌單價（另收服務費 1 成 ＝ $${Math.round(price*0.1).toLocaleString()}/桌）</div>
       <div class="menu-range">
@@ -2489,6 +2550,7 @@ async function renderMenuPage() {
         7桌：NT$ <strong>${Math.round(price*7*1.1+VENUE_FEE).toLocaleString()}</strong>　
         8桌：NT$ <strong>${Math.round(price*8*1.1+VENUE_FEE).toLocaleString()}</strong>　
         9桌：NT$ <strong>${Math.round(price*9*1.1+VENUE_FEE).toLocaleString()}</strong>
+      </div>
       </div>
 
       <div style="font-size:11px;color:var(--text-muted);margin:10px 0 5px;font-weight:500">菜單照片</div>
@@ -2563,8 +2625,8 @@ async function handleMenuImg(input, idx, planName) {
 }
 
 async function removeMenuImg(idx, planName) {
+  if(!await delOk({action:'deleteMenuPhoto', actId:currentActId, planName})) return;
   localStorage.removeItem('menu_local_' + currentActId + '_' + planName);
-  try { await apiPost({action:'deleteMenuPhoto', actId:currentActId, planName}); } catch(e){}
   if(menuPhotosCache[currentActId]) {
     menuPhotosCache[currentActId] = menuPhotosCache[currentActId].filter(p => p.planName !== planName);
   }
@@ -2586,8 +2648,10 @@ function saveMenuDetail(idx, planName) {
   menuDetailsCache[currentActId][planName] = val;
   localStorage.setItem(getMenuDetailKey(currentActId, planName), val); // 瞬間後備
   clearTimeout(menuDetailTimers[planName]);
-  menuDetailTimers[planName] = setTimeout(function(){
-    apiPost({action:'saveMenuDetail', actId:currentActId, '方案名稱':planName, '菜色明細':val});
+  const id = currentActId;
+  menuDetailTimers[planName] = setTimeout(async function(){
+    let r; try { r = await api({action:'saveMenuDetail', actId:id, '方案名稱':planName, '菜色明細':val}); } catch(e) { r = { error:e.message }; }
+    showToast(r.success ? '✓ 菜色已存到雲端' : '❌ 菜色沒有存成功：' + (r.error || ''));
   }, 1500);
 }
 
@@ -2738,7 +2802,7 @@ function getInviteImgKey(actId, ver) {
   return `invite_img_${actId}_${ver}`;
 }
 
-const INVITE_FINAL_VER = 'final';
+function inviteVer() { return currentActId === 'EVT001' ? 'final' : 'final' + currentActId; }
 const INVITE_NOTE_HTML = `
   <div style="background:var(--bg);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px 16px;line-height:1.8;font-size:13px">
     <div style="font-weight:600;color:var(--text);margin-bottom:8px"><i class="ti ti-note" style="color:var(--gold)"></i> 製作備註</div>
@@ -2757,8 +2821,9 @@ async function renderInvitePage() {
   await loadInvitePhotos();
 
   // 取定案卡圖：優先 'final'，否則取快取中任何一張
-  let imgSrc = getInviteImgSrc(INVITE_FINAL_VER);
-  if(!imgSrc) {
+  let imgSrc = getInviteImgSrc(inviteVer());
+  const invAct = allActivities.find(a => a['活動ID'] === currentActId) || {};
+  if(!imgSrc && currentActId === 'EVT001') {
     const keys = Object.keys(inviteImgCache || {});
     if(keys.length) imgSrc = inviteImgCache[keys[0]];
   }
@@ -2783,9 +2848,9 @@ async function renderInvitePage() {
         </div>
       </div>
       <div style="flex:1;min-width:260px">
-        <div style="font-size:15px;font-weight:600;margin-bottom:4px">115年第1次苗栗縣公用事業管線聯繫會報餐敘</div>
-        <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">已定案・單一版本</div>
-        ${INVITE_NOTE_HTML}
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px">${esc(invAct['活動名稱'] || '')}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px">${imgSrc ? '已上傳' : '還沒有邀請卡'}</div>
+        ${currentActId === 'EVT001' ? INVITE_NOTE_HTML : ''}
       </div>
     </div>`;
 
@@ -2793,7 +2858,7 @@ async function renderInvitePage() {
   document.querySelectorAll('.invite-file-input').forEach(el => el.remove());
   const fi = document.createElement('input');
   fi.type = 'file'; fi.accept = 'image/*'; fi.style.display = 'none'; fi.className = 'invite-file-input';
-  fi.onchange = () => handleInviteImg(fi, 0, INVITE_FINAL_VER);
+  fi.onchange = () => handleInviteImg(fi, 0, inviteVer());
   document.body.appendChild(fi);
   const upBtn = document.getElementById('invite-upbtn-0');
   if(upBtn) upBtn.onclick = () => fi.click();
@@ -2945,16 +3010,10 @@ function addInternalFromStaff() {
 
 async function saveAllAttend() {
   if(!checkAdmin()) return;
-  let ok = 0;
-  for(const row of externalData) {
-    const res = await apiPost({action:'saveExternal', ...row});
-    if(res.status) ok++;
-  }
-  for(const row of internalData) {
-    const res = await apiPost({action:'saveInternal', ...row});
-    if(res.status) ok++;
-  }
-  showToast(`✓ 已儲存 ${ok} 筆出席資料`);
+  showToast('⏳ 儲存中…');
+  let res; try { res = await api({action:'saveAttend', actId:currentActId, external:externalData, internal:internalData}); } catch(e) { res = { error:e.message }; }
+  if(res.status !== 'ok') { if(res.error !== 'needLogin') alert('沒有存成功：' + (res.error || '請再試一次')); return; }
+  showToast(`✓ 已儲存 ${res.count} 筆出席資料`);
   renderDashboard();
 }
 
@@ -3064,7 +3123,7 @@ function renderCat(k) {
   });
   if(w) { OLD_WEIYA.filter(o => !rows.some(r => r.y === o[0])).forEach(o => rows.push({ y:o[0], place:o[1], price:o[2] === '因疫情取消' ? '—' : o[2], tables:'—', date:'—', st:o[2] === '因疫情取消' ? '因疫情取消' : '只有餐廳紀錄', id:'' })); rows.sort((a, b) => b.y - a.y); }
   const cols = [['年度', r => '<b>' + esc(r.y) + '</b>']].concat(w ? [] : [['餐會名稱', r => esc(r.name)]], [['日期', r => esc(r.date)], [w ? '餐廳' : '地點', r => esc(r.place)], ['桌數', r => esc(r.tables)], ['每桌（元）', r => esc(r.price)], ['狀態', r => r.id ? '<span class="hc-status ' + (r.st === '已完成' ? 'hc-done' : 'hc-progress') + '">' + esc(r.st) + '</span>' : '<span style="color:#6b6558">' + esc(r.st) + '</span>'], ['內容', r => r.id ? '<button class="btn" onclick="openAct(\'' + esc(r.id) + '\')" aria-label="看' + esc(r.name) + '的內容">看內容</button>' : '']]);
-  document.getElementById('cat-' + k).innerHTML = '<style>.wy{width:100%;border-collapse:collapse;font-size:16px}.wy th,.wy td{text-align:left;padding:10px 8px;border-bottom:1px solid #e8e4da;vertical-align:middle}.wy th{font-size:15px;color:#6b6558;white-space:nowrap}.wy .hc-status{font-size:14px;white-space:nowrap}.wy .btn{font-size:15px;white-space:nowrap}@media(max-width:700px){.wy thead{display:none}.wy tr{display:block;padding:10px 0;border-bottom:1px solid #e8e4da}.wy td{display:flex;justify-content:space-between;align-items:center;gap:16px;border:0;padding:4px 0;text-align:right}.wy td:empty{display:none}.wy td::before{content:attr(data-l);color:#6b6558;flex:none}}</style><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px"><div class="panel-title" style="margin:0;font-size:18px">' + CATS[k] + '</div><button class="btn btn-gold" onclick="openNewActivity(\'' + k + '\')">＋ 新增</button></div>' + (rows.length ? '<table class="wy"><thead><tr>' + cols.map(c => '<th>' + c[0] + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + cols.map(c => '<td data-l="' + c[0] + '">' + c[1](r) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' : '<div style="padding:36px 0;text-align:center;font-size:16px;color:#6b6558">還沒有資料，按右上角「＋ 新增」建立第一場</div>') + '</div>';
+  document.getElementById('cat-' + k).innerHTML = '<style>.wy{width:100%;border-collapse:collapse;font-size:16px}.wy th,.wy td{text-align:left;padding:10px 8px;border-bottom:1px solid #e8e4da;vertical-align:middle}.wy th{font-size:15px;color:#6b6558;white-space:nowrap}.wy .hc-status{font-size:14px;white-space:nowrap}.wy .btn{font-size:15px;white-space:nowrap}@media(max-width:700px){.wy thead{display:none}.wy tr{display:block;padding:10px 0;border-bottom:1px solid #e8e4da}.wy td{display:flex;justify-content:space-between;align-items:center;gap:16px;border:0;padding:4px 0;text-align:right}.wy td:empty{display:none}.wy td::before{content:attr(data-l);color:#6b6558;flex:none}}</style><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px"><div class="panel-title" style="margin:0;font-size:18px">' + CATS[k] + '</div><button class="btn btn-gold" onclick="if(checkAdmin())openNewActivity(\'' + k + '\')">＋ 新增</button></div>' + (rows.length ? '<table class="wy"><thead><tr>' + cols.map(c => '<th>' + c[0] + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + cols.map(c => '<td data-l="' + c[0] + '">' + c[1](r) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' : '<div style="padding:36px 0;text-align:center;font-size:16px;color:#6b6558">還沒有資料，按右上角「＋ 新增」建立第一場</div>') + '</div>';
 }
 
 // ── 公司人員頁 ──
@@ -3081,6 +3140,7 @@ function renderStaffPage() {
 
 // ── 新增活動 ──
 function openNewActivity(k) {
+  if(!checkAdmin()) return;
   const on = Object.keys(CATS).find(c => document.getElementById('page-' + c).classList.contains('active'));
   document.getElementById('new-cat').value = k || on || actCat(allActivities.find(a => a['活動ID'] === currentActId) || {});
   document.getElementById('dl-place').innerHTML = [...new Set(allActivities.map(a => a['地點']).filter(Boolean))].map(p => '<option value="' + String(p).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;') + '"></option>').join('');
@@ -3110,7 +3170,7 @@ function newPlaceFill() {
 }
 // 費用：存在備註最後面，例「［費用］每桌8000,服務費10%,場地費6000,其他0」，後端不用改
 const FEE_RE = /\s*［費用］每桌(\d+),服務費(?:([\d.]+)%|未記載),場地費(\d+),其他(\d+)/;
-function fixActs(l) { if(Array.isArray(l)) l.forEach(a => { const r = parseRoc(String(a['日期'] || '').replace(/^0+/, '')); if(r) { a['日期'] = r.roc; const t = new Date(); t.setHours(0,0,0,0); if(r.d < t) a['狀態'] = '已完成'; } }); return l; }
+function fixActs(l) { if(Array.isArray(l)) l.forEach(a => { const r = parseRoc(String(a['日期'] || '').replace(/^0+/, '')); if(r) { a['日期'] = r.roc; const t = new Date(); t.setHours(0,0,0,0); if(r.d < t && a['狀態'] !== '取消') a['狀態'] = '已完成'; } }); return l; }
 function actFee(act) { const m = String(act && act['備註'] || '').match(FEE_RE); return m ? { price:+m[1], svc:+(m[2]||0), noSvc:!m[2], room:+m[3], other:+m[4] } : null; }
 function actNote(act) { return String(act && act['備註'] || '').replace(FEE_RE, '').replace(CAT_RE, ''); }
 const CATS = { gov:'主管機關餐會', gas:'瓦斯聯誼餐會', weiya:'公司尾牙' };
@@ -3160,7 +3220,7 @@ async function submitNewActivity() {
     closeModal();
     ['name','date','week','place','hall','tables','contact','note','price','room','other'].forEach(k => document.getElementById('new-' + k).value = '');
     document.getElementById('new-svc').value = 10; document.getElementById('new-hint').textContent = ''; newFeeSync();
-    allActivities = fixActs(await api({action:'getActivities'}));
+    const al = await api({action:'getActivities'}); if(Array.isArray(al)) allActivities = fixActs(al);
     await switchActivity(res.actId);
     showPage('dashboard');
     populateActivitySelect();
@@ -3263,6 +3323,62 @@ let sClickX = 0, sClickY = 0;
 let sZoom = 1.0;        // 縮放比例
 let sPanX = 0, sPanY = 0; // 平移偏移
 
+// ── 座位圖檔案 ──
+let seatFiles = [], seatUrl = '';
+async function loadSeatFiles() {
+  const id = currentActId; seatFiles = [];
+  $id('seat-list').innerHTML = '<div style="font-size:15px;color:#6b6558">讀取中…</div>'; $id('seat-view').innerHTML = '';
+  let r; try { r = await api({ action:'getSeatFiles', actId:id }); } catch(e) { r = { error:e.message }; }
+  if(id !== currentActId) return;
+  if(!r.success) { $id('seat-list').innerHTML = '<div style="font-size:15px;color:#b3261e">讀不到座位圖：' + esc(r.error || '') + '</div>'; return; }
+  drawSeatList(r.files, 0);
+}
+function drawSeatList(files, open) {
+  seatFiles = files;
+  $id('seat-list').innerHTML = files.length ? files.map((f, i) => '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #e8e4da"><span style="flex:1;min-width:150px;font-size:16px;overflow-wrap:anywhere">' + esc(f.name) + '</span><button class="btn" style="font-size:15px" onclick="viewSeat(' + i + ')">看</button><button class="btn adm" style="font-size:15px" onclick="delSeat(' + i + ')">刪除</button></div>').join('') : '<div style="font-size:15px;color:#6b6558;padding:8px 0">這場還沒有座位圖</div>';
+  $id('seat-view').innerHTML = '';
+  if(files.length && open >= 0) viewSeat(Math.min(open, files.length - 1));
+}
+async function viewSeat(i) {
+  const f = seatFiles[i], box = $id('seat-view'); if(!f) return;
+  box.innerHTML = '<div style="font-size:15px;color:#6b6558;padding:10px 0">開啟 ' + esc(f.name) + '…</div>';
+  try {
+    const d = await fileData(f.fileId); if(seatFiles[i] !== f) return;
+    const bin = atob(d.data), u8 = new Uint8Array(bin.length); for(let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+    if(seatUrl) URL.revokeObjectURL(seatUrl);
+    seatUrl = URL.createObjectURL(new Blob([u8], { type:d.mime }));
+    box.innerHTML = d.mime === 'application/pdf'
+      ? '<a class="btn" style="font-size:15px;display:inline-block;margin:10px 0;text-decoration:none" href="' + seatUrl + '" target="_blank">另開大圖（手機請按這裡）</a><iframe src="' + seatUrl + '" title="座位圖" style="width:100%;height:75vh;border:1px solid #e8e4da;border-radius:10px"></iframe>'
+      : '<img src="' + seatUrl + '" alt="座位圖：' + esc(f.name) + '" style="display:block;max-width:100%;max-height:85vh;margin:10px auto;border:1px solid #e8e4da;border-radius:10px;cursor:zoom-in" onclick="openLightbox(this.src,\'\')">';
+  } catch(e) { box.innerHTML = '<div style="font-size:15px;color:#b3261e;padding:10px 0">打不開：' + esc(e.message) + '</div>'; }
+}
+function readFile(f) { return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error('讀不到這個檔案')); r.readAsDataURL(f); }); }
+async function uploadSeatFile(input) {
+  const f = input.files[0]; input.value = '';
+  if(!f || !checkAdmin()) return;
+  let mime = f.type;
+  if(!['application/pdf','image/jpeg','image/png'].includes(mime)) { alert('只能放 PDF、JPG、PNG'); return; }
+  if(f.size > (mime === 'application/pdf' ? 10 : 30) * 1048576) { alert('檔案太大，PDF 請在 10 MB 以內'); return; }
+  const id = currentActId, b = $id('seat-up'), act = allActivities.find(a => a['活動ID'] === id) || {};
+  b.disabled = true; b.textContent = '上傳中…';
+  let r;
+  try {
+    let data = await readFile(f);
+    if(mime !== 'application/pdf') { data = await compressImage(data, 2200, 0.85); mime = 'image/jpeg'; }
+    r = await api({ action:'uploadSeatFile', actId:id, actName:act['活動名稱'] || id, fileName:f.name, mimeType:mime, base64Data:data });
+  } catch(e) { r = { error:e.message }; }
+  b.disabled = false; b.textContent = '＋ 放座位圖（PDF、圖片）';
+  if(!r.success) { if(r.error !== 'needLogin') alert('沒有上傳成功：' + (r.error || '請再試一次')); return; }
+  showToast('✓ 座位圖已存到雲端');
+  if(id === currentActId) drawSeatList(r.files, r.files.length - 1);
+}
+async function delSeat(i) {
+  const f = seatFiles[i]; if(!f || !checkAdmin() || !confirm('確定刪除「' + f.name + '」？（會移到雲端垃圾桶，30 天內可救回）')) return;
+  let r; try { r = await api({ action:'deleteSeatFile', actId:currentActId, fileId:f.fileId }); } catch(e) { r = { error:e.message }; }
+  if(!r.success) { alert('沒有刪除成功：' + (r.error || '')); return; }
+  showToast('✓ 已刪除'); drawSeatList(r.files, 0);
+}
+
 function getSeatingKey() { return 'seating2_' + currentActId; }
 
 function defaultItems() {
@@ -3288,9 +3404,20 @@ function loadSeatingItems() {
   sItems = defaultItems();
 }
 
-function saveSeating() {
-  localStorage.setItem(getSeatingKey(), JSON.stringify(sItems));
-  showToast('✓ 桌位配置已儲存');
+// 桌位配置存雲端，換電腦也看得到；雲端沒有就用這台電腦以前存的
+async function loadLayout() {
+  const id = currentActId;
+  requestAnimationFrame(() => requestAnimationFrame(renderSeatingPage));
+  try {
+    const r = await api({ action:'getLayout', actId:id });
+    if(r.layout && id === currentActId) { localStorage.setItem(getSeatingKey(), r.layout); if($id('page-seating').classList.contains('active')) renderSeatingPage(); }
+  } catch(e) {}
+}
+async function saveSeating() {
+  if(!checkAdmin()) return;
+  const t = JSON.stringify(sItems); localStorage.setItem(getSeatingKey(), t); showToast('⏳ 儲存中…');
+  let r; try { r = await api({ action:'saveLayout', actId:currentActId, layout:t }); } catch(e) { r = { error:e.message }; }
+  if(r.success) showToast('✓ 桌位配置已存到雲端'); else if(r.error !== 'needLogin') alert('沒有存到雲端：' + (r.error || '請再試一次'));
 }
 
 function resetSeating() {
@@ -3710,53 +3837,84 @@ function renderSeatingPage() {
   };
 }
 
-// ── 密碼 / 權限控制 ──
-const ADMIN_PWD = '1688';
-let isAdmin = false;
-
-function tryUnlock() {
-  const val = document.getElementById('lockInput').value;
-  if(val === ADMIN_PWD) {
-    isAdmin = true;
-    document.getElementById('lockScreen').style.display = 'none';
-    init();
-  } else {
-    document.getElementById('lockError').textContent = '密碼錯誤，請再試一次';
-    document.getElementById('lockInput').value = '';
-    document.getElementById('lockInput').focus();
-  }
+// ── 登入 ──
+let isAdmin = false, mustPwd = false;
+function $id(i) { return document.getElementById(i); }
+function lockMsg(m) { $id('lockError').textContent = m || ''; }
+function showLogin(m) {
+  mustPwd = false; $id('pwdForm').style.display = 'none'; $id('loginForm').style.display = '';
+  $id('lockScreen').style.display = 'flex'; $id('lockInput').value = ''; lockMsg(m);
+  ($id('lockName').value ? $id('lockInput') : $id('lockName')).focus();
 }
-
-function enterViewMode() {
-  isAdmin = false;
-  document.getElementById('lockScreen').style.display = 'none';
-  // 加入全域 CSS 隱藏所有編輯元素
+async function tryUnlock() {
+  const name = $id('lockName').value.trim(), pwd = $id('lockInput').value, b = $id('lockBtn');
+  if(!name || !pwd) { lockMsg('請填姓名和密碼'); return; }
+  b.disabled = true; b.textContent = '登入中…'; lockMsg('');
+  try {
+    const r = await api({ action:'login', name, pwd });
+    if(!r.token) { lockMsg(r.error || '登入失敗'); $id('lockInput').value = ''; $id('lockInput').focus(); return; }
+    setToken(r.token);
+    if(r.mustChange) { openPwd(true); $id('pwdOld').value = pwd; $id('pwdNew').focus(); return; }
+    $id('lockInput').value = ''; $id('lockScreen').style.display = 'none'; init();
+  } catch(e) { lockMsg(e.message); }
+  finally { b.disabled = false; b.textContent = '登入'; }
+}
+function openPwd(must) {
+  mustPwd = must; closeMobileMenu();
+  $id('loginForm').style.display = 'none'; $id('pwdForm').style.display = ''; $id('lockScreen').style.display = 'flex';
+  $id('pwdMsg').textContent = must ? '第一次登入，請先改成自己的密碼' : '改密碼';
+  $id('pwdCancel').style.display = must ? 'none' : '';
+  ['pwdOld','pwdNew','pwdNew2'].forEach(i => $id(i).value = ''); lockMsg(''); $id('pwdOld').focus();
+}
+function closePwd() { if(!mustPwd) { $id('lockScreen').style.display = 'none'; lockMsg(''); } }
+async function submitPwd() {
+  const o = $id('pwdOld').value, n = $id('pwdNew').value, b = $id('pwdBtn');
+  if(n.trim().length < 6) { lockMsg('新密碼至少 6 個字'); return; }
+  if(n !== $id('pwdNew2').value) { lockMsg('兩次打的新密碼不一樣'); return; }
+  b.disabled = true; b.textContent = '處理中…'; lockMsg('');
+  try {
+    const r = await api({ action:'changePwd', oldPwd:o, newPwd:n });
+    if(!r.ok) { if(r.error !== 'needLogin') lockMsg(r.error || '改密碼失敗'); return; }
+    setToken(r.token); const first = mustPwd; mustPwd = false;
+    ['pwdOld','pwdNew','pwdNew2','lockInput'].forEach(i => $id(i).value = '');
+    $id('lockScreen').style.display = 'none'; showToast('✓ 密碼改好了，下次用新密碼登入');
+    if(first || !me) init();
+  } catch(e) { lockMsg(e.message); }
+  finally { b.disabled = false; b.textContent = '改密碼'; }
+}
+function logout() { setToken(''); location.reload(); }
+function applyMe() {
+  isAdmin = me.role === '管理者';
+  $id('me-ic').textContent = me.name.slice(-2); $id('me-name').textContent = me.name; $id('me-role').textContent = isAdmin ? '管理者' : '只能看';
+  const old = $id('view-mode-style'); if(old) old.remove();
+  if(isAdmin) return;
   const style = document.createElement('style');
   style.id = 'view-mode-style';
-  style.textContent = `
-    .btn-gold:not(.btn-decision), .btn-dark, .btn-green:not(.btn-decision), .btn-red,
-    .attend-add-btn,
-    .menu-img-action, .venue-photo-overlay,
-    .invite-img-overlay, [id^="invite-upbtn"],
-    .save-bar .btn:not(.btn-decision), .panel-title button,
-    .seating-panel button.btn-red { display: none !important; }
-    .invite-img-wrap:hover .invite-img-overlay { display: none !important; }
-    .venue-photo-slot:hover .venue-photo-overlay { display: none !important; }
-    .menu-img-wrap:hover .menu-img-overlay { display: none !important; }
-    .invite-pick-btn { display: block !important; }
-    .btn-gold.invite-boss-select { display: block !important; }
-  `;
+  style.textContent = `.btn-gold:not(.btn-decision), .btn-dark, .btn-green:not(.btn-decision), .btn-red, .attend-add-btn,
+    .menu-img-overlay .menu-img-action:not(:first-child), .vp-overlay .menu-img-action:not(:first-child), .venue-photo-overlay .menu-img-action:not(:first-child),
+    [id^="invite-upbtn"], .save-bar .btn:not(.btn-decision), .panel-title button, .adm { display:none !important; }`;
   document.head.appendChild(style);
-  init();
 }
-
-function checkAdmin(action) {
-  if(!isAdmin) { showToast('⚠️ 請以管理員身分登入才能編輯'); return false; }
+function checkAdmin() {
+  if(!isAdmin) { showToast('你的帳號只能看，不能修改'); return false; }
   return true;
 }
 
-// 等待密碼輸入後才 init
-document.getElementById("lockInput").focus();
+// ── 有新版本就提醒 ──
+async function checkVer() {
+  try {
+    const t = await (await fetch(location.pathname + '?vchk=' + Date.now(), { cache:'no-store' })).text(), m = t.match(/const WEB_VER = '([^']+)'/);
+    if(!m || m[1] === WEB_VER || $id('verBar')) return;
+    const d = document.createElement('div'); d.id = 'verBar';
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:10000;background:#c8a84b;color:#1c1c1a;padding:10px 16px;font-size:16px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap';
+    d.innerHTML = '有新版本 v' + esc(m[1]) + '（你現在是 v' + WEB_VER + '）<button style="font-size:15px;padding:6px 14px;border:0;border-radius:6px;background:#1c1c1a;color:#fff;cursor:pointer" onclick="location.reload()">立即更新</button>';
+    document.body.appendChild(d);
+  } catch(e) {}
+}
+if(location.protocol.startsWith('http')) { setInterval(checkVer, 600000); document.addEventListener('visibilitychange', () => { if(!document.hidden) checkVer(); }); }
+
+// 有登入過就直接進去，沒有就先登入
+if(token) { $id('lockScreen').style.display = 'none'; init(); } else showLogin('');
 </script>
 </body>
 </html>
