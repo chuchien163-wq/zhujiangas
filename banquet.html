@@ -977,6 +977,28 @@ select.inline-sel {
   position: absolute;
   top: 14px; right: 14px;
 }
+
+/* v2.2 修改資料 */
+#how-bar{background:#fff6dc;border:1px solid #e6cf8a;color:#5b4300;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:16px;line-height:1.6} #how-bar:empty{display:none}
+.ea-box{background:#fff;border-radius:14px;width:min(920px,calc(100vw - 24px));max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
+.ea-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 20px;border-bottom:1px solid #e8e4da} #ea-title{font-size:20px;font-weight:600} #ea-sub{font-size:15px;color:#6b6558;margin-top:2px}
+.ea-bd{padding:16px 20px;overflow:auto} .ea-lb{font-size:16px;font-weight:600;margin-bottom:8px}
+.ea-go{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #e8e4da} .ea-go button{font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border:1px solid #cfc8b6;border-radius:999px;background:#fff;color:#2b2820;cursor:pointer} .ea-go button.on{background:#2b2820;color:#fff;border-color:#2b2820} .ea-go button:not(.on):hover{background:#f6f1e2}
+.ea-ft{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid #e8e4da} .ea-ft .btn,#top-edit{font-size:16px;min-height:42px;padding:6px 18px}
+.btn-gold{background:#8a6a1f;border-color:#8a6a1f} .btn-gold:hover{background:#6f5416;border-color:#6f5416}
+#menu-content:not(:has(.ti-loader)),#after-content:not(:has(.ti-loader)){display:block;text-align:left;padding:8px 0}
+#toast{bottom:auto!important;top:76px!important;z-index:300}
+@media(max-width:700px){.topbar{height:auto!important;flex-wrap:wrap;gap:8px;padding-top:10px!important;padding-bottom:10px!important}.topbar>div:first-child{flex:1 1 100%!important}.topbar-right{width:100%;justify-content:flex-end}.wy td:last-child:not(:empty){justify-content:flex-end;gap:10px}.wy td:last-child::before{margin-right:auto}}
+/* v2.3 目錄、版本 */
+.ver{font-family:'Noto Sans TC',sans-serif;font-size:14px;font-weight:500;opacity:.85;white-space:nowrap} .ver-m{display:none;color:#6b6558}
+.hm-h{font-size:18px;font-weight:600;margin:22px 0 10px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap} #page-home section:first-child .hm-h{margin-top:4px} .hm-h span{font-size:15px;font-weight:400;color:#6b6558}
+.hm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.hm{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;background:#fff;border:1px solid #e2dccb;border-radius:12px;padding:16px;min-height:76px;cursor:pointer;color:#2b2820} .hm:hover,.hm:focus-visible{border-color:#8a6a1f;background:#fffaf0}
+.hm-i{font-size:26px;flex:none;width:34px;text-align:center} .hm b{display:block;font-size:17px;font-weight:600} .hm small{display:block;font-size:15px;color:#6b6558;margin-top:2px} .hm-k{background:#8a6a1f;border-color:#8a6a1f;color:#fff} .hm-k small{color:#fff} .hm-k:hover,.hm-k:focus-visible{background:#6f5416;color:#fff}
+.ver-bar{background:#1f4f46;color:#fff;font-size:16px;line-height:1.6;padding:12px 18px;display:flex;gap:10px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap;text-align:left} .lock-box .ver-bar{border-radius:10px;margin-top:18px}
+.ver-b{display:flex;gap:8px} .ver-b button{font:inherit;font-weight:600;min-height:42px;padding:4px 16px;border-radius:8px;border:1px solid #fff;background:#fff;color:#173c35;cursor:pointer} .ver-b button.l{background:transparent;color:#fff}
+#top-home{font-size:16px;min-height:42px}
+@media(max-width:900px){.ver-m{display:inline}.mobile-menu-btn{width:auto!important;white-space:nowrap;padding:6px 10px!important;font-size:16px!important;color:#2b2820}} @media(max-width:700px){.hm-g{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1000,9 +1022,9 @@ select.inline-sel {
 <div class="lock-screen" id="lockScreen">
   <div class="lock-box">
     <div class="lock-logo">ZHUJIAN GAS</div>
-    <div class="lock-title">餐會管理系統</div>
+    <div class="lock-title">餐會管理系統 <span class="ver">v2.3</span></div>
     <div class="lock-sub">竹建瓦斯股份有限公司</div>
-    <div class="lock-sub" style="font-size:11px;color:var(--gold,#d9b56a);margin-top:4px">版本 2.1 ⋅ 登入變快</div>
+    <div class="lock-sub" style="font-size:11px;color:var(--gold,#d9b56a);margin-top:4px">版本 2.3 ⋅ 有目錄了</div>
     <i class="ti ti-lock lock-icon"></i>
     <form id="loginForm" onsubmit="tryUnlock();return false">
       <label class="lk-l" for="lockName">姓名</label>
@@ -1051,7 +1073,7 @@ select.inline-sel {
   <button class="mobile-close-btn" onclick="toggleMobileMenu()">✕</button>
   <div class="sb-brand">
     <div class="sb-brand-sub">ZHUJIAN GAS</div>
-    <div class="sb-brand-name">餐會管理系統</div>
+    <div class="sb-brand-name">餐會管理系統 <span class="ver">v2.3</span></div>
   </div>
 
   <div class="sb-activity">
@@ -1064,6 +1086,10 @@ select.inline-sel {
   </div>
 
   <nav class="sb-nav">
+    <div class="sb-item" onclick="showPage('home')"><i class="ti ti-home"></i> 🏠 目錄</div>
+    <div class="sb-section adm">管理</div>
+    <div class="sb-item adm" onclick="closeMobileMenu();editAct(currentActId)"><i class="ti ti-edit"></i> ✏️ 修改目前這場</div>
+    <div class="sb-item adm" onclick="closeMobileMenu();openNewActivity()"><i class="ti ti-plus"></i> ＋ 新增餐會</div>
     <div class="sb-section">餐會分類</div>
     <div class="sb-item" onclick="showPage('gov')"><i class="ti ti-building-bank"></i> 主管機關餐會</div>
     <div class="sb-item" onclick="showPage('gas')"><i class="ti ti-flame"></i> 瓦斯聯誼餐會</div>
@@ -1100,22 +1126,26 @@ select.inline-sel {
 <main class="main">
   <div class="topbar">
     <div style="display:flex;align-items:center;flex:1;min-width:0">
-      <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="選單">☰</button>
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="選單">☰ 選單</button>
       <div>
-        <div class="topbar-title" id="topbar-title">儀錶板</div>
+        <div class="topbar-title"><span id="topbar-title">目錄</span> <span class="ver ver-m">v2.3</span></div>
         <div class="topbar-sub" id="topbar-sub">載入中...</div>
       </div>
     </div>
     <div class="topbar-right">
+      <button class="btn" id="top-home" onclick="showPage('home')">← 回目錄</button>
       <button class="btn" onclick="openNewActivity()"><i class="ti ti-plus"></i> 新增活動</button>
-      <button class="btn btn-gold" onclick="exportReport()"><i class="ti ti-file-export"></i> 匯出報告</button>
+      <button class="btn" onclick="exportReport()"><i class="ti ti-file-export"></i> 匯出報告</button>
+      <button class="btn btn-gold adm" id="top-edit" onclick="editAct(currentActId)">✏️ 修改這場</button>
     </div>
   </div>
 
   <div class="content">
+    <div id="how-bar" class="adm" role="note"></div>
 
     <!-- ── 儀錶板 ── -->
-    <div id="page-dashboard" class="page active">
+    <div id="page-home" class="page active"></div>
+    <div id="page-dashboard" class="page">
       <div class="loading" id="dash-loading"><i class="ti ti-loader spin"></i> 載入資料中...</div>
       <div id="dash-content" style="display:none">
 
@@ -1448,6 +1478,17 @@ select.inline-sel {
 </div>
 
 <!-- ── 新增活動 Modal ── -->
+<div class="modal-overlay" id="editActModal" role="dialog" aria-modal="true" aria-labelledby="ea-title">
+  <div class="ea-box">
+    <div class="ea-hd"><div><div id="ea-title"></div><div id="ea-sub"></div></div><button class="btn" onclick="closeEdit()" aria-label="關閉">✕</button></div>
+    <div class="ea-bd">
+      <div class="ea-lb">你要改什麼？</div>
+      <div class="ea-go" id="ea-go"></div>
+      <div id="ea-form"></div>
+    </div>
+    <div class="ea-ft"><button class="btn" onclick="closeEdit()">取消</button><button class="btn btn-gold" id="venue-save-btn" onclick="saveVenue()">💾 儲存</button></div>
+  </div>
+</div>
 <div class="modal-overlay" id="newActModal">
   <div class="modal">
     <div class="modal-title">新增活動</div>
@@ -1544,7 +1585,8 @@ let importMethod = 'excel';
 let importRows = [];
 
 // ── API ──（全部用 POST，帶登入通行證）
-const WEB_VER = '2.1';
+const WEB_VER = '2.3';
+const WHATS_NEW = '登入後先看到目錄；每一場、每一頁都有「✏️ 修改」';
 const TK = 'bq_login_v2';
 let me = null, token = '';
 try { token = localStorage.getItem(TK) || ''; } catch(e) {}
@@ -1576,6 +1618,7 @@ function fixDate(d) {
 
 // ── 頁面切換 ──
 const pageTitles = {
+  home: '目錄',
   after: '餐後紀錄',
   seating: '桌位配置圖',
   dashboard:'總覽', venue:'場地資訊', menu:'菜單比較',
@@ -1608,12 +1651,16 @@ function showPage(id) {
       item.classList.add('active');
   });
   document.getElementById('topbar-title').textContent = pageTitles[id] || id;
-  document.querySelectorAll('.topbar .btn').forEach(b => b.style.display = CATS[id] ? 'none' : '');
+  document.querySelectorAll('.topbar .btn').forEach(b => b.style.display = CATS[id] || (id === 'staff' && b.id === 'top-edit') || id === 'home' ? 'none' : '');
+  $id('top-home').style.display = id === 'home' ? 'none' : '';
+  if(id === 'home') renderHome();
+  document.getElementById('how-bar').textContent = HOW[id] ? '✏️ 怎麼修改：' + HOW[id] : '';
   if(id === 'menu') renderMenuPage();
   if(id === 'fee') renderFeePage();
   if(id === 'invite') renderInvitePage();
   if(id === 'attend') renderAttendPage();
   if(CATS[id]) { renderCat(id); document.getElementById('topbar-sub').textContent = '點一場就能看內容'; }
+  else if(id === 'home') document.getElementById('topbar-sub').textContent = '要做什麼，點一下就到';
   else if(currentActId) setTopSub();
   if(id === 'staff') renderStaffPage();
   if(id === 'venue') renderVenuePage();
@@ -1648,11 +1695,12 @@ async function init() {
     else {
       // 沒指定哪一場：先選最近要辦的，沒有就選最新的一場，並停在它的分類頁
       const l = allActivities.slice().sort((a, b) => actTime(a) - actTime(b)), up = nextAct() || l[l.length - 1];
-      if(up) { currentActId = up['活動ID']; showPage(actCat(up)); }
+      if(up) currentActId = up['活動ID'];
     }
     populateActivitySelect();
     bootText('載入活動內容…');
     await loadActivityData(currentActId);
+    showPage(urlAct && urlAct === currentActId ? 'dashboard' : 'home');
     bootText('完成');
   } catch(e) {
     showToast('⚠️ ' + (e.message || '連不上雲端') + '，請重新整理');
@@ -2078,23 +2126,6 @@ async function renderVenuePage() {
       '</div>';
   }).join('');
 
-  // ── 編輯表單（預設隱藏）──
-  var fe = actFee(act) || { price:'', svc:'', room:'', other:'' };
-  var ef = function(l, inner) { return '<div class="form-field"><label class="form-label" style="font-size:14px">'+l+'</label>'+inner+'</div>'; };
-  var ei = function(k, v, x) { return '<input class="form-input" style="font-size:16px" id="ve-'+k+'" value="'+esc(v === undefined ? '' : v)+'" '+(x||'')+'>'; };
-  var num = 'type="number" min="0" inputmode="numeric"';
-  var opt = function(list, cur) { return list.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'; }).join(''); };
-  var editRows = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 14px">' +
-    ef('類別','<select class="form-input" style="font-size:16px" id="ve-cat">'+opt(Object.entries(CATS), actCat(act))+'</select>') +
-    ef('活動名稱', ei('name', act['活動名稱'])) +
-    ef('日期（民國）', ei('date', act['日期'], 'oninput="veWeek()"')) + ef('星期（自動）', ei('week', act['星期'], 'readonly tabindex="-1"')) +
-    ef('地點', ei('place', act['地點'])) + ef('廳別', ei('hall', act['廳別'])) +
-    ef('桌數', ei('tables', act['桌數範圍'])) + ef('承辦聯絡人', ei('contact', act['承辦聯絡人'])) +
-    ef('每桌費用（元）', ei('price', fe.price, num)) + ef('服務費（%，不知道就留空）', ei('svc', fe.noSvc ? '' : fe.svc, num)) +
-    ef('場地費（元）', ei('room', fe.room, num)) + ef('其他費用（酒水、卡拉OK等）', ei('other', fe.other, num)) +
-    ef('狀態','<select class="form-input" style="font-size:16px" id="ve-status">'+opt([['籌備中','籌備中'],['已完成','已完成'],['取消','取消']], act['狀態']||'籌備中')+'</select>') +
-    '</div>' + ef('備註','<textarea class="form-input" style="font-size:16px;min-height:90px;resize:vertical" id="ve-note">'+esc(actNote(act))+'</textarea>');
-
   // ── 照片格 ──
   var photoSlots = Array.from({length:20}, function(_,i) {
     var storKey = getVenueImgKey(currentActId, i);
@@ -2121,13 +2152,7 @@ async function renderVenuePage() {
     // 資訊卡片
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;width:100%">' + infoCards + '</div>' +
     // 按鈕列
-    '<div style="display:flex;gap:8px;margin-bottom:20px">' +
-    '<button class="btn btn-decision" onclick="toggleVenueEdit()"><i class="ti ti-edit"></i> 編輯資訊</button>' +
-    '<button class="btn btn-gold btn-decision" id="venue-save-btn" style="display:none" onclick="saveVenue()"><i class="ti ti-device-floppy"></i> 儲存</button>' +
-    '</div>' +
-    // 編輯表單（隱藏）
-    '<div id="venue-edit-form" style="display:none;margin-bottom:20px">' +
-    editRows + '</div>' +
+    '<div class="adm" style="margin-bottom:20px"><button class="btn btn-gold" onclick="editAct(currentActId)">✏️ 修改基本資料</button></div>' +
     // 照片
     '<div style="font-size:13px;font-weight:500;margin-bottom:10px;display:flex;align-items:center;gap:6px">' +
     '<i class="ti ti-photo" style="font-size:15px"></i> 場地照片' +
@@ -2187,12 +2212,68 @@ async function renderVenuePage() {
   });
 }
 
-function toggleVenueEdit() {
-  var form = document.getElementById('venue-edit-form');
-  var saveBtn = document.getElementById('venue-save-btn');
-  var shown = form.style.display !== 'none';
-  form.style.display = shown ? 'none' : 'block';
-  saveBtn.style.display = shown ? 'none' : 'inline-flex';
+// ════════ 目錄 ════════
+function renderHome() {
+  const act = allActivities.find(a => a['活動ID'] === currentActId) || {}, nx = nextAct(), n = k => allActivities.filter(a => actCat(a) === k).length;
+  const c = (go, ic, t, d, x) => '<button type="button" class="hm ' + (x || '') + '" onclick="' + go + '"><span class="hm-i" aria-hidden="true">' + ic + '</span><span><b>' + t + '</b><small>' + d + '</small></span></button>';
+  const p = id => "showPage('" + id + "')", sec = (t, s, l, x) => '<section class="' + (x || '') + '"><h2 class="hm-h">' + t + (s ? '<span>' + s + '</span>' : '') + '</h2><div class="hm-g">' + l.join('') + '</div></section>';
+  $id('page-home').innerHTML =
+    sec('管理', '', [c('editAct(currentActId)', '✏️', '修改目前這場', '日期、餐廳、桌數、費用', 'hm-k'), c('openNewActivity()', '➕', '新增餐會', '開一場新的')], 'adm') +
+    sec('找餐會', '', [c(p('gov'), '🏛', '主管機關餐會', n('gov') + ' 場'), c(p('gas'), '🔥', '瓦斯聯誼餐會', n('gas') + ' 場'), c(p('weiya'), '🎊', '公司尾牙', '104 年到現在')]) +
+    sec('目前這場', esc([act['活動名稱'], act['日期'], String(act['地點'] || '').split(' ')[0]].filter(Boolean).join('　') || '還沒有餐會') + (nx && nx['活動ID'] === currentActId ? '' : '（已完成）'),
+      [c(p('dashboard'), '📋', '總覽', '這場的重點'), c(p('venue'), '🏠', '場地資訊', '餐廳、照片、影片'), c(p('menu'), '🍽', '菜單比較', '照片、菜色'), c(p('fee'), '🧮', '費用試算', '只試算，不會存'), c(p('invite'), '✉️', '邀請卡', '放圖、換圖'), c(p('attend'), '👥', '出席管理', '名單、匯入 Excel'), c(p('after'), '📷', '餐後紀錄', '活動照片'), c(p('seating'), '🪑', '桌位圖', '座位圖檔案、自己排')]) +
+    sec('共用', '', [c(p('staff'), '🪪', '公司人員', allStaff.length + ' 人')]);
+}
+
+// ════════ 修改這場（每一頁、每張清單都從這裡進）════════
+const EA_GO = [['menu','🍽 菜單'],['attend','👥 出席名單'],['seating','🪑 座位圖'],['venue','📷 場地照片、影片'],['invite','✉️ 邀請卡'],['after','🎉 餐後照片']];
+function veForm(act) {
+  // ── 編輯表單（預設隱藏）──
+  var fe = actFee(act) || { price:'', svc:'', room:'', other:'' };
+  var ef = function(l, inner) { return '<div class="form-field"><label class="form-label" style="font-size:14px">'+l+'</label>'+inner+'</div>'; };
+  var ei = function(k, v, x) { return '<input class="form-input" style="font-size:16px" id="ve-'+k+'" value="'+esc(v === undefined ? '' : v)+'" '+(x||'')+'>'; };
+  var num = 'type="number" min="0" inputmode="numeric"';
+  var opt = function(list, cur) { return list.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'; }).join(''); };
+  var editRows = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 14px">' +
+    ef('類別','<select class="form-input" style="font-size:16px" id="ve-cat">'+opt(Object.entries(CATS), actCat(act))+'</select>') +
+    ef('活動名稱', ei('name', act['活動名稱'])) +
+    ef('日期（民國）', ei('date', act['日期'], 'oninput="veWeek()"')) + ef('星期（自動）', ei('week', act['星期'], 'readonly tabindex="-1"')) +
+    ef('地點', ei('place', act['地點'])) + ef('廳別', ei('hall', act['廳別'])) +
+    ef('桌數', ei('tables', act['桌數範圍'])) + ef('承辦聯絡人', ei('contact', act['承辦聯絡人'])) +
+    ef('每桌費用（元）', ei('price', fe.price, num)) + ef('服務費（%，不知道就留空）', ei('svc', fe.noSvc ? '' : fe.svc, num)) +
+    ef('場地費（元）', ei('room', fe.room, num)) + ef('其他費用（酒水、卡拉OK等）', ei('other', fe.other, num)) +
+    ef('狀態','<select class="form-input" style="font-size:16px" id="ve-status">'+opt([['籌備中','籌備中'],['已完成','已完成'],['取消','取消']], act['狀態']||'籌備中')+'</select>') +
+    '</div>' + ef('備註','<textarea class="form-input" style="font-size:16px;min-height:90px;resize:vertical" id="ve-note">'+esc(actNote(act))+'</textarea>');
+
+  return editRows;
+}
+async function editAct(id) {
+  if(!checkAdmin()) return;
+  if(id !== currentActId) await switchActivity(id);
+  const act = allActivities.find(a => a['活動ID'] === id); if(!act) return;
+  $id('ea-title').textContent = '✏️ 修改：' + act['活動名稱'];
+  $id('ea-sub').textContent = [act['日期'], String(act['地點'] || '').split(' ')[0]].filter(Boolean).join('　');
+  $id('ea-go').innerHTML = '<button class="on" type="button" aria-current="true">📋 基本資料</button>' + EA_GO.map(x => '<button type="button" onclick="eaGo(\'' + x[0] + '\')">' + x[1] + '</button>').join('');
+  $id('ea-form').innerHTML = veForm(act);
+  eaOld = eaVals(); $id('venue-save-btn').disabled = false;
+  $id('editActModal').classList.add('open'); $id('editActModal').querySelector('.ea-bd').scrollTop = 0;
+}
+let eaOld = '';
+function eaVals() { return [...document.querySelectorAll('#ea-form input,#ea-form select,#ea-form textarea')].map(e => e.value).join('\u0001'); }
+function eaLeave() { return eaVals() === eaOld || confirm('剛剛改的還沒儲存，確定不要了？'); }
+function closeEdit(force) { if(force !== true && (veBusy || !eaLeave())) return; $id('editActModal').classList.remove('open'); $id('ea-form').innerHTML = ''; }
+function eaGo(pg) { if(veBusy || !eaLeave()) return; closeEdit(true); showPage(pg); window.scrollTo(0, 0); }
+// 每一頁上面寫清楚「這頁怎麼改」
+const HOW = {
+  gov:'要改哪一場，就按那一場的「✏️ 修改」。', dashboard:'日期、餐廳、桌數、費用要改，按右上角「✏️ 修改這場」。', venue:'照片點格子就能放，說明打字會自動存。日期、餐廳、桌數、費用，按「✏️ 修改基本資料」。',
+  menu:'點格子放菜單照片，菜色直接打字，會自動存。', fee:'這頁只是試算，不會存。要改每桌費用、服務費，按右上角「✏️ 修改這場」。', invite:'按「上傳邀請卡」就能放圖或換圖。',
+  attend:'改完一定要按最下面的「儲存出席名單」。', after:'點格子放照片，說明打字會自動存。', seating:'座位圖檔案放進去就存好了。自己排的桌位，改完要按「儲存」。', staff:'要增減人員，請到試算表的「內部人員」分頁改，改完重新整理這一頁。'
+};
+HOW.gas = HOW.gov; HOW.weiya = HOW.gov + '只有餐廳紀錄的舊年度，按「＋ 補資料」。';
+function addOld(y, place, price) {
+  openNewActivity('weiya'); const s = (k, v) => { $id('new-' + k).value = v; };
+  s('name', y + '年尾牙'); s('place', place); s('price', String(price).replace(/\D/g, '')); s('svc', ''); newFeeSync();
+  $id('new-hint').textContent = '日期一定要填。查不到日期就先不要補。'; $id('new-date').focus();
 }
 
 
@@ -2451,6 +2532,7 @@ async function removeVenueImg(idx) {
 
 function veWeek() { const r = parseRoc($id('ve-date').value); $id('ve-week').value = r ? r.week : ''; }
 let veBusy = false;
+function eaRefresh() { const p = document.querySelector('.page.active'); if(p) showPage(p.id.slice(5)); }
 async function saveVenue() {
   if(!checkAdmin() || veBusy) return;
   const act = allActivities.find(a => a['活動ID'] === currentActId), v = k => $id('ve-' + k).value.trim(), r = parseRoc(v('date'));
@@ -2465,9 +2547,9 @@ async function saveVenue() {
   try { res = await api({ action:'updateActivity', actId:currentActId, _v:act._v, fields }); } catch(e) { res = { error:e.message }; }
   veBusy = false; const sb = $id('venue-save-btn'); if(sb) sb.disabled = false;
   if(res.activities) {
-    allActivities = fixActs(res.activities); populateActivitySelect(); await switchActivity(currentActId); renderVenuePage(); showToast('✓ 已存到雲端');
+    allActivities = fixActs(res.activities); populateActivitySelect(); closeEdit(true); await switchActivity(currentActId); populateActivitySelect(); eaRefresh(); showToast('✓ 已存到雲端');
   } else if(res.error === 'changed') {
-    alert(res.msg); const al = await api({ action:'getActivities' }); if(Array.isArray(al)) allActivities = fixActs(al); renderVenuePage();
+    alert(res.msg); const al = await api({ action:'getActivities' }); if(Array.isArray(al)) allActivities = fixActs(al); eaRefresh(); editAct(currentActId);
   } else if(res.error !== 'needLogin') alert('沒有存成功：' + (res.error || '請再試一次') + '\n你填的內容還在，可以再按一次儲存。');
 }
 
@@ -2544,7 +2626,7 @@ async function renderMenuPage() {
         <div class="menu-tag tag-a">${m['方案名稱']}</div>
         ${picked || old ? '<div class="menu-boss-badge">✓ 定案菜單</div>' : ''}
       </div>
-      ${old ? '' : '<div class="menu-price">' + (price ? '$' + price.toLocaleString() : '還沒填每桌費用') + '</div><div class="menu-unit">每桌費用在「場地資訊」修改</div>'}
+      ${old ? '' : '<div class="menu-price">' + (price ? '$' + price.toLocaleString() : '還沒填每桌費用') + '</div><div class="menu-unit">每桌費用按「✏️ 修改這場」改</div>'}
       <div style="${old ? '' : 'display:none'}">
       <div class="menu-price">$${price.toLocaleString()}</div>
       <div class="menu-unit">每桌單價（另收服務費 1 成 ＝ $${Math.round(price*0.1).toLocaleString()}/桌）</div>
@@ -3125,7 +3207,7 @@ function renderCat(k) {
     return { y: m ? +m[1] : parseInt(a['日期']) || '—', name: a['活動名稱'], place: String(a['地點'] || '—').split(' ')[0], price: f && f.price ? f.price.toLocaleString() : a['活動ID'] === 'EVT001' ? '8,000' : '沒有紀錄', tables: a['桌數範圍'] || '—', date: a['日期'] ? a['日期'] + (a['星期'] ? '（' + String(a['星期']).replace('星期', '') + '）' : '') : '—', st: a['狀態'] || '籌備中', id: a['活動ID'] };
   });
   if(w) { OLD_WEIYA.filter(o => !rows.some(r => r.y === o[0])).forEach(o => rows.push({ y:o[0], place:o[1], price:o[2] === '因疫情取消' ? '—' : o[2], tables:'—', date:'—', st:o[2] === '因疫情取消' ? '因疫情取消' : '只有餐廳紀錄', id:'' })); rows.sort((a, b) => b.y - a.y); }
-  const cols = [['年度', r => '<b>' + esc(r.y) + '</b>']].concat(w ? [] : [['餐會名稱', r => esc(r.name)]], [['日期', r => esc(r.date)], [w ? '餐廳' : '地點', r => esc(r.place)], ['桌數', r => esc(r.tables)], ['每桌（元）', r => esc(r.price)], ['狀態', r => r.id ? '<span class="hc-status ' + (r.st === '已完成' ? 'hc-done' : 'hc-progress') + '">' + esc(r.st) + '</span>' : '<span style="color:#6b6558">' + esc(r.st) + '</span>'], ['內容', r => r.id ? '<button class="btn" onclick="openAct(\'' + esc(r.id) + '\')" aria-label="看' + esc(r.name) + '的內容">看內容</button>' : '']]);
+  const cols = [['年度', r => '<b>' + esc(r.y) + '</b>']].concat(w ? [] : [['餐會名稱', r => esc(r.name)]], [['日期', r => esc(r.date)], [w ? '餐廳' : '地點', r => esc(r.place)], ['桌數', r => esc(r.tables)], ['每桌（元）', r => esc(r.price)], ['狀態', r => r.id ? '<span class="hc-status ' + (r.st === '已完成' ? 'hc-done' : 'hc-progress') + '">' + esc(r.st) + '</span>' : '<span style="color:#6b6558">' + esc(r.st) + '</span>'], ['內容', r => r.id ? '<button class="btn" onclick="openAct(\'' + esc(r.id) + '\')" aria-label="看' + esc(r.name) + '的內容">看內容</button> <button class="btn btn-gold adm" onclick="editAct(\'' + esc(r.id) + '\')" aria-label="修改' + esc(r.name) + '">✏️ 修改</button>' : r.st === '因疫情取消' ? '' : '<button class="btn adm" onclick="addOld(' + r.y + ',\'' + esc(r.place) + '\',\'' + esc(r.price) + '\')">＋ 補資料</button>']]);
   document.getElementById('cat-' + k).innerHTML = '<style>.wy{width:100%;border-collapse:collapse;font-size:16px}.wy th,.wy td{text-align:left;padding:10px 8px;border-bottom:1px solid #e8e4da;vertical-align:middle}.wy th{font-size:15px;color:#6b6558;white-space:nowrap}.wy .hc-status{font-size:14px;white-space:nowrap}.wy .btn{font-size:15px;white-space:nowrap}@media(max-width:700px){.wy thead{display:none}.wy tr{display:block;padding:10px 0;border-bottom:1px solid #e8e4da}.wy td{display:flex;justify-content:space-between;align-items:center;gap:16px;border:0;padding:4px 0;text-align:right}.wy td:empty{display:none}.wy td::before{content:attr(data-l);color:#6b6558;flex:none}}</style><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px"><div class="panel-title" style="margin:0;font-size:18px">' + CATS[k] + '</div><button class="btn btn-gold" onclick="if(checkAdmin())openNewActivity(\'' + k + '\')">＋ 新增</button></div>' + (rows.length ? '<table class="wy"><thead><tr>' + cols.map(c => '<th>' + c[0] + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + cols.map(c => '<td data-l="' + c[0] + '">' + c[1](r) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' : '<div style="padding:36px 0;text-align:center;font-size:16px;color:#6b6558">還沒有資料，按右上角「＋ 新增」建立第一場</div>') + '</div>';
 }
 
@@ -3212,7 +3294,7 @@ async function submitNewActivity() {
     廳別: document.getElementById('new-hall').value,
     桌數範圍: document.getElementById('new-tables').value,
     承辦聯絡人: document.getElementById('new-contact').value,
-    備註: document.getElementById('new-note').value.trim() + ' ［類別］' + CATS[document.getElementById('new-cat').value] + (hasFee ? ' ［費用］每桌' + fee.price + ',服務費' + fee.svc + '%,場地費' + fee.room + ',其他' + fee.other : ''),
+    備註: document.getElementById('new-note').value.trim() + ' ［類別］' + CATS[document.getElementById('new-cat').value] + (hasFee ? ' ［費用］每桌' + fee.price + ',服務費' + ($id('new-svc').value.trim() === '' ? '未記載' : fee.svc + '%') + ',場地費' + fee.room + ',其他' + fee.other : ''),
     狀態: '籌備中'
   };
   let res;
@@ -3903,18 +3985,27 @@ function checkAdmin() {
   return true;
 }
 
-// ── 有新版本就提醒 ──
+// ── 有新版本就提醒（開頁、每 10 分鐘、切回來時檢查）；排在版面裡，不會蓋住登入鈕和選單 ──
+let newVer = null, verLater = '';
+function verNewer(a, b) { const x = a.split('.').map(Number), y = b.split('.').map(Number); for(let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if(d) return d > 0; } return false; }
 async function checkVer() {
+  const c = new AbortController(), dog = setTimeout(() => c.abort(), 8000);
   try {
-    const t = await (await fetch(location.pathname + '?vchk=' + Date.now(), { cache:'no-store' })).text(), m = t.match(/const WEB_VER = '([^']+)'/);
-    if(!m || m[1] === WEB_VER || $id('verBar')) return;
-    const d = document.createElement('div'); d.id = 'verBar';
-    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:10000;background:#c8a84b;color:#1c1c1a;padding:10px 16px;font-size:16px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap';
-    d.innerHTML = '有新版本 v' + esc(m[1]) + '（你現在是 v' + WEB_VER + '）<button style="font-size:15px;padding:6px 14px;border:0;border-radius:6px;background:#1c1c1a;color:#fff;cursor:pointer" onclick="location.reload()">立即更新</button>';
-    document.body.appendChild(d);
-  } catch(e) {}
+    const t = await (await fetch(location.pathname + '?vchk=' + Date.now(), { cache:'no-store', signal:c.signal })).text(), m = t.match(/const WEB_VER = '([\d.]+)'/), w = t.match(/const WHATS_NEW = '([^']*)'/);
+    if(m && verNewer(m[1], WEB_VER)) { newVer = { v:m[1], w:w ? w[1] : '' }; drawVer(); }
+  } catch(e) {} finally { clearTimeout(dog); }
 }
-if(location.protocol.startsWith('http')) { setInterval(checkVer, 600000); document.addEventListener('visibilitychange', () => { if(!document.hidden) checkVer(); }); }
+function drawVer() {
+  if(!newVer || verLater === newVer.v) return;
+  document.querySelectorAll('.ver-bar').forEach(e => e.remove());
+  [document.querySelector('.main'), document.querySelector('.lock-box')].forEach((box, i) => {
+    const d = document.createElement('div'); d.className = 'ver-bar'; d.setAttribute('role', 'status');
+    d.innerHTML = '<div><b>有新版本 v' + esc(newVer.v) + '</b>（你現在是 v' + WEB_VER + '）' + (newVer.w ? '<br>這次改了：' + esc(newVer.w) : '') + '</div><div class="ver-b"><button type="button" onclick="verGo()">立即更新</button><button type="button" class="l" onclick="verLater=newVer.v;document.querySelectorAll(\'.ver-bar\').forEach(e=>e.remove())">稍後</button></div>';
+    i ? box.appendChild(d) : box.insertBefore(d, box.querySelector('.content'));
+  });
+}
+function verGo() { if($id('editActModal').classList.contains('open') && !eaLeave()) return; const u = new URL(location.href); u.searchParams.set('v', newVer.v); location.replace(u); }
+if(location.protocol.startsWith('http')) { checkVer(); setInterval(checkVer, 600000); document.addEventListener('visibilitychange', () => { if(!document.hidden) checkVer(); }); }
 
 // 有登入過就直接進去，沒有就先登入
 if(token) { $id('lockScreen').style.display = 'none'; init(); } else showLogin('');
