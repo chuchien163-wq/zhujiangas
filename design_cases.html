@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v2.0｜竹建瓦斯</title>
+<title>設計案管理系統 v2.1｜竹建瓦斯</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -208,7 +208,7 @@ th{background:var(--surface);color:var(--muted);font-weight:400}td{border-top:1p
 dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;font-size:22px}.x{background:#ffe3d3;font-weight:700}
 #login{background:#ffe3d3}#login .card{border-radius:40px;box-shadow:var(--clay)}#login h2{font-weight:400;font-size:34px}
 .tourTip{border-color:#ff8f7a;background:var(--surface)}.toast{background:#4b2e39;font-weight:400}.netbar{background:#fffaf6ee}
-.vbar{background:#ffd97a;color:#3b2a00;font-weight:400}.vbar .btn{color:#3d1420}
+.vbar{background:#ffd97a;color:#3b2a00;font-weight:400;position:sticky;top:0;z-index:310;box-shadow:0 4px 12px #d49a8088}.vbar .btn{color:#3d1420}
 .menu-toggle{display:none!important}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .namecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px;margin-top:14px}
@@ -236,9 +236,9 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 .shot label.btn{margin:0;color:#123f36}.shot input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0}
 .pickrow{display:flex;flex-wrap:wrap;gap:8px}.pickrow button:not(.btn){font:inherit;min-height:46px;padding:6px 18px;border:0;border-radius:99px;background:#fff8f3;color:var(--text);box-shadow:var(--pill);cursor:pointer}.pickrow button[aria-pressed=true]{background:#ff8f7a;color:#3d1420;box-shadow:inset 0 -5px 7px #e56a57}
 .ask{border-top:3px dotted #efc9b7;padding:12px 0}.ask h3{margin:0 0 8px;font-weight:400;font-size:19px}.ask.need h3::after{content:"必填";margin-left:8px;font-size:15px;background:#ffd0ca;color:#8d1730;border-radius:99px;padding:2px 10px}.ask.done h3::after{content:"填好了";background:#c4e8dc;color:#1c4a3e}
-#msCv{max-width:100%;max-height:calc(100dvh - 370px);margin:0 auto;display:block;border-radius:20px;touch-action:none;cursor:crosshair}
-#mkCv{max-width:100%;max-height:calc(100dvh - 380px);margin:0 auto;display:block;border-radius:20px;touch-action:none;cursor:crosshair}
-#mkDlg{width:min(96vw,1000px);max-width:96vw}#mkDlg,#msDlg{max-height:98dvh}#mkDlg .db,#msDlg .db{max-height:calc(98dvh - 72px)}#mkDlg.form #mkCv{max-height:calc(100dvh - 470px)}@media(min-width:761px){#mkDlg #mkCv{max-height:calc(100dvh - 295px)}#mkDlg.form #mkCv{max-height:calc(100dvh - 395px)}#mkTools,#mkInk{display:inline-flex!important;vertical-align:top;margin-right:24px!important}#mkInk[hidden]{display:none!important}}#mkInk[hidden]{display:none}#mkDlg .pickrow{margin:0 0 10px;align-items:center}#mkDlg .ink{width:46px;padding:0;border:4px solid #fff8f3;box-shadow:0 0 0 2px #d9a994}#mkDlg .ink[aria-pressed=true]{box-shadow:0 0 0 4px #3d1420}
+#msCv{max-width:100%;max-height:calc(100dvh - 370px);margin:0 auto;display:block;border-radius:6px;touch-action:none;cursor:crosshair}
+#mkCv{max-width:100%;max-height:calc(100dvh - 380px);margin:0 auto;display:block;border-radius:6px;touch-action:none;cursor:crosshair}
+#mkTip.warn{color:#b00030;font-weight:700}#mkDlg{width:min(96vw,1000px);max-width:96vw}#mkDlg,#msDlg{max-height:98dvh}#mkDlg .db,#msDlg .db{max-height:calc(98dvh - 72px)}#mkDlg.form #mkCv{max-height:calc(100dvh - 470px)}@media(min-width:761px){#mkDlg #mkCv{max-height:calc(100dvh - 295px)}#mkDlg.form #mkCv{max-height:calc(100dvh - 395px)}#mkTools,#mkInk,#mkUnit{display:inline-flex!important;vertical-align:top;margin-right:24px!important}#mkInk[hidden],#mkUnit[hidden]{display:none!important}}#mkInk[hidden],#mkUnit[hidden]{display:none}#mkDlg .pickrow{margin:0 0 10px;align-items:center}#mkDlg .ink{width:46px;padding:0;border:4px solid #fff8f3;box-shadow:0 0 0 2px #d9a994}#mkDlg .ink[aria-pressed=true]{box-shadow:0 0 0 4px #3d1420}
 #mkForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:6px}#mkForm.txt{grid-template-columns:minmax(0,1fr) auto}#mkForm[hidden],#mkForm [hidden]{display:none}
 .in-survey .side,.in-survey .topbar,.in-survey .mast p{display:none}.in-survey .mast h1{font-size:32px}.in-survey .mast{margin-bottom:16px}
 .say{margin:0 0 10px;padding:0 0 0 1.3em}.say li{padding:5px 0;font-size:19px}
@@ -257,7 +257,7 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 <div id="login" role="dialog" aria-labelledby="loginTitle">
   <form class="card" id="loginForm" autocomplete="on">
     <h2 id="loginTitle" style="margin-top:0">設計案管理系統</h2>
-    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v2.0</p>
+    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v2.1</p>
     <label for="acct">帳號</label><input id="acct" name="username" autocomplete="username" required>
     <label for="pw">密碼</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
     <div style="margin-top:16px"><button class="btn" id="loginBtn" type="submit">登入</button></div>
@@ -357,7 +357,7 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
       <details class="card" open><summary>狀態怎麼走</summary><div class="body" id="flowHelp"></div></details>
       <details class="card" open><summary>「今天要追」怎麼算</summary><div class="body"><p>系統看<b>最後一次有進展是哪天</b>：先看備註裡最新的日期，備註沒寫日期就看會勘日期、收件日期。115.12.18 以後改狀態，也算有進展。</p><p id="dayHelp"></p><p>聯絡完按「已聯絡」，寫一句結果，系統會加在備註最上面，天數重新算。對方說「過完年再說」，就把「下次追」選到那一天，中間不會再提醒。</p></div></details>
       <details class="card"><summary>怎麼用手機會勘</summary><div class="body"><ol>
-        <li>點案件名片，進專案頁，按「開始會勘」。</li><li>照著提詞用手機相機錄影。</li><li>回網頁拍照或放照片，有 3 格，不夠可以再加。系統會先圈出人臉和疑似車牌、門牌，<b>你看過、漏的補遮</b>，按「遮好了」。</li><li>用筆在照片上直接畫、畫箭頭、寫字；量到的長度用「標尺寸」。</li><li>填現場資料，必填有 7 項。</li><li>按「下載整包」，把 zip 和影片用傳輸線放到公司電腦，交給 Code。</li></ol><p><b>照片和資料只存在這支手機的瀏覽器</b>，別人和電腦上都看不到。當天就要下載；清掉瀏覽器資料或換手機，照片就沒了。不要用無痕視窗會勘。</p></div></details>
+        <li>點案件名片，進專案頁，按「開始會勘」。</li><li>照著提詞用手機相機錄影。</li><li>回網頁拍照或放照片，有 3 格，不夠可以再加。系統會先圈出人臉和疑似車牌、門牌，<b>你看過、漏的補遮</b>，按「遮好了」。</li><li>用筆在照片上直接畫、畫箭頭、寫字；量到的長度用「標尺寸」。</li><li>填現場資料，必填有 7 項。</li><li>按「下載整包」，可以直接在公司電腦登入再下載；影片用傳輸線放到同一個資料夾，交給 Code。</li></ol><p><b>遮好的照片和填的資料會存到雲端</b>，有帳號的人換手機、換電腦登入都看得到。沒遮的原圖只留在拍照的那支手機。現場沒網路也能用，會先留在手機，看到「雲端已存」才算存好；在那之前不要清瀏覽器資料。不要用無痕視窗會勘。</p></div></details>
       <details class="card"><summary>怎麼改進度</summary><div class="body"><ol>
         <li>上面點「進行中案件」。</li><li>找到案件那一列，直接點「狀態」或「報價」的下拉選單，選新的就自動存。</li>
         <li>要改其他欄位（日期、來源、備註），按那一列最右邊的「編輯」。</li><li>看到右下角「已存」就成功了；存不進去會跳出擋住畫面的警告。</li></ol></div></details>
@@ -432,8 +432,9 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 <dialog id="mkDlg" aria-labelledby="mkTitle"><div class="dh"><span id="mkTitle">用筆標示</span><button class="x" type="button" id="mkX" aria-label="關閉">✕</button></div>
   <div class="db"><div class="pickrow" id="mkTools" role="group" aria-label="工具"><button type="button" data-tool="pen">筆</button><button type="button" data-tool="arrow">箭頭</button><button type="button" data-tool="text">寫字</button><button type="button" data-tool="dim">標尺寸</button></div>
   <div class="pickrow" id="mkInk" role="group" aria-label="顏色和粗細"><button type="button" class="ink" data-ink="#e0003c" style="background:#e0003c" aria-label="紅色"></button><button type="button" class="ink" data-ink="#ffd400" style="background:#ffd400" aria-label="黃色"></button><button type="button" class="ink" data-ink="#0a5cff" style="background:#0a5cff" aria-label="藍色"></button><button type="button" id="mkFat">粗一點</button></div>
+  <div class="pickrow" id="mkUnit" role="group" aria-label="單位" hidden><span>單位</span><button type="button" data-u="cm">cm</button><button type="button" data-u="米">米</button><button type="button" data-u="公尺">公尺</button></div>
   <p style="margin:0 0 8px" id="mkTip" role="status"></p><canvas id="mkCv"></canvas>
-  <form id="mkForm"><div id="mkLenBox"><label for="mkLen">長度（公尺）</label><input id="mkLen" inputmode="decimal" placeholder="1.5"></div><div><label for="mkWhat" id="mkWhatL">這是什麼</label><input id="mkWhat"></div><button class="btn" type="submit">加上去</button></form>
+  <form id="mkForm"><div id="mkLenBox"><label for="mkLen">長度</label><input id="mkLen" autocomplete="off" placeholder="1.5"></div><div><label for="mkWhat" id="mkWhatL">這是什麼</label><input id="mkWhat" autocomplete="off"></div><button class="btn" type="submit">加上去</button></form>
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" type="button" id="mkOk">好了</button><button class="btn ghost" type="button" id="mkUndo">退回一步</button></div></div></dialog>
 
 <dialog class="block-alert" id="blockAlert"><p id="blockAlertMsg"></p><button class="btn" type="button" onclick="document.getElementById('blockAlert').close()">知道了</button></dialog>
@@ -442,8 +443,8 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "2.0";
-const WHATS_NEW = "會勘照片改成 3 格、不用分名稱；照片上可以直接用筆畫、畫箭頭、寫字";
+const APP_VERSION = "2.1";
+const WHATS_NEW = "會勘照片存到雲端，換手機、換電腦都看得到；標尺寸可以打「13米」，視窗一定關得掉";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -456,7 +457,7 @@ const store = {
 };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2400); }
+function toast(msg) { const t = $("#toast"); (Array.from(document.querySelectorAll("dialog[open]")).pop() || document.body).appendChild(t); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2400); }
 function alertBlock(msg) { $("#blockAlertMsg").textContent = msg; const d = $("#blockAlert"); if (!d.open) d.showModal(); }
 function net(ok, txt) { $("#netDot").className = "dot " + (ok === true ? "ok" : ok === false ? "bad" : ""); $("#netTxt").textContent = txt; }
 $("#verTxt").textContent = $("#mastVer").textContent = "v" + APP_VERSION;
@@ -532,8 +533,8 @@ async function load() {
   $("#meBox").innerHTML = "登入：" + esc(ME.name) + "　<span class='hint' style='color:inherit'>" + esc(ME.role) + "</span>";
   net(true, "已連線　" + d.cases.length + " 筆　讀取時間 " + new Date().toLocaleTimeString("zh-TW", { hour12: false }));
   fillSelects(); renderAll();
-  if (DATA.status.indexOf(SENT) < 0) { net(false, "後端還是舊版（v" + (d.ver || "?") + "），請更新 GAS 到 v1.4，才有「已送件」"); }
-  routeCase();
+  if (DATA.status.indexOf(SENT) < 0) { net(false, "後端還是舊版（v" + (d.ver || "?") + "），請更新 GAS 到 v1.5"); }
+  routeCase(); svAll();
 }
 async function boot() {
   if (!TOKEN) return showLogin();
@@ -1035,42 +1036,122 @@ let CASE = "", LOGS = null;
 /* ---------- 現場會勘：照片和尺寸先存在這支手機 ---------- */
 const SHOTS = ["照片1", "照片2", "照片3"];
 const OLD_SHOTS = ["房子正面", "預留管、表位", "馬路到房子", "接管的位置", "水溝", "障礙物", "手繪草圖"];
-function svFix(v) {   // 舊版用名稱分格，改成照片1、照片2…，照片和標過的都留著
-  const ks = Object.keys(v.shots); if (ks.every(k => /^照片\d+$/.test(k))) return v;
-  const at = k => { const i = OLD_SHOTS.indexOf(k); return i < 0 ? 99 : i; }, o = {}; ks.sort((a, b) => at(a) - at(b)).forEach((k, i) => { o["照片" + (i + 1)] = v.shots[k]; }); v.shots = o; return v;
+function svFix(v) {   // 舊版用名稱分格，改成照片1、照片2…，照片和標過的都留著；存雲端要的編號也在這裡補
+  const at = k => { const i = OLD_SHOTS.indexOf(k); return i < 0 ? 99 : i; }, ks = Object.keys(v.shots), o = {};
+  if (!ks.every(k => /^照片\d+$/.test(k))) { ks.sort((a, b) => at(a) - at(b)).forEach((k, i) => { o["照片" + (i + 1)] = v.shots[k]; }); v.shots = o; v.moved = true; }
+  Object.values(v.shots).forEach(x => { if (!x.uid) { x.uid = crypto.randomUUID(); x.ts = x.sts = 1; if (x.ok) { x.ok = false; x.recheck = true; } v.moved = true; } });
+  if (!v.gone) v.gone = []; if (!v.dirty) { v.dirty = {}; Object.keys(v.ans).forEach(k => { if (v.ans[k]) v.dirty[k] = 1; }); }
+  return v;
 }
 const ASKS = [["用戶種類", 1, ["民生", "工業"]], ["戶數", 1, "例：1（大樓寫總戶數）"], ["樓層", 1, "例：地上 3 層、地下 0 層"], ["接法", 1, ["從主管分歧", "從既有立管接", "既有表改裝"]], ["表位", 1, ["陽台", "集中", "其他"]], ["表內管做不做", 1, ["做", "不做"]], ["地址", 1, "門牌或地號"], ["用戶預留管位置", 0, "例：陽台右邊，離地 1.5 公尺"], ["器具清單", 0, "例：熱水器 16L×1、雙口爐×1"], ["主管資料", 0, "材質、管徑、在路的哪一側"], ["路寬", 0, "公尺"], ["路面", 0, ["柏油", "水泥", "人行道"]], ["有沒有水溝", 0, "例：有，寬 0.4M／沒有"], ["現場障礙", 0, "自來水、電信、樹、牆…"], ["會勘人員", 0, "姓名"]];
-let SV = { id: "", shots: {}, ans: {} };
+let SV = svFix({ id: "", shots: {}, ans: {} });
+const SVC = {};   // 同一個案件只用同一份，存雲端和畫面才不會各改各的
 function shotKeys(v) { const ex = Object.keys(v.shots).filter(k => SHOTS.indexOf(k) < 0).sort((a, b) => a.slice(2) - b.slice(2)); return SHOTS.concat(ex); }
 function svDirty(v) { return !!v.edit && (!v.dl || v.edit > v.dl); }
 const svDb = () => new Promise((ok, no) => { const q = indexedDB.open("designSurvey", 1); q.onupgradeneeded = () => q.result.createObjectStore("s", { keyPath: "id" }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
-async function svGet(id) { const d = await svDb(); return new Promise((ok, no) => { const q = d.transaction("s").objectStore("s").get(id); q.onsuccess = () => ok(svFix(q.result || { id, shots: {}, ans: {} })); q.onerror = () => no(q.error); }); }
-async function svPut(dl) { if (dl) SV.dl = Date.now(); else SV.edit = Date.now(); try { const d = await svDb(); await new Promise((ok, no) => { const t = d.transaction("s", "readwrite"); t.objectStore("s").put(SV); t.oncomplete = ok; t.onerror = () => no(t.error); }); } catch (e) { alertBlock("會勘資料沒有存進手機：" + (e && e.message || e)); } }
+async function svGet(id) { if (SVC[id]) return SVC[id]; const d = await svDb(); const v = await new Promise((ok, no) => { const q = d.transaction("s").objectStore("s").get(id); q.onsuccess = () => ok(q.result || { id, shots: {}, ans: {} }); q.onerror = () => no(q.error); }); svFix(v); if (SVC[id]) return SVC[id]; SVC[id] = v; if (v.moved) { delete v.moved; await svKeep(v); } return v; }
+async function svKeep(v) { const d = await svDb(); await new Promise((ok, no) => { const t = d.transaction("s", "readwrite"); t.objectStore("s").put(v); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+async function svPut(dl) { const v = SV; if (dl) v.dl = Date.now(); else v.edit = Date.now(); try { await svKeep(v); } catch (e) { alertBlock("會勘資料沒有存進這支裝置：" + (e && e.message || e)); } if (!dl) svSync(v); }
+/* ---------- 會勘存雲端：只送遮好的照片；沒網路先留在手機，有網路再補 ---------- */
+let svQ = Promise.resolve(), CLOUD = {}; const svWait = {};
+const svNew = (img, o) => Object.assign({ uid: crypto.randomUUID(), img, marks: [], masks: null, ok: false, ts: 0, sts: 0 }, o);
+const svLeft = v => Object.values(v.shots).filter(x => x.ok && x.ts !== x.base).length;
+const svNeed = v => svLeft(v) > 0 || v.gone.length > 0 || Object.keys(v.dirty).length > 0;
+const loadImg = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("照片讀不出來")); i.src = u; });
+async function makeView(x) { if (!x.marks.length) { x.view = ""; return; } const im = await loadImg(x.safe), v = document.createElement("canvas"); v.width = im.width; v.height = im.height; drawMark(v, { x, im, pts: [], cur: null }); x.view = v.toDataURL("image/jpeg", .85); }
+async function bake(src, masks) { const im = await loadImg(src), v = document.createElement("canvas"), g = v.getContext("2d"); v.width = im.width; v.height = im.height; g.drawImage(im, 0, 0); g.fillStyle = "#8c8c8c"; (masks || []).filter(b => b.on).forEach(b => g.fillRect(b.x * v.width, b.y * v.height, b.w * v.width, b.h * v.height)); return v.toDataURL("image/jpeg", .85); }
+const union = (a, b) => { const seen = new Set(), o = []; (a || []).concat(b || []).forEach(m => { const t = JSON.stringify(m); if (!seen.has(t)) { seen.add(t); o.push(m); } }); return o; };
+function cloudHtml(v) {
+  const c = CLOUD[v.id] || {}, n = svLeft(v);
+  if (c.busy) return "<span class='badge warn'>跟雲端同步中…</span>";
+  if (c.err) return "<span class='badge bad'>" + (svNeed(v) ? "還沒存到雲端，先留在這支裝置" : "讀不到雲端") + "</span> <span class='hint'>" + esc(c.err) + "</span> <button type='button' class='btn ghost small' data-again>再試一次</button>";
+  if (svNeed(v)) return "<span class='badge warn'>" + (n ? n + " 張照片" : "資料") + "等著存雲端</span>";
+  const w = Object.values(v.shots).filter(x => !x.ok).length; if (w) return "<span class='badge bad'>" + w + " 張還沒遮，遮好才會存雲端</span>";
+  return c.at ? "<span class='badge ok'>雲端已存，換裝置也看得到</span>" : "";
+}
+function cloudShow(v) { if (v.id !== SV.id) return; document.querySelectorAll(".cloud").forEach(e => { e.innerHTML = cloudHtml(v); const b = e.querySelector("[data-again]"); if (b) b.onclick = () => svSync(v); }); }
+function svSync(v) { if (!v.id || svWait[v.id]) return svQ; svWait[v.id] = 1; svQ = svQ.then(() => { delete svWait[v.id]; return syncOne(v); }).catch(() => {}); return svQ; }
+const svBusy = v => v.id === SV.id && !!document.querySelector("#mkDlg[open],#msDlg[open]");
+function svSoon(v) { clearTimeout(v.id in svSoon ? svSoon[v.id] : 0); svSoon[v.id] = setTimeout(() => svSync(v), 4000); }
+async function syncOne(v) {
+  if (!TOKEN) return; const c = CLOUD[v.id] = CLOUD[v.id] || {};
+  if (!(Number(DATA.ver) >= 1.5)) { c.err = "試算表的 GAS 還沒更新到 v1.5"; cloudShow(v); return; }
+  c.busy = true; c.err = ""; cloudShow(v);
+  const ask = async b => { for (let i = 0; ; i++) { const d = await post(Object.assign({ action: "svSave", token: TOKEN, id: v.id }, b), 60); if (d.ok) return d; if (/忙碌/.test(d.msg) && i < 3) { await new Promise(ok => setTimeout(ok, 3000)); continue; } authFail(d); throw new Error(d.msg); } };
+  let later = false;
+  try {
+    const d = await jsonp({ action: "svGet", token: TOKEN, id: v.id }, 30); if (!d.ok) { authFail(d); throw new Error(d.msg); }
+    if (!await svMerge(v, d.meta)) later = true;
+    else {
+      if (v.gone.length) { const g = v.gone.slice(); await ask({ gone: g }); v.gone = v.gone.filter(x => g.indexOf(x) < 0); }
+      const a = {}; Object.keys(v.dirty).forEach(k => { a[k] = v.ans[k] || ""; });
+      if (Object.keys(a).length) { await ask({ ans: a }); Object.keys(a).forEach(k => { if ((v.ans[k] || "") === a[k]) delete v.dirty[k]; }); }
+      for (const k of shotKeys(v)) {
+        const x = v.shots[k]; if (!x || !x.ok || x.ts === x.base) continue;
+        const sent = { uid: x.uid, slot: k, ts: x.ts, sts: x.sts, base: x.base || 0, marks: x.marks.slice(), masks: x.masks || [] }, r = await ask({ shot: sent, img: x.sts !== x.bsts ? x.safe : "" });
+        if (r.conflict) { if (!await svMerge(v, r.meta)) { later = true; break; } later = true; continue; }   // 別台先改過：合併好，等一下再送
+        x.base = sent.ts; x.bsts = sent.sts;
+      }
+    }
+    await svKeep(v); c.at = Date.now();
+  } catch (e) { c.err = e.message; clearTimeout(c.t); c.t = setTimeout(() => { if (svNeed(v)) svSync(v); }, 60000); }
+  c.busy = false; cloudShow(v); if (later) svSoon(v);
+}
+async function svMerge(v, meta) {   // 把雲端的併進來；正在畫或正在遮的時候先不動，回傳 false
+  const list = meta.shots.filter(q => v.gone.indexOf(q.uid) < 0), mine = {}, got = {}; Object.keys(v.shots).forEach(k => { mine[v.shots[k].uid] = v.shots[k]; });
+  for (const q of list) { const x = mine[q.uid]; if (!x || q.sts !== x.bsts) { const d = await jsonp({ action: "svPhoto", token: TOKEN, id: v.id, uid: q.uid }, 60); if (!d.ok) throw new Error(d.msg); got[q.uid] = d.img; } }
+  if (svBusy(v)) return false;
+  let ch = false; const ids = list.map(q => q.uid), redo = [];
+  Object.keys(meta.ans).forEach(k => { if (!v.dirty[k] && (v.ans[k] || "") !== meta.ans[k]) { v.ans[k] = meta.ans[k]; ch = true; } });
+  Object.keys(v.shots).forEach(k => { const x = v.shots[k]; if (x.base && ids.indexOf(x.uid) < 0) { if (x.ok && x.ts === x.base) { delete v.shots[k]; ch = true; } else { x.uid = crypto.randomUUID(); x.base = x.bsts = 0; } } });   // 別台拿掉的：沒改過就跟著拿掉，改過就當新的照片留著
+  for (const q of list) {
+    const x = mine[q.uid], img = got[q.uid];
+    if (!x) { let k = q.slot; if (!/^照片\d+$/.test(k) || v.shots[k]) { let i = 1; while (v.shots["照片" + i]) i++; k = "照片" + i; } redo.push(v.shots[k] = svNew(img, { uid: q.uid, safe: img, ok: true, marks: q.marks, masks: q.masks, ts: q.ts, base: q.ts, sts: q.sts, bsts: q.sts })); ch = true; continue; }
+    if (q.ts === x.base) continue; if (q.ts === x.ts) { x.base = q.ts; x.bsts = q.sts; continue; }   // 上次其實有存到，只是沒收到回覆
+    ch = true;
+    const clean = x.ts === x.base && x.ok, own = x.sts !== x.bsts;
+    if (clean) { x.marks = q.marks; x.masks = q.masks; x.ts = q.ts; x.sts = q.sts; } else { x.marks = union(q.marks, x.marks); x.masks = union(q.masks, x.masks); x.ts = Date.now(); }
+    if (img) { if (x.img === x.safe) x.img = img; x.safe = img; if (!clean && own) x.bake = true; if (!own) x.sts = q.sts; }
+    x.base = q.ts; x.bsts = q.sts; redo.push(x);
+  }
+  for (const x of redo) { if (x.bake) { x.safe = await bake(x.safe, x.masks); x.sts = Date.now(); delete x.bake; } if (x.safe) await makeView(x); }
+  if (ch) { await svKeep(v); svRefresh(v); }
+  return true;
+}
+function svRefresh(v) {   // 正在打字就等打完再更新畫面
+  if (v.id !== SV.id || v.id !== CASE) return; const a = document.activeElement, on = $("#svPage").hidden ? $("#casePage").hidden ? null : renderCase : renderSurvey; if (!on) return;
+  if (svBusy(v) || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "file")) { clearTimeout(svRefresh.t); svRefresh.t = setTimeout(() => svRefresh(v), 1500); return; }
+  const y = scrollY; on(); scrollTo(0, y);
+}
+async function svAll() { try { const d = await svDb(), ids = await new Promise((ok, no) => { const q = d.transaction("s").objectStore("s").getAllKeys(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); for (const id of ids) { const v = await svGet(id); if (svNeed(v) && DATA.cases.some(c => c.id === id)) svSync(v); } } catch (e) {} }
+window.addEventListener("online", svAll);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && SV.id && CASE === SV.id && TOKEN) svSync(SV); });
 const dimsOf = x => x.marks.filter(m => !m.t);
 function svCount(v) { return { all: Object.keys(v.shots).length, m: Object.values(v.shots).reduce((n, x) => n + dimsOf(x).length, 0), need: ASKS.filter(a => a[1]).length, ok: ASKS.filter(a => a[1] && v.ans[a[0]]).length }; }
-function svCard(c) { const n = svCount(SV.id === c.id ? SV : { shots: {}, ans: {} }); return "<section class='sv'><div><h2 class='sec'>現場會勘</h2><p>照片 " + n.all + " 張，尺寸 " + n.m + " 條，必填 " + n.ok + "／" + n.need + "</p>" + (svDirty(SV) && SV.id === c.id ? "<p><span class='badge bad'>還沒下載，資料只在這支手機</span></p>" : "") + "</div><div class='acts'><button class='btn' type='button' id='svGo'>" + (n.all + n.ok ? "繼續會勘" : "開始會勘") + "</button></div></section>"; }
+function svCard(c) { const n = svCount(SV.id === c.id ? SV : { shots: {}, ans: {} }); return "<section class='sv'><div><h2 class='sec'>現場會勘</h2><p>照片 " + n.all + " 張，尺寸 " + n.m + " 條，必填 " + n.ok + "／" + n.need + "</p>" + "<p class='cloud' role='status'>" + (SV.id === c.id ? cloudHtml(SV) : "") + "</p>" + "</div><div class='acts'><button class='btn' type='button' id='svGo'>" + (n.all + n.ok ? "繼續會勘" : "開始會勘") + "</button></div></section>"; }
 function renderSurvey() {
   const c = DATA.cases.find(x => x.id === CASE), n = svCount(SV); $("#mastTitle").textContent = "現場會勘"; $("#where").textContent = "你在：" + (c.工程名稱 || c.工號) + " 的會勘";
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   $("#svPage").innerHTML = "<button class='btn ghost' type='button' id='svBack'>← 回專案頁</button><div class='who1 g-wait'><div><h2>" + esc(c.工程名稱 || c.工號) + "</h2><p>" + esc(c.工號) + "</p></div><div class='dd'>必填<b>" + n.ok + "／" + n.need + "</b></div></div>" +
     "<details class='card' open><summary>錄影要講什麼（用手機相機錄，2～3 分鐘）</summary><div class='body'><p>影片沒辦法自動遮，<b>鏡頭避開人臉、車牌、門牌</b>。指到哪、講到哪，數字講兩次，捲尺拍進畫面。</p><ol class='say'>" + svSay(c).map(x => "<li>" + esc(x) + "</li>").join("") + "</ol><p class='hint'>影片不用放進這裡。回公司用傳輸線拿到電腦，跟下載的整包放同一個資料夾。</p></div></details>" +
-    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>照片</h2><p style='margin:0 0 12px'>放上照片 → 遮臉、車牌、門牌 → 用筆標示。要改，點照片。</p><div class='shots'>" + shotKeys(SV).map((k, i) => { const x = SV.shots[k]; return "<div class='shot'><button class='pic' type='button' data-mk='" + i + "' aria-label='" + esc(k) + "用筆標示'" + (x ? "" : " disabled") + ">" + (x ? "<img alt='" + esc(k) + "' data-k='" + i + "'>" : "還沒放照片") + "</button><div class='cap'>" + (x ? x.ok ? x.marks.length ? "<span class='badge ok'>已標示</span>" : "" : "<span class='badge bad'>還沒遮</span>" : "") + "<div class='pickrow' style='width:100%'><label class='btn small'>" + (x ? "重拍" : "拍照") + "<input type='file' accept='image/*' capture='environment' data-shot='" + i + "'></label><label class='btn ghost small'>放照片<input type='file' accept='image/*' data-shot='" + i + "'></label>" + (x && x.ok ? "<button type='button' class='btn small' data-pen='" + i + "'>用筆標示</button>" : "") + (x ? "<button type='button' class='btn ghost small' data-ms='" + i + "'>" + (x.ok ? "改遮蔽" : "去遮") + "</button>" : "") + "</div></div></div>"; }).join("") + "</div><label class='btn ghost' style='position:relative;margin:4px 0 14px'>＋ 一次放好幾張<input type='file' accept='image/*' multiple id='svMore' style='position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0'></label></section>" +
+    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>照片</h2><p style='margin:0 0 12px'>放上照片 → 遮臉、車牌、門牌 → 用筆標示。要改，點照片。</p><p class='cloud' role='status' style='margin:0 0 12px'>" + cloudHtml(SV) + "</p><div class='shots'>" + shotKeys(SV).map((k, i) => { const x = SV.shots[k]; return "<div class='shot'><button class='pic' type='button' data-mk='" + i + "' aria-label='" + esc(k) + "用筆標示'" + (x ? "" : " disabled") + ">" + (x ? "<img alt='" + esc(k) + "' data-k='" + i + "'>" : "還沒放照片") + "</button><div class='cap'>" + (x ? x.ok ? x.marks.length ? "<span class='badge ok'>已標示</span>" : "" : "<span class='badge bad'>" + (x.recheck ? "存雲端前再看一次遮蔽" : "還沒遮") + "</span>" : "") + "<div class='pickrow' style='width:100%'><label class='btn small'>" + (x ? "重拍" : "拍照") + "<input type='file' accept='image/*' capture='environment' data-shot='" + i + "'></label><label class='btn ghost small'>放照片<input type='file' accept='image/*' data-shot='" + i + "'></label>" + (x && x.ok ? "<button type='button' class='btn small' data-pen='" + i + "'>用筆標示</button>" : "") + (x ? "<button type='button' class='btn ghost small' data-ms='" + i + "'>" + (x.ok ? "改遮蔽" : "去遮") + "</button>" : "") + "</div></div></div>"; }).join("") + "</div><label class='btn ghost' style='position:relative;margin:4px 0 14px'>＋ 一次放好幾張<input type='file' accept='image/*' multiple id='svMore' style='position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0'></label></section>" +
     "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>現場資料</h2>" + ASKS.map(([k, must, o], i) => "<div class='ask" + (must ? " need" : "") + (must && SV.ans[k] ? " done" : "") + "'><h3 id='q" + i + "'>" + k + "</h3>" + (Array.isArray(o) ? "<div class='pickrow' role='group' aria-labelledby='q" + i + "'>" + o.map(v => "<button type='button' data-a='" + i + "' data-v='" + v + "' aria-pressed='" + (SV.ans[k] === v) + "'>" + v + "</button>").join("") + "</div>" : "<input data-t='" + i + "' aria-labelledby='q" + i + "' value='" + esc(SV.ans[k] || "") + "' placeholder='" + o + "'>") + "</div>").join("") + "</section>" +
     "<section class='sv'><div><h2 class='sec'>下載給 Code</h2><p>" + (svDirty(SV) ? "<span class='badge bad'>還沒下載</span> " : SV.dl ? "<span class='badge ok'>已下載最新的</span> " : "") + (n.ok < n.need ? "還缺：" + ASKS.filter(a => a[1] && !SV.ans[a[0]]).map(a => a[0]).join("、") : "必填都齊了。") + "</p></div><button class='btn' type='button' id='svZip'>下載整包</button></section>";
+  cloudShow(SV);
   $("#svBack").onclick = () => { location.hash = caseHref(c); };
   $("#svPage").querySelectorAll("[data-shot]").forEach(f => f.onchange = async () => { if (!f.files[0]) return; const k = shotKeys(SV)[f.dataset.shot], old = SV.shots[k];
     if (old && old.marks.length && !confirm("換照片後，這張原本標的 " + old.marks.length + " 個記號會不見。確定嗎？")) { f.value = ""; return; }
-    try { SV.shots[k] = { img: await shrink(f.files[0]), marks: [], masks: null, ok: false }; } catch (e) { return alertBlock("這張照片讀不進來，請換一張 JPG 或重拍。"); }
+    try { SV.shots[k] = svNew(await shrink(f.files[0])); if (old && old.base) SV.gone.push(old.uid); } catch (e) { return alertBlock("這張照片讀不進來，請換一張 JPG 或重拍。"); }
     await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); openMask(k); });
-  $("#svMore").onchange = async e => { for (const f of [...e.target.files]) { let i = 1; while (SV.shots["照片" + i]) i++; try { SV.shots["照片" + i] = { img: await shrink(f), marks: [], masks: null, ok: false }; } catch (er) { alertBlock("有照片讀不進來，請換成 JPG。"); } } await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); QUEUE = e.target.files.length > 1; nextMask(); };
+  $("#svMore").onchange = async e => { for (const f of [...e.target.files]) { let i = 1; while (SV.shots["照片" + i]) i++; try { SV.shots["照片" + i] = svNew(await shrink(f)); } catch (er) { alertBlock("有照片讀不進來，請換成 JPG。"); } } await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); QUEUE = e.target.files.length > 1; nextMask(); };
   $("#svPage").querySelectorAll("img[data-k]").forEach(m => { const x = SV.shots[shotKeys(SV)[m.dataset.k]]; m.src = x.ok ? x.view || x.safe : x.img; });
   $("#svZip").onclick = () => svZip(c);
   $("#svPage").querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { const k = shotKeys(SV)[b.dataset.mk]; SV.shots[k].ok ? openMark(k) : openMask(k); });
   $("#svPage").querySelectorAll("[data-pen]").forEach(b => b.onclick = () => openMark(shotKeys(SV)[b.dataset.pen]));
   $("#svPage").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => openMask(shotKeys(SV)[b.dataset.ms]));
   faceNet().catch(() => {});
-  $("#svPage").querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { const k = ASKS[b.dataset.a][0]; SV.ans[k] = SV.ans[k] === b.dataset.v ? "" : b.dataset.v; await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); });
-  $("#svPage").querySelectorAll("[data-t]").forEach(i => i.onchange = async () => { SV.ans[ASKS[i.dataset.t][0]] = i.value.trim(); await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); });
+  $("#svPage").querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { const k = ASKS[b.dataset.a][0]; SV.ans[k] = SV.ans[k] === b.dataset.v ? "" : b.dataset.v; SV.dirty[k] = 1; await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); });
+  $("#svPage").querySelectorAll("[data-t]").forEach(i => i.onchange = async () => { SV.ans[ASKS[i.dataset.t][0]] = i.value.trim(); SV.dirty[ASKS[i.dataset.t][0]] = 1; await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); });
 }
 async function shrink(file) { const b = await createImageBitmap(file, { imageOrientation: "from-image" }), k = Math.min(1, 1600 / Math.max(b.width, b.height)), v = document.createElement("canvas"); v.width = Math.round(b.width * k); v.height = Math.round(b.height * k); v.getContext("2d").drawImage(b, 0, 0, v.width, v.height); return v.toDataURL("image/jpeg", .85); }
 function svSay(c) { return ["這是" + (c.工程名稱 || "（案名）") + "，工號 " + (c.工號 || "（工號）").slice(-4) + "，幾樓、幾戶、什麼建築。", "表位在這裡。（鏡頭停 3 秒）離地幾公尺，再說一次。", "用戶預留管在這裡，什麼材質、多粗。", "從哪裡接過來，主管在路的哪一側，要不要過馬路，路寬幾公尺，再說一次。", "路面是柏油、水泥還是人行道。有沒有水溝，多寬。", "這邊有什麼障礙：自來水、電信、樹、牆。", "表內管做不做，客戶有什麼要求。"]; }
@@ -1109,11 +1190,11 @@ async function svZip(c) {
   try {
     const no = (c.工號 || "沒有工號").replace(/[\\\/:*?"<>|]/g, "_"), day = roc(todayTW()).replace(/\./g, ""), keys = shotKeys(SV).filter(k => SV.shots[k]), dims = [];
     const files = [], seq = k => "照片" + String(keys.indexOf(k) + 1).padStart(2, "0");
-    keys.forEach(k => { const x = SV.shots[k]; files.push(["照片/" + seq(k) + ".jpg", bytes(x.safe)]); if (x.marks.length) files.push(["照片標示/" + seq(k) + "_標示.jpg", bytes(x.view)]); dimsOf(x).forEach(m => dims.push([seq(k), m.what || "（沒寫）", String(m.len)])); });
+    keys.forEach(k => { const x = SV.shots[k]; files.push(["照片/" + seq(k) + ".jpg", bytes(x.safe)]); if (x.marks.length) files.push(["照片標示/" + seq(k) + "_標示.jpg", bytes(x.view)]); dimsOf(x).forEach(m => dims.push([seq(k), m.what || "（沒寫）", String(m.len), m.unit || "公尺"])); });
     const A = Object.assign({}, SV.ans, { 工號: c.工號, 附件: "照片 " + keys.length + " 張、有標示 " + keys.filter(k => SV.shots[k].marks.length).length + " 張、尺寸 " + dims.length + " 條", "會勘人員／日期": (SV.ans.會勘人員 || "") + "　" + roc(todayTW()) });
     const form = TPL.map((r, i) => i < 3 ? r : [r[0], A[r[0].replace("★", "")] || "", r[2], r[3]]);
-    files.push([no + "_設計條件單.xlsx", await xlsx([["條件單", form, [24, 34, 34, 34], ["A1:D1", "A2:D2"]], ["尺寸", [["照片", "這是什麼", "長度（公尺）"]].concat(dims), [34, 34, 16]]])]);
-    files.push(["給Code的說明.txt", "\ufeff" + ["目標：照這包會勘資料，設計「" + (c.工程名稱 || "") + "」（工號 " + no + "）的瓦斯配管。", "", "背景：", "- 先讀 F:\\CODE-CAD專用\\CLAUDE.md 和 gongwu-design-rules。", "- 條件單在「" + no + "_設計條件單.xlsx」，第 2 頁「尺寸」是現場捲尺量的長度。", "- 「照片標示」裡的線、箭頭、字是會勘人員在現場畫的，先看這個資料夾；「照片」是同一張、沒有畫的。看不懂的記號列出來問，不准猜。", "- 這個資料夾如果有影片，用「看影片」轉逐字稿。專有名詞：表位、主管、鞍座、PE管、被覆鋼管、套管、水溝、CLSM。", "- 案件紀錄：" + (String(c.備註 || "").replace(/\n/g, "；") || "無"), "", "現在還缺的必填：" + (lack.join("、") || "無"), "", "避坑：", "- 必填缺任何一格就停下來問，不准猜。影片有講到的可以先填，附幾分幾秒，等我核對。", "- 尺寸以「尺寸」頁為準；影片聽到的數字和它不一樣，列出來問，不自己選。", "- 照片上的灰色方塊是遮住的人臉、車牌、門牌，不是現場的東西。", "- 照片有遠近，不准從照片量長度。", "- 可施工檢查 14 項，用範本「設計條件單_工務設計_v1.xlsx」的第 2 頁。", "- 不登入設計系統、不上傳、不刪檔；圖和客戶資料只留在這台電腦。", "", "完成的樣子：先給我「條件單核對表＋路線說明」，我說 OK 再畫圖。", "", "怎麼檢查：每段管的長度都要寫出來自哪一條尺寸；對不上的列成問題。"].join("\r\n")]);
+    files.push([no + "_設計條件單.xlsx", await xlsx([["條件單", form, [24, 34, 34, 34], ["A1:D1", "A2:D2"]], ["尺寸", [["照片", "這是什麼", "長度", "單位"]].concat(dims), [34, 34, 16, 12]]])]);
+    files.push(["給Code的說明.txt", "\ufeff" + ["目標：照這包會勘資料，設計「" + (c.工程名稱 || "") + "」（工號 " + no + "）的瓦斯配管。", "", "背景：", "- 先讀 F:\\CODE-CAD專用\\CLAUDE.md 和 gongwu-design-rules。", "- 條件單在「" + no + "_設計條件單.xlsx」，第 2 頁「尺寸」是現場捲尺量的長度。", "- 「照片標示」裡的線、箭頭、字是會勘人員在現場畫的，先看這個資料夾；「照片」是同一張、沒有畫的。看不懂的記號列出來問，不准猜。", "- 這個資料夾如果有影片，用「看影片」轉逐字稿。專有名詞：表位、主管、鞍座、PE管、被覆鋼管、套管、水溝、CLSM。", "- 案件紀錄：" + (String(c.備註 || "").replace(/\n/g, "；") || "無"), "", "現在還缺的必填：" + (lack.join("、") || "無"), "", "避坑：", "- 必填缺任何一格就停下來問，不准猜。影片有講到的可以先填，附幾分幾秒，等我核對。", "- 「尺寸」頁有單位欄（cm、米、公尺），用之前先看單位；米和公尺一樣。", "- 尺寸以「尺寸」頁為準；影片聽到的數字和它不一樣，列出來問，不自己選。", "- 照片上的灰色方塊是遮住的人臉、車牌、門牌，不是現場的東西。", "- 照片有遠近，不准從照片量長度。", "- 可施工檢查 14 項，用範本「設計條件單_工務設計_v1.xlsx」的第 2 頁。", "- 不登入設計系統、不上傳、不刪檔；圖和客戶資料只留在這台電腦。", "", "完成的樣子：先給我「條件單核對表＋路線說明」，我說 OK 再畫圖。", "", "怎麼檢查：每段管的長度都要寫出來自哪一條尺寸；對不上的列成問題。"].join("\r\n")]);
     const blob = zip(files.map(([f, d]) => [no + "_會勘/" + f, d])), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = no + "_會勘_" + day + ".zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     await svPut(true); renderSurvey(); toast("已下載 " + (blob.size / 1048576).toFixed(1) + " MB，請確認檔案有在手機裡");
   } catch (e) { alertBlock("打包失敗，資料還在手機裡：" + e.message); b.disabled = false; b.textContent = "下載整包"; }
@@ -1174,7 +1255,7 @@ async function openMask(k) {
 }
 function msTip() {
   const n = t => MS.box.filter(b => b.t === t).length;
-  $("#msTip").innerHTML = MS.busy ? "掃描中，請等一下…（照片不會傳出去）" : (MS.fail ? "<b>自動抓人臉沒有成功，人臉請自己框。</b>" : "系統圈到人臉 " + n("臉") + " 個") + "，疑似車牌、門牌 " + n("字") + " 個。<b>系統會漏，請自己再看一遍。</b>";
+  $("#msTip").innerHTML = MS.busy ? "掃描中，請等一下…（掃描在這支裝置上做）" : (MS.fail ? "<b>自動抓人臉沒有成功，人臉請自己框。</b>" : "系統圈到人臉 " + n("臉") + " 個") + "，疑似車牌、門牌 " + n("字") + " 個。<b>系統會漏，尤其是遠的車牌，請自己再看一遍。</b>按「遮好了」就會把遮過的照片存到雲端。";
   $("#msOk").disabled = MS.busy;
 }
 function drawMask(clean) {
@@ -1195,36 +1276,35 @@ $("#msCv").addEventListener("pointercancel", () => { MS.from = MS.to = null; dra
 let QUEUE = false;   // 一次放好幾張：先一張一張遮完，再自己點要標的
 function nextMask() { const k = shotKeys(SV).find(q => SV.shots[q] && !SV.shots[q].ok); if (k) openMask(k); else QUEUE = false; }
 $("#msOk").onclick = async () => {
-  const { k, x, box } = MS; drawMask(true); x.masks = box; x.safe = $("#msCv").toDataURL("image/jpeg", .85); x.ok = true; x.view = ""; $("#msDlg").close();
-  if (x.marks.length) { const im = new Image(); await new Promise(ok => { im.onload = ok; im.src = x.safe; }); MK = { k, x, im, pts: [], cur: null }; const v = $("#mkCv"); v.width = im.width; v.height = im.height; drawMark(); x.view = v.toDataURL("image/jpeg", .85); }
+  const { k, x, box } = MS; drawMask(true); x.masks = box; x.safe = $("#msCv").toDataURL("image/jpeg", .85); x.ok = true; x.recheck = false; x.ts = x.sts = Date.now(); $("#msDlg").close(); await makeView(x);
   await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); if (QUEUE) nextMask(); else if (!x.marks.length) openMark(k);
 };
 $("#msNo").onclick = () => { QUEUE = false; MS = { ...MS, from: null }; $("#msDlg").close(); };
 /* 照片上標示：筆、箭頭、寫字、標尺寸；位置用比例存，原圖不動 */
 let MK = null, TOOL = "pen", INK = "#e0003c", FAT = false;
-const TIPS = { pen: "用手指或滑鼠直接在照片上畫。", arrow: "從起點拉到要指的地方。", text: "點照片上要寫字的位置，再打字。", dim: "點兩個點，再輸入捲尺量到的長度。" };
-function openMark(k) { const x = SV.shots[k], im = new Image(); im.onload = () => { MK = { k, x, im, pts: [], cur: null }; const v = $("#mkCv"); v.width = im.width; v.height = im.height; setTool("pen"); drawMark(); if (!$("#mkDlg").open) $("#mkDlg").showModal(); }; im.src = x.safe; }
+const TIPS = { pen: "用手指或滑鼠直接在照片上畫。", arrow: "從起點拉到要指的地方。", text: "點照片上要寫字的位置，再打字。", dim: "點兩個點，再輸入捲尺量到的長度。剛畫的是箭頭，可以直接打長度。" };
+function openMark(k) { const x = SV.shots[k], im = new Image(); im.onload = () => { MK = { k, x, im, pts: [], cur: null, was: JSON.stringify(x.marks) }; const v = $("#mkCv"); v.width = im.width; v.height = im.height; setTool("pen"); drawMark(); if (!$("#mkDlg").open) $("#mkDlg").showModal(); }; im.src = x.safe; }
 function setTool(t) {
-  TOOL = t; if (MK) { MK.pts = []; MK.cur = null; } $("#mkTip").textContent = TIPS[t]; $("#mkLen").value = $("#mkWhat").value = "";
+  TOOL = t; if (MK) { MK.pts = []; MK.cur = null; MK.asked = false; } $("#mkTip").classList.remove("warn"); $("#mkTip").textContent = TIPS[t]; $("#mkLen").value = $("#mkWhat").value = "";
   $("#mkTools").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === t));
   $("#mkInk").querySelectorAll("[data-ink]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ink === INK)); $("#mkFat").setAttribute("aria-pressed", FAT);
-  $("#mkInk").hidden = t === "dim"; $("#mkDlg").classList.toggle("form", t === "text" || t === "dim"); $("#mkForm").hidden = t === "pen" || t === "arrow"; $("#mkForm").classList.toggle("txt", t === "text"); $("#mkLenBox").hidden = t !== "dim";
+  $("#mkInk").hidden = t === "dim"; $("#mkUnit").hidden = t !== "dim"; setUnit(UNIT); $("#mkDlg").classList.toggle("form", t === "text" || t === "dim"); $("#mkForm").hidden = t === "pen" || t === "arrow"; $("#mkForm").classList.toggle("txt", t === "text"); $("#mkLenBox").hidden = t !== "dim";
   $("#mkWhatL").textContent = t === "text" ? "要寫什麼" : "這是什麼"; $("#mkWhat").placeholder = t === "text" ? "表位放這裡" : "馬路到表位";
 }
-function drawMark() {
-  const v = $("#mkCv"), g = v.getContext("2d"), u = Math.max(v.width, v.height) / 120, P = p => [p[0] * v.width, p[1] * v.height]; g.drawImage(MK.im, 0, 0); g.lineCap = g.lineJoin = "round";
+function drawMark(v = $("#mkCv"), S = MK) {
+  const g = v.getContext("2d"), u = Math.max(v.width, v.height) / 120, P = p => [p[0] * v.width, p[1] * v.height]; g.drawImage(S.im, 0, 0); g.lineCap = g.lineJoin = "round";
   const dot = (p, f) => { g.beginPath(); g.arc(...P(p), u * 1.5, 0, 7); g.fillStyle = f; g.fill(); g.lineWidth = u * .5; g.strokeStyle = "#fff"; g.stroke(); };
   const line = (ps, f, w) => [[f === "#ffd400" ? "#3b2a00" : "#fff", w + u * .7], [f, w]].forEach(([c, lw]) => { g.beginPath(); ps.forEach((seg, j) => seg.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q))); g.strokeStyle = c; g.lineWidth = lw; g.stroke(); });
   const tag = (t, x, y, f, sz) => { g.font = sz + "px Huninn,'Microsoft JhengHei',sans-serif"; let tw = g.measureText(t).width; const mx = v.width - u * 4; if (tw > mx) { sz *= mx / tw; g.font = sz + "px Huninn,'Microsoft JhengHei',sans-serif"; tw = g.measureText(t).width; }
     const w = tw + u * 3, h = sz * 1.5, cx = Math.max(w / 2, Math.min(v.width - w / 2, x)), cy = Math.max(h / 2, Math.min(v.height - h / 2, y)); g.fillStyle = f; g.beginPath(); g.roundRect(cx - w / 2, cy - h / 2, w, h, u * 1.6); g.fill(); g.fillStyle = f === "#ffd400" ? "#3b2a00" : "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, cx, cy); };
-  MK.x.marks.concat(MK.cur || []).forEach(m => {
+  S.x.marks.concat(S.cur || []).forEach(m => {
     const w = u * (m.fat ? 1.8 : .9);
     if (m.t === "pen") { const q = m.p.map(P); line([q.length > 1 ? q : [q[0], q[0]]], m.c, w); }
     else if (m.t === "arrow") { const a = P(m.a), b = P(m.b), r = Math.atan2(b[1] - a[1], b[0] - a[0]), L = u * (m.fat ? 6 : 4), e = d => [b[0] - L * Math.cos(r + d), b[1] - L * Math.sin(r + d)]; line([[a, b], [e(.55), b, e(-.55)]], m.c, w); }
     else if (m.t === "text") tag(m.s, ...P(m.a), m.c, u * (m.fat ? 6.5 : 4.5));
-    else { const a = P(m.a), b = P(m.b); line([[a, b]], "#d6003c", u * .8); dot(m.a, "#d6003c"); dot(m.b, "#d6003c"); tag((m.what ? m.what + " " : "") + m.len + "M", (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, "#d6003c", u * 4.2); }
+    else { const a = P(m.a), b = P(m.b); line([[a, b]], "#d6003c", u * .8); dot(m.a, "#d6003c"); dot(m.b, "#d6003c"); tag((m.what ? m.what + " " : "") + lenTxt(m), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, "#d6003c", u * 4.2); }
   });
-  MK.pts.forEach(p => dot(p, "#ff8f7a"));
+  S.pts.forEach(p => dot(p, "#ff8f7a"));
 }
 const mkPt = e => { const q = $("#mkCv").getBoundingClientRect(), f = z => Math.round(Math.max(0, Math.min(1, z)) * 1e4) / 1e4; return [f((e.clientX - q.left) / q.width), f((e.clientY - q.top) / q.height)]; };
 $("#mkCv").addEventListener("pointerdown", e => {
@@ -1238,22 +1318,31 @@ $("#mkCv").addEventListener("pointerdown", e => {
 $("#mkCv").addEventListener("pointermove", e => { if (!MK || !MK.cur || !e.isPrimary) return; const p = mkPt(e); if (MK.cur.t === "pen") MK.cur.p.push(p); else MK.cur.b = p; drawMark(); });
 function mkEnd() { const m = MK && MK.cur; if (!m) return; MK.cur = null; if (m.t === "pen" || Math.hypot(m.a[0] - m.b[0], m.a[1] - m.b[1]) > .02) MK.x.marks.push(m); drawMark(); }
 $("#mkCv").addEventListener("pointerup", mkEnd); $("#mkCv").addEventListener("pointercancel", mkEnd);
+const UNITS = ["cm", "米", "公尺"]; let UNIT = store.get(LS_KEY + "_unit", "公尺");
+function setUnit(u) { UNIT = u; store.set(LS_KEY + "_unit", u); $("#mkUnit").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.u === u)); $("#mkLen").placeholder = u === "cm" ? "150" : "1.5"; }
+function lenOf(v) {   // 打 13、13米、１３M、30公分 都可以；有打單位就照打的，不換算
+  const m = String(v).normalize("NFKC").replace(/[\s,]/g, "").match(/^(\d+(?:\.\d+)?|\.\d+)(m|米|公尺|cm|公分)?$/i); if (!m || !(Number(m[1]) > 0)) return null;
+  const t = (m[2] || "").toLowerCase(); return { n: Number(m[1]), u: !t ? UNIT : t === "米" ? "米" : t === "cm" || t === "公分" ? "cm" : "公尺" };
+}
+const lenTxt = m => m.len + (m.unit || "公尺");
 function mkAdd() {   // 回傳 "" 代表加好了，其他是要提醒的話
-  const s = $("#mkWhat").value.trim(), n = Number($("#mkLen").value);
+  const s = $("#mkWhat").value.trim(), n = lenOf($("#mkLen").value), last = MK.x.marks[MK.x.marks.length - 1];
   if (TOOL === "text") { if (!MK.pts.length) return "先點照片上要寫字的位置"; if (!s) return "還沒打字"; MK.x.marks.push({ t: "text", c: INK, fat: FAT, a: MK.pts[0], s }); }
-  else { if (MK.pts.length < 2) return "先在照片上點兩個點"; if (!(n > 0)) return "長度要填數字，例如 1.5"; MK.x.marks.push({ a: MK.pts[0], b: MK.pts[1], len: n, what: s }); }
+  else { const ar = !MK.pts.length && last && last.t === "arrow"; if (!ar && MK.pts.length < 2) return MK.pts.length ? "還要再點一個點" : "先在照片上點兩個點"; if (!n) return "長度要填數字，例如 1.5"; setUnit(n.u); if (ar) { MK.x.marks.pop(); MK.pts = [last.a, last.b]; } MK.x.marks.push({ a: MK.pts[0], b: MK.pts[1], len: n.n, unit: n.u, what: s }); }
   MK.pts = []; $("#mkLen").value = $("#mkWhat").value = ""; drawMark(); return "";
 }
-$("#mkForm").addEventListener("submit", e => { e.preventDefault(); toast(mkAdd() || "加好了"); });
+function mkSay(m) { $("#mkTip").textContent = m || TIPS[TOOL]; $("#mkTip").classList.toggle("warn", !!m); if (!m) MK.asked = false; return m; }
+$("#mkForm").addEventListener("submit", e => { e.preventDefault(); if (!mkSay(mkAdd())) toast("加好了"); });
 $("#mkTools").querySelectorAll("button").forEach(b => b.onclick = () => { setTool(b.dataset.tool); drawMark(); });
 $("#mkInk").querySelectorAll("[data-ink]").forEach(b => b.onclick = () => { INK = b.dataset.ink; const p = MK.pts, w = $("#mkWhat").value; setTool(TOOL); MK.pts = p; $("#mkWhat").value = w; });
+$("#mkUnit").querySelectorAll("button").forEach(b => b.onclick = () => setUnit(b.dataset.u));
 $("#mkFat").onclick = () => { FAT = !FAT; $("#mkFat").setAttribute("aria-pressed", FAT); };
 $("#mkUndo").onclick = () => { if (MK.pts.length) MK.pts = []; else MK.x.marks.pop(); drawMark(); };
-async function closeMark() {
-  if (!$("#mkForm").hidden && ($("#mkLen").value || $("#mkWhat").value.trim())) { const m = mkAdd(); if (m) return toast(m + "，或把打的字清掉"); }   // 打了字沒按「加上去」也不會掉
-  MK.pts = []; MK.cur = null; drawMark(); MK.x.view = MK.x.marks.length ? $("#mkCv").toDataURL("image/jpeg", .85) : ""; $("#mkDlg").close(); await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y);
+async function closeMark(force) {
+  if (!$("#mkForm").hidden && ($("#mkLen").value || $("#mkWhat").value.trim())) { const m = mkAdd(); if (m && !force && !MK.asked) { MK.asked = true; $("#mkTip").textContent = m + "。不加了就再按一次「好了」。"; $("#mkTip").classList.add("warn"); return; } }   // 打了字沒按「加上去」也不會掉；但一定關得掉
+  MK.pts = []; MK.cur = null; drawMark(); const x = MK.x; x.view = x.marks.length ? $("#mkCv").toDataURL("image/jpeg", .85) : ""; $("#mkDlg").close(); if (JSON.stringify(x.marks) !== MK.was) { x.ts = Date.now(); await svPut(); } const y = scrollY; renderSurvey(); scrollTo(0, y);
 }
-$("#mkOk").onclick = $("#mkX").onclick = closeMark; $("#mkDlg").addEventListener("cancel", e => { e.preventDefault(); closeMark(); });
+$("#mkOk").onclick = () => closeMark(false); $("#mkX").onclick = () => closeMark(true); $("#mkDlg").addEventListener("cancel", e => { e.preventDefault(); closeMark(true); });
 function openCase(id) { const c = DATA.cases.find(x => x.id === id); if (c) location.hash = caseHref(c); }
 function routeCase() {
   const m = decodeURIComponent(location.hash).match(/^#(case|survey)-(.+)$/);
@@ -1262,8 +1351,8 @@ function routeCase() {
   if (!c) { if (DATA.cases.length) { toast("找不到案件 " + m[2]); history.replaceState(null, "", location.pathname + location.search); } return; }
   CASE = c.id;
   const show = () => { if (CASE !== c.id) return; if (m[1] === "survey") { go("survey"); renderSurvey(); } else { go("case"); renderCase(); loadCaseLog(); } };
-  if (SV.id === c.id) return show();
-  SV = { id: c.id, shots: {}, ans: {} }; svGet(c.id).then(v => { SV = v; }).catch(() => {}).finally(show);
+  if (SV.id === c.id && SVC[c.id] === SV) return show();
+  SV = svFix({ id: c.id, shots: {}, ans: {} }); svGet(c.id).then(v => { if (CASE === c.id) SV = v; }).catch(() => { SVC[c.id] = SV; }).finally(() => { if (CASE !== c.id) return; show(); svSync(SV); });
 }
 window.addEventListener("hashchange", routeCase);
 async function loadCaseLog() {
@@ -1330,7 +1419,9 @@ function tour(i = 0, steps) {
 $("#tourBtn").addEventListener("click", () => { go("home"); tour(0); });
 
 /* ---------- 版本更新提示 ---------- */
+let VCHK = 0;
 function checkVersion() {
+  VCHK = Date.now();
   const ctrl = new AbortController(), dog = setTimeout(() => ctrl.abort(), 8000);
   fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store", signal: ctrl.signal })
     .then(r => r.text()).then(html => {
@@ -1343,11 +1434,12 @@ function checkVersion() {
     }).catch(() => {}).finally(() => clearTimeout(dog));
 }
 checkVersion(); setInterval(checkVersion, 600000);
+document.addEventListener("click", () => { if (Date.now() - VCHK > 60000) checkVersion(); });   // 正在用的時候，最多隔 1 分鐘查一次
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion(); });
 
 if (API === "mock") {   // 本機模擬後端：載入假試算表＋真正的 GAS 程式
   const load1 = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
-  load1("test/mock_gas_env.js").then(() => load1("GAS_設計案管理系統_v1.4.gs")).then(() => window.MOCK_READY()).then(boot).catch(e => alertBlock("模擬後端載入失敗：" + e.message));
+  load1("test/mock_gas_env.js").then(() => load1("GAS_設計案管理系統_v1.5.gs")).then(() => window.MOCK_READY()).then(boot).catch(e => alertBlock("模擬後端載入失敗：" + e.message));
 } else boot();
 </script>
 </body>
