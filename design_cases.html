@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v1.4｜竹建瓦斯</title>
+<title>設計案管理系統 v1.5｜竹建瓦斯</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -80,6 +80,8 @@ select.st2{background-color:#eef0ff;color:#4f5bd5}
 select.st3{background-color:#fff1e6;color:#c2571a}
 select.st4{background-color:#fdf0ff;color:#9b3fc4}
 select.sg-prep{background-color:#f1f2f5;color:#5f6779}
+select.sg-wait{background-color:#fff6d6;color:#8a6100}
+.tile.yellow{background:linear-gradient(135deg,#ffd45c,#f7a531)!important;color:#3b2a00}
 select.sg-design{background-color:#eef0ff;color:#4f5bd5}
 select.sg-review{background-color:#fdf0ff;color:#9b3fc4}
 select.sg-quote{background-color:#fff1e6;color:#c2571a}
@@ -307,8 +309,8 @@ dialog .db{padding:8px 22px 22px;max-height:74vh;overflow-y:auto}
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "1.4";
-const WHATS_NEW = "照實際流程改狀態（大案、一般案）；加收件資料檢查、申請總戶數、交屋與施工日";
+const APP_VERSION = "1.5";
+const WHATS_NEW = "現場會勘後面加「對方確認中」";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -423,6 +425,7 @@ const CLOSED = ["完工", "取消"], CANCEL = "取消";
 function isClosed(s) { return CLOSED.indexOf(s) >= 0; }
 const GROUPS = [
   { k: "prep", n: "準備中（收件～會勘）", s: ["收件・資料檢查", "初步規劃", "建商確認", "現場會勘"] },
+  { k: "wait", n: "對方確認中", s: ["對方確認中"] },
   { k: "design", n: "設計、出聯單", s: ["設計中", "設計完成・出配氣聯", "出修建聯"] },
   { k: "review", n: "等主管／總經理審核", s: ["配氣聯主管審核", "報價主管審核", "送總經理核示", "修建聯主管審核"] },
   { k: "quote", n: "承攬商報價", s: ["承攬商報價"] },
@@ -452,7 +455,7 @@ function renderHome() {
   const none = act.filter(c => !c.狀態).length, stuck = act.filter(stuckOf);
   const noQ = act.filter(c => !c.報價 || c.報價 === "未報價").length;
   $("#tiles").innerHTML = '<button class="tile" data-f="">進行中<b>' + act.length + "</b></button>" +
-    t.map(x => '<button class="tile" data-f="' + esc(x.s) + '">' + esc(x.name) + "<b>" + x.n + "</b></button>").join("") +
+    t.map(x => '<button class="tile' + (x.s === "g:wait" ? " yellow" : "") + '" data-f="' + esc(x.s) + '">' + esc(x.name) + "<b>" + x.n + "</b></button>").join("") +
     '<button class="tile red" data-f="_miss">收件資料有缺或未檢查<b>' + missN + "</b></button>" +
     (none ? '<button class="tile red" data-f="_none">狀態未設定<b>' + none + "</b></button>" : "") +
     '<button class="tile" data-q="_none">報價未設定或未報價<b>' + noQ + "</b></button>" +
@@ -679,7 +682,7 @@ function readCsv(buf) {
   return rows;
 }
 const SYN = { 工號: ["工程編號", "工號", "案號"], 工程名稱: ["工程名稱", "裝設戶名", "戶名", "名稱", "案件名稱"], 收件日期: ["收件日期", "受理日期", "收文日期", "申請日期"], 會勘日期: ["會勘日期", "勘測日期", "堪測日期", "現勘日期"], 狀態: ["狀態", "目前狀況", "進度"], 報價: ["報價", "是否報價"], 資料來源: ["資料來源", "來源"], 來源部門: ["部門", "來源部門", "轉案部門"], 承辦人員: ["承辦人員", "承辦人", "承辦"], 備註: ["備註", "延遲原因", "說明"], 申請總戶數: ["申請總戶數", "總戶數", "戶數"], 預計交屋時間: ["預計交屋時間", "交屋時間", "交屋日期"], 預定施工日: ["預定施工日", "施工日期", "預定施工日期"] };
-const STATUS_ALIAS = { "待通知用戶現場會勘": "現場會勘", "待會勘": "現場會勘", "會勘": "現場會勘", "設計繪圖": "設計中", "已完工": "完工", "已取消": "取消", "施工": "施工中" };
+const STATUS_ALIAS = { "待通知用戶現場會勘": "現場會勘", "待會勘": "現場會勘", "會勘": "現場會勘", "對方確認": "對方確認中", "待對方確認": "對方確認中", "設計繪圖": "設計中", "已完工": "完工", "已取消": "取消", "施工": "施工中" };
 let IMP = { head: [], rows: [], map: {}, items: [] };
 $("#impFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -811,7 +814,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 if (API === "mock") {   // 本機模擬後端：載入假試算表＋真正的 GAS 程式
   const load1 = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
-  load1("test/mock_gas_env.js").then(() => load1("GAS_設計案管理系統_v1.2.gs")).then(() => window.MOCK_READY()).then(boot).catch(e => alertBlock("模擬後端載入失敗：" + e.message));
+  load1("test/mock_gas_env.js").then(() => load1("GAS_設計案管理系統_v1.3.gs")).then(() => window.MOCK_READY()).then(boot).catch(e => alertBlock("模擬後端載入失敗：" + e.message));
 } else boot();
 </script>
 </body>
