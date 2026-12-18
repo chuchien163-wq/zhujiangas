@@ -361,12 +361,13 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
 .ppl{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff} .pplv{display:inline} .pplc{display:inline-flex;align-items:center;gap:2px;background:#e8f0fa;border-radius:999px;padding:2px 4px 2px 12px;margin:2px 6px 2px 0;font-size:16px} .pplc button{border:0;background:transparent;cursor:pointer;font-size:14px;color:#44505c;min-width:28px;min-height:28px}
 .pplm{margin-top:8px;border-top:1px solid var(--line);padding-top:8px} .ppll{display:flex;gap:6px;flex-wrap:wrap;max-height:190px;overflow:auto} .ppll .chip{font-size:16px;padding:6px 12px} .ppla{display:flex;gap:6px;margin-top:8px} .ppla input{flex:1;min-width:0}
 @media(max-width:900px){.lkrev{grid-template-columns:minmax(0,1fr)} .lkimg{position:static} .lkpic{max-height:55vh}}
+.lkpw{overflow:auto;background:#e9edf2;padding:14px;border-radius:10px} .lkpw iframe{display:block;margin:0 auto;border:0;background:#fff;width:210mm;height:1123px;padding:8mm 0}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v5.9</span>
+    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v6.0</span>
     <div class="period">
       <span>統計期間</span>
       <select id="pY"></select><span>年</span>
@@ -406,9 +407,9 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
 "use strict";
 /* ====== 設定：部署 GAS 後把 /exec 網址貼在這裡 ====== */
 // 網頁版本：每次改網頁都要一起改（舊版提醒靠它比對 GitHub 上的最新檔）
-var WEB_VER = "5.9";
+var WEB_VER = "6.0";
 // 本次更新內容（每次改版都要改，舊版提醒會顯示）
-var WHATS_NEW = "查漏可以直接放檔案：Word 自動建案、掃描檔自動找到案件；承辦、查漏、處理人員都可以選很多人";
+var WHATS_NEW = "查漏修好後可以直接列印「管線漏氣修護表」呈核，欄位自動填好";
 var API_URL = "https://script.google.com/macros/s/AKfycbzH46DNlo1DatqaOw0vYq-Pl6eeCtc5tJgZuu4ftqthOh6f-QoyoqUSgLVgp0whLDDS/exec";
 var PHOTO_API = "https://script.google.com/macros/s/AKfycbz_VuCYW_ecpZSaintirmuM_uhk8PtHX14ZLNJ0Wy_m_wwZtoN6TRQM0UeLwNucU5Pv/exec"; // 施工照片 GAS（chuchien.work）的 /exec 網址
 var LS_API = "pipeline_api_v1", LS_UI = "pipeline_ui_v1", SS_PW = "pipeline_me_v1"; // v5.0 個人帳號：存 {id,name,pw}
@@ -2197,7 +2198,7 @@ function renderTk() {
     if (isLk) h += '<td data-l="分級">' + (gradeBadge(t["分級"]) || '<span class="muted">未分</span>') + '</td><td class="nw" data-l="案件序號">' + esc(t["單號"]) + '<div class="muted" style="font-size:13px">' + esc(t["事件來源"] || "") + (t["掃描檔"] ? "　📎 " + t["掃描檔"].split(",").length : "") + '</div></td><td data-l="用戶／地址">' + esc(t["用戶編號"] || "") + "<div>" + esc(t["裝置地址"] || "") + "</div></td>" + dcell + '<td data-l="漏氣點">' + esc(t["漏氣點"] || "") + '</td><td data-l="說明">' + esc(t["說明"] || "") + note + "</td>";
     else h += '<td data-l="項次">' + (i + 1) + '</td><td class="nw" data-l="單號">' + esc(t["單號"]) + '</td><td data-l="用戶名稱">' + esc(t["用戶名稱"]) + '</td><td data-l="裝置地址">' + esc(t["裝置地址"]) + "</td>" + dcell + '<td data-l="預定施工時間">' + esc(isISO(t["預定施工時間"]) ? roc(t["預定施工時間"]) : t["預定施工時間"]) + '</td><td data-l="說明">' + esc(t["說明"]) + note + "</td>";
     if (st !== "未處理") h += '<td data-l="處理">' + (tkPending(t) ? '<span class="badge b-warn">未處理</span>' : roc(t["處理日"]) + (t["處理方式"] ? '<div class="muted" style="font-size:13px">' + esc(t["處理方式"]) + "</div>" : "") + (t["處理說明"] ? '<div style="font-size:13.5px">' + esc(t["處理說明"]) + "</div>" : "")) + "</td>";
-    h += '<td class="act" data-l="">' + (tkPending(t) ? '<button class="btn sm pri" onclick="event.stopPropagation();doneTk(\'' + t.UID + '\')">✅ 處理完成</button> ' : "") + '<button class="btn sm" onclick="event.stopPropagation();openTk(\'' + t.UID + '\')">✏️ 編輯</button></td></tr>';
+    h += '<td class="act" data-l="">' + (tkPending(t) ? '<button class="btn sm pri" onclick="event.stopPropagation();doneTk(\'' + t.UID + '\')">✅ 處理完成</button> ' : "") + '<button class="btn sm" onclick="event.stopPropagation();openTk(\'' + t.UID + '\')">✏️ 編輯</button>' + (isLk ? ' <button class="btn sm" onclick="event.stopPropagation();lkPrint(\'' + t.UID + '\')">🖨 列印</button>' : "") + "</td></tr>";
   });
   if (!list.length) h += '<tr><td colspan="9" class="empty" data-l="">' + (st === "未處理" ? (isLk && unreg > 0 ? "系統裡還沒有登錄未處理的查漏案件（另有 " + unreg + " 件上線前案件，可陸續補登）" : "目前沒有未處理的" + type + " 👍") : "沒有資料") + "</td></tr>";
   h += "</tbody></table></div></div>";
@@ -2259,17 +2260,18 @@ function doneTk(uid) {
   var t = tkByUid(uid); if (!t) return; var isLk = tkType(t) === "查漏";
   modal2('<div class="mh">✅ 處理完成<span style="flex:1"></span><button class="btn sm" onclick="closeModal2()">✕</button></div><div class="mb"><p style="margin:0 0 10px"><b>' + esc(t["單號"] + " " + (t["用戶名稱"] || "")) + "</b><br>" + esc(t["裝置地址"] || "") + '</p><div class="form"><div class="f"><label>處理日</label><input id="tkDoneDate" type="date" value="' + todayISO() + '"></div>' +
     (isLk ? '<div class="f"><label>處理方式</label><select id="tkDoneHow"><option value="">—</option>' + LK_DO.map(function (o) { return "<option" + (t["處理方式"] === o ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select></div>" : "") +
-    '<div class="f w3"><label>處理說明（可空白）</label><input id="tkDoneNote" placeholder="例：已請包商處理完畢"></div></div></div><div class="mf"><button class="btn" onclick="closeModal2()">取消</button><button class="btn pri" id="tkDoneOk">✅ 確定</button></div>');
+    '<div class="f w3"><label>處理說明（可空白）</label><input id="tkDoneNote" placeholder="例：已請包商處理完畢"></div></div></div><div class="mf"><button class="btn" onclick="closeModal2()">取消</button>' + (isLk ? '<button class="btn" id="tkDoneOk">✅ 確定</button><button class="btn pri" id="tkDonePr">✅ 確定，並列印呈核</button>' : '<button class="btn pri" id="tkDoneOk">✅ 確定</button>') + "</div>");
+  var pr = false; if (isLk) $("#tkDonePr").onclick = function () { pr = true; $("#tkDoneOk").click(); pr = false; };
   $("#tkDoneOk").onclick = function () {
     var d = $("#tkDoneDate").value, n = $("#tkDoneNote").value.trim(), how = $("#tkDoneHow") ? $("#tkDoneHow").value : "";
     if (!isISO(d)) { toast("請選處理日", 3000); return; }
-    closeModal2();
+    var go = pr; closeModal2();
     needLogin(function () {
       var it = Object.assign({}, t, { 狀態: "已處理", 處理日: d });
       if (isLk) { if (how) it["處理方式"] = how; if (n) it["處理說明"] = n; }
       else if (n) it["備註"] = (it["備註"] && it["備註"] !== "接單日依單號前 6 碼推算" ? it["備註"] + "；" : "") + n;
       TKEDIT = { orig: Object.assign({}, t) };
-      sendTk(it, false);
+      sendTk(it, false, go ? function () { setTimeout(function () { lkPrint(t.UID); }, 50); } : undefined);
     });
   };
 }
@@ -2648,6 +2650,42 @@ function lkDelScan(uid, id) {
 }
 window.addEventListener("beforeunload", function (e) { if (lkLeft()) { e.preventDefault(); e.returnValue = ""; } });
 
+/* ========== v6.0 列印管線漏氣修護表（照公司原本的表單，給主管簽核） ========== */
+var LKP_CSS = "@page{size:A4;margin:15mm 20mm}*{box-sizing:border-box}html,body{margin:0;background:#fff;color:#000}body{font-family:'新細明體',PMingLiU,'Noto Serif TC',serif;font-size:12pt;line-height:1.5;width:170mm;margin:0 auto}" +
+  "h1,h2{text-align:center;margin:0;font-weight:700}h1{font-size:16pt;margin-top:2mm}h2{font-size:14pt;margin:3mm 0 2mm}table{width:100%;border-collapse:collapse;table-layout:fixed}td{border:1px solid #000;padding:.5mm 2mm;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}" +
+  ".c{text-align:center}.no{text-align:right;padding-right:28mm;font-weight:700}.no u{font-weight:400}.gap{height:5mm}.op{border-bottom:1px dotted #000;padding:.2mm 2mm;margin:0 -2mm}.op:last-child{border:0}.p0{padding-top:0;padding-bottom:0}.loc{min-height:20mm;border:1px solid #000;padding:2mm;white-space:pre-wrap;overflow-wrap:anywhere}.sg{display:flex;height:19mm;padding-top:1mm}.sg span{width:46mm;padding-left:14mm}tr,.loc,.sg{break-inside:avoid}";
+function lkpHtml(t) {
+  var tick = function (v, opts, line) { // 選到的打 ☑；不在選項裡的歸「其他」並寫出來
+    var hit = lkOpt(v, opts), other = v && !hit && opts.indexOf("其他") > -1 ? v : ""; if (other) hit = "其他";
+    return opts.map(function (o) { return (o === hit ? "☑" : "□") + esc(o) + (o === "其他" || o === "承攬商施工" ? "：" + (other && o === "其他" ? "<u>" + esc(other) + "</u>" : line) : ""); });
+  };
+  var who = function (k) { return lkNames(t[k]).map(esc).join("\n"); };
+  var list = function (a) { return a.map(function (x) { return '<div class="op">' + x + "</div>"; }).join(""); };
+  var done = !tkPending(t) && isISO(t["處理日"]) ? "處理日：" + t["處理日"].replace(/-/g, "/") + (t["處理說明"] ? "\n" : "") : "";
+  return '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>管線漏氣修護表_' + esc(t["單號"]) + "</title><style>" + LKP_CSS + "</style></head><body>" +
+    "<h1>竹建瓦斯股份有限公司</h1><h2>管線漏氣修護表</h2><div class=\"no\">案件序號：<u>&nbsp;" + esc(t["單號"]) + "&nbsp;</u></div><div style=\"padding-left:2mm\">日期：" + esc(normDate(t["接單日"]).replace(/-/g, "/")) + (t["發現時間"] ? " " + esc(t["發現時間"]) : "") + '</div><div class="gap"></div>' +
+    '<table><colgroup><col style="width:74%"><col></colgroup><tr><td>一、事件來源：' + esc(t["事件來源"]) + '</td><td class="c">承辦人員</td></tr><tr><td style="height:15mm">' + tick(t["事件來源"], LK_SRC, "__________").join("　") + "</td><td>" + who("承辦人員") + "</td></tr></table>" +
+    '<div class="gap"></div><div style="padding-left:2mm">位置</div><div class="loc">' + esc(t["裝置地址"]) + '</div><div class="gap"></div>' +
+    '<table><colgroup><col style="width:35%"><col style="width:35%"><col></colgroup><tr><td>二、漏氣點：' + esc(t["漏氣點"]) + '</td><td class="c">說明</td><td class="c">查漏人員</td></tr><tr><td class="p0">' + list(tick(t["漏氣點"], LK_PT, "")) + "</td><td>" + esc(t["說明"]) + "</td><td>" + who("查漏人員") + '</td></tr></table><div class="sg"><span>部門主管</span><span>單位主管</span></div>' +
+    '<table><colgroup><col style="width:35%"><col style="width:35%"><col></colgroup><tr><td>三、處理方式：' + esc(t["處理方式"]) + '</td><td class="c">說明</td><td class="c">處理人員</td></tr><tr><td class="p0">' + list(tick(t["處理方式"], LK_DO, "__________")) + "</td><td>" + done + esc(t["處理說明"]) + "</td><td>" + who("處理人員") + '</td></tr></table><div class="sg"><span>總經理</span><span>工務部主管</span></div></body></html>';
+}
+function lkPrint(uid) {
+  var t = tkByUid(uid); if (!t) return;
+  var miss = [["接單日", "日期"], ["事件來源", "事件來源"], ["承辦人員", "承辦人員"], ["裝置地址", "位置"], ["漏氣點", "漏氣點"], ["說明", "漏氣說明"], ["查漏人員", "查漏人員"], ["處理方式", "處理方式"], ["處理說明", "處理說明"], ["處理人員", "處理人員"]].filter(function (k) { return !t[k[0]]; }).map(function (k) { return k[1]; });
+  modal2('<div class="mh">🖨 管線漏氣修護表<span style="flex:1"></span><button class="btn sm" onclick="closeModal2()" aria-label="關閉">✕</button></div><div class="mb">' +
+    (tkPending(t) ? '<div class="lkmsg new">這筆還是<b>未處理</b>。修好了請先按「✅ 處理完成」，再列印。</div>' : "") +
+    (miss.length ? '<div class="lkmsg new">還沒填，印出來會是空白：<b>' + miss.join("、") + '</b> <button class="btn sm" onclick="closeModal2();openTk(\'' + esc(uid) + "')\">✏️ 去補</button></div>" : "") +
+    '<div class="lkpw"><iframe id="lkpF" title="列印預覽"></iframe></div></div><div class="mf"><button class="btn" onclick="closeModal2()">關閉</button><button class="btn pri" id="lkpGo" disabled>🖨 列印</button></div>', true);
+  var f = $("#lkpF");
+  f.onload = function () {
+    var d = f.contentDocument; if (!d || !d.querySelector("h1")) return;
+    for (var s = 12; s > 10 && d.body.scrollHeight > 1000; s -= 0.5) d.body.style.fontSize = (s - 0.5) + "pt"; // 字太多先縮一點，放得進一張 A4
+    f.style.height = (d.body.scrollHeight + 60) + "px"; d.body.style.paddingTop = "0";
+    var b = $("#lkpGo"); if (!b) return; b.disabled = false;
+    b.onclick = function () { f.contentWindow.focus(); f.contentWindow.print(); };
+  };
+  f.srcdoc = lkpHtml(t);
+}
 function openLeak(uid) { needLogin(function () { openLeakNow(uid); }); }
 function openLeakNow(uid) {
   var l = null; DB.leaks.forEach(function (x) { if (x.UID === uid) l = x; });
@@ -2985,7 +3023,7 @@ var TOUR = [
   { p: "track", s: "#content", t: "💾 最後一起儲存", d: "改完後畫面底部會出現黃色提示列，列出改了哪些，每一項都能「↩ 改回」。<br>按「💾 儲存修改」→ 確認框 →「確定修改」才會存。忘了存就換頁，會跳提醒。" },
   { p: "rep", s: "table.t", t: "🔁 汰換彙總", d: "依年度、計畫性／非計畫性自動整理。<b>紅字</b>＝尚未竣工。計畫性汰換要呈報能源署。右上角可以匯出 Excel。" },
   { p: "leak", s: "h2.pg", t: "🔎 探漏搶修", d: "每次探漏的區域、立即修護件數、轉工務部件數，會自動進董監事會報告。" },
-  { p: "tk", s: "h2.pg", t: "📥 查漏：直接放檔案", d: "在「🔎 查漏」按<b>📥 放入檔案</b>。<br>① 放 <b>Word</b>：序號、日期、人員自動建好。<br>② 簽完名<b>掃描</b>再放一次：自動找到那一筆，看著紙本把手寫的打進去就好。" },
+  { p: "tk", s: "h2.pg", t: "📥 查漏：直接放檔案", d: "在「🔎 查漏」按<b>📥 放入檔案</b>。<br>① 放 <b>Word</b>：序號、日期、人員自動建好。<br>② 簽完名<b>掃描</b>再放一次：自動找到那一筆，看著紙本把手寫的打進去就好。<br>③ 修好按<b>✅ 處理完成</b>，再按<b>🖨 列印</b>，就是填好的修護表，可以呈核。" },
   { p: "report", s: ".tabs", t: "📄 產生報告（兩種）", d: "<b>董監事會</b>：依統計期間產生「二、工程報告」，下載 Word 或複製貼上。<br><b>主管會議</b>：勾選狀態／類別／廠商，下載跟簡報一樣格式的 Excel。" },
   { p: "log", s: "h2.pg", t: "🕘 修改紀錄", d: "誰在什麼時候改了哪一筆、從什麼改成什麼，都記在這裡。不確定剛剛改了什麼時來這裡查。" },
   { p: "set", s: "h2.pg", t: "⚙️ 參數設定", d: "鉛封戶數、閥箱備註（報告用）、新人預設密碼、修改我的密碼都在這裡。" },
