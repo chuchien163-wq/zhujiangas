@@ -48,6 +48,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 .dt-n{font-size:32px;font-weight:700;line-height:1.1;white-space:nowrap;}.dt-n small{font-size:16px;font-weight:400;}.dt-n.m{font-size:21px;}
 .dt-n.warning{color:#b35c00;}.dt-n.urgent{color:#c62828;}
 .dt-t{font-size:18px;font-weight:700;overflow-wrap:anywhere;}.dt-s{font-size:16px;color:#666;margin-top:2px;overflow-wrap:anywhere;}
+.sc-r{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:50px;padding:9px 0;border-bottom:1px solid #e8e8e2;font-size:17px;}.sc-r b{overflow-wrap:anywhere;}.sc-r em{font-style:normal;font-weight:700;font-size:16px;color:#102C63;white-space:nowrap;}.sc-r.done b{font-weight:400;}.sc-r.done em{color:#6b6b6b;font-weight:400;}
 .dt-0{padding:18px 0;font-size:17px;color:#666;}
 .prog-wide{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;align-items:center;}.prog-wide .prog-title{grid-column:1/-1;}
 @media(max-width:900px){.dt2,.prog-wide{grid-template-columns:1fr;gap:22px;}}
@@ -216,7 +217,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
     <a class="sb-item" href="games.html"><span class="sb-icon">🎮</span>遊戲挑戰</a>
     <a class="sb-item" href="notes.html"><span class="sb-icon">📝</span>上課筆記</a>
     <a class="sb-item" href="photos.html"><span class="sb-icon">📸</span>實作照片</a>
-    <a class="sb-item" href="study.html"><span class="sb-icon">📚</span>學科資料</a>
+    <a class="sb-item" href="study.html"><span class="sb-icon">📚</span>訓練教材</a>
     <a class="sb-item" href="exam.html"><span class="sb-icon">📅</span>考試資訊</a>
     <a class="sb-item" href="training_plan.html"><span class="sb-icon">🗓️</span>訓練計畫</a>
     <div class="sb-section">個人</div>
@@ -320,7 +321,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
         <div class="feat" onclick="location.href='games.html'"><div class="feat-icon">🎮</div><div class="feat-name">遊戲挑戰</div><div class="feat-sub">2 款遊戲</div></div>
         <div class="feat" onclick="location.href='notes.html'"><div class="feat-icon">📝</div><div class="feat-name">上課筆記</div><div class="feat-sub">老師重點</div></div>
         <div class="feat" onclick="location.href='photos.html'"><div class="feat-icon">📸</div><div class="feat-name">實作照片</div><div class="feat-sub">課程記錄</div></div>
-        <div class="feat" onclick="location.href='study.html'"><div class="feat-icon">📚</div><div class="feat-name">學科資料</div><div class="feat-sub">測驗＋教材</div></div>
+        <div class="feat" onclick="location.href='study.html'"><div class="feat-icon">📚</div><div class="feat-name">訓練教材</div><div class="feat-sub">乙級＋其他訓練</div></div>
         <div class="feat" onclick="location.href='exam.html'"><div class="feat-icon">📅</div><div class="feat-name">考試資訊</div><div class="feat-sub">日程行事曆</div></div>
         <div class="feat" onclick="location.href='training_plan.html'"><div class="feat-icon">🗓️</div><div class="feat-name">訓練計畫</div><div class="feat-sub">內部教育訓練</div></div>
         <div class="feat" onclick="location.href='progress.html'"><div class="feat-icon">📊</div><div class="feat-name">我的進度</div><div class="feat-sub">學習統計</div></div>
@@ -328,14 +329,12 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
       </div>
     </div>
 
-    <div class="sched-box reveal" style="animation-delay:.32s">
-      <div class="sched-header">📅 課程梯次</div>
-<div id="schedRows">
-      <div class="sched-row"><div class="sched-dot dot-done"></div><div class="sched-date">115 / 03 / 17</div><div class="sched-label">第一次上課</div><div class="sched-tag t-done">已結束</div></div>
-      <div class="sched-row"><div class="sched-dot dot-done"></div><div class="sched-date">115 / 04 / 24</div><div class="sched-label">第二次上課</div><div class="sched-tag t-done">已結束</div></div>
-      <div class="sched-row"><div class="sched-dot dot-now"></div><div class="sched-date">115 / 05 / 13</div><div class="sched-label">第三次上課</div><div class="sched-tag t-now">已完成</div></div>
-      <div class="sched-row"><div class="sched-dot dot-done"></div><div class="sched-date">115 / 06 / 23</div><div class="sched-label">第四次上課</div><div class="sched-tag t-done">已結束</div></div>
-</div>
+    <div class="cd-box reveal" style="animation-delay:.32s">
+      <div class="cd-box-title">課程梯次</div>
+      <div class="dt2">
+        <section class="dt-a"><h3>乙級導管配管</h3><div id="schedRows"></div></section>
+        <section class="dt-b"><h3>內部教育訓練<a href="training_plan.html">看整年計畫</a></h3><div id="schedTr"></div></section>
+      </div>
     </div>
   </div>
 </div>
@@ -483,8 +482,12 @@ function drawDates(o){const L=datesOf(o).filter(x=>dayLeft(x['日期'])>=0),E0=e
   fillRows('trBox',trainsOf(o).filter(trainOpen).slice(0,3).map(x=>({d:x['日期'],m:+x['月份'].slice(5)+' 月',t:x['課程'],s:[x['日期']?rocWk(x['日期']):'日期還沒定',x['時間'],x['地點'],x['對象']].filter(Boolean).join('　')})),'還沒有排定的課程。');
   const e=L.find(x=>/學科測試/.test(x['事項'])),E=document.getElementById('statExam'),n=e?dayLeft(e['日期']):0;E.textContent=e?(n?n+' 天':'今天'):'—';
   E.style.color=e&&n<=3?'#ff453a':e&&n<=10?'#ff9f0a':'';document.getElementById('statExamD').textContent=e?rocDate(e['日期'])+' 學科測試':'還沒有日期';
-  const S=document.getElementById('schedRows');if(o&&o.lessons){S.replaceChildren();o.lessons.slice().sort((a,b)=>a['日期']<b['日期']?-1:1).forEach(l=>{const p=dayLeft(l['日期'])<0,r=document.createElement('div');r.className='sched-row';
-    r.innerHTML='<div class="sched-dot '+(p?'dot-done':'dot-next')+'"></div><div class="sched-date"></div><div class="sched-label"></div><div class="sched-tag '+(p?'t-done">已結束':'t-next">即將上課')+'</div>';r.children[1].textContent=rocDate(l['日期']);r.children[2].textContent=l['標題'];S.appendChild(r)})}}
+  const row=(d,t,tag,done)=>{const r=document.createElement('div');r.className='sc-r'+(done?' done':'');r.innerHTML='<span></span><b></b><em></em>';r.children[0].textContent=d;r.children[1].textContent=t;r.children[2].textContent=tag;return r};
+  const put=(id,rows,none)=>{const B=document.getElementById(id);B.replaceChildren(...rows);if(!rows.length){const p=document.createElement('p');p.className='dt-0';p.textContent=none;B.appendChild(p)}};
+  const tag=d=>{const n=dayLeft(d);return n<0?'已結束':n?'即將上課':'今天上課'};
+  put('schedRows',((o&&o.lessons)||[]).slice().sort((a,b)=>a['日期']<b['日期']?-1:1).map(l=>row(rocDate(l['日期']),l['標題'],tag(l['日期']),dayLeft(l['日期'])<0)),o?'還沒有上課日。':'讀取中…');
+  const T=trainsOf(o),dn=T.filter(x=>x['日期']&&!trainOpen(x)).slice(-4),up=T.filter(trainOpen).slice(0,7-Math.min(dn.length,3));
+  put('schedTr',dn.slice(-(7-up.length)).concat(up).map(x=>row(x['日期']?rocDate(x['日期']):(x['月份'].slice(0,4)-1911)+'/'+x['月份'].slice(5),x['課程'],x['日期']?tag(x['日期']):'日期未定',!trainOpen(x))),o?'還沒有排定的課程。':'讀取中…')}
 drawDates(learnCached());
 
 // 👀 總經理觀摩視角（其他人完全不受影響）
@@ -568,9 +571,9 @@ if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);
 </script>
 <script>
 /* 版本檢查：開頁、每 10 分鐘、切回這頁時。剛開頁就發現是舊的，自動換新 */
-(function(){const WEB_VER="4.9",WHATS_NEW="重要日期分成乙級和內部訓練、新增訓練計畫，首頁看得到版本";let at=0;const t0=Date.now();
+(function(){const WEB_VER="5.0",WHATS_NEW="照片變快了，教材和課程分成乙級和內部";let at=0;const t0=Date.now();
  async function chk(){if(location.protocol==='file:'||Date.now()-at<30000)return;at=Date.now();const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
-  try{const x=await(await fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',signal:c.signal})).text(),v=(x.match(/WEB_VER="([\d.]+)"/)||[])[1],n=(x.match(/WHATS_NEW="([^"]+)"/)||[])[1];
+  try{const x=await(await fetch('learn_version.json?vchk='+Date.now(),{cache:'no-store',signal:c.signal})).json(),v=x.v,n=x.n;
    if(!v||v===WEB_VER||document.getElementById('nvbar'))return;
    const go=async()=>{try{await fetch(location.href,{cache:'reload'})}catch(e){}location.reload()};
    let did=null;const k='nv_'+location.pathname;try{did=sessionStorage.getItem(k)}catch(e){did=v}
@@ -586,6 +589,7 @@ if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);
 <script>
 /* 版本號、更新內容：每次改版在最上面加一筆（index 和 home 都要改） */
 (function(){const LOG=[
+ ["5.0","115/12/18",["實作照片變快了，不用等整頁下載","「學科資料」改成「訓練教材」，分乙級和其他訓練","課程梯次分成乙級和內部教育訓練"]],
  ["4.9","115/12/18",["重要日期分成乙級考試和內部教育訓練","新增「訓練計畫」，整年的課一次看","首頁看得到版本，更新後會通知"]],
  ["4.7","115/12/17",["可以自己改密碼，不想改也可以"]],
  ["4.6","115/12/17",["訓練影片可以分類別","新增影片「1883整壓器復歸方式」"]]];
