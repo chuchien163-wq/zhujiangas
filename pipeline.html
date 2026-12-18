@@ -362,12 +362,15 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
 .pplm{margin-top:8px;border-top:1px solid var(--line);padding-top:8px} .ppll{display:flex;gap:6px;flex-wrap:wrap;max-height:190px;overflow:auto} .ppll .chip{font-size:16px;padding:6px 12px} .ppla{display:flex;gap:6px;margin-top:8px} .ppla input{flex:1;min-width:0}
 @media(max-width:900px){.lkrev{grid-template-columns:minmax(0,1fr)} .lkimg{position:static} .lkpic{max-height:55vh}}
 .lkpw{overflow:auto;background:#e9edf2;padding:14px;border-radius:10px} .lkpw iframe{display:block;margin:0 auto;border:0;background:#fff;width:210mm;height:1123px;padding:8mm 0}
+/* v6.1 件數點開 */
+.lknum{border:0;background:none;font:inherit;font-weight:700;color:var(--brand);text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-width:44px;min-height:36px;padding:2px 8px;border-radius:8px;text-align:right} .lknum:hover,.lknum:focus-visible{background:#dfeaf7}
+.lkmiss{font-size:14px;color:#9a4b00;font-weight:500;padding-right:8px} .lkday td{background:#eef3f9} .lkblank td{background:#fffbe6;color:#5c4300}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v6.0</span>
+    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v6.1</span>
     <div class="period">
       <span>統計期間</span>
       <select id="pY"></select><span>年</span>
@@ -407,9 +410,9 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
 "use strict";
 /* ====== 設定：部署 GAS 後把 /exec 網址貼在這裡 ====== */
 // 網頁版本：每次改網頁都要一起改（舊版提醒靠它比對 GitHub 上的最新檔）
-var WEB_VER = "6.0";
+var WEB_VER = "6.1";
 // 本次更新內容（每次改版都要改，舊版提醒會顯示）
-var WHATS_NEW = "查漏修好後可以直接列印「管線漏氣修護表」呈核，欄位自動填好";
+var WHATS_NEW = "探漏搶修的件數可以點開看是哪幾筆，也能直接補資料、直接改，沒有修護表也可以補";
 var API_URL = "https://script.google.com/macros/s/AKfycbzH46DNlo1DatqaOw0vYq-Pl6eeCtc5tJgZuu4ftqthOh6f-QoyoqUSgLVgp0whLDDS/exec";
 var PHOTO_API = "https://script.google.com/macros/s/AKfycbz_VuCYW_ecpZSaintirmuM_uhk8PtHX14ZLNJ0Wy_m_wwZtoN6TRQM0UeLwNucU5Pv/exec"; // 施工照片 GAS（chuchien.work）的 /exec 網址
 var LS_API = "pipeline_api_v1", LS_UI = "pipeline_ui_v1", SS_PW = "pipeline_me_v1"; // v5.0 個人帳號：存 {id,name,pw}
@@ -559,7 +562,7 @@ function load() {
   });
 }
 // 登出：記住的登入、畫面和記憶體裡的資料一起清掉
-function wipe() {
+function wipe() { LKL = null;
   LOADED = false; clearMe(); PENDING = {}; EDIT = null; PHV = null; PHD = null; ADM = [];
   Object.keys(PH_FULL).forEach(function (k) { if (/^blob:/.test(PH_FULL[k])) try { URL.revokeObjectURL(PH_FULL[k]); } catch (e) {} }); PH_FULL = {}; PHS = {};
   ["tourMask", "tourHole", "tourTip"].forEach(function (id) { var t = $("#" + id); if (t) t.style.display = "none"; });
@@ -1254,10 +1257,10 @@ function renderLeak() {
   var h = '<h2 class="pg">🔎 管線探漏搶修<span class="muted" style="font-size:16px;font-weight:500">' + periodText() + '</span><span class="sp"></span><button class="btn" onclick="UI.page=\'tk\';UI.tkt=\'查漏\';render();openLkImport()">📥 放入漏氣修護表</button><button class="btn pri" onclick="openLeak()">＋ 新增探漏紀錄</button></h2><div class="card"><div class="tblwrap"><table class="t cardify"><thead><tr><th>日期</th><th>起訖時間</th><th>探漏供氣區域</th><th class="num">立即修護件數</th><th class="num">轉工務部件數</th><th class="num">合計</th><th>備註</th></tr></thead><tbody>';
   list.forEach(function (l) {
     var x = num(l["立即修護件數"]), y = num(l["轉工務部件數"]); a += x; b += y;
-    h += '<tr class="row" onclick="openLeak(\'' + l.UID + '\')"><td data-l="日期">' + roc(l["日期"]) + '</td><td data-l="起訖時間">' + esc(l["起訖時間"]) + '</td><td data-l="區域">' + esc(l["探漏供氣區域"]) + '</td><td class="num" data-l="立即修護">' + x + '</td><td class="num" data-l="轉工務部">' + y + '</td><td class="num" data-l="合計">' + (x + y) + '</td><td data-l="備註">' + esc(l["備註"]) + "</td></tr>";
+    h += '<tr class="row" onclick="openLeak(\'' + l.UID + '\')"><td data-l="日期">' + roc(l["日期"]) + '</td><td data-l="起訖時間">' + esc(l["起訖時間"]) + '</td><td data-l="區域">' + esc(l["探漏供氣區域"]) + '</td><td class="num" data-l="立即修護">' + lkNum(x, l.UID, "imm", lkMiss(l["日期"], "imm")) + '</td><td class="num" data-l="轉工務部">' + lkNum(y, l.UID, "trans", lkMiss(l["日期"], "trans")) + '</td><td class="num" data-l="合計">' + lkNum(x + y, l.UID, "all") + '</td><td data-l="備註">' + esc(l["備註"]) + "</td></tr>";
   });
   if (!list.length) h += '<tr><td colspan="7" class="empty" data-l="">本期沒有探漏紀錄</td></tr>';
-  else h += '<tr class="tot"><td colspan="3" data-l="">合計</td><td class="num" data-l="立即修護">' + a + '</td><td class="num" data-l="轉工務部">' + b + '</td><td class="num" data-l="合計">' + (a + b) + '</td><td data-l=""></td></tr>';
+  else h += '<tr class="tot"><td colspan="3" data-l="">合計</td><td class="num" data-l="立即修護">' + lkNum(a, "*", "imm") + '</td><td class="num" data-l="轉工務部">' + lkNum(b, "*", "trans") + '</td><td class="num" data-l="合計">' + lkNum(a + b, "*", "all") + '</td><td data-l=""></td></tr>';
   h += "</tbody></table></div></div>";
   $("#content").innerHTML = h;
 }
@@ -1893,7 +1896,7 @@ function modal(html, small) {
   var m = $("#modal"); m.className = "modal" + (small ? " small" : ""); m.innerHTML = html;
   $("#mask").classList.add("show");
 }
-function closeModal() { $("#mask").classList.remove("show"); $("#modal").innerHTML = ""; }
+function closeModal() { $("#modal").classList.remove("lkwide"); if (LKL && LKL.sub) { LKL.sub = false; lkListDraw(); return; } $("#mask").classList.remove("show"); $("#modal").innerHTML = ""; }
 /* ===== 舊版提醒：讀 GitHub 上最新的 pipeline.html，比對版本號（不用 GAS） ===== */
 function verCmp(a, b) { var x = String(a).split("."), y = String(b).split("."); for (var i = 0; i < Math.max(x.length, y.length); i++) { var d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0); if (d) return d; } return 0; }
 var VER_CHECKING = false;
@@ -2214,15 +2217,16 @@ function renderTk() {
   bindSearch("tkq", "tkq", renderTk);
 }
 function openTk(uid) { needLogin(function () { openTkNow(uid); }); }
-function openTkNow(uid) {
-  var t = uid ? tkByUid(uid) : null, type = t ? tkType(t) : (UI.tkt || "搶修"), isLk = type === "查漏";
+function openTkNow(uid, pre) {
+  var t = uid ? tkByUid(uid) : null, type = t ? tkType(t) : pre ? pre["類型"] : (UI.tkt || "搶修"), isLk = type === "查漏";
   var it = t ? Object.assign({}, t) : { UID: "", 類型: type, 單號: "", 用戶名稱: "", 裝置地址: "", 接單日: todayISO(), 預定施工時間: isLk ? "" : "待安排施工", 說明: "", 狀態: "未處理", 處理日: "", 備註: "", 分級: "", 事件來源: isLk ? "例行查漏" : "" };
+  var tmp = pre && pre.TMP; if (pre) { Object.assign(it, pre); delete it.TMP; }
   TKEDIT = { orig: t ? Object.assign({}, t) : null };
   var inp = function (k, lb, w, type2, ph) { return '<div class="f ' + (w || "") + '"><label>' + lb + '</label><input data-t="' + k + '" type="' + (type2 || "text") + '" value="' + esc(type2 === "date" ? normDate(it[k]) : (it[k] || "")) + '"' + (ph ? ' placeholder="' + ph + '"' : "") + "></div>"; };
   var sel = function (k, lb, opts, w) { var cur = it[k] || ""; if (cur && opts.indexOf(cur) < 0) opts = opts.concat([cur]); return '<div class="f ' + (w || "") + '"><label>' + lb + '</label><select data-t="' + k + '"><option value="">—</option>' + opts.map(function (o) { return "<option" + (cur === o ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></div>"; };
   var body;
   if (isLk) {
-    body = lkFields(it) + (t ? lkScans(t) : "");
+    body = (tmp ? '<div class="f w6"><div class="lkmsg ok" style="margin:0">沒有修護表沒關係，序號先用 <b>' + esc(it["單號"]) + "</b>，有真的序號就改掉。只有<b>分級</b>一定要選，其他知道多少填多少。</div></div>" : "") + lkFields(it) + (t ? lkScans(t) : "");
   } else {
     body = inp("單號", '單號 <span class="req">*</span>', "", "text", "例：2611030123") + inp("用戶名稱", "用戶名稱") + inp("接單日", "接單日", "", "date") +
       inp("裝置地址", "裝置地址", "w3") + inp("預定施工時間", "預定施工時間", "w3", "text", "待安排施工 或 115/11/10") +
@@ -2241,7 +2245,7 @@ function openTkNow(uid) {
     if (isLk && !it["分級"]) { toast("請選分級 A／B／C", 3000); return; }
     if (it["狀態"] === "已處理" && !isISO(it["處理日"])) { toast("已處理要填處理日，統計才算得到", 3500); return; }
     if (it["狀態"] !== "已處理") it["處理日"] = "";
-    sendTk(it, false, function () { closeModal(); });
+    sendTk(it, false, function () { if (LKL && LKL.sub) LKL.last = it; closeModal(); });
   };
   if (t) $("#tkDel").onclick = function () { confirmBox("確定刪除 <b>" + esc(t["單號"] + " " + (t["用戶名稱"] || t["裝置地址"] || "")) + "</b>？", "刪除", function () { needLogin(function () { post("deleteTicket", { uid: t.UID }, "🗑 已刪除").then(function (ok) { if (ok) closeModal(); }); }); }); };
 }
@@ -2686,6 +2690,54 @@ function lkPrint(uid) {
   };
   f.srcdoc = lkpHtml(t);
 }
+/* ========== v6.1 探漏件數點開看明細：可以直接補、直接改 ========== */
+var LKL = null; // { uid, kind: imm|trans|all, sub: 正在開編輯視窗, last: 剛補的那筆 }
+function lkImm(t) { return t["處理方式"] === "現場修復" && !tkPending(t) && t["處理日"] === t["接單日"]; } // 當天現場修好＝立即修護
+function lkDay(d, kind) { return tkOf("查漏").filter(function (t) { return t["接單日"] === d && (kind === "all" || lkImm(t) === (kind === "imm")); }).sort(function (a, b) { return String(a["單號"]).localeCompare(String(b["單號"])); }); }
+function lkWant(l, kind) { var x = num(l["立即修護件數"]), y = num(l["轉工務部件數"]); return kind === "imm" ? x : kind === "trans" ? y : x + y; }
+function lkDayWant(d, kind) { return DB.leaks.reduce(function (s, l) { return s + (l["日期"] === d ? lkWant(l, kind) : 0); }, 0); }
+function lkDays() { return DB.leaks.map(function (l) { return l["日期"]; }).filter(function (d, i, a) { return inPeriod(d, UI.y, UI.m1, UI.m2) && a.indexOf(d) === i; }).sort(); }
+function lkMiss(d, kind) { return Math.max(0, lkDayWant(d, kind) - lkDay(d, kind).length); }
+var LKL_N = { imm: "立即修護", trans: "轉工務部", all: "合計" };
+function lkNum(n, uid, kind, miss) {
+  return '<button type="button" class="lknum" aria-label="看' + LKL_N[kind] + " " + n + ' 件的明細" onclick="event.stopPropagation();lkList(\'' + uid + "','" + kind + '\')">' + n + "</button>" + (miss ? '<div class="lkmiss">缺 ' + miss + " 筆資料</div>" : "");
+}
+function lkList(uid, kind) { LKL = { uid: uid, kind: kind, sub: false, last: null }; lkListDraw(); }
+function lkListClose() { LKL = null; closeModal(); render(); }
+function lkListRow(t, i) {
+  return '<tr class="row" onclick="lkListEdit(\'' + t.UID + '\')"><td data-l="項次">' + i + '</td><td class="nw" data-l="案件序號"><b>' + esc(t["單號"]) + "</b>" + (t["掃描檔"] ? " 📎" : "") + '</td><td data-l="分級">' + (gradeBadge(t["分級"]) || '<span class="muted">未分</span>') + '</td><td data-l="位置">' + (esc(t["裝置地址"]) || '<span class="muted">—</span>') + '</td><td data-l="漏氣點">' + esc(t["漏氣點"]) + '</td><td data-l="說明">' + esc(t["說明"]) + '</td><td class="nw" data-l="狀態">' + (tkPending(t) ? '<span class="badge b-warn">未處理</span>' : '<span class="badge b-ok">已處理</span><div class="muted" style="font-size:13.5px">' + roc(t["處理日"]) + "</div>") + '</td><td class="act" data-l=""><button class="btn sm" onclick="event.stopPropagation();lkListEdit(\'' + t.UID + "')\">✏️ 修改</button></td></tr>";
+}
+function lkListDraw() {
+  var S = LKL, all = S.uid === "*", l = null; DB.leaks.forEach(function (x) { if (x.UID === S.uid) l = x; });
+  if (!all && !l) { lkListClose(); return; }
+  var days = all ? lkDays() : [l["日期"]], want = 0, have = 0, miss = 0, pend = 0, rows = "";
+  days.forEach(function (d) {
+    var T = lkDay(d, S.kind), w = lkDayWant(d, S.kind), m = Math.max(0, w - T.length); want += w; have += T.length; miss += m; pend += T.filter(tkPending).length;
+    if (all) { if (!w && !T.length) return; var L = DB.leaks.filter(function (x) { return x["日期"] === d; }); rows += '<tr class="lkday"><td colspan="8" data-l=""><b>' + roc(d) + "　" + esc(L.map(function (x) { return x["探漏供氣區域"]; }).join("、")) + "</b>　表上 " + w + " 件，有資料 " + T.length + " 筆" + (m ? '　<button class="btn sm" onclick="lkList(\'' + L[0].UID + "','" + S.kind + '\')">缺 ' + m + " 筆，去補</button>" : "") + "</td></tr>"; }
+    T.forEach(function (t, i) { rows += lkListRow(t, i + 1); });
+    if (!all) {
+      if (S.kind === "all") { var mi = lkMiss(d, "imm"), mt = lkMiss(d, "trans"), k = T.length; rows += lkBlank(k, mi, "imm") + lkBlank(k + mi, mt, "trans"); miss = mi + mt; }
+      else rows += lkBlank(T.length, m, S.kind);
+    }
+  });
+  var over = have + (S.kind === "all" && !all ? miss : 0) > want && have > want ? have - want : 0, two = !all && DB.leaks.filter(function (x) { return x["日期"] === l["日期"]; }).length > 1;
+  modal('<div class="mh">🔎 ' + (all ? periodText() : roc(l["日期"]) + " " + esc(l["探漏供氣區域"])) + "｜" + LKL_N[S.kind] + '<span style="flex:1"></span><button class="btn sm" onclick="lkListClose()" aria-label="關閉">✕</button></div><div class="mb"><div class="lkmsg ' + (miss || over ? "new" : "ok") + '">表上 <b>' + want + "</b> 件，有資料 <b>" + have + "</b> 筆" + (miss ? "，還缺 <b>" + miss + "</b> 筆" : over ? "，資料比表上多 <b>" + over + "</b> 筆，請按「改件數」" : "，都齊了 👍") + (have ? "　｜　未處理 " + pend + " 筆、已處理 " + (have - pend) + " 筆" : "") + (two ? "<br>這天有兩個以上的區域，同一天的案件會列在一起。" : "") + (!all && miss ? "<br>沒有修護表也可以補，知道多少填多少。" : "") + '</div><div class="tblwrap"><table class="t cardify"><thead><tr><th>#</th><th>案件序號</th><th>分級</th><th>位置</th><th>漏氣點</th><th>說明</th><th>狀態</th><th></th></tr></thead><tbody>' + (rows || '<tr><td colspan="8" class="empty" data-l="">沒有案件</td></tr>') + "</tbody></table></div></div>" +
+    '<div class="mf">' + (all ? "" : '<button class="btn" style="margin-right:auto" onclick="LKL.sub=true;openLeak(\'' + l.UID + '\')">✏️ 改件數</button><button class="btn" onclick="lkListAdd(\'' + (S.kind === "imm" ? "imm" : "trans") + '\')">＋ 多補一筆</button>') + '<button class="btn pri" onclick="lkListClose()">關閉</button></div>');
+  $("#modal").classList.add("lkwide");
+}
+function lkBlank(from, n, kind) {
+  var h = ""; for (var i = 1; i <= n; i++) h += '<tr class="lkblank"><td data-l="項次">' + (from + i) + '</td><td colspan="6" data-l="資料">還沒有資料（' + LKL_N[kind] + '）</td><td class="act" data-l=""><button class="btn sm pri" onclick="lkListAdd(\'' + kind + '\')">＋ 補資料</button></td></tr>'; return h;
+}
+function lkListEdit(uid) { needLogin(function () { if (LKL) LKL.sub = true; openTkNow(uid); }); }
+// 沒有修護表的案件：先給暫編號（例 260107-補1），之後找到修護表可以改成真的序號
+function lkTempNo(d) { var p = d.slice(2).replace(/-/g, "") + "-補", n = 1; while (lkByNo(p + n)) n++; return p + n; }
+function lkListAdd(kind) {
+  var l = null; DB.leaks.forEach(function (x) { if (LKL && x.UID === LKL.uid) l = x; }); if (!l) return; var d = l["日期"], b = LKL.last;
+  var pre = { 類型: "查漏", 單號: lkTempNo(d), 接單日: d, 事件來源: "例行查漏", TMP: 1 };
+  if (kind === "imm") Object.assign(pre, { 分級: "A", 處理方式: "現場修復", 狀態: "已處理", 處理日: d });
+  if (b) ["承辦人員", "查漏人員"].forEach(function (k) { if (b[k]) pre[k] = b[k]; });
+  needLogin(function () { if (LKL) LKL.sub = true; openTkNow("", pre); });
+}
 function openLeak(uid) { needLogin(function () { openLeakNow(uid); }); }
 function openLeakNow(uid) {
   var l = null; DB.leaks.forEach(function (x) { if (x.UID === uid) l = x; });
@@ -3023,6 +3075,7 @@ var TOUR = [
   { p: "track", s: "#content", t: "💾 最後一起儲存", d: "改完後畫面底部會出現黃色提示列，列出改了哪些，每一項都能「↩ 改回」。<br>按「💾 儲存修改」→ 確認框 →「確定修改」才會存。忘了存就換頁，會跳提醒。" },
   { p: "rep", s: "table.t", t: "🔁 汰換彙總", d: "依年度、計畫性／非計畫性自動整理。<b>紅字</b>＝尚未竣工。計畫性汰換要呈報能源署。右上角可以匯出 Excel。" },
   { p: "leak", s: "h2.pg", t: "🔎 探漏搶修", d: "每次探漏的區域、立即修護件數、轉工務部件數，會自動進董監事會報告。" },
+  { p: "leak", s: ".lknum", t: "🔢 件數可以點開", d: "點<b>件數</b>就看得到是哪幾筆，可以直接按<b>✏️ 修改</b>；缺的按<b>＋ 補資料</b>，沒有修護表也能補。" },
   { p: "tk", s: "h2.pg", t: "📥 查漏：直接放檔案", d: "在「🔎 查漏」按<b>📥 放入檔案</b>。<br>① 放 <b>Word</b>：序號、日期、人員自動建好。<br>② 簽完名<b>掃描</b>再放一次：自動找到那一筆，看著紙本把手寫的打進去就好。<br>③ 修好按<b>✅ 處理完成</b>，再按<b>🖨 列印</b>，就是填好的修護表，可以呈核。" },
   { p: "report", s: ".tabs", t: "📄 產生報告（兩種）", d: "<b>董監事會</b>：依統計期間產生「二、工程報告」，下載 Word 或複製貼上。<br><b>主管會議</b>：勾選狀態／類別／廠商，下載跟簡報一樣格式的 Excel。" },
   { p: "log", s: "h2.pg", t: "🕘 修改紀錄", d: "誰在什麼時候改了哪一筆、從什麼改成什麼，都記在這裡。不確定剛剛改了什麼時來這裡查。" },
