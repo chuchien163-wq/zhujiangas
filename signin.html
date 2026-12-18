@@ -286,10 +286,11 @@ button.sf-day{cursor:pointer}button.sf-day:hover{border-color:var(--blue)}
 </div>
 <div class="ver-bar" id="verBar" role="status"></div>
 <div class="hd">
+  <a href="index.html" style="display:inline-flex;align-items:center;min-height:44px;color:#fff;font-size:17px;font-weight:700;text-underline-offset:5px">← 回學習網</a>
   <div class="hd-row">
     <div>
-      <h1>竹建瓦斯 乙級導管配管自主練習 <span class="ver">v2.2</span></h1>
-      <p>13:30–17:30 ｜ 顯示 7/27–9/30 ｜ 第四批 9/1–9/30 ｜ 每場2人+空白位</p>
+      <h1>竹建瓦斯 乙級導管配管自主練習 <span class="ver">v2.3</span></h1>
+      <p>13:30–17:30 ｜ 每場2人+空白位</p>
     </div>
     <div class="hd-btns">
       <button class="hd-btn mgr" onclick="checkMgr()">管理</button>
@@ -563,7 +564,7 @@ button.sf-day{cursor:pointer}button.sf-day:hover{border-color:var(--blue)}
 
 <script>
 const SCHED_API='https://script.google.com/macros/s/AKfycbwt2qqmyo9ebMcrzdqjms8GHnNg1KlaKTzBF7Nm1FlhM8m-1sekXULYca8qPBFIrn-U/exec'; // 乙級導管排班 後端
-const WEB_VER='2.2', WHATS_NEW='管理者可以自己新增、停用學員';
+const WEB_VER='2.3', WHATS_NEW='可以回學習網，上完的班表收起來';
 const SCHED = [
   {seq: 1, date:'05/15', wd:'五', m1:'林孟賢', m2:'陳人豪'},
   {seq: 2, date:'05/18', wd:'一', m1:'張鈞豪', m2:'劉建彣'},
@@ -872,6 +873,19 @@ function renderCal(){
     sec.innerHTML=html;
     container.appendChild(sec);
   });
+
+  // 班表都過了：先說現在沒有班表，舊的收起來，要看再點開
+  const ended=!SCHED_DATA.some(d=>d.y+'-'+d.date.replace('/','-')>=todayISO());
+  document.querySelector('#tab-s .prog-box').style.display=document.querySelector('.sched-note').style.display=document.querySelector('.cal-legend').style.display=ended?'none':'';
+  if(ended){
+    const box=document.createElement('div'),de=document.createElement('details'),su=document.createElement('summary');
+    box.style.cssText='background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:16px;font-size:17px;line-height:1.7;margin-bottom:12px';
+    box.textContent='目前沒有排新的班表。想練習的人，按上面的「自由練習簽到」就可以簽到。';
+    su.textContent='看之前的班表';su.style.cssText='min-height:46px;display:flex;align-items:center;font-size:17px;font-weight:700;color:var(--blue);cursor:pointer';
+    de.open=!!window.oldOpen;de.ontoggle=()=>{window.oldOpen=de.open;};de.appendChild(su);
+    while(container.firstChild)de.appendChild(container.firstChild);
+    container.append(box,de);
+  }
 }
 
 // 個人 grid
