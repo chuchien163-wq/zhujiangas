@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v1.7｜竹建瓦斯</title>
+<title>設計案管理系統 v1.8｜竹建瓦斯</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -211,6 +211,36 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 .vbar{background:#ffd97a;color:#3b2a00;font-weight:400}.vbar .btn{color:#3d1420}
 .menu-toggle{display:none!important}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.namecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px;margin-top:14px}
+.nc{display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:var(--text);border:0;cursor:pointer;background:#fffdfb;border-radius:30px;padding:0 0 18px;overflow:hidden;box-shadow:inset 0 -10px 14px #f0d3c3,0 12px 22px #d49a8055;transition:transform .15s}
+.nc:hover{transform:translateY(-3px)}.nc>*{margin-inline:20px}
+.nc .top{margin:0;padding:13px 20px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--c);box-shadow:inset 0 -6px 9px #0000001a,inset 0 5px 8px #ffffff80;font-size:17px}
+.nc .top span:last-child{background:#fffaf6;border-radius:99px;padding:1px 12px;font-size:16px;white-space:nowrap}
+.nc strong{font-weight:400;font-size:23px;line-height:1.3;overflow-wrap:anywhere}.nc .no{color:var(--muted);font-size:16px;margin-top:-4px}.nc .steps{max-width:none;width:auto}.nc .nt{font-size:16px;color:var(--muted)}
+.g-prep{--c:#cfe3f7}.g-wait{--c:#ffd97a}.g-design{--c:#c9c3f3}.g-review{--c:#f6d3e3}.g-sentg{--c:#c4e8dc}.g-quote{--c:#ffbfa3}.g-fin{--c:#cdeaf0}.g-build{--c:#cfe3f7}.g-sent,.g-done{--c:#a9e0d1}.g-cancel,.g-{--c:#e6dfe3}
+.who1{background:var(--c);border-radius:44px;padding:26px 34px;margin:16px 0 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;box-shadow:inset 0 -16px 22px #0000001f,inset 0 9px 14px #ffffff8c,0 18px 30px #d4806a55}
+.who1 h2{margin:0;font-weight:400;font-size:clamp(30px,4vw,50px);line-height:1.2;overflow-wrap:anywhere}.who1 p{margin:0;font-size:19px}.who1 .dd{text-align:center;background:#fffaf6;border-radius:34px;padding:12px 26px;box-shadow:var(--pill)}.who1 .dd b{display:block;font-weight:400;font-size:60px;line-height:1.05}
+.who1 .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}.duo .clay,.flow{margin-bottom:22px}
+.flow ol{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0 0 10px}.flow li{padding:6px 15px;border-radius:99px;background:#f6e7de;color:#7d5a64}.flow li.on{background:#c4e8dc;color:#1c4a3e}.flow li.now{background:#ff8f7a;color:#3d1420;box-shadow:inset 0 -5px 7px #e56a57;font-size:20px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 18px;margin:0 0 10px}.kv div{border-top:3px dotted #efc9b7;padding-top:6px}.kv dt{font-size:16px;color:var(--muted)}.kv dd{margin:0;font-size:20px}
+.memo{list-style:none;margin:0;padding:0 0 8px}.memo li{border-top:3px dotted #efc9b7;padding:10px 0;overflow-wrap:anywhere}
+.docs{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:12px}.docs button{font:inherit;min-height:46px;padding:6px 18px;border:0;border-radius:99px;cursor:pointer;background:#ffd0ca;color:#8d1730;box-shadow:inset 0 -4px 6px #f0aaa2}.docs button.have{background:#a9e0d1;color:#123f36;box-shadow:inset 0 -4px 6px #6fbfa9}
+.seg{display:flex;gap:8px}.seg button[aria-pressed=true]{background:#ff8f7a;color:#3d1420}
+.sv{background:#fff6d9;border-radius:36px;padding:20px 26px;margin-bottom:22px;box-shadow:inset 0 -10px 14px #ecd9a4,inset 0 6px 10px #fff,0 12px 22px #d49a8055;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center}
+.sv h2{margin:0}.sv p{margin:0}.sv .acts{display:flex;flex-wrap:wrap;gap:10px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding-bottom:12px}
+.shot{border-radius:26px;background:#fff3ea;overflow:hidden;box-shadow:inset 0 -6px 9px #f0d3c3;display:flex;flex-direction:column}
+.shot .pic{aspect-ratio:4/3;border:0;padding:0;background:#f6e2d6;cursor:pointer;font:inherit;color:var(--muted);display:grid;place-items:center;width:100%}.shot .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.shot .cap{padding:10px 14px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}.shot .cap b{font-weight:400;font-size:18px}
+.shot label.btn{margin:0;color:#123f36}.shot input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0}
+.pickrow{display:flex;flex-wrap:wrap;gap:8px}.pickrow button{font:inherit;min-height:46px;padding:6px 18px;border:0;border-radius:99px;background:#fff8f3;color:var(--text);box-shadow:var(--pill);cursor:pointer}.pickrow button[aria-pressed=true]{background:#ff8f7a;color:#3d1420;box-shadow:inset 0 -5px 7px #e56a57}
+.ask{border-top:3px dotted #efc9b7;padding:12px 0}.ask h3{margin:0 0 8px;font-weight:400;font-size:19px}.ask.need h3::after{content:"必填";margin-left:8px;font-size:15px;background:#ffd0ca;color:#8d1730;border-radius:99px;padding:2px 10px}.ask.done h3::after{content:"填好了";background:#c4e8dc;color:#1c4a3e}
+#mkCv{width:100%;display:block;border-radius:20px;touch-action:none;cursor:crosshair}
+.in-survey .side,.in-survey .topbar,.in-survey .mast p{display:none}.in-survey .mast h1{font-size:32px}.in-survey .mast{margin-bottom:16px}
+.say{margin:0 0 10px;padding:0 0 0 1.3em}.say li{padding:5px 0;font-size:19px}
+.nm a,td b a{color:inherit;font-weight:400}
+@media(max-width:1000px){.duo{grid-template-columns:1fr}}@media(max-width:760px){.who1{padding:22px;border-radius:34px}.who1 .dd{padding:8px 16px}.who1 .dd b{font-size:40px}}
 @media(max-width:1000px){.paper,.trio{grid-template-columns:1fr}.paper .clay{max-height:none}}
 @media(max-width:760px){.app{padding:18px 16px 70px}.main{padding:0}.side{display:flex;border:0;gap:8px}.side button{padding:6px 13px}.mast p{justify-content:center;border-radius:26px;font-size:16px}
   .lead{grid-template-columns:minmax(0,1fr) 108px;padding:22px;border-radius:34px}.clay{padding:16px 18px 10px}.row{grid-template-columns:78px minmax(0,1fr)}.row .btn{grid-column:1/-1;justify-content:center}
@@ -224,7 +254,7 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 <div id="login" role="dialog" aria-labelledby="loginTitle">
   <form class="card" id="loginForm" autocomplete="on">
     <h2 id="loginTitle" style="margin-top:0">設計案管理系統</h2>
-    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v1.7</p>
+    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v1.8</p>
     <label for="acct">帳號</label><input id="acct" name="username" autocomplete="username" required>
     <label for="pw">密碼</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
     <div style="margin-top:16px"><button class="btn" id="loginBtn" type="submit">登入</button></div>
@@ -273,10 +303,15 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
           <div><label for="fSort">排序</label><select id="fSort"><option value="upd">最近更新在上面</option><option value="jh">工號（新到舊）</option><option value="stuck">最久沒進展在上面</option></select></div>
           <div style="flex:0 0 auto"><button class="btn ghost" id="exportBtn" type="button">⬇ 匯出 Excel</button></div>
         </div>
-        <p class="hint" id="listCount"></p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><p class="hint" id="listCount" style="margin:0"></p><div class="seg" role="group" aria-label="看法"><button class="btn ghost small" type="button" data-mode="card">名片</button><button class="btn ghost small" type="button" data-mode="table">表格</button></div></div>
+        <div class="namecards" id="cardBox"></div>
         <table class="cards fixed" id="listTable"><colgroup><col style="width:13%"><col style="width:21%"><col style="width:17%"><col style="width:14%"><col style="width:12%"><col style="width:7%"><col style="width:10%"><col style="width:6%"></colgroup><thead><tr><th>工號</th><th>工程名稱</th><th>狀態</th><th>報價</th><th>收件</th><th>承辦</th><th>最後更新</th><th></th></tr></thead><tbody></tbody></table>
       </div></details>
     </section>
+
+    <section data-view="case" hidden id="casePage"></section>
+
+    <section data-view="survey" hidden id="svPage"></section>
 
     <section data-view="done" hidden>
       <details class="card" open><summary>已結案（已送修建、完工、取消）</summary><div class="body">
@@ -318,6 +353,8 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
       <details class="card" open><summary>這是什麼</summary><div class="body">配氣課設計案的進度表：每件設計案現在走到哪一關、有沒有報價、誰承辦，大家看同一份，改了就存。</div></details>
       <details class="card" open><summary>狀態怎麼走</summary><div class="body" id="flowHelp"></div></details>
       <details class="card" open><summary>「今天要追」怎麼算</summary><div class="body"><p>系統看<b>最後一次有進展是哪天</b>：先看備註裡最新的日期，備註沒寫日期就看會勘日期、收件日期。115.12.18 以後改狀態，也算有進展。</p><p id="dayHelp"></p><p>聯絡完按「已聯絡」，寫一句結果，系統會加在備註最上面，天數重新算。對方說「過完年再說」，就把「下次追」選到那一天，中間不會再提醒。</p></div></details>
+      <details class="card"><summary>怎麼用手機會勘</summary><div class="body"><ol>
+        <li>點案件名片，進專案頁，按「開始會勘」。</li><li>照著提詞用手機相機錄影。</li><li>回網頁照清單拍照，在照片上點兩個點，輸入捲尺量到的長度。</li><li>填現場資料，必填有 7 項。</li><li>按「下載整包」，把 zip 和影片用傳輸線放到公司電腦，交給 Code。</li></ol><p><b>照片和資料只存在這支手機的瀏覽器</b>，別人和電腦上都看不到。當天就要下載；清掉瀏覽器資料或換手機，照片就沒了。不要用無痕視窗會勘。</p></div></details>
       <details class="card"><summary>怎麼改進度</summary><div class="body"><ol>
         <li>上面點「進行中案件」。</li><li>找到案件那一列，直接點「狀態」或「報價」的下拉選單，選新的就自動存。</li>
         <li>要改其他欄位（日期、來源、備註），按那一列最右邊的「編輯」。</li><li>看到右下角「已存」就成功了；存不進去會跳出擋住畫面的警告。</li></ol></div></details>
@@ -384,14 +421,19 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
   </form>
 </dialog>
 
+<dialog id="mkDlg" aria-labelledby="mkTitle"><div class="dh"><span id="mkTitle">標尺寸</span><button class="x" type="button" id="mkX" aria-label="關閉">✕</button></div>
+  <div class="db"><p style="margin:4px 0 10px" id="mkTip">在照片上點兩個點，再輸入捲尺量到的長度。</p><canvas id="mkCv"></canvas>
+  <form id="mkForm" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:6px"><div><label for="mkLen">長度（公尺）</label><input id="mkLen" inputmode="decimal" placeholder="1.5"></div><div><label for="mkWhat">這是什麼</label><input id="mkWhat" placeholder="馬路到表位"></div><button class="btn" type="submit">加上去</button></form>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" type="button" id="mkOk">好了</button><button class="btn ghost" type="button" id="mkUndo">刪掉最後一條</button></div></div></dialog>
+
 <dialog class="block-alert" id="blockAlert"><p id="blockAlertMsg"></p><button class="btn" type="button" onclick="document.getElementById('blockAlert').close()">知道了</button></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "1.7";
-const WHATS_NEW = "加「已送件（配氣）」「已送件（修建）」；已結案可以搜尋";
+const APP_VERSION = "1.8";
+const WHATS_NEW = "每個案子都有名片和專案頁，可以用手機會勘、拍照標尺寸";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -481,6 +523,7 @@ async function load() {
   net(true, "已連線　" + d.cases.length + " 筆　讀取時間 " + new Date().toLocaleTimeString("zh-TW", { hour12: false }));
   fillSelects(); renderAll();
   if (DATA.status.indexOf(SENT) < 0) { net(false, "後端還是舊版（v" + (d.ver || "?") + "），請更新 GAS 到 v1.4，才有「已送件」"); }
+  routeCase();
 }
 async function boot() {
   if (!TOKEN) return showLogin();
@@ -578,7 +621,7 @@ function stepBar(st, scale) {
   return '<div class="steps" aria-hidden="true">' + flow.map((_, j) => "<i class='" + (j <= i ? "on" : "") + "'></i>").join("") + "</div>";
 }
 function stuckOf(c) { const t = track(c); return t.k === "late" ? (t.days || 1) : 0; }
-function renderAll() { renderHome(); renderList(); renderDone(); }
+function renderAll() { renderHome(); renderList(); renderDone(); if (!$("#casePage").hidden) renderCase(); }
 function renderHome() {
   const act = DATA.cases.filter(c => !isClosed(c.狀態));
   const t = GROUPS.filter(g => !g.closed).map(g => ({ s: "g:" + g.k, n: act.filter(c => groupOf(c.狀態) === g.k).length, name: g.n }));
@@ -606,7 +649,7 @@ function noteLine(c) { const t = String(c.備註 || "").split("\n")[0].trim(); r
 function renderPaper(act) {
   const all = act.map(c => ({ c, t: track(c) })), by = k => all.filter(x => x.t.k === k).sort((a, b) => (b.t.days || 0) - (a.t.days || 0));
   const late = by("late"), l = late[0];
-  const row = (x, cls) => "<div class='row " + cls + "'><span class='day'>" + (x.t.days === null ? "沒日期" : x.t.days + " 天") + "</span><div><h3><a href='#' data-ed='" + esc(x.c.id) + "'>" + esc(x.c.工程名稱 || x.c.工號) + "</a></h3><p>" + esc([whoTxt(x.t.who), x.c.狀態 || "狀態還沒選", x.t.next ? "下次追 " + roc(x.t.next) : ""].filter(Boolean).join("・")) + "</p></div><button class='btn small' type='button' " + (cls === "none" ? "data-ed='" : "data-ct='") + esc(x.c.id) + "'>" + (cls === "none" ? "去補資料" : x.t.who === "我們" ? "記進度" : "已聯絡") + "</button></div>";
+  const row = (x, cls) => "<div class='row " + cls + "'><span class='day'>" + (x.t.days === null ? "沒日期" : x.t.days + " 天") + "</span><div><h3><a href='" + caseHref(x.c) + "'>" + esc(x.c.工程名稱 || x.c.工號) + "</a></h3><p>" + esc([whoTxt(x.t.who), x.c.狀態 || "狀態還沒選", x.t.next ? "下次追 " + roc(x.t.next) : ""].filter(Boolean).join("・")) + "</p></div><button class='btn small' type='button' " + (cls === "none" ? "data-ed='" : "data-ct='") + esc(x.c.id) + "'>" + (cls === "none" ? "去補資料" : x.t.who === "我們" ? "記進度" : "已聯絡") + "</button></div>";
   const list = (a, cls, empty) => a.length ? a.map(x => row(x, cls)).join("") : "<p class='hint'>" + empty + "</p>";
   $("#lead").className = "lead" + (l ? "" : " calm");
   $("#lead").innerHTML = l ? "<h2>" + esc(l.c.工程名稱 || l.c.工號) + "，" + esc(l.t.who === "我們" ? "輪到我們處理" : l.t.who ? "還在等" + l.t.who : "該追了") + "</h2><div class='big'>" + (l.t.days === null ? "—" : l.t.days) + "<small> 天</small></div>" + METER(l.t.days === null ? "?" : l.t.days) + "<p>停在「" + esc(l.c.狀態 || "還沒選狀態") + "」。" + esc(noteLine(l.c)) + "</p><button class='btn' type='button' data-ct='" + esc(l.c.id) + "'>" + (l.t.who === "我們" ? "記進度" : "已聯絡") + "</button>" : "<h2>今天沒有要追的案件</h2><div class='big'>0<small> 件</small></div>" + METER("OK") + "<p>該追的都追完了。</p>";
@@ -657,14 +700,25 @@ function filtered() {
   a.sort(s === "jh" ? (x, y) => String(y.工號).localeCompare(String(x.工號)) : s === "stuck" ? (x, y) => stuckOf(y) - stuckOf(x) : (x, y) => String(y.更新時間).localeCompare(String(x.更新時間)));
   return a;
 }
+let MODE = store.get(LS_KEY + "_mode", "card");
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { MODE = b.dataset.mode; store.set(LS_KEY + "_mode", MODE); renderList(); });
+function caseHref(c) { return "#case-" + encodeURIComponent(c.工號 || c.id); }
+function nameCard(c) {
+  const t = track(c);
+  return "<button type='button' class='nc g-" + groupOf(c.狀態) + "' data-open='" + esc(c.id) + "'><span class='top'><span>" + esc(c.狀態 || "狀態還沒選") + "</span><span>" + (t.days === null ? "沒日期" : t.days + " 天") + "</span></span><strong>" + esc(c.工程名稱 || "（沒名稱）") + "</strong><span class='no'>" + esc([c.工號, kind(c.工號), c.案件規模 === "大案" ? "大案" : ""].filter(Boolean).join("・")) + "</span>" + stepBar(c.狀態, c.案件規模) + "<span class='nt clip'>" + esc(noteLine(c) || "還沒有紀錄") + "</span><span>" + (t.k === "late" ? "<span class='badge bad'>今天要追</span> " : "") + (t.who ? "<span class='badge mute'>" + esc(whoTxt(t.who)) + "</span> " : "") + docBadge(c) + "</span></button>";
+}
 function renderList() {
+  const cards = MODE === "card"; $("#listTable").hidden = cards; $("#cardBox").hidden = !cards;
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === MODE));
+  $("#cardBox").innerHTML = filtered().map(nameCard).join("") || "<p>沒有符合的案件。</p>";
+  $("#cardBox").querySelectorAll("[data-open]").forEach(b => b.onclick = () => openCase(b.dataset.open));
   const a = filtered();
   $("#listCount").textContent = "共 " + a.length + " 件";
   $("#listTable tbody").innerHTML = a.length ? a.map(c => {
     const st = stuckOf(c);
     return "<tr class='" + (st ? "stuck" : "") + "' data-id='" + esc(c.id) + "'>" +
       "<td data-label='工號'><b>" + dash(c.工號) + "</b><div><span class='badge mute'>" + kind(c.工號) + "</span></div></td>" +
-      "<td class='l' data-label='工程名稱'><span class='nm'>" + dash(c.工程名稱) + "</span> " + (c.案件規模 === "大案" ? "<span class='badge warn'>大案</span> " : "") + docBadge(c) + (c.備註 ? "<div class='hint clip'>" + esc(c.備註) + "</div>" : "") + "</td>" +
+      "<td class='l' data-label='工程名稱'><span class='nm'><a href='" + caseHref(c) + "'>" + dash(c.工程名稱) + "</a></span> " + (c.案件規模 === "大案" ? "<span class='badge warn'>大案</span> " : "") + docBadge(c) + (c.備註 ? "<div class='hint clip'>" + esc(c.備註) + "</div>" : "") + "</td>" +
       "<td data-label='狀態'><select data-k='狀態' aria-label='狀態' class='sg-" + groupOf(c.狀態) + "'>" + opts(statusFor(c.案件規模), c.狀態, "（未設定）") + "</select>" + stepBar(c.狀態, c.案件規模) + (st ? "<span class='badge bad'>" + st + " 天沒進展</span>" : "") + "</td>" +
       "<td data-label='報價'><select data-k='報價' aria-label='報價' class='q" + ((DATA.options["報價"] || []).indexOf(c.報價) + 1) + "'>" + opts(DATA.options["報價"], c.報價, "（未設定）") + "</select></td>" +
       "<td data-label='收件'>" + dash(roc(c.收件日期)) + "<div class='hint'>" + (c.資料來源 || c.來源部門 ? esc([c.資料來源, c.來源部門].filter(x => x).join("・")) : "<span class='dash'>來源未填</span>") + "</div></td>" +
@@ -688,7 +742,7 @@ function renderDone() {
   const a = all.filter(c => (!k || c.狀態 === k) && (!yv || endDay(c).slice(0, 4) === yv) && (!q || [c.工號, c.工程名稱, c.備註, c.承辦人員].join(" ").toLowerCase().indexOf(q) >= 0));
   $("#doneCount").textContent = "共 " + a.length + " 件" + (a.length > DONE_N ? "，先顯示 " + DONE_N + " 件" : "");
   $("#doneMore").hidden = a.length <= DONE_N;
-  $("#doneTable tbody").innerHTML = a.length ? a.slice(0, DONE_N).map(c => "<tr><td data-label='工號'><b>" + dash(c.工號) + "</b><div><span class='badge mute'>" + kind(c.工號) + "</span></div></td><td class='l' data-label='工程名稱'>" + dash(c.工程名稱) + (c.備註 ? "<div class='hint clip'>" + esc(c.備註) + "</div>" : "") + "</td><td data-label='結案'><span class='badge " + (c.狀態 === CANCEL ? "mute" : "ok") + "'>" + esc(c.狀態) + "</span><div class='hint'>" + dash(roc(endDay(c))) + "</div></td><td data-label='會勘'>" + dash(roc(c.會勘日期)) + "</td><td data-label='送承攬商確認'>" + dash(roc(c.送承攬商確認日)) + "</td><td data-label=''><button class='btn ghost small' data-id='" + esc(c.id) + "'>編輯</button></td></tr>").join("") : "<tr><td colspan='6'>沒有符合的案件。</td></tr>";
+  $("#doneTable tbody").innerHTML = a.length ? a.slice(0, DONE_N).map(c => "<tr><td data-label='工號'><b>" + dash(c.工號) + "</b><div><span class='badge mute'>" + kind(c.工號) + "</span></div></td><td class='l' data-label='工程名稱'><span class='nm'><a href='" + caseHref(c) + "'>" + dash(c.工程名稱) + "</a></span>" + (c.備註 ? "<div class='hint clip'>" + esc(c.備註) + "</div>" : "") + "</td><td data-label='結案'><span class='badge " + (c.狀態 === CANCEL ? "mute" : "ok") + "'>" + esc(c.狀態) + "</span><div class='hint'>" + dash(roc(endDay(c))) + "</div></td><td data-label='會勘'>" + dash(roc(c.會勘日期)) + "</td><td data-label='送承攬商確認'>" + dash(roc(c.送承攬商確認日)) + "</td><td data-label=''><button class='btn ghost small' data-id='" + esc(c.id) + "'>編輯</button></td></tr>").join("") : "<tr><td colspan='6'>沒有符合的案件。</td></tr>";
   $("#doneTable tbody").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => openEdit(b.dataset.id));
 }
 ["#dq", "#dKind", "#dYear"].forEach(s => $(s).addEventListener("input", () => { DONE_N = 30; renderDone(); }));
@@ -960,12 +1014,142 @@ $("#impBtn").onclick = async () => {
   finally { b.disabled = false; b.textContent = "把勾選的寫進系統"; SAVING--; }
 };
 
+/* ---------- 每個案子的專案頁（網址 #case-工號，可以存書籤、按上一頁回來） ---------- */
+let CASE = "", LOGS = null;
+/* ---------- 現場會勘：照片和尺寸先存在這支手機 ---------- */
+const SHOTS = ["房子正面", "預留管、表位", "馬路到房子", "接管的位置", "水溝", "障礙物", "手繪草圖"];
+const ASKS = [["用戶種類", 1, ["民生", "工業"]], ["戶數", 1, "例：1（大樓寫總戶數）"], ["樓層", 1, "例：地上 3 層、地下 0 層"], ["接法", 1, ["從主管分歧", "從既有立管接", "既有表改裝"]], ["表位", 1, ["陽台", "集中", "其他"]], ["表內管做不做", 1, ["做", "不做"]], ["地址", 1, "門牌或地號"], ["用戶預留管位置", 0, "例：陽台右邊，離地 1.5 公尺"], ["器具清單", 0, "例：熱水器 16L×1、雙口爐×1"], ["主管資料", 0, "材質、管徑、在路的哪一側"], ["路寬", 0, "公尺"], ["路面", 0, ["柏油", "水泥", "人行道"]], ["有沒有水溝", 0, "例：有，寬 0.4M／沒有"], ["現場障礙", 0, "自來水、電信、樹、牆…"], ["會勘人員", 0, "姓名"]];
+let SV = { id: "", shots: {}, ans: {} };
+function shotKeys(v) { const ex = Object.keys(v.shots).filter(k => SHOTS.indexOf(k) < 0); return SHOTS.concat(ex); }
+function svDirty(v) { return !!v.edit && (!v.dl || v.edit > v.dl); }
+const svDb = () => new Promise((ok, no) => { const q = indexedDB.open("designSurvey", 1); q.onupgradeneeded = () => q.result.createObjectStore("s", { keyPath: "id" }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+async function svGet(id) { const d = await svDb(); return new Promise((ok, no) => { const q = d.transaction("s").objectStore("s").get(id); q.onsuccess = () => ok(q.result || { id, shots: {}, ans: {} }); q.onerror = () => no(q.error); }); }
+async function svPut(dl) { if (dl) SV.dl = Date.now(); else SV.edit = Date.now(); try { const d = await svDb(); await new Promise((ok, no) => { const t = d.transaction("s", "readwrite"); t.objectStore("s").put(SV); t.oncomplete = ok; t.onerror = () => no(t.error); }); } catch (e) { alertBlock("會勘資料沒有存進手機：" + (e && e.message || e)); } }
+function svCount(v) { return { p: SHOTS.filter(k => v.shots[k]).length, all: Object.keys(v.shots).length, m: Object.values(v.shots).reduce((n, x) => n + x.marks.length, 0), need: ASKS.filter(a => a[1]).length, ok: ASKS.filter(a => a[1] && v.ans[a[0]]).length }; }
+function svCard(c) { const n = svCount(SV.id === c.id ? SV : { shots: {}, ans: {} }); return "<section class='sv'><div><h2 class='sec'>現場會勘</h2><p>照片 " + n.p + "／" + SHOTS.length + "，尺寸 " + n.m + " 條，必填 " + n.ok + "／" + n.need + "</p>" + (svDirty(SV) && SV.id === c.id ? "<p><span class='badge bad'>還沒下載，資料只在這支手機</span></p>" : "") + "</div><div class='acts'><button class='btn' type='button' id='svGo'>" + (n.all + n.ok ? "繼續會勘" : "開始會勘") + "</button></div></section>"; }
+function renderSurvey() {
+  const c = DATA.cases.find(x => x.id === CASE), n = svCount(SV); $("#mastTitle").textContent = "現場會勘"; $("#where").textContent = "你在：" + (c.工程名稱 || c.工號) + " 的會勘";
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  $("#svPage").innerHTML = "<button class='btn ghost' type='button' id='svBack'>← 回專案頁</button><div class='who1 g-wait'><div><h2>" + esc(c.工程名稱 || c.工號) + "</h2><p>" + esc(c.工號) + "</p></div><div class='dd'>必填<b>" + n.ok + "／" + n.need + "</b></div></div>" +
+    "<details class='card' open><summary>錄影要講什麼（用手機相機錄，2～3 分鐘）</summary><div class='body'><p>指到哪、講到哪，數字講兩次，捲尺拍進畫面。</p><ol class='say'>" + svSay(c).map(x => "<li>" + esc(x) + "</li>").join("") + "</ol><p class='hint'>影片不用放進這裡。回公司用傳輸線拿到電腦，跟下載的整包放同一個資料夾。</p></div></details>" +
+    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>拍照（點照片可以標尺寸）</h2><div class='shots'>" + shotKeys(SV).map((k, i) => { const x = SV.shots[k]; return "<div class='shot'><button class='pic' type='button' data-mk='" + i + "' aria-label='" + esc(k) + "標尺寸'" + (x ? "" : " disabled") + ">" + (x ? "<img alt='" + esc(k) + "' data-k='" + i + "'>" : "還沒拍") + "</button><div class='cap'><b>" + esc(k) + "</b><span class='hint'>" + (x ? (x.marks.length ? x.marks.length + " 條尺寸" : "還沒標尺寸") : "") + "</span><div class='pickrow' style='width:100%'><label class='btn small'>" + (x ? "重拍" : "拍照") + "<input type='file' accept='image/*' capture='environment' data-shot='" + i + "'></label><label class='btn ghost small'>選相簿<input type='file' accept='image/*' data-shot='" + i + "'></label></div></div></div>"; }).join("") + "</div><label class='btn ghost' style='position:relative;margin:4px 0 14px'>＋ 加其他照片<input type='file' accept='image/*' multiple id='svMore' style='position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0'></label></section>" +
+    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>現場資料</h2>" + ASKS.map(([k, must, o], i) => "<div class='ask" + (must ? " need" : "") + (must && SV.ans[k] ? " done" : "") + "'><h3 id='q" + i + "'>" + k + "</h3>" + (Array.isArray(o) ? "<div class='pickrow' role='group' aria-labelledby='q" + i + "'>" + o.map(v => "<button type='button' data-a='" + i + "' data-v='" + v + "' aria-pressed='" + (SV.ans[k] === v) + "'>" + v + "</button>").join("") + "</div>" : "<input data-t='" + i + "' aria-labelledby='q" + i + "' value='" + esc(SV.ans[k] || "") + "' placeholder='" + o + "'>") + "</div>").join("") + "</section>" +
+    "<section class='sv'><div><h2 class='sec'>下載給 Code</h2><p>" + (svDirty(SV) ? "<span class='badge bad'>還沒下載</span> " : SV.dl ? "<span class='badge ok'>已下載最新的</span> " : "") + (n.ok < n.need ? "還缺：" + ASKS.filter(a => a[1] && !SV.ans[a[0]]).map(a => a[0]).join("、") : "必填都齊了。") + "</p></div><button class='btn' type='button' id='svZip'>下載整包</button></section>";
+  $("#svBack").onclick = () => { location.hash = caseHref(c); };
+  $("#svPage").querySelectorAll("[data-shot]").forEach(f => f.onchange = async () => { if (!f.files[0]) return; const k = shotKeys(SV)[f.dataset.shot], old = SV.shots[k];
+    if (old && old.marks.length && !confirm("換照片後，「" + k + "」原本標的 " + old.marks.length + " 條尺寸會不見。確定嗎？")) { f.value = ""; return; }
+    try { SV.shots[k] = { img: await shrink(f.files[0]), marks: [] }; } catch (e) { return alertBlock("這張照片讀不進來，請換一張 JPG 或重拍。"); }
+    await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); openMark(k); });
+  $("#svMore").onchange = async e => { for (const f of [...e.target.files]) { let i = 1; while (SV.shots["其他" + i]) i++; try { SV.shots["其他" + i] = { img: await shrink(f), marks: [] }; } catch (er) { alertBlock("有照片讀不進來，請換成 JPG。"); } } await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); };
+  $("#svPage").querySelectorAll("img[data-k]").forEach(m => { const x = SV.shots[shotKeys(SV)[m.dataset.k]]; m.src = x.view || x.img; });
+  $("#svZip").onclick = () => svZip(c);
+  $("#svPage").querySelectorAll("[data-mk]").forEach(b => b.onclick = () => openMark(shotKeys(SV)[b.dataset.mk]));
+  $("#svPage").querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { const k = ASKS[b.dataset.a][0]; SV.ans[k] = SV.ans[k] === b.dataset.v ? "" : b.dataset.v; await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); });
+  $("#svPage").querySelectorAll("[data-t]").forEach(i => i.onchange = async () => { SV.ans[ASKS[i.dataset.t][0]] = i.value.trim(); await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); });
+}
+async function shrink(file) { const b = await createImageBitmap(file, { imageOrientation: "from-image" }), k = Math.min(1, 1600 / Math.max(b.width, b.height)), v = document.createElement("canvas"); v.width = Math.round(b.width * k); v.height = Math.round(b.height * k); v.getContext("2d").drawImage(b, 0, 0, v.width, v.height); return v.toDataURL("image/jpeg", .85); }
+function svSay(c) { return ["這是" + (c.工程名稱 || "（案名）") + "，工號 " + (c.工號 || "（工號）").slice(-4) + "，幾樓、幾戶、什麼建築。", "表位在這裡。（鏡頭停 3 秒）離地幾公尺，再說一次。", "用戶預留管在這裡，什麼材質、多粗。", "從哪裡接過來，主管在路的哪一側，要不要過馬路，路寬幾公尺，再說一次。", "路面是柏油、水泥還是人行道。有沒有水溝，多寬。", "這邊有什麼障礙：自來水、電信、樹、牆。", "表內管做不做，客戶有什麼要求。"]; }
+/* 下載整包：不用外部套件，自己做 xlsx 和 zip */
+const TPL = [["竹建瓦斯　工程設計條件單（會勘後填，交給 Code 設計用）","","",""],["黃色欄由會勘人員填；★＝必填，沒有就不能開始設計。","","",""],["項目","填寫","填法／選項","為什麼需要"],["★工號","","例：261102N075","對應材料表、設計圖"],["★地址","","門牌或地號","從底圖找位置"],["★用戶種類","","民生／工業","單價、表的種類"],["★戶數","","數字（大樓寫總戶數）","決定管徑、表數"],["★樓層","","地上幾層＋地下幾層","10 樓以上要 ESV"],["器具清單","","例：熱水器 16L×1、雙口爐×1","算燈數、選表"],["★接法","","從主管分歧／從既有立管接／既有表改裝","決定路線起點"],["主管資料","","材質、管徑、在路的哪一側","鞍座規格、過不過馬路"],["★表位","","陽台／集中／其他","路線終點"],["用戶預留管位置","","照片或手繪標示","表位要配合預留管"],["★表內管做不做","","做／不做","設計範圍"],["路寬","","公尺","刨封面積、套管"],["路面","","柏油／水泥／人行道","瀝青、刨封"],["有沒有水溝","","有（寬＿M）／沒有","跨水溝要套管"],["現場障礙","","自來水、電信、樹、牆、其他管線…","路線要繞開；不可壓在其他管線正上方"],["附件","","現場照片、手繪草圖（幾張）","Code 看得到實際狀況"],["會勘人員／日期","","",""]];
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function zip(files) {   // files：[檔名, Uint8Array 或文字]；不壓縮，照片本來就壓過了
+  const te = new TextEncoder(), out = [], cen = []; let off = 0;
+  const now = new Date(), dt = ((now.getFullYear() - 1980) << 9 | (now.getMonth() + 1) << 5 | now.getDate()) & 65535, tm = now.getHours() << 11 | now.getMinutes() << 5;
+  const rec = (sig, len, f) => { const b = new Uint8Array(len), v = new DataView(b.buffer); v.setUint32(0, sig, true); f(v); return b; };
+  files.forEach(([name, data]) => {
+    const n = te.encode(name), d = typeof data === "string" ? te.encode(data) : data; let c = 0xffffffff; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); c = (c ^ 0xffffffff) >>> 0;
+    const at = off, com = (v, o) => { v.setUint16(o, 20, true); v.setUint16(o + 2, 0x800, true); v.setUint16(o + 6, tm, true); v.setUint16(o + 8, dt, true); v.setUint32(o + 10, c, true); v.setUint32(o + 14, d.length, true); v.setUint32(o + 18, d.length, true); v.setUint16(o + 22, n.length, true); };
+    out.push(rec(0x04034b50, 30, v => com(v, 4)), n, d); off += 30 + n.length + d.length;
+    cen.push(rec(0x02014b50, 46, v => { v.setUint16(4, 20, true); com(v, 6); v.setUint32(42, at, true); }), n);
+  });
+  const cs = cen.reduce((a, b) => a + b.length, 0); cen.push(rec(0x06054b50, 22, v => { v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, cs, true); v.setUint32(16, off, true); }));
+  return new Blob(out.concat(cen), { type: "application/zip" });
+}
+async function xlsx(sheets) {   // sheets：[名稱, 列, 欄寬, 合併]
+  const x = v => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", P = "http://schemas.openxmlformats.org/package/2006/";
+  const f = [["[Content_Types].xml", H + '<Types xmlns="' + P + 'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((_, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("") + "</Types>"],
+    ["_rels/.rels", H + '<Relationships xmlns="' + P + 'relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ["xl/workbook.xml", H + '<workbook xmlns="' + M + '" xmlns:r="' + R + '"><sheets>' + sheets.map((s, i) => '<sheet name="' + x(s[0]) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join("") + "</sheets></workbook>"],
+    ["xl/_rels/workbook.xml.rels", H + '<Relationships xmlns="' + P + 'relationships">' + sheets.map((_, i) => '<Relationship Id="rId' + (i + 1) + '" Type="' + R + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join("") + '<Relationship Id="rId99" Type="' + R + '/styles" Target="styles.xml"/></Relationships>'],
+    ["xl/styles.xml", H + '<styleSheet xmlns="' + M + '"><fonts count="2"><font><sz val="12"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="13"/><name val="Microsoft JhengHei"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3">' + [[0, 0], [1, 0], [0, 2]].map(([a, b]) => '<xf numFmtId="49" fontId="' + a + '" fillId="' + b + '" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>').join("") + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']];
+  sheets.forEach(([, rows, w, mg], i) => f.push(["xl/worksheets/sheet" + (i + 1) + ".xml", H + '<worksheet xmlns="' + M + '"><cols>' + w.map((n, j) => '<col min="' + (j + 1) + '" max="' + (j + 1) + '" width="' + n + '" customWidth="1"/>').join("") + "</cols><sheetData>" + rows.map((r, y) => '<row r="' + (y + 1) + '">' + r.map((v, j) => '<c r="' + "ABCDEF"[j] + (y + 1) + '" s="' + (y < (mg ? 3 : 1) ? 1 : mg && j === 1 ? 2 : 0) + '" t="inlineStr"><is><t xml:space="preserve">' + x(v) + "</t></is></c>").join("") + "</row>").join("") + "</sheetData>" + (mg ? '<mergeCells count="' + mg.length + '">' + mg.map(m => '<mergeCell ref="' + m + '"/>').join("") + "</mergeCells>" : "") + "</worksheet>"]));
+  return new Uint8Array(await zip(f).arrayBuffer());
+}
+const bytes = u => Uint8Array.from(atob(u.split(",")[1]), c => c.charCodeAt(0));
+async function svZip(c) {
+  const b = $("#svZip"), n = svCount(SV); if (!n.all && !n.ok) return toast("還沒有拍照也沒有填資料");
+  const lack = ASKS.filter(a => a[1] && !SV.ans[a[0]]).map(a => a[0]); if (lack.length && !confirm("必填還缺：" + lack.join("、") + "。\n還是可以先下載，Code 會停下來問這幾項。要下載嗎？")) return;
+  b.disabled = true; b.textContent = "打包中…";
+  try {
+    const no = (c.工號 || "沒有工號").replace(/[\\\/:*?"<>|]/g, "_"), day = roc(todayTW()).replace(/\./g, ""), keys = shotKeys(SV).filter(k => SV.shots[k]), dims = [];
+    const files = [], seq = k => String(keys.indexOf(k) + 1).padStart(2, "0") + "_" + k.replace(/、/g, "和");
+    keys.forEach(k => { const x = SV.shots[k]; files.push(["照片原圖/" + seq(k) + ".jpg", bytes(x.img)]); if (x.marks.length) files.push(["照片標尺寸/" + seq(k) + "_標尺寸.jpg", bytes(x.view)]); x.marks.forEach(m => dims.push([seq(k), m.what || "（沒寫）", String(m.len)])); });
+    const A = Object.assign({}, SV.ans, { 工號: c.工號, 附件: "照片 " + keys.length + " 張、標尺寸 " + dims.length + " 條", "會勘人員／日期": (SV.ans.會勘人員 || "") + "　" + roc(todayTW()) });
+    const form = TPL.map((r, i) => i < 3 ? r : [r[0], A[r[0].replace("★", "")] || "", r[2], r[3]]);
+    files.push([no + "_設計條件單.xlsx", await xlsx([["條件單", form, [24, 34, 34, 34], ["A1:D1", "A2:D2"]], ["尺寸", [["照片", "這是什麼", "長度（公尺）"]].concat(dims), [34, 34, 16]]])]);
+    files.push(["給Code的說明.txt", "\ufeff" + ["目標：照這包會勘資料，設計「" + (c.工程名稱 || "") + "」（工號 " + no + "）的瓦斯配管。", "", "背景：", "- 先讀 F:\\CODE-CAD專用\\CLAUDE.md 和 gongwu-design-rules。", "- 條件單在「" + no + "_設計條件單.xlsx」，第 2 頁「尺寸」是現場捲尺量的長度。", "- 這個資料夾如果有影片，用「看影片」轉逐字稿。專有名詞：表位、主管、鞍座、PE管、被覆鋼管、套管、水溝、CLSM。", "- 案件紀錄：" + (String(c.備註 || "").replace(/\n/g, "；") || "無"), "", "現在還缺的必填：" + (lack.join("、") || "無"), "", "避坑：", "- 必填缺任何一格就停下來問，不准猜。影片有講到的可以先填，附幾分幾秒，等我核對。", "- 尺寸以「尺寸」頁為準；影片聽到的數字和它不一樣，列出來問，不自己選。", "- 照片有遠近，不准從照片量長度。", "- 可施工檢查 14 項，用範本「設計條件單_工務設計_v1.xlsx」的第 2 頁。", "- 不登入設計系統、不上傳、不刪檔；圖和客戶資料只留在這台電腦。", "", "完成的樣子：先給我「條件單核對表＋路線說明」，我說 OK 再畫圖。", "", "怎麼檢查：每段管的長度都要寫出來自哪一條尺寸；對不上的列成問題。"].join("\r\n")]);
+    const blob = zip(files.map(([f, d]) => [no + "_會勘/" + f, d])), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = no + "_會勘_" + day + ".zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    await svPut(true); renderSurvey(); toast("已下載 " + (blob.size / 1048576).toFixed(1) + " MB，請確認檔案有在手機裡");
+  } catch (e) { alertBlock("打包失敗，資料還在手機裡：" + e.message); b.disabled = false; b.textContent = "下載整包"; }
+}
+let MK = null;
+function openMark(k) { const x = SV.shots[k], im = new Image(); im.onload = () => { MK = { k, x, im, pts: [] }; const v = $("#mkCv"); v.width = im.width; v.height = im.height; $("#mkTitle").textContent = "標尺寸：" + k; $("#mkLen").value = $("#mkWhat").value = ""; drawMark(); if (!$("#mkDlg").open) $("#mkDlg").showModal(); }; im.src = x.img; }
+function drawMark() {
+  const v = $("#mkCv"), g = v.getContext("2d"), u = v.width / 100; g.drawImage(MK.im, 0, 0); g.lineCap = "round";
+  const dot = (p, f) => { g.beginPath(); g.arc(p[0] * v.width, p[1] * v.height, u * 1.5, 0, 7); g.fillStyle = f; g.fill(); g.lineWidth = u * .5; g.strokeStyle = "#fff"; g.stroke(); };
+  MK.x.marks.forEach(m => { const a = [m.a[0] * v.width, m.a[1] * v.height], b = [m.b[0] * v.width, m.b[1] * v.height]; [["#fff", 1.6], ["#d6003c", .8]].forEach(([f, w]) => { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.strokeStyle = f; g.lineWidth = u * w; g.stroke(); }); dot(m.a, "#d6003c"); dot(m.b, "#d6003c");
+    const t = (m.what ? m.what + " " : "") + m.len + "M"; g.font = u * 4.2 + "px Huninn,'Microsoft JhengHei',sans-serif"; const w = g.measureText(t).width + u * 3, cx = Math.max(w / 2, Math.min(v.width - w / 2, (a[0] + b[0]) / 2)), cy = (a[1] + b[1]) / 2; g.fillStyle = "#d6003c"; g.beginPath(); g.roundRect(cx - w / 2, cy - u * 3.2, w, u * 6.4, u * 2); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, cx, cy); });
+  MK.pts.forEach(p => dot(p, "#ff8f7a"));
+}
+$("#mkCv").addEventListener("pointerdown", e => { const q = $("#mkCv").getBoundingClientRect(); if (MK.pts.length === 2) MK.pts = []; MK.pts.push([(e.clientX - q.left) / q.width, (e.clientY - q.top) / q.height]); drawMark(); if (MK.pts.length === 2) setTimeout(() => $("#mkLen").focus(), 50); });
+$("#mkForm").addEventListener("submit", e => { e.preventDefault(); const n = Number($("#mkLen").value); if (MK.pts.length < 2) return toast("先在照片上點兩個點"); if (!(n > 0)) return toast("長度要填數字，例如 1.5"); MK.x.marks.push({ a: MK.pts[0], b: MK.pts[1], len: n, what: $("#mkWhat").value.trim() }); MK.pts = []; $("#mkLen").value = $("#mkWhat").value = ""; drawMark(); toast("加好了"); });
+$("#mkUndo").onclick = () => { MK.x.marks.pop(); MK.pts = []; drawMark(); };
+async function closeMark() { MK.pts = []; drawMark(); MK.x.view = $("#mkCv").toDataURL("image/jpeg", .85); $("#mkDlg").close(); await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); }
+$("#mkOk").onclick = $("#mkX").onclick = closeMark; $("#mkDlg").addEventListener("cancel", e => { e.preventDefault(); closeMark(); });
+function openCase(id) { const c = DATA.cases.find(x => x.id === id); if (c) location.hash = caseHref(c); }
+function routeCase() {
+  const m = decodeURIComponent(location.hash).match(/^#(case|survey)-(.+)$/);
+  if (!m) { if (!$("#casePage").hidden || !$("#svPage").hidden) go(BACK); return; }
+  const c = DATA.cases.find(x => x.工號 === m[2] || x.id === m[2]);
+  if (!c) { if (DATA.cases.length) { toast("找不到案件 " + m[2]); history.replaceState(null, "", location.pathname + location.search); } return; }
+  CASE = c.id;
+  const show = () => { if (CASE !== c.id) return; if (m[1] === "survey") { go("survey"); renderSurvey(); } else { go("case"); renderCase(); loadCaseLog(); } };
+  if (SV.id === c.id) return show();
+  SV = { id: c.id, shots: {}, ans: {} }; svGet(c.id).then(v => { SV = v; }).catch(() => {}).finally(show);
+}
+window.addEventListener("hashchange", routeCase);
+async function loadCaseLog() {
+  LOGS = null; const id = CASE;
+  try { const d = await jsonp({ action: "log", token: TOKEN }); if (!d.ok) { authFail(d); return; } if (id === CASE) { LOGS = d.logs; renderCase(); } } catch (e) { if (id === CASE) { LOGS = e.message; renderCase(); } }
+}
+function renderCase() {
+  const c = DATA.cases.find(x => x.id === CASE); if (!c) return;
+  const t = track(c), closed = isClosed(c.狀態), flow = statusFor(c.案件規模).filter(s => s !== CANCEL), at = flow.indexOf(c.狀態);
+  const memo = String(c.備註 || "").split("\n").map(x => x.trim()).filter(Boolean), logs = Array.isArray(LOGS) ? LOGS.filter(l => c.工號 && l.工號 === c.工號) : [];
+  const days = [["收件", c.收件日期], ["會勘", c.會勘日期], ["送承攬商確認", c.送承攬商確認日], ["配氣送件", c.配氣送件日], ["修建送件", c.修建送件日], ["預定施工", c.預定施工日], ["預計交屋", c.預計交屋時間]];
+  const info = [["申請總戶數", c.申請總戶數], ["報價", c.報價], ["承辦人員", c.承辦人員], ["資料來源", c.資料來源], ["哪個部門轉來", c.來源部門], ["最後更新", roc(c.更新時間) + (c.更新者 ? "　" + c.更新者 : "")]];
+  const kv = a => "<dl class='kv'>" + a.map(([k, v]) => "<div><dt>" + k + "</dt><dd>" + dash(v) + "</dd></div>").join("") + "</dl>";
+  $("#mastTitle").textContent = "專案頁"; $("#where").textContent = "你在：" + (c.工程名稱 || c.工號);
+  $("#casePage").innerHTML = "<button class='btn ghost' type='button' id='cBack'>← 回" + esc(NAMES[BACK]) + "</button>" +
+    "<div class='who1 g-" + groupOf(c.狀態) + "'><div><h2>" + esc(c.工程名稱 || "（沒名稱）") + "</h2><p>" + esc([c.工號, kind(c.工號), c.案件規模].filter(Boolean).join("・")) + "</p><p>" + esc([c.狀態 || "狀態還沒選", closed ? "" : whoTxt(t.who), t.next && !closed ? "下次追 " + roc(t.next) : ""].filter(Boolean).join("・")) + "</p></div>" +
+    "<div class='dd'>" + (closed ? "結案<b style='font-size:26px;line-height:1.8'>" + (roc(endDay(c)) || "—") + "</b>" : (t.k === "late" ? "今天要追" : "沒進展") + "<b>" + (t.days === null ? "—" : t.days) + "</b>天") + "</div>" +
+    "<div class='acts'>" + (closed ? "" : "<button class='btn' type='button' id='cCt'>" + (t.who === "我們" || !t.who ? "記進度" : "已聯絡") + "</button>") + "<button class='btn ghost' type='button' id='cEd'>編輯資料</button></div></div>" + svCard(c) +
+    "<section class='clay flow'><h2 class='sec'>走到哪一關</h2><ol>" + (c.狀態 === CANCEL ? "<li class='now'>已取消</li>" : flow.map((s, i) => "<li class='" + (i === at ? "now' aria-current='step" : i < at ? "on" : "") + "'>" + esc(s) + "</li>").join("")) + "</ol></section>" +
+    "<div class='duo'><div><section class='clay'><h2 class='sec'>聯絡和進度紀錄</h2><ul class='memo'>" + (memo.map(x => "<li>" + esc(x) + "</li>").join("") || "<li>還沒有紀錄。</li>") + "</ul></section><section class='clay'><h2 class='sec'>誰改過什麼</h2><ul class='memo'>" + (LOGS === null ? "<li>讀取中…</li>" : typeof LOGS === "string" ? "<li>讀不到：" + esc(LOGS) + "</li>" : logs.slice(0, 20).map(l => "<li>" + esc(l.改後 || l.動作) + "<div class='hint'>" + esc(l.時間) + "　" + esc(l.姓名) + "</div></li>").join("") || "<li>最近沒有人改過。</li>") + "</ul></section></div>" +
+    "<div><section class='clay'><h2 class='sec'>重要日期</h2>" + kv(days.map(([k, v]) => [k, roc(v)])) + "</section><section class='clay'><h2 class='sec'>收件資料（點一下就改）</h2><div class='docs'>" + DOCS.map(k => "<button type='button' data-doc='" + k + "' class='" + (c[k] === "有" ? "have" : "") + "' aria-pressed='" + (c[k] === "有") + "'>" + k + (c[k] === "有" ? "　有" : "　缺") + "</button>").join("") + "</div></section><section class='clay'><h2 class='sec'>基本資料</h2>" + kv(info) + "</section></div></div>";
+  if ($("#svGo")) $("#svGo").onclick = () => { location.hash = "#survey-" + encodeURIComponent(c.工號 || c.id); };
+  $("#cBack").onclick = () => go(BACK); $("#cEd").onclick = () => openEdit(c.id); if ($("#cCt")) $("#cCt").onclick = () => openCt(c.id);
+  $("#casePage").querySelectorAll("[data-doc]").forEach(b => b.onclick = async () => { b.disabled = true; if (await saveRec({ id: c.id, [b.dataset.doc]: c[b.dataset.doc] === "有" ? "" : "有" }, c.版本)) loadCaseLog(); else renderCase(); });
+}
+
 /* ---------- 頁面切換＋你在哪 ---------- */
-const NAMES = { home: "首頁", list: "進行中案件", done: "已結案", import: "匯入比對", log: "操作紀錄", help: "使用說明", me: "我的帳號" };
+let BACK = "home";
+const NAMES = { home: "首頁", list: "進行中案件", done: "已結案", import: "匯入比對", log: "操作紀錄", help: "使用說明", me: "我的帳號", case: "專案頁", survey: "現場會勘" };
 function go(p) {
+  if (p !== "case" && p !== "survey") { BACK = p === "home" || p === "list" || p === "done" ? p : "list"; if (/^#(case|survey)-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); }
   document.querySelectorAll("[data-view]").forEach(s => s.hidden = s.dataset.view !== p);
-  document.querySelectorAll(".side button").forEach(b => b.dataset.page === p ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  $("#where").textContent = "你在：" + NAMES[p]; document.body.classList.toggle("at-home", p === "home"); $("#mastTitle").textContent = p === "home" ? "設計案日報" : NAMES[p]; scrollTo(0, 0); $("#side").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false");
+  document.querySelectorAll(".side button").forEach(b => b.dataset.page === (p === "case" || p === "survey" ? BACK : p) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  $("#where").textContent = "你在：" + NAMES[p]; document.body.classList.toggle("at-home", p === "home"); document.body.classList.toggle("in-survey", p === "survey"); $("#mastTitle").textContent = p === "home" ? "設計案日報" : NAMES[p]; scrollTo(0, 0); $("#side").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false");
   if (p === "log") loadLog();
 }
 document.querySelectorAll(".side button").forEach(b => b.addEventListener("click", () => go(b.dataset.page)));
@@ -978,6 +1162,7 @@ const TOUR = [
   ["#addBtn", "有新的設計案，按這裡新增。"],
   ["[data-page='list']", "進行中的案件都在這裡，狀態和報價直接點下拉就能改，改完自動存。"],
   ["[data-page='import']", "同事給電子檔（Excel），在這裡匯入，系統會幫你一筆一筆比對。"],
+  ["#where", "每個案子都有自己的專案頁。點名片或案名就會進去，會勘也在裡面。"],
   ["#tourBtn", "忘記怎麼用，隨時按這裡重看教學。"]
 ];
 function tour(i = 0, steps) {
