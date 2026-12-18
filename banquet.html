@@ -1002,7 +1002,7 @@ select.inline-sel {
     <div class="lock-logo">ZHUJIAN GAS</div>
     <div class="lock-title">餐會管理系統</div>
     <div class="lock-sub">竹建瓦斯股份有限公司</div>
-    <div class="lock-sub" style="font-size:11px;color:var(--gold,#d9b56a);margin-top:4px">版本 2.0 ⋅ 登入保護・座位圖</div>
+    <div class="lock-sub" style="font-size:11px;color:var(--gold,#d9b56a);margin-top:4px">版本 2.1 ⋅ 登入變快</div>
     <i class="ti ti-lock lock-icon"></i>
     <form id="loginForm" onsubmit="tryUnlock();return false">
       <label class="lk-l" for="lockName">姓名</label>
@@ -1544,7 +1544,7 @@ let importMethod = 'excel';
 let importRows = [];
 
 // ── API ──（全部用 POST，帶登入通行證）
-const WEB_VER = '2.0';
+const WEB_VER = '2.1';
 const TK = 'bq_login_v2';
 let me = null, token = '';
 try { token = localStorage.getItem(TK) || ''; } catch(e) {}
@@ -1629,14 +1629,15 @@ function hideBoot(){
   if(el){ el.style.opacity='0'; setTimeout(function(){ el.classList.remove('show'); el.style.display='none'; }, 500); }
 }
 
+let bootData = null, firstData = null;   // 登入時一起拿到的資料，第一場直接用，不用再等
 async function init() {
   showBoot();
   try {
     bootText('讀取活動清單…');
-    const bt = await api({action:'boot'});
+    const bt = bootData || await api({action:'boot'}); bootData = null;
     if(!bt || bt.error) { if(bt && (bt.error === 'needLogin' || bt.error === 'mustChange')) return; throw new Error((bt && bt.error) || ''); }
     me = bt.me; applyMe();
-    allActivities = fixActs(bt.activities); allStaff = bt.staff;
+    allActivities = fixActs(bt.activities); allStaff = bt.staff; firstData = bt.data || null;
     // 每場專屬網址：?act=EVT001 直接開到該場（找不到就用預設）
     var urlAct = new URLSearchParams(window.location.search).get('act');
     const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
@@ -1686,7 +1687,9 @@ async function loadActivityData(actId) {
     fixDate(act['日期'] || '') + (act['星期'] ? '（'+act['星期']+'）' : '');
   if(!document.querySelector('#page-gov.active,#page-gas.active,#page-weiya.active')) setTopSub();
 
-  const ad = await api({action:'getActData', actId});
+  let ad;
+  if(firstData) { const f = firstData, of = l => l.filter(r => r['活動ID'] === actId); firstData = null; ad = { external:of(f.external), internal:of(f.internal), menu:of(f.menu), invite:of(f.invite) }; }
+  else ad = await api({action:'getActData', actId});
   if(ad.error) throw new Error(ad.error);
   if(actId !== currentActId) return;
   const ext = ad.external, intAtt = ad.internal, menu = ad.menu, inv = ad.invite;
@@ -3855,7 +3858,7 @@ async function tryUnlock() {
     if(!r.token) { lockMsg(r.error || '登入失敗'); $id('lockInput').value = ''; $id('lockInput').focus(); return; }
     setToken(r.token);
     if(r.mustChange) { openPwd(true); $id('pwdOld').value = pwd; $id('pwdNew').focus(); return; }
-    $id('lockInput').value = ''; $id('lockScreen').style.display = 'none'; init();
+    $id('lockInput').value = ''; $id('lockScreen').style.display = 'none'; bootData = r.boot || null; init();
   } catch(e) { lockMsg(e.message); }
   finally { b.disabled = false; b.textContent = '登入'; }
 }
@@ -3878,7 +3881,7 @@ async function submitPwd() {
     setToken(r.token); const first = mustPwd; mustPwd = false;
     ['pwdOld','pwdNew','pwdNew2','lockInput'].forEach(i => $id(i).value = '');
     $id('lockScreen').style.display = 'none'; showToast('✓ 密碼改好了，下次用新密碼登入');
-    if(first || !me) init();
+    if(first || !me) { bootData = r.boot || null; init(); }
   } catch(e) { lockMsg(e.message); }
   finally { b.disabled = false; b.textContent = '改密碼'; }
 }
