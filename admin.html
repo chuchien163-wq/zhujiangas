@@ -68,10 +68,10 @@ table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:2px solid va
    <div id="nl" hidden><label for="vl">這次課程的名稱</label><input id="vl" maxlength="80" placeholder="例：第五次上課"></div>
    <label for="vs">說明（可以不填）</label><textarea id="vs" class="s" maxlength="400"></textarea>
    <p class="err" id="verr" role="alert"></p><div class="row"><button class="btn" id="vgo">新增影片</button><button class="btn line" type="button" id="vx" hidden>不改了</button><span id="vmsg" class="ok" role="status"></span></div></form>
-  <h2>影片類別</h2><form class="paper" id="cf" novalidate><label for="cn" id="cl">新增類別</label><input id="cn" maxlength="12" placeholder="例：工安訓練"><p class="err" id="cerr" role="alert"></p><div class="row"><button class="btn" id="cgo">新增類別</button><button class="btn line" type="button" id="cx" hidden>不改了</button><span id="cmsg" class="ok" role="status"></span></div></form><div id="clist"></div>
+  <h2>影片和教材的類別</h2><form class="paper" id="cf" novalidate><label for="cn" id="cl">新增類別</label><input id="cn" maxlength="12" placeholder="例：工安訓練"><p class="err" id="cerr" role="alert"></p><div class="row"><button class="btn" id="cgo">新增類別</button><button class="btn line" type="button" id="cx" hidden>不改了</button><span id="cmsg" class="ok" role="status"></span></div></form><div id="clist"></div>
   <div id="vlist"></div></section>
  <section id="t-mat" hidden><h1>訓練教材</h1><p class="lead">檔案先放到 Google 雲端硬碟，再把連結貼在這裡。同仁登入後，在「訓練教材」頁看得到。</p>
-  <form class="paper" id="mf" novalidate><h2 id="mt" style="margin-top:0">新增教材</h2><div class="two"><div><label for="mc">類別</label><select id="mc"></select></div><div><label for="mn">教材名稱</label><input id="mn" maxlength="80" autocomplete="off"></div></div>
+  <form class="paper" id="mf" novalidate><h2 id="mt" style="margin-top:0">新增教材</h2><div class="two"><div><label for="mc">類別</label><select id="mc"></select><button type="button" id="mcn" style="border:0;background:none;min-height:44px;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:5px;cursor:pointer">新增或改類別</button></div><div><label for="mn">教材名稱</label><input id="mn" maxlength="80" autocomplete="off"></div></div>
    <label for="mu">連結</label><input id="mu" type="url" maxlength="600" autocomplete="off" placeholder="https://drive.google.com/…"><p class="lead" style="margin:8px 0 0">雲端硬碟要先按「共用」，改成「知道連結的任何人」、「檢視者」，同仁才打得開。拿到連結的人都能看，機密文件不要放。</p>
    <label for="ms">說明（可不填）</label><textarea id="ms" class="s" maxlength="400"></textarea>
    <p class="err" id="merr" role="alert"></p><div class="row"><button class="btn" id="mgo">新增教材</button><button class="btn line" type="button" id="mx" hidden>不改了</button><span id="mmsg" class="ok" role="status"></span></div></form>
@@ -194,7 +194,7 @@ function cReset(){cEdit=null;$('cf').reset();$('cl').textContent=$('cgo').textCo
 $('cx').onclick=cReset;$('cn').oninput=()=>$('cmsg').textContent='';
 function drawCatList(){const B=$('clist');B.replaceChildren();if(!data.cats){$('cgo').disabled=true;B.textContent='後端還是舊版，請沛豫更新到 v1.7。';return}
   data.cats.forEach(c=>{const n=data.videos.filter(v=>catOf(v)===c['編號']).length,r=document.createElement('div');r.className='vid';r.style.gridTemplateColumns='minmax(0,1fr) auto';
-    r.innerHTML='<div><b></b><span></span></div><div class="row"><button class="btn line">改名</button><button class="btn line red">移除</button></div>';r.querySelector('b').textContent=c['名稱'];r.querySelector('span').textContent=n?n+' 支影片':'還沒有影片，同仁看不到';
+    r.innerHTML='<div><b></b><span></span></div><div class="row"><button class="btn line">改名</button><button class="btn line red">移除</button></div>';r.querySelector('b').textContent=c['名稱'];r.querySelector('span').textContent=n?n+' 支影片':'還沒有影片';
     const [m,d]=r.querySelectorAll('button');m.setAttribute('aria-label','改名 '+c['名稱']);d.setAttribute('aria-label','移除 '+c['名稱']);d.hidden=c['編號']===CAT0||n>0;
     m.onclick=()=>{cEdit=c;$('cn').value=c['名稱'];$('cl').textContent='改類別名稱';$('cgo').textContent='存名稱';$('cx').hidden=false;$('cerr').textContent=$('cmsg').textContent='';$('cn').focus()};
     d.onclick=async()=>{if(busy||!await ask('要移除這個類別嗎？','「'+c['名稱']+'」','移除','取消'))return;busy=true;
@@ -233,7 +233,7 @@ const trainOpen=x=>x['日期']?dayLeft(x['日期'])>=0:x['月份']>=nowYm();
 let mats=null,mEdit=null;
 function matSel(k){const s=$('mc'),v=k||s.value||CAT0;s.replaceChildren(...allCats().map(c=>new Option(c['名稱'],c['編號'])));s.value=v;if(!s.value)s.value=CAT0}
 function mReset(){const k=$('mc').value;mEdit=null;$('mf').reset();matSel(k);$('mt').textContent=$('mgo').textContent='新增教材';$('mx').hidden=true;$('merr').textContent=''}
-$('mx').onclick=mReset;$('mn').oninput=()=>$('mmsg').textContent='';
+$('mx').onclick=mReset;$('mcn').onclick=()=>{document.querySelector('#nav [data-t=video]').click();$('cf').scrollIntoView({block:'center'});$('cn').focus()};$('mn').oninput=()=>$('mmsg').textContent='';
 async function loadMats(){$('mlist').textContent='讀取中…';$('mgo').disabled=true;try{mats=(await call({action:'mats'})).mats;$('mgo').disabled=false;drawMats()}catch(x){mats=null;$('mlist').textContent=/未知動作/.test(x.message)?'後端還是舊版，請沛豫更新到 v2.0。':x.message;if(x.relogin)show(tab)}}
 function drawMats(){const B=$('mlist');B.replaceChildren();const h=document.createElement('h2');h.textContent=mats.length?'現在有 '+mats.length+' 份教材':'還沒有教材';B.appendChild(h);
   allCats().forEach(c=>{const L=mats.filter(m=>(m['類別']||CAT0)===c['編號']);if(!L.length)return;const g=document.createElement('p');g.className='day';g.textContent=c['名稱'];B.appendChild(g);
@@ -322,7 +322,7 @@ async function loadLog(){$('logC').textContent='讀取中…';const d=await old(
 </script>
 <script>
 /* 版本檢查：開頁、每 10 分鐘、切回這頁時。剛開頁就發現是舊的，自動換新 */
-(function(){const WEB_VER="5.0",WHATS_NEW="照片變快了，教材和課程分成乙級和內部";let at=0;const t0=Date.now();
+(function(){const WEB_VER="5.1",WHATS_NEW="乙級課程上完的收起來，改看自主練習";let at=0;const t0=Date.now();
  async function chk(){if(location.protocol==='file:'||Date.now()-at<30000)return;at=Date.now();const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
   try{const x=await(await fetch('learn_version.json?vchk='+Date.now(),{cache:'no-store',signal:c.signal})).json(),v=x.v,n=x.n;
    if(!v||v===WEB_VER||document.getElementById('nvbar'))return;

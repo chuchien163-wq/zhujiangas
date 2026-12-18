@@ -49,6 +49,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 .dt-n.warning{color:#b35c00;}.dt-n.urgent{color:#c62828;}
 .dt-t{font-size:18px;font-weight:700;overflow-wrap:anywhere;}.dt-s{font-size:16px;color:#666;margin-top:2px;overflow-wrap:anywhere;}
 .sc-r{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:50px;padding:9px 0;border-bottom:1px solid #e8e8e2;font-size:17px;}.sc-r b{overflow-wrap:anywhere;}.sc-r em{font-style:normal;font-weight:700;font-size:16px;color:#102C63;white-space:nowrap;}.sc-r.done b{font-weight:400;}.sc-r.done em{color:#6b6b6b;font-weight:400;}
+.sc-d{margin-top:6px;}.sc-d summary{display:inline-flex;align-items:center;min-height:46px;font-size:17px;font-weight:700;color:#102C63;cursor:pointer;text-decoration:underline;text-underline-offset:5px;}.sc-d summary:focus-visible{outline:3px solid #FFB400;outline-offset:2px;}
 .dt-0{padding:18px 0;font-size:17px;color:#666;}
 .prog-wide{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;align-items:center;}.prog-wide .prog-title{grid-column:1/-1;}
 @media(max-width:900px){.dt2,.prog-wide{grid-template-columns:1fr;gap:22px;}}
@@ -332,7 +333,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
     <div class="cd-box reveal" style="animation-delay:.32s">
       <div class="cd-box-title">課程梯次</div>
       <div class="dt2">
-        <section class="dt-a"><h3>乙級導管配管</h3><div id="schedRows"></div></section>
+        <section class="dt-a"><h3>乙級導管配管<a href="signin.html">練習排班和簽到</a></h3><div id="schedRows"></div></section>
         <section class="dt-b"><h3>內部教育訓練<a href="training_plan.html">看整年計畫</a></h3><div id="schedTr"></div></section>
       </div>
     </div>
@@ -477,17 +478,27 @@ function dateRow(x){const r=document.createElement('div'),n=x.d?dayLeft(x.d):nul
   if(n===null){N.classList.add('m');N.textContent=x.m}else if(!n){N.classList.add('urgent','m');N.textContent='今天'}else{N.textContent=n;const u=document.createElement('small');u.textContent=' 天';N.appendChild(u);if(n<=3)N.classList.add('urgent');else if(n<=10)N.classList.add('warning')}
   r.querySelector('.dt-t').textContent=x.t;r.querySelector('.dt-s').textContent=x.s;return r}
 function fillRows(id,rows,none){const B=document.getElementById(id);B.replaceChildren(...rows.map(dateRow));if(!rows.length){const p=document.createElement('p');p.className='dt-0';p.textContent=none;B.appendChild(p)}}
+const foldOpen={};let BOOT=null;try{BOOT=JSON.parse(localStorage.getItem('zjBoot_v1'))}catch(e){}
+/* 練習排班和學員名單：跟簽到頁同一份 */
+async function bootLoad(){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const b=await(await fetch(LEARN_API+'?action=boot&_='+Date.now(),{cache:'no-store',signal:c.signal})).json();
+  if(b.ok&&b.members){BOOT={sched:b.sched,members:b.members};try{localStorage.setItem('zjBoot_v1',JSON.stringify(BOOT))}catch(e){}drawDates(learnCached());drawBoss(learnCached())}}catch(e){}finally{clearTimeout(t)}}
+function drawBoss(){}
 function drawDates(o){const L=datesOf(o).filter(x=>dayLeft(x['日期'])>=0),E0=examRows(L),top=E0.slice(0,3),ex=E0.find(x=>/學科測試/.test(x.t));if(ex&&!top.includes(ex))top[2]=ex;
   fillRows('cdBox',top,'目前沒有新的考試日期。');
   fillRows('trBox',trainsOf(o).filter(trainOpen).slice(0,3).map(x=>({d:x['日期'],m:+x['月份'].slice(5)+' 月',t:x['課程'],s:[x['日期']?rocWk(x['日期']):'日期還沒定',x['時間'],x['地點'],x['對象']].filter(Boolean).join('　')})),'還沒有排定的課程。');
   const e=L.find(x=>/學科測試/.test(x['事項'])),E=document.getElementById('statExam'),n=e?dayLeft(e['日期']):0;E.textContent=e?(n?n+' 天':'今天'):'—';
   E.style.color=e&&n<=3?'#ff453a':e&&n<=10?'#ff9f0a':'';document.getElementById('statExamD').textContent=e?rocDate(e['日期'])+' 學科測試':'還沒有日期';
   const row=(d,t,tag,done)=>{const r=document.createElement('div');r.className='sc-r'+(done?' done':'');r.innerHTML='<span></span><b></b><em></em>';r.children[0].textContent=d;r.children[1].textContent=t;r.children[2].textContent=tag;return r};
-  const put=(id,rows,none)=>{const B=document.getElementById(id);B.replaceChildren(...rows);if(!rows.length){const p=document.createElement('p');p.className='dt-0';p.textContent=none;B.appendChild(p)}};
+  const put=(id,rows,none)=>{const B=document.getElementById(id);B.replaceChildren(...rows);if(!rows.length||none.say){const p=document.createElement('p');p.className='dt-0';p.textContent=none.say||none;B.prepend(p)}};
   const tag=d=>{const n=dayLeft(d);return n<0?'已結束':n?'即將上課':'今天上課'};
-  put('schedRows',((o&&o.lessons)||[]).slice().sort((a,b)=>a['日期']<b['日期']?-1:1).map(l=>row(rocDate(l['日期']),l['標題'],tag(l['日期']),dayLeft(l['日期'])<0)),o?'還沒有上課日。':'讀取中…');
-  const T=trainsOf(o),dn=T.filter(x=>x['日期']&&!trainOpen(x)).slice(-4),up=T.filter(trainOpen).slice(0,7-Math.min(dn.length,3));
-  put('schedTr',dn.slice(-(7-up.length)).concat(up).map(x=>row(x['日期']?rocDate(x['日期']):(x['月份'].slice(0,4)-1911)+'/'+x['月份'].slice(5),x['課程'],x['日期']?tag(x['日期']):'日期未定',!trainOpen(x))),o?'還沒有排定的課程。':'讀取中…')}
+  /* 上完的課收進「看上課紀錄」，按一下才展開；重畫時維持開合 */
+  const fold=(id,rows)=>{if(!rows.length)return;const B=document.getElementById(id),d=document.createElement('details'),s=document.createElement('summary');d.className='sc-d';d.open=!!foldOpen[id];d.ontoggle=()=>foldOpen[id]=d.open;s.textContent='看上課紀錄（'+rows.length+' 次）';d.append(s,...rows);B.appendChild(d)};
+  const LS=((o&&o.lessons)||[]).slice().sort((a,b)=>a['日期']<b['日期']?-1:1),lrow=l=>row(rocDate(l['日期']),l['標題'],tag(l['日期']),dayLeft(l['日期'])<0),ld=LS.filter(l=>dayLeft(l['日期'])<0),lu=LS.filter(l=>dayLeft(l['日期'])>=0);
+  const pr=((BOOT&&BOOT.sched)||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.iso)&&dayLeft(x.iso)>=0).sort((a,b)=>a.iso<b.iso?-1:1).slice(0,5).map(x=>row(rocDate(x.iso),x.m1+'、'+x.m2,dayLeft(x.iso)?'自主練習':'今天練習',false));
+  const say=!o?'':(lu.length||!ld.length?'':'課程都上完了，現在是自主練習。')+(BOOT&&!pr.length?'目前還沒有排新的練習。':'');
+  put('schedRows',lu.map(lrow).concat(pr),!o?'讀取中…':say?{say}:'還沒有上課日。');fold('schedRows',ld.map(lrow));
+  const trow=x=>row(x['日期']?rocDate(x['日期']):(x['月份'].slice(0,4)-1911)+'/'+x['月份'].slice(5),x['課程'],x['日期']?tag(x['日期']):'日期未定',!trainOpen(x)),T=trainsOf(o);
+  put('schedTr',T.filter(trainOpen).slice(0,7).map(trow),o?'目前沒有排定的課程。':'讀取中…');fold('schedTr',T.filter(x=>x['日期']&&!trainOpen(x)).map(trow))}
 drawDates(learnCached());
 
 // 👀 總經理觀摩視角（其他人完全不受影響）
@@ -503,25 +514,18 @@ if(user.name==='總經理'){
   hide('.donut-row');      // 個人圓餅圖
   const pt=document.querySelector('.prog-title'); if(pt)pt.textContent='📢 公告';
   const bt=document.querySelector('.bul-title');  if(bt)bt.style.display='none';
-  // 訓練概況面板（資料皆為真實、現成）
-  const examDays=nextExam?dayLeft(nextExam['日期']):'—';
-  const trainees=['林孟賢','陳人豪','張鈞豪','劉建彣','黃禹竣','王璽凱','林琮炫','蔡凱程','陳東彥'];
-  const u=t=>'<span style="font-size:18px;color:#aaa;font-weight:400;"> '+t+'</span>';
-  const panel=document.createElement('div');
-  panel.className='feat-box reveal';
-  panel.style.animationDelay='.05s';
-  panel.innerHTML=
-    '<div class="feat-box-title">📊 訓練概況（觀摩中）</div>'+
-    '<div class="stats-row" style="margin-bottom:14px;">'+
-      '<div class="stat g"><div class="stat-label">受訓學員</div><div class="stat-num">9'+u('位')+'</div><div class="stat-sub">乙級導管配管</div></div>'+
-      '<div class="stat o"><div class="stat-label">上課進度</div><div class="stat-num">3'+u('/ 4 次')+'</div><div class="stat-sub">第四次 6/23</div></div>'+
-      '<div class="stat b"><div class="stat-label">距離學科測試</div><div class="stat-num">'+examDays+u('天')+'</div><div class="stat-sub">'+(nextExam?rocDate(nextExam['日期']):'')+'</div></div>'+
-      '<div class="stat p"><div class="stat-label">影片教材</div><div class="stat-num">'+ALL_VIDEOS+u('部')+'</div><div class="stat-sub">線上隨時看</div></div>'+
-    '</div>'+
-    '<div style="font-size:15px;color:#888;font-weight:700;margin-bottom:8px;">👥 受訓學員名單</div>'+
-    '<div style="display:flex;flex-wrap:wrap;gap:8px;">'+
-      trainees.map(n=>'<span style="background:#fff9e6;border:1px solid #ffe08a;color:#b87a00;font-weight:700;padding:6px 14px;border-radius:20px;font-size:15px;">'+n+'</span>').join('')+
-    '</div>';
+  // 訓練概況面板：學員看試算表「學員」分頁，課程照日期算
+  const u=t=>'<span style="font-size:18px;color:#767676;font-weight:400;"> '+t+'</span>',panel=document.createElement('div');
+  panel.className='feat-box reveal';panel.style.animationDelay='.05s';
+  drawBoss=o=>{const M=BOOT?BOOT.members.map(m=>m.name):null,L=(o&&o.lessons)||[],d=L.filter(l=>dayLeft(l['日期'])<0).length,E=datesOf(o).find(x=>/學科測試/.test(x['事項'])&&dayLeft(x['日期'])>=0);
+    panel.innerHTML='<div class="feat-box-title">📊 訓練概況（觀摩中）</div><div class="stats-row" style="margin-bottom:14px;">'+
+      '<div class="stat g"><div class="stat-label">乙級練習學員</div><div class="stat-num">'+(M?M.length+u('位'):'—')+'</div><div class="stat-sub">乙級導管配管</div></div>'+
+      '<div class="stat o"><div class="stat-label">乙級課程</div><div class="stat-num">'+(L.length?d+u('/ '+L.length+' 次'):'—')+'</div><div class="stat-sub">'+(L.length&&d===L.length?'都上完了，現在自主練習':'上課中')+'</div></div>'+
+      '<div class="stat b"><div class="stat-label">距離學科測試</div><div class="stat-num">'+(E?dayLeft(E['日期'])+u('天'):'—')+'</div><div class="stat-sub">'+(E?rocDate(E['日期']):'還沒有日期')+'</div></div>'+
+      '<div class="stat p"><div class="stat-label">訓練影片</div><div class="stat-num">'+(o?o.videos.length:ALL_VIDEOS)+u('部')+'</div><div class="stat-sub">線上隨時看</div></div></div>'+
+      '<div style="font-size:16px;color:#666;font-weight:700;margin-bottom:8px;">練習學員名單</div><div id="bossM" style="display:flex;flex-wrap:wrap;gap:8px;"></div>';
+    const B=panel.querySelector('#bossM');if(!M)B.textContent='讀取中…';else M.forEach(n=>{const s=document.createElement('span');s.style.cssText='background:#fff9e6;border:1px solid #ffe08a;color:#8a5200;font-weight:700;padding:6px 14px;border-radius:20px;font-size:16px;';s.textContent=n;B.appendChild(s)})};
+  drawBoss(learnCached());
   const banner=document.querySelector('.welcome-banner');
   if(banner)banner.insertAdjacentElement('afterend',panel);
 }
@@ -535,11 +539,11 @@ function logout(){
 
 
 // 公告、影片總數：跟著管理後台更新
-function useLearn(o){if(o)drawDates(o);const e=document.getElementById('notice');
+function useLearn(o){if(o){drawDates(o);drawBoss(o)}const e=document.getElementById('notice');
   if(!o){if(!learnCached())e.textContent='公告暫時讀不到，請重新整理。';return;}
   e.textContent=(o.site||{})['首頁公告']||'目前沒有公告。';document.getElementById('featVideo').textContent=o.videos.length+' 部影片';
   const bn=o.videos.filter(v=>catOf(v)===CAT0).length;if(bn!==TOTAL_VIDEOS||o.videos.length!==ALL_VIDEOS){const k='homeN',n=bn+'/'+o.videos.length;if(sessionStorage.getItem(k)!==n&&learnCached()){sessionStorage.setItem(k,n);location.reload();}}}
-if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);
+if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);bootLoad();
 </script>
 <dialog id="pwd" aria-labelledby="pwt">
   <form id="pwf" novalidate><h2 id="pwt">變更密碼</h2><p>想改再改，不改也可以照舊登入。</p>
@@ -571,7 +575,7 @@ if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);
 </script>
 <script>
 /* 版本檢查：開頁、每 10 分鐘、切回這頁時。剛開頁就發現是舊的，自動換新 */
-(function(){const WEB_VER="5.0",WHATS_NEW="照片變快了，教材和課程分成乙級和內部";let at=0;const t0=Date.now();
+(function(){const WEB_VER="5.1",WHATS_NEW="乙級課程上完的收起來，改看自主練習";let at=0;const t0=Date.now();
  async function chk(){if(location.protocol==='file:'||Date.now()-at<30000)return;at=Date.now();const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
   try{const x=await(await fetch('learn_version.json?vchk='+Date.now(),{cache:'no-store',signal:c.signal})).json(),v=x.v,n=x.n;
    if(!v||v===WEB_VER||document.getElementById('nvbar'))return;
@@ -589,6 +593,7 @@ if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);
 <script>
 /* 版本號、更新內容：每次改版在最上面加一筆（index 和 home 都要改） */
 (function(){const LOG=[
+ ["5.1","115/12/18",["乙級課程都上完了，主頁改看自主練習","上完的課收起來，要看再點開","教材類別改成專業加給和各部門"]],
  ["5.0","115/12/18",["實作照片變快了，不用等整頁下載","「學科資料」改成「訓練教材」，分乙級和其他訓練","課程梯次分成乙級和內部教育訓練"]],
  ["4.9","115/12/18",["重要日期分成乙級考試和內部教育訓練","新增「訓練計畫」，整年的課一次看","首頁看得到版本，更新後會通知"]],
  ["4.7","115/12/17",["可以自己改密碼，不想改也可以"]],
