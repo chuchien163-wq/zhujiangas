@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v2.5｜竹建瓦斯</title>
+<title>設計案管理系統 v2.6｜竹建瓦斯</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -244,6 +244,7 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 .tr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 110px minmax(0,1.5fr);gap:4px 16px;align-items:center;width:100%;min-height:48px;padding:8px 10px;border:0;border-top:1px solid #f3ddd1;background:none;font:inherit;color:var(--text);text-align:left;cursor:pointer}.tr:first-child{border-top:0}.tr:hover{background:#fff3ea}.tr strong{font-weight:400;font-size:19px;overflow-wrap:anywhere}.tr .no{color:var(--muted);font-size:16px}
 .k-no{--c:#e9dfdb}.k-待施工{--c:#ffe9a8}.k-施工中{--c:#ffc2a6}.k-待掛表{--c:#d5cff6}.k-完工待驗收{--c:#cfe3f7}.k-已竣工{--c:#b9e6d5}.k-m{--c:#cdeaf0}
 @media(max-width:760px){.tr{grid-template-columns:minmax(0,1fr) auto}.tr .pp{grid-column:1/-1}.tm>div{padding-left:6px}.tg>summary{padding:12px 16px;font-size:20px}}
+.todo{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px 0 0}.todo:empty{display:none}.todo button{font:inherit;min-height:44px;padding:6px 18px;border:0;border-radius:99px;background:#fff8f3;color:var(--text);box-shadow:var(--pill);cursor:pointer}
 #finBox{margin:0 0 14px;align-items:center}.nc>.pp{margin:2px 16px;padding:5px 12px}.nc>span:empty{display:none}
 .vd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;border-top:3px dotted #efc9b7;padding:12px 0}.vd>div:first-child{flex:1 1 220px}.vd b{font-weight:400;font-size:20px}.vd progress{width:100%;height:14px;accent-color:#5fb5a0}
 #vdCam,#vpV{display:block;width:100%;max-height:calc(100dvh - 400px);background:#2b1a20;border-radius:14px;object-fit:contain}#vpV{max-height:calc(100dvh - 200px)}#vdDlg,#vpDlg{max-height:98dvh;width:min(96vw,900px);max-width:96vw}#vdDlg .db,#vpDlg .db{max-height:calc(98dvh - 72px)}
@@ -269,7 +270,7 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 <div id="login" role="dialog" aria-labelledby="loginTitle">
   <form class="card" id="loginForm" autocomplete="on">
     <h2 id="loginTitle" style="margin-top:0">設計案管理系統</h2>
-    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v2.5</p>
+    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v2.6</p>
     <label for="acct">帳號</label><input id="acct" name="username" autocomplete="username" required>
     <label for="pw">密碼</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
     <div style="margin-top:16px"><button class="btn" id="loginBtn" type="submit">登入</button></div>
@@ -304,7 +305,7 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 
     <section data-view="home">
       <div class="paper"><article class="lead" id="lead"></article><section class="clay"><h2 class="sec">今天還要追</h2><div id="chase"></div></section></div>
-      <section class="prog"><h2 class="sec">目前進度（點數字看清單）</h2><div class="tiles" id="tiles"></div></section>
+      <section class="prog"><h2 class="sec">目前進度（點數字看清單）</h2><div class="tiles" id="tiles"></div><div class="todo" id="todo"></div></section>
       <div class="trio"><section class="clay"><h2 class="sec">快到期</h2><div id="soonBox"></div></section><section class="clay"><h2 class="sec">沒日期、沒狀態，要補</h2><div id="noneBox"></div></section><section class="clay"><h2 class="sec">照進度走</h2><div id="okBox"></div></section></div>
       <details class="card"><summary>其他還沒填完的欄位</summary><div class="body" id="missBox"></div></details>
     </section>
@@ -329,9 +330,9 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
     <section data-view="survey" hidden id="svPage"></section>
 
     <section data-view="done" hidden>
-      <details class="card" open><summary>已結案（完工、取消）</summary><div class="body">
+      <details class="card" open><summary>已結案（取消的案件）</summary><div class="body">
         <p class="hint">案件不會被刪除。狀態改回其他階段，就會回到「進行中案件」。</p><div class="tiles" id="doneTiles" style="margin-bottom:14px"></div>
-        <div class="filters"><div><label for="dq">搜尋</label><input id="dq" placeholder="例：N043、喬昱"></div><div><label for="dKind">類別</label><select id="dKind"><option value="">全部</option><option>完工</option><option>取消</option></select></div><div><label for="dYear">結案年份</label><select id="dYear"></select></div></div>
+        <div class="filters"><div><label for="dq">搜尋</label><input id="dq" placeholder="例：N043、喬昱"></div><div><label for="dKind">類別</label><select id="dKind"><option value="">全部</option><option>取消</option></select></div><div><label for="dYear">結案年份</label><select id="dYear"></select></div></div>
         <p class="hint" id="doneCount"></p>
         <table class="cards" id="doneTable"><thead><tr><th>工號</th><th>工程名稱</th><th>結案</th><th>會勘</th><th>送承攬商確認</th><th></th></tr></thead><tbody></tbody></table>
         <div style="text-align:center;margin-top:14px"><button class="btn ghost" id="doneMore" type="button">再看 30 件</button></div>
@@ -379,7 +380,7 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
       <details class="card"><summary>常見問題</summary><div class="body">
         <p><b>跳出「被別人改過」？</b> 你打開之後有同事改了同一筆。系統已經重新載入最新的，再改一次就好，不會互相蓋掉。</p>
         <p><b>選單裡沒有我要的「資料來源」？</b> 管理員到試算表「選項」分頁加一列就有，不用改程式。</p>
-        <p><b>案件不見了？</b> 狀態選「送財務」的，點首頁「送財務」那一格就看得到；「完工」「取消」的在「已結案」。都沒有被刪掉，用工號也搜尋得到送財務的。</p>
+        <p><b>案件不見了？</b> 狀態選「送財務」的，點首頁「送財務」那一格就看得到；「取消」的在「已結案」。都沒有被刪掉，用工號也搜尋得到送財務的。</p>
         <p><b>忘記密碼？</b> 請管理員到試算表「維護者」分頁，在你的「密碼」格直接打新密碼。</p></div></details>
     </section>
 
@@ -461,8 +462,8 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "2.5";
-const WHATS_NEW = "送財務改成目錄：一類一行，點了才展開，可以照工程進度或月份分";
+const APP_VERSION = "2.6";
+const WHATS_NEW = "首頁只留有案子的格子；施工中、完工拿掉，改看送財務裡的工程進度";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -597,9 +598,9 @@ function opts(list, cur, blank) {
   return h + all.map(v => '<option' + (v === cur ? " selected" : "") + ">" + esc(v) + "</option>").join("");
 }
 function fillSelects() {
-  $("#fStatus").innerHTML = '<option value="">全部狀態</option><option value="_none">（未設定）</option><option value="_miss">收件資料有缺或未檢查</option><optgroup label="依階段">' + GROUPS.filter(g => !g.closed).map(g => "<option value='g:" + g.k + "'>" + esc(g.n) + "</option>").join("") + "</optgroup><optgroup label='單一狀態'>" + DATA.status.filter(s => !isClosed(s)).map(s => "<option>" + esc(s) + "</option>").join("") + "</optgroup>";
+  $("#fStatus").innerHTML = '<option value="">全部狀態</option><option value="_none">（未設定）</option><option value="_miss">收件資料有缺或未檢查</option><optgroup label="依階段">' + GROUPS.filter(g => !g.closed && (g.k !== "build" || DATA.cases.some(c => c.狀態 === "施工中"))).map(g => "<option value='g:" + g.k + "'>" + esc(g.n) + "</option>").join("") + "</optgroup><optgroup label='單一狀態'>" + DATA.status.filter(s => !isClosed(s) && GONE.indexOf(s) < 0).map(s => "<option>" + esc(s) + "</option>").join("") + "</optgroup>";
   $("#fQuote").innerHTML = '<option value="">全部</option><option value="_none">（未設定）</option>' + (DATA.options["報價"] || []).map(s => "<option>" + esc(s) + "</option>").join("");
-  $("#flowHelp").innerHTML = "<p><b>一般案</b>：" + statusFor("一般案").filter(s => s !== CANCEL).map(esc).join(" → ") + "</p><p><b>大案</b>：" + statusFor("大案").filter(s => s !== CANCEL).map(esc).join(" → ") + "</p><p>任何一步都可以選「取消」。完工、取消會移到「已結案」。<b>送財務</b>算我們這邊做完了，放在首頁「送財務」那一格，不再提醒。點進去是目錄，一類一行，點了才展開；可以看工程那邊走到哪裡（還沒開案、施工中、已竣工），資料來自工程管線系統，這裡只能看、不能改。改成已送件或送財務時，日期沒填會自動填今天。已送件（配氣）、已送件（修建）都還要繼續追。審核沒過要退回，就把狀態改回前面那一步。施工中不會提醒，除非你指定「下次追」的日期。</p>";
+  $("#flowHelp").innerHTML = "<p><b>一般案</b>：" + statusFor("一般案").filter(s => s !== CANCEL).map(esc).join(" → ") + "</p><p><b>大案</b>：" + statusFor("大案").filter(s => s !== CANCEL).map(esc).join(" → ") + "</p><p>任何一步都可以選「取消」，取消的會移到「已結案」。流程最後一步就是送財務，之後的施工進度會自動從工程管線帶過來，不用自己選。<b>送財務</b>算我們這邊做完了，放在首頁「送財務」那一格，不再提醒。點進去是目錄，一類一行，點了才展開；可以看工程那邊走到哪裡（還沒開案、施工中、已竣工），資料來自工程管線系統，這裡只能看、不能改。改成已送件或送財務時，日期沒填會自動填今天。已送件（配氣）、已送件（修建）都還要繼續追。審核沒過要退回，就把狀態改回前面那一步。</p>";
   $("#dayHelp").textContent = "等主管 " + limitOf("主管") + " 天、等對方或承攬商 " + limitOf("對方") + " 天、輪到我們 " + limitOf("我們") + " 天，超過就列進「今天要追」。報價選「已送承攬商」時，算等承攬商。";
 }
 /* ---------- 追蹤：等誰、幾天沒進展、今天要不要追 ---------- */
@@ -666,7 +667,8 @@ const GROUPS = [
   { k: "done", n: "完工", s: ["完工"], closed: true },
   { k: "cancel", n: "取消", s: ["取消"], closed: true }];
 function groupOf(s) { const g = GROUPS.find(x => x.s.indexOf(s) >= 0); return g ? g.k : ""; }
-function statusFor(scale) { const big = DATA.bigOnly || []; return DATA.status.filter(s => scale === "大案" || big.indexOf(s) < 0); }
+const GONE = ["施工中", "完工"];   // 不再讓人選：施工進度直接看工程管線；舊案子如果有，照樣顯示
+function statusFor(scale) { const big = DATA.bigOnly || []; return DATA.status.filter(s => GONE.indexOf(s) < 0).filter(s => scale === "大案" || big.indexOf(s) < 0); }
 const DOCS = ["平面圖", "地面圖", "地籍圖"];
 function missingDocs(c) { return DOCS.filter(k => c[k] !== "有"); }
 function docBadge(c) {
@@ -683,18 +685,15 @@ function stuckOf(c) { const t = track(c); return t.k === "late" ? (t.days || 1) 
 function renderAll() { renderHome(); renderList(); renderDone(); if (!$("#casePage").hidden) renderCase(); }
 function renderHome() {
   const act = DATA.cases.filter(isOpen);
-  const t = GROUPS.filter(g => !g.closed).map(g => ({ s: "g:" + g.k, n: DATA.cases.filter(c => groupOf(c.狀態) === g.k).length, name: g.n }));
+  const t = GROUPS.filter(g => !g.closed).map(g => ({ s: "g:" + g.k, n: DATA.cases.filter(c => groupOf(c.狀態) === g.k).length, name: g.n })).filter(x => x.n || x.s === "g:fin");   // 沒有案子的階段先藏起來，有案子會自己出現
   const missN = act.filter(c => missingDocs(c).length).length;
   const none = act.filter(c => !c.狀態).length;
   const noQ = act.filter(c => !c.報價 || c.報價 === "未報價").length;
   $("#tiles").innerHTML = '<button class="tile" data-f="">進行中<b>' + act.length + "</b></button>" +
     t.map(x => '<button class="tile' + (x.s === "g:wait" ? " yellow" : "") + '" data-f="' + esc(x.s) + '">' + esc(x.name) + "<b>" + x.n + "</b></button>").join("") +
-    '<button class="tile red" data-f="_miss">收件資料有缺或未檢查<b>' + missN + "</b></button>" +
-    (none ? '<button class="tile red" data-f="_none">狀態未設定<b>' + none + "</b></button>" : "") +
-    '<button class="tile" data-q="_none">報價未設定或未報價<b>' + noQ + "</b></button>" +
-    '<button class="tile plain" data-page2="done">已結案<b>' + DATA.cases.filter(c => isClosed(c.狀態)).length + "</b></button>";
-  $("#tiles").querySelectorAll("button").forEach(b => b.onclick = () => {
-    if (b.dataset.page2) return go("done");
+    (none ? '<button class="tile red" data-f="_none">狀態未設定<b>' + none + "</b></button>" : "");
+  $("#todo").innerHTML = missN || noQ ? "<span>要補的資料：</span>" + (missN ? '<button type="button" data-f="_miss">收件資料 ' + missN + " 件</button>" : "") + (noQ ? '<button type="button" data-q="_none">報價 ' + noQ + " 件</button>" : "") : "";
+  document.querySelectorAll("#tiles button,#todo button").forEach(b => b.onclick = () => {
     $("#fStatus").value = b.dataset.f || ""; $("#fQuote").value = b.dataset.q ? "_none" : ""; $("#q").value = ""; go("list"); renderList();
   });
   renderPaper(act);
@@ -821,7 +820,7 @@ function endDay(c) { return normDate(c.狀態 === FIN ? c.送財務日 || c.狀�
 function renderDone() {
   const all = DATA.cases.filter(c => isClosed(c.狀態)).sort((x, y) => endDay(y).localeCompare(endDay(x)) || String(y.工號).localeCompare(String(x.工號)));
   const n = s => all.filter(c => c.狀態 === s).length;
-  $("#doneTiles").innerHTML = [["完工", "完工"], [CANCEL, "取消"]].map(([s, t]) => "<button type='button' class='tile" + (s === CANCEL ? " plain" : "") + "' data-d='" + s + "'>" + t + "<b>" + n(s) + "</b></button>").join("");
+  $("#doneTiles").innerHTML = [["完工", "完工"], [CANCEL, "取消"]].filter(([s]) => s === CANCEL || n(s)).map(([s, t]) => "<button type='button' class='tile" + (s === CANCEL ? " plain" : "") + "' data-d='" + s + "'>" + t + "<b>" + n(s) + "</b></button>").join("");
   $("#doneTiles").querySelectorAll("button").forEach(b => b.onclick = () => { $("#dKind").value = b.dataset.d; $("#dYear").value = $("#dq").value = ""; DONE_N = 30; renderDone(); });
   const ys = [...new Set(all.map(c => endDay(c).slice(0, 4)).filter(Boolean))].sort().reverse(), cy = $("#dYear").value;
   $("#dYear").innerHTML = "<option value=''>全部</option>" + ys.map(y => "<option value='" + y + "'" + (y === cy ? " selected" : "") + ">" + (y - 1911) + " 年</option>").join("");
@@ -1013,7 +1012,7 @@ function readCsv(buf) {
   return rows;
 }
 const SYN = { 工號: ["工程編號", "工號", "案號"], 工程名稱: ["工程名稱", "裝設戶名", "戶名", "名稱", "案件名稱"], 收件日期: ["收件日期", "受理日期", "收文日期", "申請日期"], 會勘日期: ["會勘日期", "勘測日期", "堪測日期", "現勘日期"], 狀態: ["狀態", "目前狀況", "進度"], 報價: ["報價", "是否報價"], 資料來源: ["資料來源", "來源"], 來源部門: ["部門", "來源部門", "轉案部門"], 承辦人員: ["承辦人員", "承辦人", "承辦"], 備註: ["備註", "延遲原因", "說明"], 申請總戶數: ["申請總戶數", "總戶數", "戶數"], 預計交屋時間: ["預計交屋時間", "交屋時間", "交屋日期"], 預定施工日: ["預定施工日", "施工日期", "預定施工日期"], 送承攬商確認日: ["送承攬商確認日", "送承攬商確認"], 配氣送件日: ["配氣送件日"], 修建送件日: ["修建送件日"], 送財務日: ["送財務日", "送件日期", "送件"] };
-const STATUS_ALIAS = { "已送件": FIN, "已送財務": FIN, "送修建": "已送件（修建）", "送配氣": "已送件（配氣）", "待通知用戶現場會勘": "現場會勘", "待會勘": "現場會勘", "會勘": "現場會勘", "對方確認": "對方確認中", "待對方確認": "對方確認中", "設計繪圖": "設計中", "已完工": "完工", "已取消": "取消", "施工": "施工中" };
+const STATUS_ALIAS = { "已送件": FIN, "已送財務": FIN, "送修建": "已送件（修建）", "送配氣": "已送件（配氣）", "待通知用戶現場會勘": "現場會勘", "待會勘": "現場會勘", "會勘": "現場會勘", "對方確認": "對方確認中", "待對方確認": "對方確認中", "設計繪圖": "設計中", "已取消": "取消" };
 let IMP = { head: [], rows: [], map: {}, items: [] };
 $("#impFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -1052,7 +1051,7 @@ $("#cmpBtn").onclick = () => {
     Object.keys(map).forEach(k => {
       if (k === "工號" || map[k] < 0) return; let v = String(r[map[k]] || "").trim(); if (!v) return;
       if (DATE_F.indexOf(k) >= 0) { const d = normDate(v) || yearByJh(v, jh); if (!d) { warn.push(jh + " 的「" + k + "」看不懂（" + v + "），不匯入"); return; } v = d; }
-      if (k === "狀態") { const a = STATUS_ALIAS[v] || v, s = DATA.status.indexOf(a) >= 0 ? a : ""; if (!s) { warn.push(jh + " 的狀態「" + v + "」對不到系統的狀態選項，這一欄不匯入"); return; } v = s; }
+      if (k === "狀態") { const a = STATUS_ALIAS[v] || v, s = DATA.status.indexOf(a) >= 0 && GONE.indexOf(a) < 0 ? a : ""; if (!s) { warn.push(jh + " 的狀態「" + v + "」對不到系統的狀態選項，這一欄不匯入"); return; } v = s; }
       rec[k] = v;
     });
     const cur = byJh[jh];
