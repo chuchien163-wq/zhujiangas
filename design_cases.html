@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v2.6｜竹建瓦斯</title>
+<title>設計案管理系統 v2.7｜竹建瓦斯</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -244,6 +244,9 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 .tr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 110px minmax(0,1.5fr);gap:4px 16px;align-items:center;width:100%;min-height:48px;padding:8px 10px;border:0;border-top:1px solid #f3ddd1;background:none;font:inherit;color:var(--text);text-align:left;cursor:pointer}.tr:first-child{border-top:0}.tr:hover{background:#fff3ea}.tr strong{font-weight:400;font-size:19px;overflow-wrap:anywhere}.tr .no{color:var(--muted);font-size:16px}
 .k-no{--c:#e9dfdb}.k-待施工{--c:#ffe9a8}.k-施工中{--c:#ffc2a6}.k-待掛表{--c:#d5cff6}.k-完工待驗收{--c:#cfe3f7}.k-已竣工{--c:#b9e6d5}.k-m{--c:#cdeaf0}
 @media(max-width:760px){.tr{grid-template-columns:minmax(0,1fr) auto}.tr .pp{grid-column:1/-1}.tm>div{padding-left:6px}.tg>summary{padding:12px 16px;font-size:20px}}
+.sg{background:#fff6d9;border-radius:36px;padding:20px 26px;margin-bottom:22px;box-shadow:inset 0 -10px 14px #ecd9a4,inset 0 6px 10px #fff,0 12px 22px #d49a8055}.sg h3{margin:0 0 4px;font-weight:400;font-size:24px}.sg p{margin:0 0 8px;overflow-wrap:anywhere}.sg .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.sl{list-style:none;margin:0;padding:0 0 12px}.sl li{border-left:5px solid #8fd6c4;padding:4px 0 12px 16px;margin-left:6px}.sl li.bk{border-color:#ff8f7a}.sl li.now{border-color:#ffd97a;border-left-style:dashed}.sl b{font-weight:400;font-size:19px}
+#signN{background:#b00030;color:#fff;border-radius:99px;padding:0 9px;margin-left:8px;font-size:16px}#signN:empty{display:none}#sgDlg textarea{width:100%;min-height:84px;font:inherit;border-radius:16px;border:2px solid #efc9b7;padding:10px 14px;background:#fffdfb;color:var(--text)}
 .todo{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px 0 0}.todo:empty{display:none}.todo button{font:inherit;min-height:44px;padding:6px 18px;border:0;border-radius:99px;background:#fff8f3;color:var(--text);box-shadow:var(--pill);cursor:pointer}
 #finBox{margin:0 0 14px;align-items:center}.nc>.pp{margin:2px 16px;padding:5px 12px}.nc>span:empty{display:none}
 .vd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;border-top:3px dotted #efc9b7;padding:12px 0}.vd>div:first-child{flex:1 1 220px}.vd b{font-weight:400;font-size:20px}.vd progress{width:100%;height:14px;accent-color:#5fb5a0}
@@ -270,7 +273,7 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 <div id="login" role="dialog" aria-labelledby="loginTitle">
   <form class="card" id="loginForm" autocomplete="on">
     <h2 id="loginTitle" style="margin-top:0">設計案管理系統</h2>
-    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v2.6</p>
+    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v2.7</p>
     <label for="acct">帳號</label><input id="acct" name="username" autocomplete="username" required>
     <label for="pw">密碼</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
     <div style="margin-top:16px"><button class="btn" id="loginBtn" type="submit">登入</button></div>
@@ -283,6 +286,7 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
   <nav class="side" id="side" aria-label="主選單">
     <button data-page="home" aria-current="page">首頁</button>
     <button data-page="list">進行中案件</button>
+    <button data-page="sign">簽核<span id="signN"></span></button>
     <button data-page="done">已結案</button>
     <button data-page="import">匯入比對</button>
     <button data-page="log">操作紀錄</button>
@@ -359,6 +363,8 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
       </div></details>
     </section>
 
+    <section data-view="sign" hidden><div id="signBox"></div></section>
+
     <section data-view="log" hidden>
       <details class="card" open><summary>操作紀錄（最近 300 筆，誰、什麼時候、改了什麼）</summary><div class="body">
         <table class="cards" id="logTable"><thead><tr><th>時間</th><th>誰</th><th>動作</th><th>工號</th><th>改前</th><th>改後</th></tr></thead><tbody></tbody></table>
@@ -371,6 +377,7 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
       <details class="card" open><summary>「今天要追」怎麼算</summary><div class="body"><p>系統看<b>最後一次有進展是哪天</b>：先看備註裡最新的日期，備註沒寫日期就看會勘日期、收件日期。115.12.18 以後改狀態，也算有進展。</p><p id="dayHelp"></p><p>聯絡完按「已聯絡」，寫一句結果，系統會加在備註最上面，天數重新算。對方說「過完年再說」，就把「下次追」選到那一天，中間不會再提醒。</p></div></details>
       <details class="card"><summary>怎麼用手機會勘</summary><div class="body"><ol>
         <li>點案件名片，進專案頁，按「開始會勘」。</li><li>按「錄影」，照著畫面下面的提詞講，一段最多 3 分鐘；錄完連 Wi-Fi 按「傳到雲端」，傳完才關網頁。</li><li>拍照或放照片，有 3 格，不夠可以再加。系統會先圈出人臉和疑似車牌、門牌，<b>你看過、漏的補遮</b>，按「遮好了」。</li><li>用筆在照片上直接畫、畫箭頭、寫字；量到的長度用「標尺寸」。</li><li>填現場資料，必填有 7 項。</li><li>按「下載整包」，可以直接在公司電腦登入再下載；影片按「下載」，放到同一個資料夾，交給 Code。</li></ol><p><b>遮好的照片和填的資料會存到雲端</b>，有帳號的人換手機、換電腦登入都看得到。沒遮的原圖只留在拍照的那支手機。現場沒網路也能用，會先留在手機，看到「雲端已存」才算存好；在那之前不要清瀏覽器資料。不要用無痕視窗會勘。</p></div></details>
+      <details class="card"><summary>簽核怎麼用</summary><div class="body"><ol><li>點案件進專案頁，上面「下一步」的按鈕就是現在該做的事，例如「送主管審配氣聯」。</li><li>主管用自己的帳號登入，直接看到「等你簽」，按「同意」或「退回」，退回要寫原因。</li><li>主管已經簽了紙本，就按「登記紙本」，填誰簽的、哪一天，會註明是你代登。</li><li>同意後，狀態自動往下走；退回就回到我們這邊。每一步都記在專案頁的「簽核紀錄」。</li></ol><p>誰能簽：試算表「維護者」分頁的「角色」，填「主管」或「總經理」。這裡是記進度用的，紙本聯單該簽的還是要簽。</p></div></details>
       <details class="card"><summary>怎麼改進度</summary><div class="body"><ol>
         <li>上面點「進行中案件」。</li><li>找到案件那一列，直接點「狀態」或「報價」的下拉選單，選新的就自動存。</li>
         <li>要改其他欄位（日期、來源、備註），按那一列最右邊的「編輯」。</li><li>看到右下角「已存」就成功了；存不進去會跳出擋住畫面的警告。</li></ol></div></details>
@@ -427,6 +434,12 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
   </form>
 </dialog>
 
+<dialog id="sgDlg" aria-labelledby="sgTitle"><div class="dh"><span id="sgTitle"></span><button class="x" type="button" data-sgclose aria-label="關閉">✕</button></div>
+  <form class="db" id="sgForm"><p id="sgInfo" style="margin:0 0 8px"></p>
+    <div id="sgPaper"><div class="pickrow" role="group" aria-label="紙本結果"><button type="button" data-pr="ok" aria-pressed="true">同意</button><button type="button" data-pr="back" aria-pressed="false">退回</button></div><label for="sgWho">紙本是誰簽的？</label><input id="sgWho" maxlength="20"><label for="sgDay">哪一天簽的？</label><input id="sgDay" type="date"></div>
+    <label for="sgNote" id="sgNoteL"></label><textarea id="sgNote" maxlength="200"></textarea><p id="sgErr" role="alert" style="color:#b00030;margin:6px 0 0"></p>
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="sgSave" type="submit"></button><button class="btn ghost" type="button" data-sgclose>取消</button></div></form></dialog>
+
 <dialog id="ctDlg" aria-labelledby="ctTitle">
   <div class="dh"><span id="ctTitle">已聯絡</span><button class="x" type="button" data-ctclose aria-label="關閉">✕</button></div>
   <form class="db" id="ctForm">
@@ -462,8 +475,8 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "2.6";
-const WHATS_NEW = "首頁只留有案子的格子；施工中、完工拿掉，改看送財務裡的工程進度";
+const APP_VERSION = "2.7";
+const WHATS_NEW = "加簽核：送審、主管同意或退回、紙本代登，專案頁看得到每一關誰簽、等幾天";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -530,7 +543,7 @@ function authFail(d) { if (d && d.auth) { logout(d.msg); return true; } return f
 
 /* ---------- 登入 ---------- */
 function showLogin(msg) { $("#login").hidden = false; $("#loginMsg").textContent = msg || ""; setTimeout(() => { if (!$("#loginForm").contains(document.activeElement)) $("#acct").focus(); }, 50); }
-function logout(msg) { TOKEN = ""; store.del(LS_KEY + "_token"); showLogin(msg || "已登出"); }
+function logout(msg) { loadDone = false; TOKEN = ""; store.del(LS_KEY + "_token"); showLogin(msg || "已登出"); }
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault(); const b = $("#loginBtn"); b.disabled = true; b.textContent = "登入中…"; $("#loginMsg").textContent = "";
   try {
@@ -544,6 +557,7 @@ $("#loginForm").addEventListener("submit", async e => {
 });
 
 /* ---------- 載入 ---------- */
+let loadDone = false;
 async function load() {
   net(null, "讀取中…");
   const d = await jsonp({ action: "list", token: TOKEN });
@@ -552,8 +566,59 @@ async function load() {
   $("#meBox").innerHTML = "登入：" + esc(ME.name) + "　<span class='hint' style='color:inherit'>" + esc(ME.role) + "</span>";
   net(true, "已連線　" + d.cases.length + " 筆　讀取時間 " + new Date().toLocaleTimeString("zh-TW", { hour12: false }));
   fillSelects(); renderAll();
-  if (!(Number(d.ver) >= 1.8)) { net(false, "後端還是舊版（v" + (d.ver || "?") + "），請更新 GAS 到 v1.8"); }
-  routeCase(); svAll(); loadPipe();
+  if (!(Number(d.ver) >= 1.9)) { net(false, "後端還是舊版（v" + (d.ver || "?") + "），請更新 GAS 到 v1.9"); }
+  if (!loadDone && isBoss() && !location.hash) go("sign"); loadDone = true; routeCase(); svAll(); loadPipe();
+}
+/* ---------- 簽核：規則由後端給（DATA.flow），這裡只負責顯示和送出 ---------- */
+const stepOf = c => { const f = DATA.flow || {}; return f[c.狀態 + "|" + (c.報價 || "未報價")] || f[c.狀態] || null; };
+const canSign = c => { const s = stepOf(c); return !!(s && s.gate && ME && ME.role === s.role); };
+const isBoss = () => !!ME && (ME.role === "主管" || ME.role === "總經理");
+function signActs(c) {
+  const s = stepOf(c); if (!s) return ""; const b = (a, t, g) => "<button type='button' class='btn" + (g ? " ghost" : "") + "' data-sg='" + a + "' data-id='" + esc(c.id) + "'>" + esc(t) + "</button>";
+  return s.gate ? (canSign(c) ? b("ok", "同意") + b("back", "退回", 1) : b("paper", "登記紙本", 1)) : b("next", s.btn);
+}
+function signCard(c, page) {   // page：在專案頁裡，不用再放「看專案」
+  const s = stepOf(c); if (!s) return ""; const t = track(c), days = t.days === null ? "" : "，已經 " + t.days + " 天";
+  return "<section class='sg'>" + (page ? "<h3>下一步</h3>" : "<h3><a href='" + caseHref(c) + "'>" + esc(c.工程名稱 || c.工號) + "</a></h3><p class='hint'>" + esc([c.工號, kind(c.工號), c.申請總戶數 ? c.申請總戶數 + " 戶" : ""].filter(Boolean).join("・")) + "</p>") +
+    "<p>" + (s.gate ? (canSign(c) ? "<b>等你簽" + esc(s.gate) + "</b>" : "等" + s.role + "簽" + esc(s.gate)) + days : "輪到我們：" + esc(s.btn)) + "</p>" + (page ? "" : "<p>" + esc(noteLine(c)) + "</p>") + "<div class='acts'>" + signActs(c) + (page ? "" : "<a class='btn ghost' href='" + caseHref(c) + "'>看專案</a>") + "</div></section>";
+}
+function signBind(box) { box.querySelectorAll("[data-sg]").forEach(b => b.onclick = () => sgOpen(b.dataset.id, b.dataset.sg)); }
+function renderSign() {
+  const old = (a, b) => (track(b).days || 0) - (track(a).days || 0), w = DATA.cases.filter(c => { const s = stepOf(c); return s && s.gate; }).sort(old), mine = w.filter(canSign), other = w.filter(c => !canSign(c));
+  $("#signN").textContent = (isBoss() ? mine.length : w.length) || "";
+  $("#signBox").innerHTML = !DATA.flow ? "<p>試算表的 GAS 更新到 v1.9 才有簽核。</p>" : (isBoss() ? "<h2 class='sec'>等你簽（" + mine.length + " 件）</h2>" + (mine.map(c => signCard(c)).join("") || "<p>現在沒有要簽的案件。</p>") : "") +
+    (other.length || !isBoss() ? "<h2 class='sec'>" + (isBoss() ? "等其他人簽" : "送出去等簽") + "（" + other.length + " 件）</h2>" + (other.map(c => signCard(c)).join("") || "<p>現在沒有案件在等簽。</p>") : "") + "<p class='hint'>這裡是記進度用的，紙本聯單該簽的還是要簽。</p>";
+  signBind($("#signBox"));
+}
+let SG = null;
+function sgOpen(id, act) {
+  const c = DATA.cases.find(x => x.id === id), s = c && stepOf(c); if (!s) return; SG = { c, s, act, pr: "ok" };
+  if (act === "next") { if (confirm((c.工程名稱 || c.工號) + "\n要登記「" + s.btn + "」嗎？")) sgSend("next", {}); return; }
+  $("#sgTitle").textContent = { ok: "同意", back: "退回", paper: "登記紙本" }[act] + s.gate; $("#sgInfo").textContent = (c.工程名稱 || "") + "　" + c.工號; $("#sgPaper").hidden = act !== "paper"; $("#sgWho").value = ""; $("#sgDay").value = $("#sgDay").max = todayTW(); $("#sgNote").value = $("#sgErr").textContent = ""; sgPr("ok"); $("#sgDlg").showModal();
+}
+function sgPr(v) { SG.pr = v; const back = SG.act === "back" || (SG.act === "paper" && v === "back"); document.querySelectorAll("[data-pr]").forEach(b => b.setAttribute("aria-pressed", b.dataset.pr === v)); $("#sgNoteL").textContent = back ? "為什麼退回？（一定要寫）" : "要交代的話（可以不寫）"; $("#sgSave").textContent = back ? "確定退回" : SG.act === "paper" ? "登記" : "確定同意"; }
+document.querySelectorAll("[data-pr]").forEach(b => b.onclick = () => sgPr(b.dataset.pr)); document.querySelectorAll("[data-sgclose]").forEach(b => b.onclick = () => $("#sgDlg").close());
+$("#sgForm").addEventListener("submit", async e => {
+  e.preventDefault(); const note = $("#sgNote").value.trim(), paper = SG.act === "paper", back = SG.act === "back" || (paper && SG.pr === "back"), who = $("#sgWho").value.trim(), day = $("#sgDay").value;
+  const bad = paper && !who ? "請填紙本是誰簽的" : paper && (!day || day > todayTW()) ? "日期不能空白，也不能是未來" : back && !note ? "退回要寫原因，對方才知道改哪裡" : ""; $("#sgErr").textContent = bad; if (bad) return;
+  const b = $("#sgSave"), t = b.textContent; b.disabled = true; b.textContent = "存檔中…"; const ok = await sgSend(paper ? "paper_" + SG.pr : SG.act, { note, who, day }); b.disabled = false; b.textContent = t; if (ok) $("#sgDlg").close();
+});
+async function sgSend(act, more) {
+  const c = SG.c; SAVING++;
+  try {
+    const d = await post(Object.assign({ action: "flow", token: TOKEN, id: c.id, base: c.版本, act }, more)); if (authFail(d)) { $("#sgDlg").close(); return false; }
+    if (d.conflict) { replaceCase(d.cur); renderAll(); $("#sgDlg").close(); alertBlock(d.msg); return false; }
+    if (!d.ok) { if ($("#sgDlg").open) $("#sgErr").textContent = d.msg; else alertBlock("沒有存到：" + d.msg); return false; }
+    replaceCase(d.rec); SIGNS = null; renderAll(); if (CASE === c.id && !$("#casePage").hidden) loadCaseLog(); toast("已存 ✔ 現在：" + d.rec.狀態); return true;
+  } catch (e) { if ($("#sgDlg").open) $("#sgErr").textContent = "沒有存到：" + e.message; else alertBlock("沒有存到！\n" + e.message); return false; } finally { SAVING--; }
+}
+let SIGNS = null;   // 目前專案頁的簽核紀錄
+async function loadSigns(id) { SIGNS = null; if (!DATA.flow) return; try { const d = await jsonp({ action: "signs", token: TOKEN, id }); if (d.ok && id === CASE) { SIGNS = d.signs; renderCase(); } else if (!d.ok) authFail(d); } catch (e) { if (id === CASE) { SIGNS = e.message; renderCase(); } } }
+function signSec(c) {
+  if (!DATA.flow) return ""; const s = stepOf(c), t = track(c); let h;
+  if (SIGNS === null) h = "<li>讀取中…</li>"; else if (typeof SIGNS === "string") h = "<li>讀不到：" + esc(SIGNS) + "</li>";
+  else h = SIGNS.map(x => "<li class='" + (/^退回/.test(x.動作) ? "bk" : "") + "'><b>" + esc(roc(x.時間)) + "　" + esc(x.代登 || /^(同意|退回)/.test(x.動作) ? x.簽核人 + x.動作 + x.關卡 : x.動作) + "</b>" + (x.原因 ? "<div>" + esc(x.原因) + "</div>" : "") + "<div class='hint'>" + esc([x.代登 ? x.代登 + " 代登" : /^(同意|退回)/.test(x.動作) ? "" : x.簽核人, x.等了幾天 && x.等了幾天 !== "0" ? "上一步等了 " + x.等了幾天 + " 天" : ""].filter(Boolean).join("・")) + "</div></li>").join("") + (s ? "<li class='now'><b>現在：" + esc(s.gate ? "等" + s.role + "簽" + s.gate : c.狀態 === "承攬商報價" && c.報價 === "已送承攬商" ? "等承攬商報價" : "輪到我們，" + s.btn) + "</b><div class='hint'>" + (t.days === null ? "" : "已經 " + t.days + " 天") + "</div></li>" : "") || "<li>還沒有簽核紀錄。</li>";
+  return "<section class='clay'><h2 class='sec'>簽核紀錄</h2><ol class='sl'>" + h + "</ol></section>";
 }
 /* ---------- 工程管線進度：用工號對，只看不改 ---------- */
 let PIPE = null, PIPE_ERR = "", FP = "";
@@ -611,10 +676,10 @@ function waitOf(c) {
   const s = c.狀態;
   if (!s || s === "施工中" || s === FIN) return "";
   if (s === "送總經理核示") return "總經理";
+  if (/主管審核/.test(s)) return "主管";   // 在簽核關卡就是等主管，不管報價寫什麼
   if (s === "建商確認") return "建商";
   if (s === "對方確認中") return "對方";
   if (s === "承攬商報價" || c.報價 === "已送承攬商") return "承攬商";
-  if (/主管審核/.test(s)) return "主管";
   return "我們";
 }
 const NEXT_RE = /下次追\s*(\d{3}\/\d{1,2}\/\d{1,2})/;
@@ -682,7 +747,7 @@ function stepBar(st, scale) {
   return '<div class="steps" aria-hidden="true">' + flow.map((_, j) => "<i class='" + (j <= i ? "on" : "") + "'></i>").join("") + "</div>";
 }
 function stuckOf(c) { const t = track(c); return t.k === "late" ? (t.days || 1) : 0; }
-function renderAll() { renderHome(); renderList(); renderDone(); if (!$("#casePage").hidden) renderCase(); }
+function renderAll() { renderSign(); renderHome(); renderList(); renderDone(); if (!$("#casePage").hidden) renderCase(); }
 function renderHome() {
   const act = DATA.cases.filter(isOpen);
   const t = GROUPS.filter(g => !g.closed).map(g => ({ s: "g:" + g.k, n: DATA.cases.filter(c => groupOf(c.狀態) === g.k).length, name: g.n })).filter(x => x.n || x.s === "g:fin");   // 沒有案子的階段先藏起來，有案子會自己出現
@@ -1520,7 +1585,7 @@ function routeCase() {
 }
 window.addEventListener("hashchange", routeCase);
 async function loadCaseLog() {
-  LOGS = null; const id = CASE;
+  LOGS = null; const id = CASE; loadSigns(id);
   try { const d = await jsonp({ action: "log", token: TOKEN }); if (!d.ok) { authFail(d); return; } if (id === CASE) { LOGS = d.logs; renderCase(); } } catch (e) { if (id === CASE) { LOGS = e.message; renderCase(); } }
 }
 function renderCase() {
@@ -1534,10 +1599,11 @@ function renderCase() {
   $("#casePage").innerHTML = "<button class='btn ghost' type='button' id='cBack'>← 回" + esc(NAMES[BACK]) + "</button>" +
     "<div class='who1 g-" + groupOf(c.狀態) + "'><div><h2>" + esc(c.工程名稱 || "（沒名稱）") + "</h2><p>" + esc([c.工號, kind(c.工號), c.案件規模].filter(Boolean).join("・")) + "</p><p>" + esc([c.狀態 || "狀態還沒選", closed ? "" : whoTxt(t.who), t.next && !closed ? "下次追 " + roc(t.next) : ""].filter(Boolean).join("・")) + "</p></div>" +
     "<div class='dd'>" + (closed || c.狀態 === FIN ? (closed ? "結案" : "送財務") + "<b style='font-size:26px;line-height:1.8'>" + (roc(endDay(c)) || "—") + "</b>" : (t.k === "late" ? "今天要追" : "沒進展") + "<b>" + (t.days === null ? "—" : t.days) + "</b>天") + "</div>" +
-    "<div class='acts'>" + (closed ? "" : "<button class='btn' type='button' id='cCt'>" + (t.who === "我們" || !t.who ? "記進度" : "已聯絡") + "</button>") + "<button class='btn ghost' type='button' id='cEd'>編輯資料</button></div></div>" + svCard(c) +
+    "<div class='acts'>" + (closed ? "" : "<button class='btn' type='button' id='cCt'>" + (t.who === "我們" || !t.who ? "記進度" : "已聯絡") + "</button>") + "<button class='btn ghost' type='button' id='cEd'>編輯資料</button></div></div>" + (DATA.flow ? signCard(c, true) : "") + svCard(c) +
     "<section class='clay flow'><h2 class='sec'>走到哪一關</h2><ol>" + (c.狀態 === CANCEL ? "<li class='now'>已取消</li>" : flow.map((s, i) => "<li class='" + (i === at ? "now' aria-current='step" : i < at ? "on" : "") + "'>" + esc(s) + "</li>").join("")) + "</ol></section>" +
-    "<div class='duo'><div><section class='clay'><h2 class='sec'>聯絡和進度紀錄</h2><ul class='memo'>" + (memo.map(x => "<li>" + esc(x) + "</li>").join("") || "<li>還沒有紀錄。</li>") + "</ul></section><section class='clay'><h2 class='sec'>誰改過什麼</h2><ul class='memo'>" + (LOGS === null ? "<li>讀取中…</li>" : typeof LOGS === "string" ? "<li>讀不到：" + esc(LOGS) + "</li>" : logs.slice(0, 20).map(l => "<li>" + esc(l.改後 || l.動作) + "<div class='hint'>" + esc(l.時間) + "　" + esc(l.姓名) + "</div></li>").join("") || "<li>最近沒有人改過。</li>") + "</ul></section></div>" +
+    "<div class='duo'><div>" + signSec(c) + "<section class='clay'><h2 class='sec'>聯絡和進度紀錄</h2><ul class='memo'>" + (memo.map(x => "<li>" + esc(x) + "</li>").join("") || "<li>還沒有紀錄。</li>") + "</ul></section><section class='clay'><h2 class='sec'>誰改過什麼</h2><ul class='memo'>" + (LOGS === null ? "<li>讀取中…</li>" : typeof LOGS === "string" ? "<li>讀不到：" + esc(LOGS) + "</li>" : logs.slice(0, 20).map(l => "<li>" + esc(l.改後 || l.動作) + "<div class='hint'>" + esc(l.時間) + "　" + esc(l.姓名) + "</div></li>").join("") || "<li>最近沒有人改過。</li>") + "</ul></section></div>" +
     "<div>" + pipeSec(c) + "<section class='clay'><h2 class='sec'>重要日期</h2>" + kv(days.map(([k, v]) => [k, roc(v)])) + "</section><section class='clay'><h2 class='sec'>收件資料（點一下就改）</h2><div class='docs'>" + DOCS.map(k => "<button type='button' data-doc='" + k + "' class='" + (c[k] === "有" ? "have" : "") + "' aria-pressed='" + (c[k] === "有") + "'>" + k + (c[k] === "有" ? "　有" : "　缺") + "</button>").join("") + "</div></section><section class='clay'><h2 class='sec'>基本資料</h2>" + kv(info) + "</section></div></div>";
+  signBind($("#casePage"));
   if ($("#svGo")) $("#svGo").onclick = () => { location.hash = "#survey-" + encodeURIComponent(c.工號 || c.id); };
   $("#cBack").onclick = () => go(BACK); $("#cEd").onclick = () => openEdit(c.id); if ($("#cCt")) $("#cCt").onclick = () => openCt(c.id);
   $("#casePage").querySelectorAll("[data-doc]").forEach(b => b.onclick = async () => { b.disabled = true; if (await saveRec({ id: c.id, [b.dataset.doc]: c[b.dataset.doc] === "有" ? "" : "有" }, c.版本)) loadCaseLog(); else renderCase(); });
@@ -1545,9 +1611,9 @@ function renderCase() {
 
 /* ---------- 頁面切換＋你在哪 ---------- */
 let BACK = "home";
-const NAMES = { home: "首頁", list: "進行中案件", done: "已結案", import: "匯入比對", log: "操作紀錄", help: "使用說明", me: "我的帳號", case: "專案頁", survey: "現場會勘" };
+const NAMES = { home: "首頁", list: "進行中案件", sign: "簽核", done: "已結案", import: "匯入比對", log: "操作紀錄", help: "使用說明", me: "我的帳號", case: "專案頁", survey: "現場會勘" };
 function go(p) {
-  if (p !== "case" && p !== "survey") { BACK = p === "home" || p === "list" || p === "done" ? p : "list"; if (/^#(case|survey)-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); }
+  if (p !== "case" && p !== "survey") { BACK = p === "home" || p === "list" || p === "done" || p === "sign" ? p : "list"; if (/^#(case|survey)-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); }
   document.querySelectorAll("[data-view]").forEach(s => s.hidden = s.dataset.view !== p);
   document.querySelectorAll(".side button").forEach(b => b.dataset.page === (p === "case" || p === "survey" ? BACK : p) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   $("#where").textContent = "你在：" + NAMES[p]; document.body.classList.toggle("at-home", p === "home"); document.body.classList.toggle("in-survey", p === "survey"); $("#mastTitle").textContent = p === "home" ? "設計案日報" : NAMES[p]; scrollTo(0, 0); $("#side").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false");
@@ -1562,6 +1628,7 @@ const TOUR = [
   ["#tiles", "這裡是每個階段各有幾件，點數字就跳到那些案件。"],
   ["#addBtn", "有新的設計案，按這裡新增。"],
   ["[data-page='list']", "進行中的案件都在這裡，狀態和報價直接點下拉就能改，改完自動存。"],
+  ["[data-page='sign']", "送出去等主管簽的都在這裡。主管用自己的帳號登入，會直接看到「等你簽」。"],
   ["[data-page='import']", "同事給電子檔（Excel），在這裡匯入，系統會幫你一筆一筆比對。"],
   ["#where", "每個案子都有自己的專案頁。點名片或案名就會進去，會勘也在裡面。"],
   ["#tourBtn", "忘記怎麼用，隨時按這裡重看教學。"]
@@ -1603,7 +1670,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 if (API === "mock") {   // 本機模擬後端：載入假試算表＋真正的 GAS 程式
   const load1 = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
-  load1("test/mock_gas_env.js").then(() => load1("GAS_設計案管理系統_v1.8.gs")).then(() => window.MOCK_READY()).then(boot).catch(e => alertBlock("模擬後端載入失敗：" + e.message));
+  load1("test/mock_gas_env.js").then(() => load1("GAS_設計案管理系統_v1.9.gs")).then(() => window.MOCK_READY()).then(boot).catch(e => alertBlock("模擬後端載入失敗：" + e.message));
 } else boot();
 </script>
 </body>
