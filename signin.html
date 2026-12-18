@@ -289,7 +289,7 @@ button.sf-day{cursor:pointer}button.sf-day:hover{border-color:var(--blue)}
   <a href="index.html" style="display:inline-flex;align-items:center;min-height:44px;color:#fff;font-size:17px;font-weight:700;text-underline-offset:5px">← 回學習網</a>
   <div class="hd-row">
     <div>
-      <h1>竹建瓦斯 乙級導管配管自主練習 <span class="ver">v2.4</span></h1>
+      <h1>竹建瓦斯 乙級導管配管自主練習 <span class="ver">v2.5</span></h1>
       <p>13:30–17:30 ｜ 每場2人+空白位</p>
     </div>
     <div class="hd-btns">
@@ -564,7 +564,7 @@ button.sf-day{cursor:pointer}button.sf-day:hover{border-color:var(--blue)}
 
 <script>
 const SCHED_API='https://script.google.com/macros/s/AKfycbwt2qqmyo9ebMcrzdqjms8GHnNg1KlaKTzBF7Nm1FlhM8m-1sekXULYca8qPBFIrn-U/exec'; // 乙級導管排班 後端
-const WEB_VER='2.4', WHATS_NEW='LOGO 改成透明背景';
+const WEB_VER='2.5', WHATS_NEW='有新版本時，1 分鐘內就會提醒';
 const SCHED = [
   {seq: 1, date:'05/15', wd:'五', m1:'林孟賢', m2:'陳人豪'},
   {seq: 2, date:'05/18', wd:'一', m1:'張鈞豪', m2:'劉建彣'},
@@ -1613,7 +1613,7 @@ const SF=(function(){
       const k=document.createElement('button');k.textContent='🔄 立即更新';k.onclick=()=>{location.replace(location.pathname+'?v='+v+'&_='+Date.now());};b.appendChild(k);b.style.display='block';
     }).catch(()=>{}).finally(()=>clearTimeout(t));
   }
-  ver();setInterval(ver,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ver();});
+  ver();setInterval(()=>{if(!document.hidden)ver()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ver();});
   return {change,draw,publish,xlsx,setMode,recKey,load:()=>load().catch(()=>{}),
     cached(){try{const o=JSON.parse(localStorage.getItem('schedBoot_v1'));if(o&&o.sched)apply(o);}catch(e){}},
     enter(){
