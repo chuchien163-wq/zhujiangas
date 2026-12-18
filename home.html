@@ -27,7 +27,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 .sb-role{font-size:12px;color:#999;}
 .sb-logout{background:transparent;border:none;color:#bbb;font-size:12px;cursor:pointer;font-family:inherit;padding:0;margin-top:2px;}
 .sb-logout:hover{color:#d63031;}
-.sb-acts{display:flex;gap:12px;}.sb-acts.m-acts{display:none;}.sb-acts button{background:none;border:0;padding:0;min-height:32px;font:inherit;font-size:14px;color:#555;text-decoration:underline;text-underline-offset:4px;cursor:pointer;white-space:nowrap;}.sb-acts button:hover{color:#102C63;}
+.sb-acts{display:flex;gap:12px;}.sb-acts.m-acts,.m-v{display:none;}.sb-acts button{background:none;border:0;padding:0;min-height:32px;font:inherit;font-size:14px;color:#555;text-decoration:underline;text-underline-offset:4px;cursor:pointer;white-space:nowrap;}.sb-acts button:hover{color:#102C63;}
 #pwd{margin:auto;width:min(440px,calc(100vw - 32px));padding:28px;border:0;border-radius:8px;color:#2c2c2e;}#pwd::backdrop{background:rgba(16,44,99,.6);}
 #pwd h2{font-size:25px;color:#102C63;margin-bottom:6px;}#pwd p{font-size:16px;line-height:1.6;}#pwd label{display:block;margin:14px 0 4px;font-size:17px;font-weight:700;}
 #pwd input[type=password],#pwd input[type=text]{width:100%;min-height:50px;padding:0 12px;border:2px solid #102C63;border-radius:4px;font:inherit;font-size:18px;}
@@ -182,7 +182,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 /* RWD */
 @media(max-width:700px){
   .sidebar{display:none;}
-  .main-title{display:flex;justify-content:space-between;align-items:center;}.sb-acts.m-acts{display:flex;gap:18px;}.m-acts button{min-height:44px;font-size:16px;}
+  .main-title{display:flex;justify-content:space-between;align-items:center;}.sb-acts.m-acts{display:flex;gap:18px;}.m-v{display:inline-block;margin:0 auto 0 10px;}.m-acts button{min-height:44px;font-size:16px;}
   .main{max-width:100%;padding:1rem;}
   .stats-row{grid-template-columns:repeat(2,1fr);}
   .row2{grid-template-columns:1fr;}
@@ -192,6 +192,11 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
   .stat-num{font-size:30px;}
   .wb-greeting{font-size:20px;}
 }
+.vchip{min-height:32px;padding:0 10px;border:1.5px solid currentColor;border-radius:16px;background:none;color:#102C63;font:700 15px/1 "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}.vchip:hover{background:#102C63;color:#fff}
+#upn{position:fixed;z-index:45;left:50%;bottom:20px;transform:translateX(-50%);width:min(680px,calc(100vw - 24px));background:#102C63;color:#fff;border-radius:8px;padding:14px 18px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;font-size:17px;line-height:1.5;box-shadow:0 10px 30px rgba(10,27,64,.35)}@media(min-width:900px){#upn{left:auto;right:24px;transform:none;width:420px}}#upn[hidden]{display:none}
+#upn span{flex:1 1 260px}#upn button,#logd button{min-height:44px;padding:0 18px;border:0;border-radius:4px;background:#FFD60A;color:#102C63;font:inherit;font-weight:700;cursor:pointer}#upn .q{background:none;color:#fff;border:2px solid #fff}
+#logd{margin:auto;width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;padding:28px;border:0;border-radius:8px;color:#102C63;font-size:17px;line-height:1.6}#logd::backdrop{background:rgba(10,27,64,.65)}#logd h2{font-size:25px;font-family:inherit;margin:0 0 8px}#logd h3{font-size:18px;margin:16px 0 2px;font-family:inherit}#logd ul{margin:0;padding-left:1.3em;list-style:disc}#logd li{margin:2px 0}#logd button{margin-top:20px;background:#102C63;color:#fff;width:100%}
+.vchip:focus-visible,#upn :focus-visible,#logd :focus-visible{outline:3px solid #FFB400;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -202,6 +207,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
       <img src="data:image/png;base64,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" width="28" height="28" style="object-fit:contain;flex-shrink:0;"/>
       <div>
         <div class="sb-brand">竹建學習網</div>
+        <button type="button" class="vchip" style="margin-top:4px;min-height:26px;font-size:14px"></button>
       </div>
     </div>
     <div class="sb-section">學習</div>
@@ -227,7 +233,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
     </div>
   </div>
   <div class="main">
-    <div class="main-title">儀表板<div class="sb-acts m-acts"><button onclick="pwOpen()">變更密碼</button><button onclick="logout()">登出</button></div></div>
+    <div class="main-title">儀表板<button type="button" class="vchip m-v"></button><div class="sb-acts m-acts"><button onclick="pwOpen()">變更密碼</button><button onclick="logout()">登出</button></div></div>
 
     <div class="welcome-banner reveal" style="animation-delay:0s">
       <div class="wb-greeting" id="wbGreeting">歡迎回來！</div>
@@ -562,7 +568,7 @@ if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);
 </script>
 <script>
 /* 版本檢查：開頁、每 10 分鐘、切回這頁時。剛開頁就發現是舊的，自動換新 */
-(function(){const WEB_VER="4.8",WHATS_NEW="重要日期分成乙級考試和內部教育訓練";let at=0;const t0=Date.now();
+(function(){const WEB_VER="4.9",WHATS_NEW="重要日期分成乙級和內部訓練、新增訓練計畫，首頁看得到版本";let at=0;const t0=Date.now();
  async function chk(){if(location.protocol==='file:'||Date.now()-at<30000)return;at=Date.now();const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
   try{const x=await(await fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',signal:c.signal})).text(),v=(x.match(/WEB_VER="([\d.]+)"/)||[])[1],n=(x.match(/WHATS_NEW="([^"]+)"/)||[])[1];
    if(!v||v===WEB_VER||document.getElementById('nvbar'))return;
@@ -574,6 +580,23 @@ if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);
    d.textContent='有新版本 v'+v+'（你現在是 v'+WEB_VER+'）　'+(n||'');const b=document.createElement('button');b.textContent='立即更新';b.style.cssText='min-height:44px;padding:0 20px;border:0;border-radius:4px;background:#FFD60A;color:#102C63;font:inherit;font-weight:700;cursor:pointer';b.onclick=go;d.appendChild(b);document.body.appendChild(d)}
   catch(e){}finally{clearTimeout(t)}}
  chk();setInterval(chk,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+</script>
+<div id="upn" role="status" hidden><span id="upt"></span><button type="button" id="upl">看更新內容</button><button type="button" class="q" id="upx">知道了</button></div>
+<dialog id="logd" aria-labelledby="logt"><h2 id="logt">更新內容</h2><div id="logb"></div><button type="button" id="logx">關閉</button></dialog>
+<script>
+/* 版本號、更新內容：每次改版在最上面加一筆（index 和 home 都要改） */
+(function(){const LOG=[
+ ["4.9","115/12/18",["重要日期分成乙級考試和內部教育訓練","新增「訓練計畫」，整年的課一次看","首頁看得到版本，更新後會通知"]],
+ ["4.7","115/12/17",["可以自己改密碼，不想改也可以"]],
+ ["4.6","115/12/17",["訓練影片可以分類別","新增影片「1883整壓器復歸方式」"]]];
+ const $=i=>document.getElementById(i),cur=LOG[0],K='zjSeenVer',d=$('logd');
+ LOG.forEach((x,i)=>{const h=document.createElement('h3'),u=document.createElement('ul');h.textContent='v'+x[0]+'　'+x[1]+(i?'':'（現在這版）');x[2].forEach(t=>{const l=document.createElement('li');l.textContent=t;u.appendChild(l)});$('logb').append(h,u)});
+ const seen=()=>{try{localStorage.setItem(K,cur[0])}catch(e){}$('upn').hidden=true},open=()=>{seen();d.showModal()};
+ document.querySelectorAll('.vchip').forEach(b=>{b.textContent='v'+cur[0];b.setAttribute('aria-label','版本 v'+cur[0]+'，看更新內容');b.onclick=open});
+ $('upl').onclick=open;$('upx').onclick=seen;$('logx').onclick=()=>d.close();
+ let was=null,old=false;try{was=localStorage.getItem(K);old=!!(localStorage.getItem('zjHomeTour_v4')||localStorage.getItem('zjLearn_v1'))}catch(e){return}
+ if(was===cur[0])return;if(!was&&!old)return seen();  /* 第一次來的人不用通知 */
+ $('upt').textContent='已更新到 v'+cur[0]+'：'+cur[2][0]+(cur[2].length>1?'，共 '+cur[2].length+' 項更新。':'。');$('upn').hidden=false})();
 </script>
 </body>
 </html>
