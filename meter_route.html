@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>竹建瓦斯抄表闖關導航 v1.0</title>
+  <title>竹建瓦斯抄表闖關導航 v1.1</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
@@ -766,19 +766,49 @@
       .side.open { transform: translateX(0); }
       .btn.menu-toggle { display: inline-flex; }
     }
+    /* ── 藍色指引線標籤（機車到起點方向與距離） ── */
+    .guide-label {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: 2.5px solid #0f172a;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0 #0f172a;
+    }
+    .guide-anim {
+      stroke-dasharray: 10 8;
+      animation: dashFlow 0.9s linear infinite;
+    }
+
+    /* 地圖工具按鈕群組 */
+    .map-btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     @media (max-width: 640px) {
-      .topbar { padding: 7px 10px; gap: 6px; }
-      .topbar .btn { padding: 6px 10px; font-size: 14px; }
-      .where-pill, .ver-pill { padding: 3px 8px; font-size: 14px; }
-      .content { padding: 8px 10px 24px; gap: 8px; }
-      .route-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-      .route-tab { padding: 7px 6px; border-radius: 12px; text-align: center; }
-      .route-tab .rt-name { font-size: 14px; line-height: 1.2; }
-      .route-tab .rt-meta { font-size: 14px; }
-      .map-toolbar { padding: 8px 10px; gap: 6px; }
-      .map-toolbar .btn { padding: 7px 10px; font-size: 14px; flex: 1 1 auto; }
-      .gps-badge { width: 100%; justify-content: center; padding: 4px 10px; }
-      .map-wrap { height: 350px; }
+      .topbar { padding: 6px 8px; gap: 5px; flex-wrap: nowrap; }
+      .top-left { gap: 5px; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+      .top-right { flex-shrink: 0; }
+      .topbar .btn { padding: 5px 8px; font-size: 14px; white-space: nowrap; flex-shrink: 0; box-shadow: 0 3px 0 var(--border); }
+      .where-pill { padding: 3px 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ver-pill { padding: 3px 7px; font-size: 14px; flex-shrink: 0; }
+      .content { padding: 6px 8px 20px; gap: 7px; }
+      .route-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+      .route-tab { padding: 5px 5px; border-radius: 12px; text-align: center; box-shadow: 2px 2px 0 var(--border); }
+      .route-tab .rt-name { font-size: 14px; line-height: 1.15; }
+      .route-tab .rt-meta { font-size: 14px; margin-top: 1px; }
+      .map-toolbar { padding: 6px 8px; gap: 6px; }
+      .gps-badge { width: 100%; justify-content: center; padding: 3px 8px; font-size: 14px; }
+      .map-btn-row { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .map-btn-row .btn { padding: 6px 6px; font-size: 14px; width: 100%; box-shadow: 0 3px 0 var(--border); }
+      .map-wrap { height: 435px; }
+      .secret-banner { top: 8px; left: 8px; right: 8px; padding: 6px 10px; font-size: 14px; gap: 7px; }
       .hud-grid { grid-template-columns: 1fr; gap: 8px; }
       .stat-box { display: flex; align-items: center; justify-content: space-between; }
       .stat-box .st-val { font-size: 19px; margin-top: 0; }
@@ -836,7 +866,7 @@
     <nav class="side" id="side" aria-label="主選單">
       <div class="brand">
         <h1>🛵 竹建瓦斯<br />抄表闖關導航</h1>
-        <span class="ver-tag" id="sideVer">v1.0</span>
+        <span class="ver-tag" id="sideVer">v1.1</span>
       </div>
       <button class="nav-btn" type="button" data-page="map" aria-current="page">🗺️ 抄表地圖導航</button>
       <button class="nav-btn" type="button" data-page="list">📋 關卡與備註總表</button>
@@ -851,11 +881,11 @@
       <header class="topbar">
         <div class="top-left">
           <button class="btn ghost menu-toggle" id="menuBtn" type="button" aria-controls="side" aria-expanded="false">☰ 選單</button>
-          <span class="where-pill" id="where">你在：抄表地圖導航</span>
-          <span class="ver-pill" id="topVer">v1.0</span>
+          <span class="where-pill" id="where">地圖導航</span>
+          <span class="ver-pill" id="topVer">v1.1</span>
         </div>
         <div class="top-right">
-          <button class="btn yellow" id="tourBtn" type="button">🎓 新手教學</button>
+          <button class="btn yellow" id="tourBtn" type="button">🎓 教學</button>
         </div>
       </header>
 
@@ -874,10 +904,11 @@
                 <span class="gps-dot" id="gpsDot"></span>
                 <span id="gpsText">尚未開啟定位（點右邊按鈕出發）</span>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn green" id="btnGps" type="button" onclick="toggleRealGps()">📍 開啟機車定位</button>
-                <button class="btn orange" id="btnSim" type="button" onclick="toggleSimulation()">🎮 模擬騎車體驗</button>
-                <button class="btn ghost" id="btnMapLayer" type="button" onclick="cycleBaseLayer()">🗺️ 切換底圖</button>
+              <div class="map-btn-row">
+                <button class="btn green" id="btnGps" type="button" onclick="toggleRealGps()">📍 開啟定位</button>
+                <button class="btn orange" id="btnSim" type="button" onclick="toggleSimulation()">🎮 模擬騎車</button>
+                <button class="btn yellow" id="btnFitAll" type="button" onclick="fitScooterAndRoute()">👀 看全路線</button>
+                <button class="btn ghost" id="btnMapLayer" type="button" onclick="cycleBaseLayer()">🗺️ 換底圖</button>
               </div>
             </div>
 
@@ -1030,7 +1061,7 @@
             <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
               <div><strong>隱私零外流：</strong>本系統純前端運作，手機 GPS（全球定位系統）座標與抄表打勾紀錄只存在你自己的手機裡，不會傳送到任何外部伺服器。</div>
               <div><strong>座標與時間說明：</strong>3 條路線座標是依你提供的 3 張路線圖對照竹南真實路名與地標繪製，巷內極細門位（如水塔後小門、火鍋店柱子）以現場實況為準；預估時間依平均 12 公里／小時（含停靠抄表）估算。</div>
-              <div><strong>版本紀錄：</strong><code>v1.0</code>（115.12.18）第一版上線，內含竹南 3 條路線、立體闖關遊戲風、機車定位、距離與時間計算、秘笈提醒、模擬騎車與進度匯出。</div>
+              <div><strong>版本紀錄：</strong><code>v1.1</code>（115.12.18）修正人在公司或抄表區外開定位看不到路線的問題：新增機車到起點的藍色指引線與方向距離、自動縮放讓機車與路線同時入鏡、新增「👀 看全路線」鈕、縮放鈕改放右下角不擋秘笈、手機地圖面積加大。<br /><code>v1.0</code>（115.12.18）第一版上線，內含竹南 3 條路線、立體闖關遊戲風、機車定位、距離與時間計算、秘笈提醒、模擬騎車與進度匯出。</div>
             </div>
           </details>
         </section>
@@ -1056,9 +1087,9 @@
     "use strict";
 
     /* ===== 版本與儲存設定 ===== */
-    const WEB_VER = "1.0";
-    const APP_VERSION = "1.0";
-    const WHATS_NEW = "第一版：上線竹南 3 條瓦斯抄表路線（立體闖關遊戲風），支援機車即時定位、距下站與終點距離時間、秘笈靠近提醒、模擬騎車與進度匯出";
+    const WEB_VER = "1.1";
+    const APP_VERSION = "1.1";
+    const WHATS_NEW = "開定位同時看得到機車與抄表路線、新增機車到起點藍色指引線與方向距離、新增看全路線鈕、縮放鈕移至右下角不遮字、手機地圖加大";
     const LS_KEY = "zhujiangas_meter_route_v1";
     const AVG_SPEED_MPM = 200; // 12 km/h = 200 公尺/分鐘（含騎乘與停靠抄表估算）
 
@@ -1303,6 +1334,7 @@
       followScooter: true,
       gpsMode: "idle",                    // idle | live | sim
       gpsWatchId: null,
+      gpsFirstFix: true,
       scooterPos: null,                   // [lat, lng]
       baseLayerIdx: 0,                    // 0=NLSC 1=OSM 2=OfflineSVG
       useFallbackSvg: false,
@@ -1314,6 +1346,7 @@
     let map = null;
     let tileLayers = [];
     let routeLayerGroup = null;
+    let guideLayerGroup = null;
     let scooterMarker = null;
     let accuracyCircle = null;
     let tileWatchdog = null;
@@ -1326,6 +1359,14 @@
       const dLon = toRad(b[1] - a[1]);
       const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon / 2) ** 2;
       return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    function compassDir(from, to) {
+      const dLat = to[0] - from[0];
+      const dLng = (to[1] - from[1]) * Math.cos(from[0] * Math.PI / 180);
+      const deg = (Math.atan2(dLng, dLat) * 180 / Math.PI + 360) % 360;
+      const dirs = ["北", "東北", "東", "東南", "南", "西南", "西", "西北"];
+      return dirs[Math.round(deg / 45) % 8];
     }
 
     function fmtDist(m) {
@@ -1414,14 +1455,14 @@
     }
 
     /* ===== 頁面切換與手機側邊選單 ===== */
-    const PAGE_NAMES = { map: "抄表地圖導航", list: "關卡與備註總表", help: "新手說明與隱私" };
+    const PAGE_NAMES = { map: "地圖導航", list: "關卡總表", help: "使用說明" };
     function goPage(p) {
       document.querySelectorAll("[data-view]").forEach(s => { s.hidden = s.dataset.view !== p; });
       document.querySelectorAll(".side .nav-btn").forEach(b => {
         if (b.dataset.page === p) b.setAttribute("aria-current", "page");
         else b.removeAttribute("aria-current");
       });
-      document.getElementById("where").textContent = "你在：" + PAGE_NAMES[p];
+      document.getElementById("where").textContent = (window.innerWidth <= 640 ? "" : "你在：") + PAGE_NAMES[p];
       closeMenu();
       if (p === "map" && map && !appState.useFallbackSvg) {
         setTimeout(() => map.invalidateSize(), 120);
@@ -1463,6 +1504,8 @@
       appState.activeSegIdx = pickFirstTodoIndex(route);
       if (appState.gpsMode !== "live") {
         appState.scooterPos = route.segments[appState.activeSegIdx].start.slice();
+      } else {
+        appState.gpsFirstFix = true;
       }
       saveState();
       renderRouteTabs();
@@ -1480,7 +1523,8 @@
         return;
       }
 
-      map = L.map("leafletMap", { zoomControl: true, maxZoom: 19, minZoom: 13 }).setView([24.6845, 120.8788], 16);
+      map = L.map("leafletMap", { zoomControl: false, maxZoom: 19, minZoom: 12 }).setView([24.6845, 120.8788], 16);
+      L.control.zoom({ position: "bottomright" }).addTo(map);
       const nlsc = L.tileLayer("https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}", {
         maxZoom: 19,
         attribution: "圖資來源：內政部國土測繪中心"
@@ -1498,6 +1542,7 @@
       });
       nlsc.addTo(map);
       routeLayerGroup = L.layerGroup().addTo(map);
+      guideLayerGroup = L.layerGroup().addTo(map);
 
       // 8 秒逾時看門狗：避免在無外網環境一直轉圈
       tileWatchdog = setTimeout(() => {
@@ -1622,9 +1667,66 @@
       });
 
       if (fit && allPts.length) {
-        map.fitBounds(L.latLngBounds(allPts), { padding: [36, 36] });
+        if (appState.gpsMode === "live" && appState.scooterPos) {
+          allPts.push(appState.scooterPos);
+        }
+        map.fitBounds(L.latLngBounds(allPts), { padding: [54, 40] });
       }
       updateScooterMarker();
+    }
+
+    function fitScooterAndRoute() {
+      const route = getRoute();
+      if (appState.useFallbackSvg) {
+        drawFallbackSvg();
+        toast("已顯示機車與全路線");
+        return;
+      }
+      if (!map) return;
+      const pts = [];
+      route.segments.forEach(s => s.path.forEach(p => pts.push(p)));
+      if (appState.scooterPos) pts.push(appState.scooterPos);
+      appState.followScooter = false;
+      updateFollowBtn();
+      map.fitBounds(L.latLngBounds(pts), { padding: [56, 40], animate: true });
+      toast("👀 已縮放顯示機車與整條路線");
+    }
+
+    function updateGuideLine() {
+      if (!guideLayerGroup || appState.useFallbackSvg) return;
+      guideLayerGroup.clearLayers();
+      if (!appState.scooterPos) return;
+      const route = getRoute();
+      const curSeg = route.segments[appState.activeSegIdx] || route.segments[0];
+      const dist = haversine(appState.scooterPos, curSeg.start);
+      if (dist <= 35) return;
+
+      // 機車 → 目前目標起點的藍色指引線（白描邊 + 流動藍虛線）
+      L.polyline([appState.scooterPos, curSeg.start], {
+        color: "#ffffff",
+        weight: 8,
+        opacity: 0.9
+      }).addTo(guideLayerGroup);
+      L.polyline([appState.scooterPos, curSeg.start], {
+        color: "#2563eb",
+        weight: 4.5,
+        opacity: 1,
+        className: "guide-anim"
+      }).addTo(guideLayerGroup);
+
+      const mid = [
+        (appState.scooterPos[0] + curSeg.start[0]) / 2,
+        (appState.scooterPos[1] + curSeg.start[1]) / 2
+      ];
+      const dir = compassDir(appState.scooterPos, curSeg.start);
+      const shortCode = curSeg.code.split(" ")[0];
+      const lblIcon = L.divIcon({
+        className: "",
+        html: '<div class="guide-label">➡ 往' + dir + " " + fmtDist(dist) + " 到 " + shortCode + "</div>",
+        iconSize: [185, 30],
+        iconAnchor: [92, 15]
+      });
+      L.marker(mid, { icon: lblIcon, interactive: false }).addTo(guideLayerGroup);
     }
 
     function updateScooterMarker(accuracy) {
@@ -1661,6 +1763,19 @@
         }
       }
 
+      updateGuideLine();
+
+      const route = getRoute();
+      const curSeg = route.segments[appState.activeSegIdx] || route.segments[0];
+      const distToStart = haversine(appState.scooterPos, curSeg.start);
+      if (appState.gpsMode === "live" && appState.gpsFirstFix) {
+        appState.gpsFirstFix = false;
+        if (distToStart > 150) {
+          fitScooterAndRoute();
+          toast("📍 你目前在抄表區外（往" + compassDir(appState.scooterPos, curSeg.start) + " " + fmtDist(distToStart) + "），照藍色虛線騎過去！");
+          return;
+        }
+      }
       if (appState.followScooter) {
         map.panTo(appState.scooterPos, { animate: true, duration: 0.45 });
       }
@@ -1719,7 +1834,19 @@
       });
 
       if (appState.scooterPos) {
+        const curSeg = route.segments[appState.activeSegIdx] || route.segments[0];
+        const distG = haversine(appState.scooterPos, curSeg.start);
         const [mx, my] = proj(appState.scooterPos);
+        if (distG > 35) {
+          const [tx, ty] = proj(curSeg.start);
+          const midX = Math.round((mx + tx) / 2);
+          const midY = Math.round((my + ty) / 2);
+          const dir = compassDir(appState.scooterPos, curSeg.start);
+          svg += '<line x1="' + mx + '" y1="' + my + '" x2="' + tx + '" y2="' + ty + '" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>';
+          svg += '<line x1="' + mx + '" y1="' + my + '" x2="' + tx + '" y2="' + ty + '" stroke="#2563eb" stroke-width="4" stroke-linecap="round" class="guide-anim"/>';
+          svg += '<rect x="' + (midX - 78) + '" y="' + (midY - 14) + '" width="156" height="26" rx="13" fill="#1d4ed8" stroke="#0f172a" stroke-width="2.5"/>';
+          svg += '<text x="' + midX + '" y="' + (midY + 4) + '" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">➡ 往' + dir + " " + fmtDist(distG) + "</text>";
+        }
         svg += '<circle cx="' + mx + '" cy="' + my + '" r="24" fill="#3b82f6" opacity="0.22"/>';
         svg += '<rect x="' + (mx - 20) + '" y="' + (my - 20) + '" width="40" height="40" rx="12" fill="#fde047" stroke="#0f172a" stroke-width="3"/>';
         svg += '<text x="' + mx + '" y="' + (my + 8) + '" text-anchor="middle" font-size="22">🛵</text>';
@@ -1760,6 +1887,7 @@
       setGpsStatus("live", "正在抓取機車定位...");
       document.getElementById("btnGps").textContent = "⏹ 停止定位";
       appState.gpsMode = "live";
+      appState.gpsFirstFix = true;
       appState.followScooter = true;
       updateFollowBtn();
 
@@ -1792,7 +1920,7 @@
       }
       appState.gpsWatchId = null;
       if (appState.gpsMode === "live") appState.gpsMode = "idle";
-      document.getElementById("btnGps").textContent = "📍 開啟機車定位";
+      document.getElementById("btnGps").textContent = "📍 開啟定位";
       setGpsStatus("idle", "定位已暫停（點按鈕重新開啟）");
     }
 
@@ -1828,7 +1956,7 @@
       appState.gpsMode = "sim";
       appState.followScooter = true;
       updateFollowBtn();
-      document.getElementById("btnSim").textContent = "⏸ 停止模擬騎車";
+      document.getElementById("btnSim").textContent = "⏸ 停止模擬";
       setGpsStatus("sim", "模擬騎車展示中（機車沿紅線前進）");
       toast("🛵 開始模擬騎車！看機車沿紅線移動與距離倒數");
 
@@ -1857,7 +1985,7 @@
         appState.gpsMode = "idle";
         setGpsStatus("idle", "模擬已停止（可開啟真實定位）");
       }
-      document.getElementById("btnSim").textContent = "🎮 模擬騎車體驗";
+      document.getElementById("btnSim").textContent = "🎮 模擬騎車";
       if (!silent) toast("已停止模擬騎車");
     }
 
@@ -2140,7 +2268,7 @@
     /* ===== 遊戲式新手教學（首次自動跑、可跳過、可重看） ===== */
     const TOUR_STEPS = [
       ["#routeTabs", "這裡切換 3 條竹南抄表路線（民權光復、自由博愛、維新華夏）。"],
-      ["#btnGps", "出發抄表前按這裡開啟手機定位；想先在電腦試玩，按旁邊「模擬騎車體驗」。"],
+      ["#btnGps", "出發前按這裡開定位；人在公司時會自動畫藍色虛線指出起點方向，按「看全路線」隨時看全圖。"],
       ["#btnComplete", "每抄完一段，單手按這顆大按鈕就能通關跳下一站，還會自動重算離終點多久！"],
       ["#tourBtn", "忘記怎麼用時，隨時按這裡重看教學。"]
     ];
