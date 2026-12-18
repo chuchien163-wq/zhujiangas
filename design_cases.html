@@ -1,95 +1,136 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="s6">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v1.1｜竹建瓦斯</title>
+<title>設計案管理系統 v1.3｜竹建瓦斯</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-[data-theme="s6"]{ /* S6 工務工程灰 */
-  --bg:#eceff1;--surface:#ffffff;--surface2:#e2e6e9;--text:#1f2a30;--muted:#4b5a63;--line:#c3cbd1;
-  --primary:#37474f;--on-primary:#ffffff;--accent:#f2b705;--ok:#2e7d32;--warn:#8a6100;--bad:#c62828;
-  --side:#263238;--on-side:#eceff1;--radius:4px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:0 1px 2px rgba(0,0,0,.12)}
+/* B 柔和圓角（YU 115.12.18 選）：字體 F6 昭源環方 Chiron GoRound TC，載不到時用微軟正黑體 */
+:root{
+  --bg:#f2f4f8;--surface:#ffffff;--surface2:#f6f7fb;--text:#2a3140;--muted:#6b7488;--line:#e6e9f0;
+  --primary:#5b6cf0;--primary2:#8f6bff;--on-primary:#ffffff;--accent:#ff8a5c;--ok:#0f8a6c;--warn:#b25a12;--bad:#d6336c;
+  --radius:18px;--font:"Chiron GoRound TC","Microsoft JhengHei","PingFang TC",sans-serif;--fs:17px;
+  --shadow:0 12px 28px rgba(40,50,90,.08);--grad:linear-gradient(135deg,#6c7cff,#8f6bff)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:var(--fs);line-height:1.6}
-a{color:var(--primary)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a{color:var(--primary);font-weight:600}
+:focus-visible{outline:3px solid #ffb38f;outline-offset:2px}
 .app{display:flex;height:100vh;overflow:hidden}
-.side{width:240px;flex:0 0 240px;background:var(--side);color:var(--on-side);overflow-y:auto;padding:16px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column}
-.side h1{font-size:1.15em;margin:4px 8px 14px}
-.side button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:10px 12px;border-radius:var(--radius);cursor:pointer;min-height:44px}
-.side button:hover,.side button[aria-current="page"]{background:color-mix(in srgb,var(--on-side) 14%,transparent);font-weight:700}
-.side .me{margin-top:auto;font-size:.9em;padding:10px 12px;border-top:1px solid #455a64}
-.main{flex:1;overflow-y:auto;padding:20px 24px 60px}
-.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between;margin-bottom:16px}
+.side{width:248px;flex:0 0 248px;background:#fff;color:#4a5263;overflow-y:auto;padding:26px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.side h1{font-size:22px;font-weight:800;margin:0 10px 22px;color:var(--text);line-height:1.3}
+.side h1 small{display:block;font-size:12px;letter-spacing:.16em;color:#7c8cf8;margin-top:4px;font-weight:600}
+.side button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:10px 14px;border-radius:14px;cursor:pointer;min-height:46px;transition:background .15s}
+.side button:hover{background:#f4f5fb}
+.side button[aria-current="page"]{background:#eef0ff;color:#4f5bd5;font-weight:800}
+.side .me{margin-top:auto;font-size:.9em;padding:14px;border-radius:16px;background:var(--surface2);line-height:1.5}
+.main{flex:1;overflow-y:auto;padding:28px 34px 70px}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;justify-content:space-between;margin-bottom:22px}
 .where{font-size:.9em;color:var(--muted)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin:0 0 16px}
-.card>summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.card{background:var(--surface);border:0;border-radius:22px;box-shadow:var(--shadow);margin:0 0 20px}
+.card>summary{list-style:none;cursor:pointer;padding:18px 22px;font-weight:800;font-size:1.05em;display:flex;justify-content:space-between;align-items:center;min-height:52px}
 .card>summary::-webkit-details-marker{display:none}
-.card>summary::after{content:"▾";transition:transform .2s}
-.card:not([open])>summary::after{transform:rotate(-90deg)}
-.card .body{padding:0 18px 16px}
-.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 18px;border-radius:var(--radius);border:2px solid var(--primary);background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
-.btn.ghost{background:transparent;color:var(--primary)}
-.btn.small{min-height:36px;padding:2px 12px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.85em;font-weight:700;border:1px solid currentColor;white-space:nowrap}
-.badge.ok{color:var(--ok)}.badge.warn{color:var(--warn)}.badge.bad{color:var(--bad)}.badge.mute{color:var(--muted)}
-.alert{padding:12px 16px;border-radius:var(--radius);border-left:6px solid var(--warn);background:var(--surface2);margin:10px 0}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.tile{background:var(--surface2);border-radius:var(--radius);padding:12px 14px;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit;border-top:5px solid var(--primary)}
-.tile b{display:block;font-size:1.9em;font-variant-numeric:tabular-nums}
-.tile.red{border-top-color:var(--bad)}
-label{display:block;font-weight:700;margin:10px 0 4px}
-input,select,textarea{width:100%;font:inherit;padding:8px 10px;min-height:44px;border:2px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--text)}
-textarea{min-height:80px}
+.card>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #9aa2b4;border-bottom:2.5px solid #9aa2b4;transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+.card:not([open])>summary::after{transform:rotate(-45deg)}
+.card .body{padding:0 22px 20px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 20px;border-radius:999px;border:0;background:var(--grad);color:var(--on-primary);font:inherit;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 8px 20px rgba(108,124,255,.32);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(108,124,255,.4)}
+.btn.ghost{background:#fff;color:#4f5bd5;box-shadow:inset 0 0 0 2px #dfe3ff}
+.btn.ghost:hover{background:#f4f5ff}
+.btn.small{min-height:38px;padding:2px 14px;font-size:.92em}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.82em;font-weight:800;white-space:nowrap;background:#f1f2f5;color:var(--muted)}
+.badge.ok{background:#e4f8f2;color:var(--ok)}.badge.warn{background:#fff1e6;color:var(--warn)}.badge.bad{background:#ffe4ee;color:var(--bad)}.badge.mute{background:#f1f2f5;color:var(--muted)}
+.alert{padding:14px 18px;border-radius:16px;background:#fff6ec;color:#7a4510;margin:10px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.tile{border:0;font:inherit;text-align:left;cursor:pointer;color:#fff;border-radius:22px;padding:16px 20px;box-shadow:0 12px 26px rgba(40,50,90,.14);transition:transform .15s;background:var(--grad);min-height:104px}
+.tile:hover{transform:translateY(-2px)}
+.tile b{display:block;font-size:2.3em;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+.tile:nth-child(5n+2){background:linear-gradient(135deg,#ff9a6b,#ff6f91)}
+.tile:nth-child(5n+3){background:linear-gradient(135deg,#36c3a7,#2fa4d8)}
+.tile:nth-child(5n+4){background:linear-gradient(135deg,#f7b733,#fc8a4a)}
+.tile:nth-child(5n){background:linear-gradient(135deg,#9b8cff,#c86bfa)}
+.tile.red{background:linear-gradient(135deg,#ff6f91,#d6336c)!important}
+.tile.plain{background:#fff!important;color:var(--text);box-shadow:inset 0 0 0 2px #e6e9f0}
+label{display:block;font-weight:700;margin:12px 0 6px;color:#4a5263}
+input,select,textarea{width:100%;font:inherit;padding:9px 14px;min-height:46px;border:2px solid #e3e6ef;border-radius:14px;background:#fbfbfe;color:var(--text);transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:#a9b2ff;outline:none;background:#fff}
+textarea{min-height:90px}
 table{width:100%;border-collapse:collapse;font-size:max(15px,.9em)}
-th,td{padding:8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
-th{background:var(--surface2);position:sticky;top:0;z-index:1}
+th,td{padding:12px 10px;text-align:center;vertical-align:middle}
+th{color:#9aa2b4;font-weight:700;font-size:.86em;background:#fff;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
+td{border-top:1px solid #f0f2f7}
 td.l{text-align:left}
-td select{min-height:38px;padding:4px 6px}
-.dash{color:#9aa5ab}
-tr.stuck td{background:#fdecec}
-.toast{position:fixed;right:20px;bottom:44px;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:var(--radius);opacity:0;transition:opacity .3s;pointer-events:none;z-index:200}
-.toast.show{opacity:1}
-dialog{border:2px solid var(--primary);border-radius:var(--radius);padding:0;max-width:640px;width:94vw;background:var(--surface);color:var(--text)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--surface2);font-weight:700}
-dialog .db{padding:6px 18px 18px;max-height:72vh;overflow-y:auto}
-.x{font-size:1.4em;font-weight:900;min-width:44px;min-height:44px;border:0;background:none;cursor:pointer;color:var(--text)}
-.block-alert{border:3px solid #c0392b;padding:20px 24px;max-width:440px}
-.block-alert p{margin:0 0 16px;white-space:pre-line}
-.vbar{display:none;background:var(--accent);color:#1f2a30;padding:10px 16px;font-weight:700;text-align:center}
+table.fixed{table-layout:fixed}
+table.fixed td{overflow-wrap:break-word}
+table.fixed td b,table.fixed td:nth-child(7){white-space:nowrap}
+table.fixed td b{font-size:.95em;letter-spacing:-.01em}
+.nm{font-weight:700}
+.clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+td select{width:100%}
+tbody tr:hover td{background:#fafbff}
+td b{color:#4f5bd5;font-variant-numeric:tabular-nums}
+td select{min-height:38px;padding:4px 30px 4px 14px;border-radius:999px;border:0;font-weight:800;font-size:.9em;width:100%;cursor:pointer;appearance:none;-webkit-appearance:none;
+  background:#f1f2f5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23667' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;color:#5a6275}
+select.st1{background-color:#f1f2f5;color:#6b7488}
+select.st2{background-color:#eef0ff;color:#4f5bd5}
+select.st3{background-color:#fff1e6;color:#c2571a}
+select.st4{background-color:#fdf0ff;color:#9b3fc4}
+select.st5{background-color:#e4f8f2;color:#0f8a6c}
+select.st6{background-color:#e6f4ff;color:#1769aa}
+select.st7{background-color:#d9f5e8;color:#0b6e4f}
+select.st8{background-color:#eceef2;color:#7a8194;text-decoration:line-through}
+select.q2{background-color:#fff1e6;color:#c2571a}
+select.q3{background-color:#e4f8f2;color:#0f8a6c}
+.dash{color:#c3c8d4}
+tr.stuck td{background:#fff5f8}
+.toast{position:fixed;right:24px;bottom:48px;background:#2a3140;color:#fff;padding:12px 20px;border-radius:999px;opacity:0;transition:opacity .3s,transform .3s;transform:translateY(8px);pointer-events:none;z-index:200;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:none}
+dialog{border:0;border-radius:24px;padding:0;max-width:680px;width:94vw;background:var(--surface);color:var(--text);box-shadow:0 30px 60px rgba(30,40,80,.3)}
+dialog::backdrop{background:rgba(42,49,64,.45);backdrop-filter:blur(3px)}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;font-weight:800;font-size:1.1em;border-bottom:1px solid var(--line)}
+dialog .db{padding:8px 22px 22px;max-height:74vh;overflow-y:auto}
+.x{font-size:1.3em;font-weight:900;min-width:44px;min-height:44px;border:0;border-radius:50%;background:#f1f2f5;cursor:pointer;color:var(--text)}
+.block-alert{border-top:6px solid var(--bad);padding:24px 26px;max-width:460px}
+.block-alert p{margin:0 0 18px;white-space:pre-line}
+.vbar{display:none;background:linear-gradient(90deg,#ff9a6b,#ff6f91);color:#fff;padding:10px 16px;font-weight:800;text-align:center}
 .vbar.show{display:block}
-.vbar .btn{min-height:36px;padding:4px 12px;margin-left:8px}
-.netbar{position:fixed;left:0;right:0;bottom:0;background:var(--side);color:var(--on-side);font-size:14px;padding:4px 12px;z-index:150;display:flex;justify-content:space-between}
-.netbar .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#9aa5ab;margin-right:6px}
-.netbar .dot.ok{background:#66bb6a}.netbar .dot.bad{background:#ef5350}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:10px}
+.vbar .btn{min-height:34px;padding:2px 14px;margin-left:8px;background:#fff;color:#d6336c;box-shadow:none}
+.netbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);color:var(--muted);font-size:14px;padding:6px 16px;z-index:150;display:flex;justify-content:space-between;border-top:1px solid var(--line)}
+.netbar .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c3c8d4;margin-right:6px}
+.netbar .dot.ok{background:#36c3a7}.netbar .dot.bad{background:#ff6f91}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;margin-bottom:12px}
 .filters>div{flex:1 1 160px}
-.steps{display:flex;gap:3px;justify-content:center;margin-top:4px}
-.steps i{width:16px;height:6px;background:var(--line);border-radius:2px}
-.steps i.on{background:var(--ok)}
+.filters label{margin-top:0}
+.steps{display:flex;gap:3px;justify-content:center;margin-top:6px}
+.steps i{width:16px;height:5px;background:#e9ecf4;border-radius:99px}
+.steps i.on{background:#7c8cf8}
 .hint{font-size:.88em;color:var(--muted)}
 .diff{font-size:.9em;text-align:left}
-.diff s{color:var(--bad)}.diff ins{color:var(--ok);text-decoration:none;font-weight:700}
-#login{position:fixed;inset:0;background:var(--side);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px}
-#login .card{max-width:400px;width:100%;padding:24px}
+.diff s{color:var(--bad)}.diff ins{color:var(--ok);text-decoration:none;font-weight:800}
+#login{position:fixed;inset:0;background:linear-gradient(135deg,#6c7cff 0%,#8f6bff 45%,#ff8fa3 100%);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px}
+#login .card{max-width:420px;width:100%;padding:32px 30px;border-radius:28px;box-shadow:0 30px 60px rgba(30,30,80,.3)}
+#login h2{font-size:1.6em;font-weight:800}
 .menu-toggle{display:none}
-.tourTip{position:fixed;z-index:400;max-width:320px;padding:14px;background:var(--surface);border:3px solid var(--accent);border-radius:var(--radius);box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.tourTip{position:fixed;z-index:400;max-width:330px;padding:16px 18px;background:#fff;border-radius:20px;box-shadow:0 18px 40px rgba(40,50,90,.3);border:3px solid #a9b2ff}
 @media (max-width:760px){
   .app{flex-direction:column}
-  .side{width:100%;flex:none;display:none}
+  .side{width:100%;flex:none;display:none;border-right:0;border-bottom:1px solid var(--line)}
   .side.open{display:flex}
   .menu-toggle{display:inline-flex}
-  .main{padding:14px 14px 60px}
+  .main{padding:16px 14px 70px}
   .grid2{grid-template-columns:1fr}
-  table.cards thead{display:none}
-  table.cards tr{display:block;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;background:var(--surface)}
-  table.cards tr.stuck{border:2px solid var(--bad)}
-  table.cards td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-bottom:1px dashed var(--line);text-align:right}
+  table.cards thead,table.cards colgroup{display:none}
+  table.cards,table.cards tbody{display:block;width:100%}
+  table.fixed td b{white-space:nowrap}
+  table.fixed td:nth-child(7){white-space:normal}
+  table.cards tr{display:block;border-radius:18px;margin-bottom:12px;background:var(--surface);box-shadow:0 6px 16px rgba(40,50,90,.07);overflow:hidden}
+  table.cards tr.stuck{box-shadow:inset 0 0 0 2px #ff9ab4}
+  table.cards td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-bottom:1px solid #f0f2f7;text-align:right}
   table.cards td::before{content:attr(data-label);font-weight:700;color:var(--muted);text-align:left;flex:0 0 auto;min-width:5em}
   table.cards td .steps{display:none}
   table.cards td select{max-width:62%}
@@ -116,10 +157,10 @@ dialog .db{padding:6px 18px 18px;max-height:72vh;overflow-y:auto}
 
 <div class="app">
   <nav class="side" id="side" aria-label="主選單">
-    <h1>📐 設計案管理</h1>
+    <h1>設計案管理<small>竹建瓦斯 · 配氣課</small></h1>
     <button data-page="home" aria-current="page">🏠 首頁</button>
     <button data-page="list">📋 進行中案件</button>
-    <button data-page="done">✅ 已完成</button>
+    <button data-page="done">✅ 已結案</button>
     <button data-page="import">📥 匯入比對</button>
     <button data-page="log">🕘 操作紀錄</button>
     <button data-page="help">❓ 使用說明</button>
@@ -148,21 +189,21 @@ dialog .db{padding:6px 18px 18px;max-height:72vh;overflow-y:auto}
     <section data-view="list" hidden>
       <details class="card" open><summary>進行中案件</summary><div class="body">
         <div class="filters">
-          <div><label for="q">搜尋（工號、名稱、備註）</label><input id="q" placeholder="例：N083、昌和"></div>
+          <div><label for="q">搜尋</label><input id="q" placeholder="例：N083、昌和"></div>
           <div><label for="fStatus">狀態</label><select id="fStatus"></select></div>
           <div><label for="fQuote">報價</label><select id="fQuote"></select></div>
           <div><label for="fSort">排序</label><select id="fSort"><option value="upd">最近更新在上面</option><option value="jh">工號（新到舊）</option><option value="stuck">卡最久在上面</option></select></div>
           <div style="flex:0 0 auto"><button class="btn ghost" id="exportBtn" type="button">⬇ 匯出 Excel</button></div>
         </div>
         <p class="hint" id="listCount"></p>
-        <table class="cards" id="listTable"><thead><tr><th>工號</th><th>工程名稱</th><th>類別</th><th>狀態</th><th>報價</th><th>收件日期</th><th>來源／部門</th><th>承辦人員</th><th>最後更新</th><th></th></tr></thead><tbody></tbody></table>
+        <table class="cards fixed" id="listTable"><colgroup><col style="width:13%"><col style="width:21%"><col style="width:17%"><col style="width:14%"><col style="width:12%"><col style="width:7%"><col style="width:10%"><col style="width:6%"></colgroup><thead><tr><th>工號</th><th>工程名稱</th><th>狀態</th><th>報價</th><th>收件</th><th>承辦</th><th>最後更新</th><th></th></tr></thead><tbody></tbody></table>
       </div></details>
     </section>
 
     <section data-view="done" hidden>
-      <details class="card" open><summary>已完成（修建聯完成）</summary><div class="body">
-        <p class="hint">案件不會被刪除。狀態改回其他階段，就會回到「進行中案件」。</p>
-        <table class="cards" id="doneTable"><thead><tr><th>工號</th><th>工程名稱</th><th>類別</th><th>完成日</th><th>報價</th><th>承辦人員</th><th></th></tr></thead><tbody></tbody></table>
+      <details class="card" open><summary>已結案（完工、取消）</summary><div class="body">
+        <p class="hint">案件不會被刪除。狀態改回其他階段，就會回到「進行中案件」。</p><div class="tiles" id="doneTiles" style="margin-bottom:14px"></div>
+        <table class="cards" id="doneTable"><thead><tr><th>工號</th><th>工程名稱</th><th>類別</th><th>結案</th><th>報價</th><th>承辦人員</th><th></th></tr></thead><tbody></tbody></table>
       </div></details>
     </section>
 
@@ -203,7 +244,7 @@ dialog .db{padding:6px 18px 18px;max-height:72vh;overflow-y:auto}
       <details class="card"><summary>常見問題</summary><div class="body">
         <p><b>跳出「被別人改過」？</b> 你打開之後有同事改了同一筆。系統已經重新載入最新的，再改一次就好，不會互相蓋掉。</p>
         <p><b>選單裡沒有我要的「資料來源」？</b> 管理員到試算表「選項」分頁加一列就有，不用改程式。</p>
-        <p><b>案件不見了？</b> 狀態選「修建聯完成」的會移到「✅ 已完成」，沒有被刪掉。</p>
+        <p><b>案件不見了？</b> 狀態選「完工」或「取消」的會移到「✅ 已結案」，沒有被刪掉。</p>
         <p><b>忘記密碼？</b> 請管理員到試算表「維護者」分頁，在你的「密碼」格直接打新密碼。</p></div></details>
     </section>
 
@@ -245,8 +286,8 @@ dialog .db{padding:6px 18px 18px;max-height:72vh;overflow-y:auto}
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "1.1";
-const WHATS_NEW = "接上正式後端，可以登入使用";
+const APP_VERSION = "1.3";
+const WHATS_NEW = "狀態加施工中、完工、取消；已完成頁改名已結案";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -350,27 +391,32 @@ function opts(list, cur, blank) {
   return h + all.map(v => '<option' + (v === cur ? " selected" : "") + ">" + esc(v) + "</option>").join("");
 }
 function fillSelects() {
-  $("#fStatus").innerHTML = '<option value="">全部狀態</option><option value="_none">（未設定）</option>' + DATA.status.slice(0, -1).map(s => "<option>" + esc(s) + "</option>").join("");
+  $("#fStatus").innerHTML = '<option value="">全部狀態</option><option value="_none">（未設定）</option>' + DATA.status.filter(s => !isClosed(s)).map(s => "<option>" + esc(s) + "</option>").join("");
   $("#fQuote").innerHTML = '<option value="">全部</option><option value="_none">（未設定）</option>' + (DATA.options["報價"] || []).map(s => "<option>" + esc(s) + "</option>").join("");
-  $("#flowHelp").innerHTML = "<ol>" + DATA.status.map(s => "<li>" + esc(s) + (s === "修建聯完成" ? "（選這個就移到「已完成」）" : "") + "</li>").join("") + "</ol><p class='hint'>同一個狀態超過 " + stuckDays() + " 天會標紅（天數在試算表「設定」分頁改）。</p>";
+  $("#flowHelp").innerHTML = "<ol>" + DATA.status.map(s => "<li>" + esc(s) + (isClosed(s) ? "（選這個就移到「已結案」）" : s === "施工中" ? "（施工中不算卡太久）" : "") + "</li>").join("") + "</ol><p class='hint'>同一個狀態超過 " + stuckDays() + " 天會標紅（天數在試算表「設定」分頁改）。</p>";
 }
 function stuckDays() { return Number(DATA.settings["卡太久天數"]) || 14; }
 
 /* ---------- 畫面 ---------- */
-const DONE = "修建聯完成";
-function stepBar(st) { const i = DATA.status.indexOf(st); return '<div class="steps" aria-hidden="true">' + DATA.status.map((_, j) => "<i class='" + (j <= i ? "on" : "") + "'></i>").join("") + "</div>"; }
-function stuckOf(c) { if (!c.狀態 || c.狀態 === DONE) return 0; const n = daysSince(c.狀態日期); return n !== null && n > stuckDays() ? n : 0; }
+const CLOSED = ["完工", "取消"], CANCEL = "取消";
+function isClosed(s) { return CLOSED.indexOf(s) >= 0; }
+function stepBar(st) {
+  if (st === CANCEL) return "<div class='steps'><span class='badge mute'>已取消</span></div>";
+  const flow = DATA.status.filter(s => s !== CANCEL), i = flow.indexOf(st);
+  return '<div class="steps" aria-hidden="true">' + flow.map((_, j) => "<i class='" + (j <= i ? "on" : "") + "'></i>").join("") + "</div>";
+}
+function stuckOf(c) { if (!c.狀態 || isClosed(c.狀態) || c.狀態 === "施工中") return 0; const n = daysSince(c.狀態日期); return n !== null && n > stuckDays() ? n : 0; }
 function renderAll() { renderHome(); renderList(); renderDone(); }
 function renderHome() {
-  const act = DATA.cases.filter(c => c.狀態 !== DONE);
-  const t = DATA.status.slice(0, -1).map(s => ({ s, n: act.filter(c => c.狀態 === s).length }));
+  const act = DATA.cases.filter(c => !isClosed(c.狀態));
+  const t = DATA.status.filter(s => !isClosed(s)).map(s => ({ s, n: act.filter(c => c.狀態 === s).length }));
   const none = act.filter(c => !c.狀態).length, stuck = act.filter(stuckOf);
   const noQ = act.filter(c => !c.報價 || c.報價 === "未報價").length;
   $("#tiles").innerHTML = '<button class="tile" data-f="">進行中<b>' + act.length + "</b></button>" +
     t.map(x => '<button class="tile" data-f="' + esc(x.s) + '">' + esc(x.s) + "<b>" + x.n + "</b></button>").join("") +
     (none ? '<button class="tile red" data-f="_none">狀態未設定<b>' + none + "</b></button>" : "") +
     '<button class="tile" data-q="_none">報價未設定或未報價<b>' + noQ + "</b></button>" +
-    '<button class="tile" data-page2="done">已完成<b>' + (DATA.cases.length - act.length) + "</b></button>";
+    '<button class="tile plain" data-page2="done">已結案<b>' + (DATA.cases.length - act.length) + "</b><span class='hint'>完工 " + DATA.cases.filter(c => c.狀態 === "完工").length + "・取消 " + DATA.cases.filter(c => c.狀態 === CANCEL).length + "</span></button>";
   $("#tiles").querySelectorAll("button").forEach(b => b.onclick = () => {
     if (b.dataset.page2) return go("done");
     $("#fStatus").value = b.dataset.f || ""; $("#fQuote").value = b.dataset.q ? "_none" : ""; $("#q").value = ""; go("list"); renderList();
@@ -382,7 +428,7 @@ function renderHome() {
 }
 function filtered() {
   const q = $("#q").value.trim().toLowerCase(), fs = $("#fStatus").value, fq = $("#fQuote").value;
-  let a = DATA.cases.filter(c => c.狀態 !== DONE);
+  let a = DATA.cases.filter(c => !isClosed(c.狀態));
   if (q) a = a.filter(c => [c.工號, c.工程名稱, c.備註, c.承辦人員].join(" ").toLowerCase().indexOf(q) >= 0);
   if (fs) a = a.filter(c => fs === "_none" ? !c.狀態 : c.狀態 === fs);
   if (fq) a = a.filter(c => fq === "_none" ? (!c.報價 || c.報價 === "未報價") : c.報價 === fq);
@@ -396,23 +442,22 @@ function renderList() {
   $("#listTable tbody").innerHTML = a.length ? a.map(c => {
     const st = stuckOf(c);
     return "<tr class='" + (st ? "stuck" : "") + "' data-id='" + esc(c.id) + "'>" +
-      "<td data-label='工號'><b>" + dash(c.工號) + "</b></td>" +
-      "<td class='l' data-label='工程名稱'>" + dash(c.工程名稱) + (c.備註 ? "<div class='hint'>" + esc(c.備註).slice(0, 60) + (c.備註.length > 60 ? "…" : "") + "</div>" : "") + "</td>" +
-      "<td data-label='類別'>" + kind(c.工號) + "</td>" +
-      "<td data-label='狀態'><select data-k='狀態' aria-label='狀態'>" + opts(DATA.status, c.狀態, "（未設定）") + "</select>" + stepBar(c.狀態) + (st ? "<span class='badge bad'>卡 " + st + " 天</span>" : "") + "</td>" +
-      "<td data-label='報價'><select data-k='報價' aria-label='報價'>" + opts(DATA.options["報價"], c.報價, "（未設定）") + "</select></td>" +
-      "<td data-label='收件日期'>" + dash(roc(c.收件日期)) + "</td>" +
-      "<td data-label='來源／部門'>" + dash(c.資料來源) + "<br>" + dash(c.來源部門) + "</td>" +
+      "<td data-label='工號'><b>" + dash(c.工號) + "</b><div><span class='badge mute'>" + kind(c.工號) + "</span></div></td>" +
+      "<td class='l' data-label='工程名稱'><span class='nm'>" + dash(c.工程名稱) + "</span>" + (c.備註 ? "<div class='hint clip'>" + esc(c.備註) + "</div>" : "") + "</td>" +
+      "<td data-label='狀態'><select data-k='狀態' aria-label='狀態' class='st" + (DATA.status.indexOf(c.狀態) + 1) + "'>" + opts(DATA.status, c.狀態, "（未設定）") + "</select>" + stepBar(c.狀態) + (st ? "<span class='badge bad'>卡 " + st + " 天</span>" : "") + "</td>" +
+      "<td data-label='報價'><select data-k='報價' aria-label='報價' class='q" + ((DATA.options["報價"] || []).indexOf(c.報價) + 1) + "'>" + opts(DATA.options["報價"], c.報價, "（未設定）") + "</select></td>" +
+      "<td data-label='收件'>" + dash(roc(c.收件日期)) + "<div class='hint'>" + (c.資料來源 || c.來源部門 ? esc([c.資料來源, c.來源部門].filter(x => x).join("・")) : "<span class='dash'>來源未填</span>") + "</div></td>" +
       "<td data-label='承辦人員'>" + dash(c.承辦人員) + "</td>" +
       "<td data-label='最後更新'>" + dash(roc(c.更新時間)) + "<div class='hint'>" + esc(c.更新者) + "</div></td>" +
       "<td data-label=''><button class='btn ghost small' data-edit>編輯</button></td></tr>";
-  }).join("") : "<tr><td colspan='10'>沒有符合的案件。清掉搜尋字或把篩選改成「全部」試試。</td></tr>";
+  }).join("") : "<tr><td colspan='8'>沒有符合的案件。清掉搜尋字或把篩選改成「全部」試試。</td></tr>";
   $("#listTable tbody").querySelectorAll("select[data-k]").forEach(s => s.onchange = () => quickSave(s));
   $("#listTable tbody").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openEdit(b.closest("tr").dataset.id));
 }
 function renderDone() {
-  const a = DATA.cases.filter(c => c.狀態 === DONE).sort((x, y) => String(y.狀態日期).localeCompare(String(x.狀態日期)));
-  $("#doneTable tbody").innerHTML = a.length ? a.map(c => "<tr><td data-label='工號'><b>" + dash(c.工號) + "</b></td><td class='l' data-label='工程名稱'>" + dash(c.工程名稱) + "</td><td data-label='類別'>" + kind(c.工號) + "</td><td data-label='完成日'>" + dash(roc(c.狀態日期)) + "</td><td data-label='報價'>" + dash(c.報價) + "</td><td data-label='承辦人員'>" + dash(c.承辦人員) + "</td><td data-label=''><button class='btn ghost small' data-id='" + esc(c.id) + "'>編輯</button></td></tr>").join("") : "<tr><td colspan='7'>還沒有完成的案件。</td></tr>";
+  const a = DATA.cases.filter(c => isClosed(c.狀態)).sort((x, y) => String(y.狀態日期).localeCompare(String(x.狀態日期)));
+  $("#doneTable tbody").innerHTML = a.length ? a.map(c => "<tr><td data-label='工號'><b>" + dash(c.工號) + "</b></td><td class='l' data-label='工程名稱'>" + dash(c.工程名稱) + "</td><td data-label='類別'>" + kind(c.工號) + "</td><td data-label='結案'>" + (c.狀態 === CANCEL ? "<span class='badge mute'>取消</span>" : "<span class='badge ok'>完工</span>") + "<div class='hint'>" + dash(roc(c.狀態日期)) + "</div></td><td data-label='報價'>" + dash(c.報價) + "</td><td data-label='承辦人員'>" + dash(c.承辦人員) + "</td><td data-label=''><button class='btn ghost small' data-id='" + esc(c.id) + "'>編輯</button></td></tr>").join("") : "<tr><td colspan='7'>還沒有結案的案件。</td></tr>";
+  $("#doneTiles").innerHTML = "<div class='tile'>完工<b>" + a.filter(c => c.狀態 === "完工").length + "</b></div><div class='tile plain'>取消<b>" + a.filter(c => c.狀態 === CANCEL).length + "</b></div>";
   $("#doneTable tbody").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => openEdit(b.dataset.id));
 }
 ["#q", "#fStatus", "#fQuote", "#fSort"].forEach(s => $(s).addEventListener("input", renderList));
@@ -435,9 +480,11 @@ async function saveRec(rec, base) {
 }
 async function quickSave(sel) {
   const id = sel.closest("tr").dataset.id, c = DATA.cases.find(x => x.id === id), k = sel.dataset.k;
+  if (k === "狀態" && sel.value === CANCEL && !confirm("確定要把「" + (c.工號 || c.工程名稱) + "」改成取消嗎？\n存好後會打開編輯視窗，請在備註寫取消原因。")) { sel.value = c.狀態 || ""; return; }
   sel.disabled = true;
   const r = await saveRec({ id, [k]: sel.value }, c.版本);
   if (!r) renderList();
+  else if (k === "狀態" && sel.value === CANCEL) { openEdit(id); $("#e_備註").focus(); toast("已改成取消，請在備註寫原因"); }
 }
 
 /* ---------- 新增／編輯視窗 ---------- */
@@ -469,6 +516,7 @@ $("#editForm").addEventListener("submit", async e => {
   const rec = {}; FIELDS.forEach(k => rec[k] = ($("#e_" + k).value || "").trim());
   if (rec.資料來源 === "其他" && $("#e_資料來源_其他").value.trim()) rec.資料來源 = $("#e_資料來源_其他").value.trim();
   if (!rec.工號 && !rec.工程名稱) return alertBlock("工號和工程名稱至少要填一個。");
+  if (rec.狀態 === CANCEL && !rec.備註) { alertBlock("狀態是「取消」，請在備註寫取消原因再存。"); return $("#e_備註").focus(); }
   if (rec.工號 && !/^\d{6}[A-Z]\d{3}$/i.test(rec.工號) && !confirm("工號「" + rec.工號 + "」不是常見格式（例：261214N090），確定要這樣存嗎？")) return;
   rec.工號 = rec.工號.toUpperCase();
   const b = $("#saveBtn"); b.disabled = true; b.textContent = "存檔中…";
@@ -580,7 +628,7 @@ function readCsv(buf) {
   return rows;
 }
 const SYN = { 工號: ["工程編號", "工號", "案號"], 工程名稱: ["工程名稱", "裝設戶名", "戶名", "名稱", "案件名稱"], 收件日期: ["收件日期", "受理日期", "收文日期", "申請日期"], 會勘日期: ["會勘日期", "勘測日期", "堪測日期", "現勘日期"], 狀態: ["狀態", "目前狀況", "進度"], 報價: ["報價", "是否報價"], 資料來源: ["資料來源", "來源"], 來源部門: ["部門", "來源部門", "轉案部門"], 承辦人員: ["承辦人員", "承辦人", "承辦"], 備註: ["備註", "延遲原因", "說明"] };
-const STATUS_ALIAS = { "待通知用戶現場會勘": "待會勘", "待會勘": "待會勘", "設計繪圖": "設計中", "設計中": "設計中" };
+const STATUS_ALIAS = { "待通知用戶現場會勘": "待會勘", "設計繪圖": "設計中", "已完工": "完工", "已取消": "取消", "施工": "施工中" };
 let IMP = { head: [], rows: [], map: {}, items: [] };
 $("#impFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -627,7 +675,7 @@ $("#cmpBtn").onclick = () => {
     if (diff.length) items.push({ type: "diff", jh, cur, rec: Object.assign({ id: cur.id }, ...diff.map(k => ({ [k]: rec[k] }))), diff, name: cur.工程名稱, check: false });
     else items.push({ type: "same", jh, name: cur.工程名稱, check: false });
   });
-  DATA.cases.filter(c => c.狀態 !== DONE && c.工號 && !seen.has(c.工號.toUpperCase())).forEach(c => items.push({ type: "miss", jh: c.工號, name: c.工程名稱, check: false }));
+  DATA.cases.filter(c => !isClosed(c.狀態) && c.工號 && !seen.has(c.工號.toUpperCase())).forEach(c => items.push({ type: "miss", jh: c.工號, name: c.工程名稱, check: false }));
   IMP.items = items;
   const cnt = t => items.filter(i => i.type === t).length;
   $("#cmpTiles").innerHTML = [["new", "新案件"], ["diff", "有差異"], ["same", "一樣"], ["miss", "系統有、檔案沒有"]].map(([t, n]) => "<div class='tile" + (t === "diff" ? " red" : "") + "'>" + n + "<b>" + cnt(t) + "</b></div>").join("") + (warn.length ? "<div class='alert' style='grid-column:1/-1'>要注意：<br>" + warn.map(esc).join("<br>") + "</div>" : "");
@@ -660,7 +708,7 @@ $("#impBtn").onclick = async () => {
 };
 
 /* ---------- 頁面切換＋你在哪 ---------- */
-const NAMES = { home: "首頁", list: "進行中案件", done: "已完成", import: "匯入比對", log: "操作紀錄", help: "使用說明", me: "我的帳號" };
+const NAMES = { home: "首頁", list: "進行中案件", done: "已結案", import: "匯入比對", log: "操作紀錄", help: "使用說明", me: "我的帳號" };
 function go(p) {
   document.querySelectorAll("[data-view]").forEach(s => s.hidden = s.dataset.view !== p);
   document.querySelectorAll(".side button").forEach(b => b.dataset.page === p ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
@@ -712,7 +760,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 if (API === "mock") {   // 本機模擬後端：載入假試算表＋真正的 GAS 程式
   const load1 = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
-  load1("test/mock_gas_env.js").then(() => load1("GAS_設計案管理系統_v1.0.gs")).then(() => window.MOCK_READY()).then(boot).catch(e => alertBlock("模擬後端載入失敗：" + e.message));
+  load1("test/mock_gas_env.js").then(() => load1("GAS_設計案管理系統_v1.1.gs")).then(() => window.MOCK_READY()).then(boot).catch(e => alertBlock("模擬後端載入失敗：" + e.message));
 } else boot();
 </script>
 </body>
