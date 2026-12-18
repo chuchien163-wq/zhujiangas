@@ -575,7 +575,7 @@ if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);bootLoad();
 </script>
 <script>
 /* 版本檢查：開頁、每 10 分鐘、切回這頁時。剛開頁就發現是舊的，自動換新 */
-(function(){const WEB_VER="5.1",WHATS_NEW="乙級課程上完的收起來，改看自主練習";let at=0;const t0=Date.now();
+(function(){const WEB_VER="5.2",WHATS_NEW="訓練教材可以直接放 Word、PDF";let at=0;const t0=Date.now();
  async function chk(){if(location.protocol==='file:'||Date.now()-at<30000)return;at=Date.now();const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
   try{const x=await(await fetch('learn_version.json?vchk='+Date.now(),{cache:'no-store',signal:c.signal})).json(),v=x.v,n=x.n;
    if(!v||v===WEB_VER||document.getElementById('nvbar'))return;
@@ -593,6 +593,7 @@ if(learnCached())useLearn(learnCached());learnLoad().then(useLearn);bootLoad();
 <script>
 /* 版本號、更新內容：每次改版在最上面加一筆（index 和 home 都要改） */
 (function(){const LOG=[
+ ["5.2","115/12/18",["訓練教材可以直接放 Word、PDF、Excel、PPT、圖片","登入後點一下就能打開或下載"]],
  ["5.1","115/12/18",["乙級課程都上完了，主頁改看自主練習","上完的課收起來，要看再點開","教材類別改成專業加給和各部門"]],
  ["5.0","115/12/18",["實作照片變快了，不用等整頁下載","「學科資料」改成「訓練教材」，分乙級和其他訓練","課程梯次分成乙級和內部教育訓練"]],
  ["4.9","115/12/18",["重要日期分成乙級考試和內部教育訓練","新增「訓練計畫」，整年的課一次看","首頁看得到版本，更新後會通知"]],

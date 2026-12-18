@@ -70,9 +70,11 @@ table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:2px solid va
    <p class="err" id="verr" role="alert"></p><div class="row"><button class="btn" id="vgo">新增影片</button><button class="btn line" type="button" id="vx" hidden>不改了</button><span id="vmsg" class="ok" role="status"></span></div></form>
   <h2>影片和教材的類別</h2><form class="paper" id="cf" novalidate><label for="cn" id="cl">新增類別</label><input id="cn" maxlength="12" placeholder="例：工安訓練"><p class="err" id="cerr" role="alert"></p><div class="row"><button class="btn" id="cgo">新增類別</button><button class="btn line" type="button" id="cx" hidden>不改了</button><span id="cmsg" class="ok" role="status"></span></div></form><div id="clist"></div>
   <div id="vlist"></div></section>
- <section id="t-mat" hidden><h1>訓練教材</h1><p class="lead">檔案先放到 Google 雲端硬碟，再把連結貼在這裡。同仁登入後，在「訓練教材」頁看得到。</p>
+ <section id="t-mat" hidden><h1>訓練教材</h1><p class="lead">直接選檔案就好，Word、PDF、Excel、PPT、圖片都可以。同仁登入後，在「訓練教材」頁看得到。</p>
   <form class="paper" id="mf" novalidate><h2 id="mt" style="margin-top:0">新增教材</h2><div class="two"><div><label for="mc">類別</label><select id="mc"></select><button type="button" id="mcn" style="border:0;background:none;min-height:44px;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:5px;cursor:pointer">新增或改類別</button></div><div><label for="mn">教材名稱</label><input id="mn" maxlength="80" autocomplete="off"></div></div>
-   <label for="mu">連結</label><input id="mu" type="url" maxlength="600" autocomplete="off" placeholder="https://drive.google.com/…"><p class="lead" style="margin:8px 0 0">雲端硬碟要先按「共用」，改成「知道連結的任何人」、「檢視者」，同仁才打得開。拿到連結的人都能看，機密文件不要放。</p>
+   <label for="mk">要放什麼</label><select id="mk"><option value="f">檔案（Word、PDF、Excel、PPT、圖片）</option><option value="u">網址連結</option></select>
+   <div id="mfW"><label for="mfi">選檔案</label><input id="mfi" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"><p class="lead" id="mfh" style="margin:8px 0 0"></p></div>
+   <div id="muW" hidden><label for="mu">連結</label><input id="mu" type="url" maxlength="600" autocomplete="off" placeholder="https://drive.google.com/…"><p class="lead" style="margin:8px 0 0">雲端硬碟要先按「共用」，改成「知道連結的任何人」、「檢視者」，同仁才打得開。拿到連結的人都能看，機密文件不要放。</p></div>
    <label for="ms">說明（可不填）</label><textarea id="ms" class="s" maxlength="400"></textarea>
    <p class="err" id="merr" role="alert"></p><div class="row"><button class="btn" id="mgo">新增教材</button><button class="btn line" type="button" id="mx" hidden>不改了</button><span id="mmsg" class="ok" role="status"></span></div></form>
   <div id="mlist"></div></section>
@@ -229,23 +231,41 @@ $('ef').onsubmit=async e=>{e.preventDefault();if(busy)return;const v={'日期':$
 const trainsOf=o=>((o&&o.trains)||[]).filter(x=>/^\d{4}-\d\d$/.test(x['月份'])).sort((a,b)=>a['月份']!==b['月份']?(a['月份']<b['月份']?-1:1):(a['日期']||'9')<(b['日期']||'9')?-1:1);
 const nowYm=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')};
 const trainOpen=x=>x['日期']?dayLeft(x['日期'])>=0:x['月份']>=nowYm();
+/* 打開教材檔案：PDF、圖片直接看，Word、Excel、PPT 下載 */
 /* 訓練教材 */
+const viewable=n=>/\.(pdf|jpe?g|png)$/i.test(n||'');
+async function openFile(m,auth,say){const see=viewable(m['檔名']);let w=null;if(see){w=window.open('','_blank');if(w)try{w.document.write('<meta charset="utf-8"><title>教材</title><p style="font:20px sans-serif;padding:30px">教材讀取中，請稍等…</p>')}catch(e){}}
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),120000);let o=null;say('讀取中…');
+  try{o=await(await fetch(LEARN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'matfile',id:m['編號']},auth)),signal:c.signal})).json()}catch(e){}clearTimeout(t);
+  if(!o||!o.ok){if(w)w.close();say('');return (o&&o.error)||'打不開，請檢查網路，再按一次。'}
+  const b=Uint8Array.from(atob(o.data),x=>x.charCodeAt(0)),u=URL.createObjectURL(new Blob([b],{type:o.mime}));
+  if(w)w.location.href=u;else{const a=document.createElement('a');a.href=u;a.download=o.name;document.body.appendChild(a);a.click();a.remove()}
+  setTimeout(()=>URL.revokeObjectURL(u),600000);say('');return ''}
 let mats=null,mEdit=null;
 function matSel(k){const s=$('mc'),v=k||s.value||CAT0;s.replaceChildren(...allCats().map(c=>new Option(c['名稱'],c['編號'])));s.value=v;if(!s.value)s.value=CAT0}
-function mReset(){const k=$('mc').value;mEdit=null;$('mf').reset();matSel(k);$('mt').textContent=$('mgo').textContent='新增教材';$('mx').hidden=true;$('merr').textContent=''}
+function mReset(){const k=$('mc').value;mEdit=null;$('mf').reset();matSel(k);$('mt').textContent=$('mgo').textContent='新增教材';$('mx').hidden=true;$('merr').textContent='';mMode()}
+const MH='一個檔案最大 15 MB。建議用 PDF，手機看最方便；Word 會變成下載。';
+function mMode(){const f=$('mk').value==='f';$('mfW').hidden=!f;$('muW').hidden=f;$('mfh').textContent=mEdit&&mEdit['檔']?'現在的檔案：'+mEdit['檔名']+'。不換檔案就不用選。':MH}
+$('mk').onchange=mMode;mMode();
+$('mfi').onchange=()=>{const f=$('mfi').files[0];$('merr').textContent=$('mmsg').textContent='';if(f&&!$('mn').value.trim())$('mn').value=f.name.replace(/\.[^.]+$/,'').slice(0,80)};
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(new Error('讀不到這個檔案，請重新選一次。'));r.readAsDataURL(f)});
+async function sendFile(f){const c=new AbortController(),t=setTimeout(()=>c.abort(),180000),data=await b64(f);let o=null;try{o=await(await fetch(LEARN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'upload',token,name:f.name,data}),signal:c.signal})).json()}catch(e){}clearTimeout(t);
+  if(!o)throw new Error('檔案傳到一半斷掉了，請檢查網路再按一次。');if(!o.ok){if(/未知動作/.test(o.error||''))throw new Error('後端還是舊版，請沛豫更新到 v2.1。');if(o.relogin){token='';try{localStorage.removeItem('mgrToken')}catch(e){}}throw Object.assign(new Error(/Drive|權限|permission|授權/i.test(o.error)?'後端還沒有雲端硬碟的權限，請沛豫到 Apps Script 執行一次 setup，並按允許。':o.error),{relogin:!!o.relogin})}return o}
 $('mx').onclick=mReset;$('mcn').onclick=()=>{document.querySelector('#nav [data-t=video]').click();$('cf').scrollIntoView({block:'center'});$('cn').focus()};$('mn').oninput=()=>$('mmsg').textContent='';
 async function loadMats(){$('mlist').textContent='讀取中…';$('mgo').disabled=true;try{mats=(await call({action:'mats'})).mats;$('mgo').disabled=false;drawMats()}catch(x){mats=null;$('mlist').textContent=/未知動作/.test(x.message)?'後端還是舊版，請沛豫更新到 v2.0。':x.message;if(x.relogin)show(tab)}}
 function drawMats(){const B=$('mlist');B.replaceChildren();const h=document.createElement('h2');h.textContent=mats.length?'現在有 '+mats.length+' 份教材':'還沒有教材';B.appendChild(h);
   allCats().forEach(c=>{const L=mats.filter(m=>(m['類別']||CAT0)===c['編號']);if(!L.length)return;const g=document.createElement('p');g.className='day';g.textContent=c['名稱'];B.appendChild(g);
     L.forEach(x=>{const r=document.createElement('div');r.className='vid';r.style.gridTemplateColumns='minmax(0,1fr) auto';r.innerHTML='<div><b></b><a target="_blank" rel="noopener">打開看看</a></div><div class="row"><button class="btn line">修改</button><button class="btn line red">移除</button></div>';
-      r.querySelector('b').textContent=x['標題'];if(/^https:\/\//.test(x['網址']))r.querySelector('a').href=x['網址'];const [m,d]=r.querySelectorAll('button');m.setAttribute('aria-label','修改 '+x['標題']);d.setAttribute('aria-label','移除 '+x['標題']);
-      m.onclick=()=>{mEdit=x;matSel(x['類別']||CAT0);$('mn').value=x['標題'];$('mu').value=x['網址'];$('ms').value=x['說明'];$('mt').textContent='修改教材';$('mgo').textContent='存修改';$('mx').hidden=false;$('merr').textContent=$('mmsg').textContent='';$('mf').scrollIntoView({behavior:'smooth'})};
+      r.querySelector('b').textContent=x['標題'];const A=r.querySelector('a');if(x['檔']){A.textContent=x['檔名'];A.href='#';A.onclick=async e=>{e.preventDefault();if(A.dataset.b)return;A.dataset.b=1;const z=await openFile(x,{token},t=>A.textContent=t||x['檔名']);delete A.dataset.b;if(z)await ask('打不開',z)}}else if(/^https:\/\//.test(x['網址']))A.href=x['網址'];const [m,d]=r.querySelectorAll('button');m.setAttribute('aria-label','修改 '+x['標題']);d.setAttribute('aria-label','移除 '+x['標題']);
+      m.onclick=()=>{mEdit=x;matSel(x['類別']||CAT0);$('mn').value=x['標題'];$('mk').value=x['檔']?'f':'u';$('mfi').value='';$('mu').value=x['網址'];mMode();$('ms').value=x['說明'];$('mt').textContent='修改教材';$('mgo').textContent='存修改';$('mx').hidden=false;$('merr').textContent=$('mmsg').textContent='';$('mf').scrollIntoView({behavior:'smooth'})};
       d.onclick=async()=>{if(busy||!await ask('要移除這份教材嗎？','「'+x['標題']+'」\n\n學習網上會看不到，雲端硬碟的檔案不會刪。','移除','取消'))return;busy=true;
         try{mats=(await call({action:'content',tab:'教材',op:'del',id:x['編號'],old:x['標題']})).mats;if(mEdit===x)mReset();drawMats();$('mmsg').textContent='已經移除。'}catch(z){busy=false;await failed(z,'移除')}finally{busy=false}};B.appendChild(r)})})}
 $('mf').onsubmit=async e=>{e.preventDefault();if(busy)return;const was=mEdit,v={'類別':$('mc').value,'標題':$('mn').value.trim(),'網址':$('mu').value.trim(),'說明':$('ms').value.trim()};
-  const bad=!v['標題']?['mn','請填教材名稱。']:!/^https:\/\/\S{4,}$/.test(v['網址'])?['mu','請貼上完整連結，要用 https:// 開頭。']:mats.some(x=>x!==was&&x['網址']===v['網址'])?['mu','這個連結已經加過了。']:null;
-  $('merr').textContent=bad?bad[1]:'';if(bad){$(bad[0]).focus();return}busy=true;$('mgo').disabled=true;$('mgo').textContent='儲存中…';
-  try{mats=(await call(Object.assign({action:'content',tab:'教材',op:was?'edit':'add',v},was?{id:was['編號'],old:was['標題']}:{}))).mats;mReset();drawMats();$('mmsg').textContent=was?'已經改好了。':'「'+v['標題']+'」加好了，同仁看得到了。'}
+  const isF=$('mk').value==='f',f=isF?$('mfi').files[0]:null,same=isF&&!f&&was&&was['檔'];if(isF)v['網址']='';
+  const bad=isF&&!f&&!same?['mfi','請選一個檔案。']:f&&!/\.(pdf|docx?|xlsx?|pptx?|jpe?g|png)$/i.test(f.name)?['mfi','只能放 Word、PDF、Excel、PPT、JPG、PNG。']:f&&f.size>15*1048576?['mfi','這個檔案 '+(f.size/1048576).toFixed(1)+' MB，超過 15 MB。請先壓縮，或改放連結。']:f&&!f.size?['mfi','這個檔案是空的。']:!v['標題']?['mn','請填教材名稱。']:!isF&&!/^https:\/\/\S{4,}$/.test(v['網址'])?['mu','請貼上完整連結，要用 https:// 開頭。']:!isF&&mats.some(x=>x!==was&&x['網址']===v['網址'])?['mu','這個連結已經加過了。']:null;
+  $('merr').textContent=bad?bad[1]:'';if(bad){$(bad[0]).focus();return}busy=true;$('mgo').disabled=true;$('mgo').textContent=f?'檔案上傳中，請不要關掉…':'儲存中…';
+  try{if(f){const u=await sendFile(f);v['檔']=u.ref;v['檔名']=u.name}else if(same)v['沿用']=true;
+    mats=(await call(Object.assign({action:'content',tab:'教材',op:was?'edit':'add',v},was?{id:was['編號'],old:was['標題']}:{}))).mats;mReset();drawMats();$('mmsg').textContent=was?'已經改好了。':'「'+v['標題']+'」加好了，同仁看得到了。'}
   catch(x){busy=false;$('mgo').textContent=was?'存修改':'新增教材';await failed(x,'教材')}finally{busy=false;$('mgo').disabled=false}};
 
 /* 內部教育訓練 */
@@ -322,7 +342,7 @@ async function loadLog(){$('logC').textContent='讀取中…';const d=await old(
 </script>
 <script>
 /* 版本檢查：開頁、每 10 分鐘、切回這頁時。剛開頁就發現是舊的，自動換新 */
-(function(){const WEB_VER="5.1",WHATS_NEW="乙級課程上完的收起來，改看自主練習";let at=0;const t0=Date.now();
+(function(){const WEB_VER="5.2",WHATS_NEW="訓練教材可以直接放 Word、PDF";let at=0;const t0=Date.now();
  async function chk(){if(location.protocol==='file:'||Date.now()-at<30000)return;at=Date.now();const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
   try{const x=await(await fetch('learn_version.json?vchk='+Date.now(),{cache:'no-store',signal:c.signal})).json(),v=x.v,n=x.n;
    if(!v||v===WEB_VER||document.getElementById('nvbar'))return;

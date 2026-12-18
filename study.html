@@ -103,9 +103,9 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
 .mt-f{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;}.mt-f button{min-height:50px;padding:0 24px;border:2px solid #102C63;border-radius:6px;background:#fff;color:#102C63;font:inherit;font-size:19px;font-weight:700;cursor:pointer;}.mt-f button[aria-pressed=true]{background:#102C63;color:#fff;}
 .mt-h{font-size:21px;color:#102C63;margin:26px 0 10px;}.mt-l{list-style:none;background:#fff;border:1px solid #e8e8e0;border-radius:12px;padding:4px 22px;}
 .mt-l li{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 0;border-bottom:1px solid #e8e8e2;}.mt-l li:last-child{border:0;}.mt-l b{display:block;font-size:19px;overflow-wrap:anywhere;}.mt-l span{font-size:16px;color:#555;line-height:1.6;overflow-wrap:anywhere;}
-.mt-l a,.mt-0 button{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:0;border-radius:6px;background:#FFD60A;color:#102C63;font:inherit;font-size:17px;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer;}.mt-l a:hover{background:#ffe04d;}.mt-0 button{margin-top:14px;}
+.mt-e{color:#b3261e;font-weight:700;font-size:16px;margin-top:4px;}.mt-l button:disabled{opacity:.65;cursor:wait;}.mt-l a,.mt-l button,.mt-0 button{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:0;border-radius:6px;background:#FFD60A;color:#102C63;font:inherit;font-size:17px;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer;}.mt-l a:hover,.mt-l button:hover{background:#ffe04d;}.mt-0 button{margin-top:14px;}
 .mt-0{background:#fff;border:1px solid #e8e8e0;border-radius:12px;padding:26px;margin-top:18px;font-size:18px;}.mt-f :focus-visible,.mt-l :focus-visible,.mt-0 :focus-visible{outline:3px solid #FFB400;outline-offset:2px;}
-@media(max-width:700px){.sidebar{display:none;}.m-back{display:inline-flex;align-items:center;min-height:44px;color:#1a5fa8;font-weight:700;font-size:17px;}.mt-l{padding:2px 16px;}.mt-l li{flex-direction:column;align-items:stretch;gap:10px;}.mt-l a{justify-content:center;}}
+@media(max-width:700px){.sidebar{display:none;}.m-back{display:inline-flex;align-items:center;min-height:44px;color:#1a5fa8;font-weight:700;font-size:17px;}.mt-l{padding:2px 16px;}.mt-l li{flex-direction:column;align-items:stretch;gap:10px;}.mt-l a,.mt-l button{justify-content:center;}}
 </style>
 </head>
 <body>
@@ -131,6 +131,7 @@ body{font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-seri
   <div class="main">
     <a class="m-back" href="home.html">← 回主頁</a>
     <div class="main-title">訓練教材</div>
+    <p class="mt-0" id="inLine" hidden>你現在是在 LINE 裡面開的，檔案可能打不開。請按右上角或右下角的選單，選「用預設瀏覽器開啟」。</p>
     <div class="mt-f" role="group" aria-label="選教材"><button type="button" id="tA" aria-pressed="true">乙級</button><button type="button" id="tB" aria-pressed="false">其他訓練教材</button></div>
     <div id="pA">
       <h2 class="mt-h">線上測驗</h2>
@@ -158,9 +159,22 @@ const LEARN_API='https://script.google.com/macros/s/AKfycbwt2qqmyo9ebMcrzdqjms8G
 const $=i=>document.getElementById(i);
 function tab(b){$('pA').hidden=b;$('pB').hidden=!b;$('tA').setAttribute('aria-pressed',!b);$('tB').setAttribute('aria-pressed',b)}
 $('tA').onclick=()=>tab(false);$('tB').onclick=()=>tab(true);if(new URLSearchParams(location.search).get('t')==='other')tab(true);
-function item(m){const li=document.createElement('li');li.innerHTML='<div><b></b><span></span></div><a target="_blank" rel="noopener">打開教材</a>';li.querySelector('b').textContent=m['標題'];li.querySelector('span').textContent=m['說明'];const a=li.querySelector('a');if(/^https:\/\//.test(m['網址']))a.href=m['網址'];a.setAttribute('aria-label','打開教材 '+m['標題']);return li}
+/* 打開教材檔案：PDF、圖片直接看，Word、Excel、PPT 下載 */
+const viewable=n=>/\.(pdf|jpe?g|png)$/i.test(n||'');
+async function openFile(m,auth,say){const see=viewable(m['檔名']);let w=null;if(see){w=window.open('','_blank');if(w)try{w.document.write('<meta charset="utf-8"><title>教材</title><p style="font:20px sans-serif;padding:30px">教材讀取中，請稍等…</p>')}catch(e){}}
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),120000);let o=null;say('讀取中…');
+  try{o=await(await fetch(LEARN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'matfile',id:m['編號']},auth)),signal:c.signal})).json()}catch(e){}clearTimeout(t);
+  if(!o||!o.ok){if(w)w.close();say('');return (o&&o.error)||'打不開，請檢查網路，再按一次。'}
+  const b=Uint8Array.from(atob(o.data),x=>x.charCodeAt(0)),u=URL.createObjectURL(new Blob([b],{type:o.mime}));
+  if(w)w.location.href=u;else{const a=document.createElement('a');a.href=u;a.download=o.name;document.body.appendChild(a);a.click();a.remove()}
+  setTimeout(()=>URL.revokeObjectURL(u),600000);say('');return ''}
+function item(m){const li=document.createElement('li'),see=viewable(m['檔名']),txt=!m['檔']?'打開教材':see?'打開教材':'下載教材';li.innerHTML='<div><b></b><span></span><p class="mt-e" role="alert" hidden></p></div>';li.querySelector('b').textContent=m['標題'];li.querySelector('span').textContent=[m['說明'],m['檔']?(m['檔名'].match(/\.([A-Za-z]+)$/)||[])[1].toUpperCase().replace(/DOCX?/,'Word').replace(/XLSX?/,'Excel').replace(/PPTX?/,'PPT')+' 檔':''].filter(Boolean).join('　');
+  let a;if(m['檔']){a=document.createElement('button');a.type='button';const E=li.querySelector('.mt-e');a.onclick=async()=>{a.disabled=true;E.hidden=true;const r=await openFile(m,{pass:user.pass,token:mgrTk()},t=>a.textContent=t||txt);a.disabled=false;if(r){E.textContent=r;E.hidden=false}}}
+  else{a=document.createElement('a');a.target='_blank';a.rel='noopener';if(/^https:\/\//.test(m['網址']))a.href=m['網址']}
+  a.textContent=txt;a.setAttribute('aria-label',txt+' '+m['標題']);li.appendChild(a);return li}
+const mgrTk=()=>{try{return localStorage.getItem('mgrToken')||''}catch(e){return ''}};
 function note(t,again){const p=document.createElement('p');p.className='mt-0';p.setAttribute('role','status');p.textContent=t;if(again){const b=document.createElement('button');b.type='button';b.textContent='重新登入';b.onclick=()=>{sessionStorage.removeItem('user');location.href='index.html'};p.append(document.createElement('br'),b)}$('pB').replaceChildren(p)}
-(async()=>{let tk='';try{tk=localStorage.getItem('mgrToken')||''}catch(e){}
+(async()=>{const tk=mgrTk();if(/ Line\//i.test(navigator.userAgent))$('inLine').hidden=false;
   if(!user.pass&&!tk)return note('重新登入一次，就看得到其他訓練教材。',true);
   const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);let o=null;
   try{o=await(await fetch(LEARN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'mats',pass:user.pass,token:tk}),signal:c.signal})).json()}catch(e){}clearTimeout(t);
@@ -172,7 +186,7 @@ function note(t,again){const p=document.createElement('p');p.className='mt-0';p.
 </script>
 <script>
 /* 版本檢查：開頁、每 10 分鐘、切回這頁時。剛開頁就發現是舊的，自動換新 */
-(function(){const WEB_VER="5.1",WHATS_NEW="乙級課程上完的收起來，改看自主練習";let at=0;const t0=Date.now();
+(function(){const WEB_VER="5.2",WHATS_NEW="訓練教材可以直接放 Word、PDF";let at=0;const t0=Date.now();
  async function chk(){if(location.protocol==='file:'||Date.now()-at<30000)return;at=Date.now();const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
   try{const x=await(await fetch('learn_version.json?vchk='+Date.now(),{cache:'no-store',signal:c.signal})).json(),v=x.v,n=x.n;
    if(!v||v===WEB_VER||document.getElementById('nvbar'))return;
