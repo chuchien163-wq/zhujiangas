@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v1.3｜竹建瓦斯</title>
+<title>設計案管理系統 v1.4｜竹建瓦斯</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -79,6 +79,20 @@ select.st1{background-color:#f1f2f5;color:#6b7488}
 select.st2{background-color:#eef0ff;color:#4f5bd5}
 select.st3{background-color:#fff1e6;color:#c2571a}
 select.st4{background-color:#fdf0ff;color:#9b3fc4}
+select.sg-prep{background-color:#f1f2f5;color:#5f6779}
+select.sg-design{background-color:#eef0ff;color:#4f5bd5}
+select.sg-review{background-color:#fdf0ff;color:#9b3fc4}
+select.sg-quote{background-color:#fff1e6;color:#c2571a}
+select.sg-fin{background-color:#e3f6f8;color:#0e7c86}
+select.sg-build{background-color:#e6f4ff;color:#1769aa}
+select.sg-done{background-color:#d9f5e8;color:#0b6e4f}
+select.sg-cancel{background-color:#eceef2;color:#7a8194;text-decoration:line-through}
+fieldset.chk{border:2px solid #e3e6ef;border-radius:14px;margin:14px 0 0;padding:6px 14px 10px;display:flex;flex-wrap:wrap;gap:4px 22px}
+fieldset.chk legend{font-weight:700;color:#4a5263;padding:0 6px}
+fieldset.chk label{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:600;cursor:pointer}
+fieldset.chk input{width:22px;height:22px;min-height:22px;accent-color:#6c7cff}
+.steps i{flex:1 1 0;width:auto;min-width:4px}
+.steps{width:100%;max-width:200px;margin-left:auto;margin-right:auto}
 select.st5{background-color:#e4f8f2;color:#0f8a6c}
 select.st6{background-color:#e6f4ff;color:#1769aa}
 select.st7{background-color:#d9f5e8;color:#0b6e4f}
@@ -266,6 +280,7 @@ dialog .db{padding:8px 22px 22px;max-height:74vh;overflow-y:auto}
     <div class="grid2">
       <div><label for="e_工號">工號</label><input id="e_工號" placeholder="例：261214N090"></div>
       <div><label for="e_工程名稱">工程名稱</label><input id="e_工程名稱"></div>
+      <div><label for="e_案件規模">案件規模</label><select id="e_案件規模"><option>一般案</option><option>大案</option></select><span class="hint">大案多「初步規劃、建商確認」兩步</span></div>
       <div><label for="e_狀態">狀態</label><select id="e_狀態"></select></div>
       <div><label for="e_報價">是否報價</label><select id="e_報價"></select></div>
       <div><label for="e_收件日期">收件日期 <span class="hint" id="roc_收件日期"></span></label><input id="e_收件日期" type="date"></div>
@@ -273,7 +288,13 @@ dialog .db{padding:8px 22px 22px;max-height:74vh;overflow-y:auto}
       <div><label for="e_資料來源">資料從哪裡收到</label><select id="e_資料來源"></select><input id="e_資料來源_其他" placeholder="選「其他」時寫在這裡" hidden style="margin-top:6px"></div>
       <div><label for="e_來源部門">哪個部門轉來</label><select id="e_來源部門"></select></div>
       <div><label for="e_承辦人員">承辦人員</label><select id="e_承辦人員"></select></div>
+      <div><label for="e_申請總戶數">申請總戶數</label><input id="e_申請總戶數" type="number" min="0" inputmode="numeric"></div>
+      <div><label for="e_預計交屋時間">預計交屋時間 <span class="hint" id="roc_預計交屋時間"></span></label><input id="e_預計交屋時間" type="date"></div>
+      <div><label for="e_預定施工日">預定施工日 <span class="hint" id="roc_預定施工日"></span></label><input id="e_預定施工日" type="date"></div>
     </div>
+    <fieldset class="chk"><legend>收件資料檢查（業務部給的資料有沒有）</legend>
+      <label><input type="checkbox" id="e_平面圖"> 平面圖</label><label><input type="checkbox" id="e_地面圖"> 地面圖</label><label><input type="checkbox" id="e_地籍圖"> 地籍圖</label>
+    </fieldset>
     <label for="e_備註">備註（進度說明）</label><textarea id="e_備註"></textarea>
     <p class="hint" id="editMeta"></p>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="saveBtn" type="submit">💾 存檔</button><button class="btn ghost" type="button" data-close>取消</button></div>
@@ -286,8 +307,8 @@ dialog .db{padding:8px 22px 22px;max-height:74vh;overflow-y:auto}
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "1.3";
-const WHATS_NEW = "狀態加施工中、完工、取消；已完成頁改名已結案";
+const APP_VERSION = "1.4";
+const WHATS_NEW = "照實際流程改狀態（大案、一般案）；加收件資料檢查、申請總戶數、交屋與施工日";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -391,29 +412,48 @@ function opts(list, cur, blank) {
   return h + all.map(v => '<option' + (v === cur ? " selected" : "") + ">" + esc(v) + "</option>").join("");
 }
 function fillSelects() {
-  $("#fStatus").innerHTML = '<option value="">全部狀態</option><option value="_none">（未設定）</option>' + DATA.status.filter(s => !isClosed(s)).map(s => "<option>" + esc(s) + "</option>").join("");
+  $("#fStatus").innerHTML = '<option value="">全部狀態</option><option value="_none">（未設定）</option><option value="_miss">收件資料有缺或未檢查</option><optgroup label="依階段">' + GROUPS.filter(g => !g.closed).map(g => "<option value='g:" + g.k + "'>" + esc(g.n) + "</option>").join("") + "</optgroup><optgroup label='單一狀態'>" + DATA.status.filter(s => !isClosed(s)).map(s => "<option>" + esc(s) + "</option>").join("") + "</optgroup>";
   $("#fQuote").innerHTML = '<option value="">全部</option><option value="_none">（未設定）</option>' + (DATA.options["報價"] || []).map(s => "<option>" + esc(s) + "</option>").join("");
-  $("#flowHelp").innerHTML = "<ol>" + DATA.status.map(s => "<li>" + esc(s) + (isClosed(s) ? "（選這個就移到「已結案」）" : s === "施工中" ? "（施工中不算卡太久）" : "") + "</li>").join("") + "</ol><p class='hint'>同一個狀態超過 " + stuckDays() + " 天會標紅（天數在試算表「設定」分頁改）。</p>";
+  $("#flowHelp").innerHTML = "<p><b>一般案</b>：" + statusFor("一般案").filter(s => s !== CANCEL).map(esc).join(" → ") + "</p><p><b>大案</b>：" + statusFor("大案").filter(s => s !== CANCEL).map(esc).join(" → ") + "</p><p>任何一步都可以選「取消」。完工、取消會移到「已結案」。審核沒過要退回，就把狀態改回前面那一步。施工中不算卡太久。</p><p class='hint'>同一個狀態超過 " + stuckDays() + " 天會標紅（天數在試算表「設定」分頁改）。</p>";
 }
 function stuckDays() { return Number(DATA.settings["卡太久天數"]) || 14; }
 
 /* ---------- 畫面 ---------- */
 const CLOSED = ["完工", "取消"], CANCEL = "取消";
 function isClosed(s) { return CLOSED.indexOf(s) >= 0; }
-function stepBar(st) {
+const GROUPS = [
+  { k: "prep", n: "準備中（收件～會勘）", s: ["收件・資料檢查", "初步規劃", "建商確認", "現場會勘"] },
+  { k: "design", n: "設計、出聯單", s: ["設計中", "設計完成・出配氣聯", "出修建聯"] },
+  { k: "review", n: "等主管／總經理審核", s: ["配氣聯主管審核", "報價主管審核", "送總經理核示", "修建聯主管審核"] },
+  { k: "quote", n: "承攬商報價", s: ["承攬商報價"] },
+  { k: "fin", n: "送財務", s: ["送財務"] },
+  { k: "build", n: "施工中", s: ["施工中"] },
+  { k: "done", n: "完工", s: ["完工"], closed: true },
+  { k: "cancel", n: "取消", s: ["取消"], closed: true }];
+function groupOf(s) { const g = GROUPS.find(x => x.s.indexOf(s) >= 0); return g ? g.k : ""; }
+function statusFor(scale) { const big = DATA.bigOnly || []; return DATA.status.filter(s => scale === "大案" || big.indexOf(s) < 0); }
+const DOCS = ["平面圖", "地面圖", "地籍圖"];
+function missingDocs(c) { return DOCS.filter(k => c[k] !== "有"); }
+function docBadge(c) {
+  const m = missingDocs(c); if (!m.length) return "<span class='badge ok'>資料齊全</span>";
+  return m.length === 3 ? "<span class='badge mute'>資料未檢查</span>" : "<span class='badge bad'>缺：" + m.join("、") + "</span>";
+}
+function stepBar(st, scale) {
   if (st === CANCEL) return "<div class='steps'><span class='badge mute'>已取消</span></div>";
-  const flow = DATA.status.filter(s => s !== CANCEL), i = flow.indexOf(st);
+  const flow = statusFor(scale).filter(s => s !== CANCEL), i = flow.indexOf(st);
   return '<div class="steps" aria-hidden="true">' + flow.map((_, j) => "<i class='" + (j <= i ? "on" : "") + "'></i>").join("") + "</div>";
 }
 function stuckOf(c) { if (!c.狀態 || isClosed(c.狀態) || c.狀態 === "施工中") return 0; const n = daysSince(c.狀態日期); return n !== null && n > stuckDays() ? n : 0; }
 function renderAll() { renderHome(); renderList(); renderDone(); }
 function renderHome() {
   const act = DATA.cases.filter(c => !isClosed(c.狀態));
-  const t = DATA.status.filter(s => !isClosed(s)).map(s => ({ s, n: act.filter(c => c.狀態 === s).length }));
+  const t = GROUPS.filter(g => !g.closed).map(g => ({ s: "g:" + g.k, n: act.filter(c => groupOf(c.狀態) === g.k).length, name: g.n }));
+  const missN = act.filter(c => missingDocs(c).length).length;
   const none = act.filter(c => !c.狀態).length, stuck = act.filter(stuckOf);
   const noQ = act.filter(c => !c.報價 || c.報價 === "未報價").length;
   $("#tiles").innerHTML = '<button class="tile" data-f="">進行中<b>' + act.length + "</b></button>" +
-    t.map(x => '<button class="tile" data-f="' + esc(x.s) + '">' + esc(x.s) + "<b>" + x.n + "</b></button>").join("") +
+    t.map(x => '<button class="tile" data-f="' + esc(x.s) + '">' + esc(x.name) + "<b>" + x.n + "</b></button>").join("") +
+    '<button class="tile red" data-f="_miss">收件資料有缺或未檢查<b>' + missN + "</b></button>" +
     (none ? '<button class="tile red" data-f="_none">狀態未設定<b>' + none + "</b></button>" : "") +
     '<button class="tile" data-q="_none">報價未設定或未報價<b>' + noQ + "</b></button>" +
     '<button class="tile plain" data-page2="done">已結案<b>' + (DATA.cases.length - act.length) + "</b><span class='hint'>完工 " + DATA.cases.filter(c => c.狀態 === "完工").length + "・取消 " + DATA.cases.filter(c => c.狀態 === CANCEL).length + "</span></button>";
@@ -430,7 +470,7 @@ function filtered() {
   const q = $("#q").value.trim().toLowerCase(), fs = $("#fStatus").value, fq = $("#fQuote").value;
   let a = DATA.cases.filter(c => !isClosed(c.狀態));
   if (q) a = a.filter(c => [c.工號, c.工程名稱, c.備註, c.承辦人員].join(" ").toLowerCase().indexOf(q) >= 0);
-  if (fs) a = a.filter(c => fs === "_none" ? !c.狀態 : c.狀態 === fs);
+  if (fs) a = a.filter(c => fs === "_none" ? !c.狀態 : fs === "_miss" ? missingDocs(c).length > 0 : fs.indexOf("g:") === 0 ? groupOf(c.狀態) === fs.slice(2) : c.狀態 === fs);
   if (fq) a = a.filter(c => fq === "_none" ? (!c.報價 || c.報價 === "未報價") : c.報價 === fq);
   const s = $("#fSort").value;
   a.sort(s === "jh" ? (x, y) => String(y.工號).localeCompare(String(x.工號)) : s === "stuck" ? (x, y) => stuckOf(y) - stuckOf(x) : (x, y) => String(y.更新時間).localeCompare(String(x.更新時間)));
@@ -443,8 +483,8 @@ function renderList() {
     const st = stuckOf(c);
     return "<tr class='" + (st ? "stuck" : "") + "' data-id='" + esc(c.id) + "'>" +
       "<td data-label='工號'><b>" + dash(c.工號) + "</b><div><span class='badge mute'>" + kind(c.工號) + "</span></div></td>" +
-      "<td class='l' data-label='工程名稱'><span class='nm'>" + dash(c.工程名稱) + "</span>" + (c.備註 ? "<div class='hint clip'>" + esc(c.備註) + "</div>" : "") + "</td>" +
-      "<td data-label='狀態'><select data-k='狀態' aria-label='狀態' class='st" + (DATA.status.indexOf(c.狀態) + 1) + "'>" + opts(DATA.status, c.狀態, "（未設定）") + "</select>" + stepBar(c.狀態) + (st ? "<span class='badge bad'>卡 " + st + " 天</span>" : "") + "</td>" +
+      "<td class='l' data-label='工程名稱'><span class='nm'>" + dash(c.工程名稱) + "</span> " + (c.案件規模 === "大案" ? "<span class='badge warn'>大案</span> " : "") + docBadge(c) + (c.備註 ? "<div class='hint clip'>" + esc(c.備註) + "</div>" : "") + "</td>" +
+      "<td data-label='狀態'><select data-k='狀態' aria-label='狀態' class='sg-" + groupOf(c.狀態) + "'>" + opts(statusFor(c.案件規模), c.狀態, "（未設定）") + "</select>" + stepBar(c.狀態, c.案件規模) + (st ? "<span class='badge bad'>卡 " + st + " 天</span>" : "") + "</td>" +
       "<td data-label='報價'><select data-k='報價' aria-label='報價' class='q" + ((DATA.options["報價"] || []).indexOf(c.報價) + 1) + "'>" + opts(DATA.options["報價"], c.報價, "（未設定）") + "</select></td>" +
       "<td data-label='收件'>" + dash(roc(c.收件日期)) + "<div class='hint'>" + (c.資料來源 || c.來源部門 ? esc([c.資料來源, c.來源部門].filter(x => x).join("・")) : "<span class='dash'>來源未填</span>") + "</div></td>" +
       "<td data-label='承辦人員'>" + dash(c.承辦人員) + "</td>" +
@@ -488,12 +528,22 @@ async function quickSave(sel) {
 }
 
 /* ---------- 新增／編輯視窗 ---------- */
-const FIELDS = ["工號", "工程名稱", "狀態", "報價", "收件日期", "會勘日期", "資料來源", "來源部門", "承辦人員", "備註"];
+const FIELDS = ["工號", "工程名稱", "案件規模", "狀態", "報價", "收件日期", "會勘日期", "資料來源", "來源部門", "承辦人員", "備註", "申請總戶數", "預計交屋時間", "預定施工日"];
+const DATE_F = ["收件日期", "會勘日期", "預計交屋時間", "預定施工日"];
+function fillStatusSel(scale, cur) {
+  const list = statusFor(scale);
+  if (cur && list.indexOf(cur) < 0) { toast("一般案沒有「" + cur + "」這一步，狀態先清空，請重選"); cur = ""; }
+  $("#e_狀態").innerHTML = opts(list, cur, "（未設定）");
+}
+$("#e_案件規模").addEventListener("change", () => fillStatusSel($("#e_案件規模").value, $("#e_狀態").value));
 let EDITING = null;
 function openEdit(id) {
   const c = id ? DATA.cases.find(x => x.id === id) : null; EDITING = c;
   $("#editTitle").textContent = c ? "編輯：" + (c.工號 || c.工程名稱) : "新增案件";
-  $("#e_狀態").innerHTML = opts(DATA.status, c ? c.狀態 : "", "（未設定）");
+  $("#e_案件規模").value = c && c.案件規模 === "大案" ? "大案" : "一般案";
+  fillStatusSel($("#e_案件規模").value, c ? c.狀態 : "收件・資料檢查");
+  DOCS.forEach(k => $("#e_" + k).checked = !!(c && c[k] === "有"));
+  $("#e_申請總戶數").value = c ? (c.申請總戶數 || "") : "";
   $("#e_報價").innerHTML = opts(DATA.options["報價"], c ? c.報價 : "", "（未設定）");
   const src = DATA.options["資料來源"] || [], cs = c ? c.資料來源 : "";
   const isOther = cs && src.indexOf(cs) < 0;
@@ -502,18 +552,19 @@ function openEdit(id) {
   $("#e_來源部門").innerHTML = opts(DATA.options["部門"], c ? c.來源部門 : "", "（請選）");
   $("#e_承辦人員").innerHTML = opts(DATA.users, c ? c.承辦人員 : ME.name, "（請選）");
   ["工號", "工程名稱", "備註"].forEach(k => $("#e_" + k).value = c ? (c[k] || "") : "");
-  ["收件日期", "會勘日期"].forEach(k => { $("#e_" + k).value = c ? normDate(c[k]) : (k === "收件日期" ? todayTW() : ""); showRoc(k); });
+  DATE_F.forEach(k => { $("#e_" + k).value = c ? normDate(c[k]) : (k === "收件日期" ? todayTW() : ""); showRoc(k); });
   $("#editMeta").textContent = c ? "最後更新：" + c.更新時間 + "（" + c.更新者 + "）" : "";
   $("#editDlg").showModal(); $("#e_工號").focus();
 }
 function showRoc(k) { const v = $("#e_" + k).value; $("#roc_" + k).textContent = v ? "＝民國 " + roc(v) : ""; }
-["收件日期", "會勘日期"].forEach(k => $("#e_" + k).addEventListener("input", () => showRoc(k)));
+DATE_F.forEach(k => $("#e_" + k).addEventListener("input", () => showRoc(k)));
 $("#e_資料來源").addEventListener("change", () => { $("#e_資料來源_其他").hidden = $("#e_資料來源").value !== "其他"; });
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#editDlg").close());
 $("#addBtn").onclick = () => openEdit(null);
 $("#editForm").addEventListener("submit", async e => {
   e.preventDefault();
   const rec = {}; FIELDS.forEach(k => rec[k] = ($("#e_" + k).value || "").trim());
+  DOCS.forEach(k => rec[k] = $("#e_" + k).checked ? "有" : "");
   if (rec.資料來源 === "其他" && $("#e_資料來源_其他").value.trim()) rec.資料來源 = $("#e_資料來源_其他").value.trim();
   if (!rec.工號 && !rec.工程名稱) return alertBlock("工號和工程名稱至少要填一個。");
   if (rec.狀態 === CANCEL && !rec.備註) { alertBlock("狀態是「取消」，請在備註寫取消原因再存。"); return $("#e_備註").focus(); }
@@ -529,7 +580,7 @@ $("#editForm").addEventListener("submit", async e => {
 
 /* ---------- 匯出（Excel 打得開的 CSV，含 BOM 中文不亂碼） ---------- */
 $("#exportBtn").onclick = () => {
-  const keys = ["工號", "工程名稱", "類別", "狀態", "報價", "收件日期", "會勘日期", "資料來源", "來源部門", "承辦人員", "備註", "狀態日期", "更新時間", "更新者"];
+  const keys = ["工號", "工程名稱", "類別", "案件規模", "狀態", "報價", "收件日期", "會勘日期", "資料來源", "來源部門", "承辦人員", "平面圖", "地面圖", "地籍圖", "申請總戶數", "預計交屋時間", "預定施工日", "備註", "狀態日期", "更新時間", "更新者"];
   const rows = DATA.cases.map(c => keys.map(k => k === "類別" ? kind(c.工號) : /日期/.test(k) ? roc(c[k]) : (c[k] || "")));
   const csv = "\ufeff" + [keys].concat(rows).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -627,8 +678,8 @@ function readCsv(buf) {
   if (cur || row.length) { row.push(cur.trim()); rows.push(row); }
   return rows;
 }
-const SYN = { 工號: ["工程編號", "工號", "案號"], 工程名稱: ["工程名稱", "裝設戶名", "戶名", "名稱", "案件名稱"], 收件日期: ["收件日期", "受理日期", "收文日期", "申請日期"], 會勘日期: ["會勘日期", "勘測日期", "堪測日期", "現勘日期"], 狀態: ["狀態", "目前狀況", "進度"], 報價: ["報價", "是否報價"], 資料來源: ["資料來源", "來源"], 來源部門: ["部門", "來源部門", "轉案部門"], 承辦人員: ["承辦人員", "承辦人", "承辦"], 備註: ["備註", "延遲原因", "說明"] };
-const STATUS_ALIAS = { "待通知用戶現場會勘": "待會勘", "設計繪圖": "設計中", "已完工": "完工", "已取消": "取消", "施工": "施工中" };
+const SYN = { 工號: ["工程編號", "工號", "案號"], 工程名稱: ["工程名稱", "裝設戶名", "戶名", "名稱", "案件名稱"], 收件日期: ["收件日期", "受理日期", "收文日期", "申請日期"], 會勘日期: ["會勘日期", "勘測日期", "堪測日期", "現勘日期"], 狀態: ["狀態", "目前狀況", "進度"], 報價: ["報價", "是否報價"], 資料來源: ["資料來源", "來源"], 來源部門: ["部門", "來源部門", "轉案部門"], 承辦人員: ["承辦人員", "承辦人", "承辦"], 備註: ["備註", "延遲原因", "說明"], 申請總戶數: ["申請總戶數", "總戶數", "戶數"], 預計交屋時間: ["預計交屋時間", "交屋時間", "交屋日期"], 預定施工日: ["預定施工日", "施工日期", "預定施工日期"] };
+const STATUS_ALIAS = { "待通知用戶現場會勘": "現場會勘", "待會勘": "現場會勘", "會勘": "現場會勘", "設計繪圖": "設計中", "已完工": "完工", "已取消": "取消", "施工": "施工中" };
 let IMP = { head: [], rows: [], map: {}, items: [] };
 $("#impFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -760,7 +811,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 
 if (API === "mock") {   // 本機模擬後端：載入假試算表＋真正的 GAS 程式
   const load1 = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
-  load1("test/mock_gas_env.js").then(() => load1("GAS_設計案管理系統_v1.1.gs")).then(() => window.MOCK_READY()).then(boot).catch(e => alertBlock("模擬後端載入失敗：" + e.message));
+  load1("test/mock_gas_env.js").then(() => load1("GAS_設計案管理系統_v1.2.gs")).then(() => window.MOCK_READY()).then(boot).catch(e => alertBlock("模擬後端載入失敗：" + e.message));
 } else boot();
 </script>
 </body>
