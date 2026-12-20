@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>設計案管理系統 v2.8｜竹建瓦斯</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+/* 7 號黏土晨報（YU 115.12.18 選）：字體 F2 粉圓 Huninn，載不到時用微軟正黑體 */
+:root{
+  --bg:#f2f4f8;--surface:#ffffff;--surface2:#f6f7fb;--text:#2a3140;--muted:#6b7488;--line:#e6e9f0;
+  --primary:#5b6cf0;--primary2:#8f6bff;--on-primary:#ffffff;--accent:#ff8a5c;--ok:#0f8a6c;--warn:#b25a12;--bad:#d6336c;
+  --radius:18px;--font:Huninn,"Microsoft JhengHei","PingFang TC",sans-serif;--fs:17px;
+  --shadow:0 12px 28px rgba(40,50,90,.08);--grad:linear-gradient(135deg,#6c7cff,#8f6bff)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:var(--fs);line-height:1.6}
+a{color:var(--primary);font-weight:600}
+:focus-visible{outline:3px solid #ffb38f;outline-offset:2px}
+.app{display:flex;height:100vh;overflow:hidden}
+.side{width:248px;flex:0 0 248px;background:#fff;color:#4a5263;overflow-y:auto;padding:26px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.side h1{font-size:22px;font-weight:800;margin:0 10px 22px;color:var(--text);line-height:1.3}
+.side h1 small{display:block;font-size:14px;letter-spacing:.16em;color:#7c8cf8;margin-top:4px;font-weight:600}
+.side button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:10px 14px;border-radius:14px;cursor:pointer;min-height:46px;transition:background .15s}
+.side button:hover{background:#f4f5fb}
+.side button[aria-current="page"]{background:#eef0ff;color:#4f5bd5;font-weight:800}
+.side .me{margin-top:auto;font-size:.9em;padding:14px;border-radius:16px;background:var(--surface2);line-height:1.5}
+.main{flex:1;overflow-y:auto;padding:28px 34px 70px}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;justify-content:space-between;margin-bottom:22px}
+.where{font-size:.9em;color:var(--muted)}
+.card{background:var(--surface);border:0;border-radius:22px;box-shadow:var(--shadow);margin:0 0 20px}
+.card>summary{list-style:none;cursor:pointer;padding:18px 22px;font-weight:800;font-size:1.05em;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #9aa2b4;border-bottom:2.5px solid #9aa2b4;transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+.card:not([open])>summary::after{transform:rotate(-45deg)}
+.card .body{padding:0 22px 20px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 20px;border-radius:999px;border:0;background:var(--grad);color:var(--on-primary);font:inherit;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 8px 20px rgba(108,124,255,.32);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(108,124,255,.4)}
+.btn.ghost{background:#fff;color:#4f5bd5;box-shadow:inset 0 0 0 2px #dfe3ff}
+.btn.ghost:hover{background:#f4f5ff}
+.btn.small{min-height:38px;padding:2px 14px;font-size:.92em}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.82em;font-weight:800;white-space:nowrap;background:#f1f2f5;color:var(--muted)}
+.badge.ok{background:#e4f8f2;color:var(--ok)}.badge.warn{background:#fff1e6;color:var(--warn)}.badge.bad{background:#ffe4ee;color:var(--bad)}.badge.mute{background:#f1f2f5;color:var(--muted)}
+.alert{padding:14px 18px;border-radius:16px;background:#fff6ec;color:#7a4510;margin:10px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.tile{border:0;font:inherit;text-align:left;cursor:pointer;color:#fff;border-radius:22px;padding:16px 20px;box-shadow:0 12px 26px rgba(40,50,90,.14);transition:transform .15s;background:var(--grad);min-height:104px}
+.tile:hover{transform:translateY(-2px)}
+.tile b{display:block;font-size:2.3em;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+.tile:nth-child(5n+2){background:linear-gradient(135deg,#ff9a6b,#ff6f91)}
+.tile:nth-child(5n+3){background:linear-gradient(135deg,#36c3a7,#2fa4d8)}
+.tile:nth-child(5n+4){background:linear-gradient(135deg,#f7b733,#fc8a4a)}
+.tile:nth-child(5n){background:linear-gradient(135deg,#9b8cff,#c86bfa)}
+.tile.red{background:linear-gradient(135deg,#ff6f91,#d6336c)!important}
+.tile.plain{background:#fff!important;color:var(--text);box-shadow:inset 0 0 0 2px #e6e9f0}
+label{display:block;font-weight:700;margin:12px 0 6px;color:#4a5263}
+input,select,textarea{width:100%;font:inherit;padding:9px 14px;min-height:46px;border:2px solid #e3e6ef;border-radius:14px;background:#fbfbfe;color:var(--text);transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:#a9b2ff;outline:none;background:#fff}
+textarea{min-height:90px}
+table{width:100%;border-collapse:collapse;font-size:max(15px,.9em)}
+th,td{padding:12px 10px;text-align:center;vertical-align:middle}
+th{color:#9aa2b4;font-weight:700;font-size:.86em;background:#fff;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
+td{border-top:1px solid #f0f2f7}
+td.l{text-align:left}
+table.fixed{table-layout:fixed}
+table.fixed td{overflow-wrap:break-word}
+table.fixed td b,table.fixed td:nth-child(7){white-space:nowrap}
+table.fixed td b{font-size:.95em;letter-spacing:-.01em}
+.nm{font-weight:700}
+.clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+td select{width:100%}
+tbody tr:hover td{background:#fafbff}
+td b{color:#4f5bd5;font-variant-numeric:tabular-nums}
+td select{min-height:38px;padding:4px 30px 4px 14px;border-radius:999px;border:0;font-weight:800;font-size:.9em;width:100%;cursor:pointer;appearance:none;-webkit-appearance:none;
+  background:#f1f2f5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23667' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;color:#5a6275}
+select.st1{background-color:#f1f2f5;color:#6b7488}
+select.st2{background-color:#eef0ff;color:#4f5bd5}
+select.st3{background-color:#fff1e6;color:#c2571a}
+select.st4{background-color:#fdf0ff;color:#9b3fc4}
+select.sg-prep{background-color:#f1f2f5;color:#5f6779}
+select.sg-wait{background-color:#fff6d6;color:#8a6100}
+.tile.yellow{background:linear-gradient(135deg,#ffd45c,#f7a531)!important;color:#3b2a00}
+select.sg-design{background-color:#eef0ff;color:#4f5bd5}
+select.sg-review{background-color:#fdf0ff;color:#9b3fc4}
+select.sg-quote{background-color:#fff1e6;color:#c2571a}
+select.sg-fin{background-color:#e3f6f8;color:#0e7c86}
+select.sg-build{background-color:#e6f4ff;color:#1769aa}
+select.sg-done{background-color:#d9f5e8;color:#0b6e4f}
+select.sg-sentg{background-color:#d8efe6;color:#1c6b58}
+select.sg-sent{background-color:#d9f5e8;color:#0b6e4f}
+select.sg-cancel{background-color:#eceef2;color:#7a8194;text-decoration:line-through}
+fieldset.chk{border:2px solid #e3e6ef;border-radius:14px;margin:14px 0 0;padding:6px 14px 10px;display:flex;flex-wrap:wrap;gap:4px 22px}
+fieldset.chk legend{font-weight:700;color:#4a5263;padding:0 6px}
+fieldset.chk label{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:600;cursor:pointer}
+fieldset.chk input{width:22px;height:22px;min-height:22px;accent-color:#6c7cff}
+.steps i{flex:1 1 0;width:auto;min-width:4px}
+.steps{width:100%;max-width:200px;margin-left:auto;margin-right:auto}
+select.st5{background-color:#e4f8f2;color:#0f8a6c}
+select.st6{background-color:#e6f4ff;color:#1769aa}
+select.st7{background-color:#d9f5e8;color:#0b6e4f}
+select.st8{background-color:#eceef2;color:#7a8194;text-decoration:line-through}
+select.q2{background-color:#fff1e6;color:#c2571a}
+select.q3{background-color:#e4f8f2;color:#0f8a6c}
+.dash{color:#c3c8d4}
+tr.stuck td{background:#fff5f8}
+.toast{position:fixed;right:24px;bottom:48px;background:#2a3140;color:#fff;padding:12px 20px;border-radius:999px;opacity:0;transition:opacity .3s,transform .3s;transform:translateY(8px);pointer-events:none;z-index:200;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:none}
+dialog{border:0;border-radius:24px;padding:0;max-width:680px;width:94vw;background:var(--surface);color:var(--text);box-shadow:0 30px 60px rgba(30,40,80,.3)}
+dialog::backdrop{background:rgba(42,49,64,.45);backdrop-filter:blur(3px)}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;font-weight:800;font-size:1.1em;border-bottom:1px solid var(--line)}
+dialog .db{padding:8px 22px 22px;max-height:74vh;overflow-y:auto}
+.x{font-size:1.3em;font-weight:900;min-width:44px;min-height:44px;border:0;border-radius:50%;background:#f1f2f5;cursor:pointer;color:var(--text)}
+.block-alert{border-top:6px solid var(--bad);padding:24px 26px;max-width:460px}
+.block-alert p{margin:0 0 18px;white-space:pre-line}
+.vbar{display:none;background:linear-gradient(90deg,#ff9a6b,#ff6f91);color:#fff;padding:10px 16px;font-weight:800;text-align:center}
+.vbar.show{display:block}
+.vbar .btn{min-height:34px;padding:2px 14px;margin-left:8px;background:#fff;color:#d6336c;box-shadow:none}
+.netbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);color:var(--muted);font-size:14px;padding:6px 16px;z-index:150;display:flex;justify-content:space-between;border-top:1px solid var(--line)}
+.netbar .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c3c8d4;margin-right:6px}
+.netbar .dot.ok{background:#36c3a7}.netbar .dot.bad{background:#ff6f91}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;margin-bottom:12px}
+.filters>div{flex:1 1 160px}
+.filters label{margin-top:0}
+.steps{display:flex;gap:3px;justify-content:center;margin-top:6px}
+.steps i{width:16px;height:5px;background:#e9ecf4;border-radius:99px}
+.steps i.on{background:#7c8cf8}
+.hint{font-size:.88em;color:var(--muted)}
+.diff{font-size:.9em;text-align:left}
+.diff s{color:var(--bad)}.diff ins{color:var(--ok);text-decoration:none;font-weight:800}
+#login{position:fixed;inset:0;background:linear-gradient(135deg,#6c7cff 0%,#8f6bff 45%,#ff8fa3 100%);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px}
+#login .card{max-width:420px;width:100%;padding:32px 30px;border-radius:28px;box-shadow:0 30px 60px rgba(30,30,80,.3)}
+#login h2{font-size:1.6em;font-weight:800}
+.menu-toggle{display:none}
+.tourTip{position:fixed;z-index:400;max-width:330px;padding:16px 18px;background:#fff;border-radius:20px;box-shadow:0 18px 40px rgba(40,50,90,.3);border:3px solid #a9b2ff}
+@media (max-width:760px){
+  .app{flex-direction:column}
+  .side{width:100%;flex:none;display:none;border-right:0;border-bottom:1px solid var(--line)}
+  .side.open{display:flex}
+  .menu-toggle{display:inline-flex}
+  .main{padding:16px 14px 70px}
+  .grid2{grid-template-columns:1fr}
+  table.cards thead,table.cards colgroup{display:none}
+  table.cards,table.cards tbody{display:block;width:100%}
+  table.fixed td b{white-space:nowrap}
+  table.fixed td:nth-child(7){white-space:normal}
+  table.cards tr{display:block;border-radius:18px;margin-bottom:12px;background:var(--surface);box-shadow:0 6px 16px rgba(40,50,90,.07);overflow:hidden}
+  table.cards tr.stuck{box-shadow:inset 0 0 0 2px #ff9ab4}
+  table.cards td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-bottom:1px solid #f0f2f7;text-align:right}
+  table.cards td::before{content:attr(data-label);font-weight:700;color:var(--muted);text-align:left;flex:0 0 auto;min-width:5em}
+  table.cards td .steps{display:none}
+  table.cards td select{max-width:62%}
+  table.cards td.l{display:block;text-align:left}
+  table.cards td.l::before{display:block}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.side,.topbar .no-print,.vbar,.toast,.netbar,.filters,#login{display:none!important}.app{display:block;height:auto}.main{overflow:visible}body{background:#fff;color:#000}.card{box-shadow:none;break-inside:avoid}}
+
+/* ===== 黏土晨報：晨報排版＋黏土質感 ===== */
+:root{--bg:#ffe3d3;--surface:#fffaf6;--surface2:#fff3ea;--text:#4b2e39;--muted:#7d5a64;--line:#f3d9cb;--primary:#a03a55;--accent:#ff8f7a;--ok:#1c6b58;--warn:#8a4b00;--bad:#b3233f;
+  --clay:inset 0 -10px 14px #f0d3c3,inset 0 6px 10px #fff,0 12px 22px #d49a8055;--pill:inset 0 -4px 6px #f3cdb9,0 5px 10px #e8b39a88;--shadow:var(--clay);--grad:#8fd6c4}
+html,body{height:auto;min-height:100%}
+.app{display:block;height:auto;overflow:visible;max-width:1280px;margin:auto;padding:26px 30px 70px}
+.mast{text-align:center}
+.mast h1{margin:0;font-weight:400;font-size:40px;line-height:1.1;text-shadow:0 2px 0 #fff,0 7px 12px #d49a8099}
+.at-home .mast h1{font-size:clamp(42px,7vw,80px)}
+.mast p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;margin:12px 0 0;padding:8px 22px;border-radius:99px;background:var(--surface);box-shadow:var(--pill)}
+.side{width:auto;display:flex;flex-flow:row wrap;justify-content:center;gap:10px;background:none;border:0;padding:18px 0 22px;overflow:visible;color:var(--text)}
+.side button{width:auto;min-height:44px;padding:6px 18px;border-radius:99px;background:#fff8f3;box-shadow:var(--pill)}
+.side button:hover{background:#fff}
+.side button[aria-current="page"]{background:#ff8f7a;color:#3d1420;font-weight:400;box-shadow:inset 0 -5px 7px #e56a57,0 5px 10px #e8b39a}
+.side .me{margin:0;padding:6px 8px;background:none;font-size:16px;align-self:center}.side .me br{display:none}
+.main{overflow:visible;padding:0}
+.card{border-radius:34px;box-shadow:var(--clay)}.card>summary{font-weight:400;font-size:24px;padding:18px 26px}.card .body{padding:0 26px 22px}
+.btn{background:#8fd6c4;color:#123f36;font-weight:400;box-shadow:inset 0 -5px 8px #5fb5a0,0 5px 9px #d49a8055}
+.btn:hover{box-shadow:inset 0 -5px 8px #5fb5a0,0 8px 14px #d49a8077}
+.btn.ghost{background:#fff8f3;color:var(--text);box-shadow:var(--pill)}.btn.ghost:hover{background:#fff}
+.badge{font-weight:400}.badge.bad{background:#ffd0ca;color:#8d1730}
+.paper{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px}
+.lead{background:#ff9f94;border-radius:44px;padding:28px 32px;color:#3d1420;box-shadow:inset 0 -16px 22px #e2705f,inset 0 9px 14px #ffd3cc,0 18px 30px #d4806a77;display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:8px 18px;align-content:center;align-items:center}
+.lead.calm{background:#a9e0d1;color:#123f36;box-shadow:inset 0 -16px 22px #6fbfa9,inset 0 9px 14px #dff6ef,0 18px 30px #7fb8a877}
+.lead h2{margin:0;font-weight:400;font-size:clamp(28px,3.3vw,44px);line-height:1.2;grid-column:1/-1;overflow-wrap:anywhere}
+.lead .big{font-size:clamp(84px,10vw,136px);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}.lead .big small{font-size:.36em}
+.lead p{margin:0;grid-column:1/-1;font-size:19px}.lead svg{width:100%;height:auto}
+.lead .btn{justify-self:start;font-size:20px;padding:10px 30px;background:#fffaf6;color:#3d1420;box-shadow:inset 0 -6px 9px #f0cfc4,0 6px 10px #b9564677}
+.clay{background:var(--surface);border-radius:36px;padding:18px 24px 12px;box-shadow:var(--clay)}
+.paper .clay{max-height:560px;overflow-y:auto}
+h2.sec{font-weight:400;font-size:25px;line-height:1.3;margin:0 0 8px}
+.row{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px 0;border-top:3px dotted #efc9b7}
+.row h3{margin:0;font-weight:400;font-size:19px;line-height:1.35;overflow-wrap:anywhere}.row h3 a{color:inherit;font-weight:400;text-decoration:none}.row h3 a:hover{text-decoration:underline}.row p{margin:0;font-size:16px;color:var(--muted)}
+.day{border-radius:99px;padding:5px 0;text-align:center;white-space:nowrap;background:#ff9f94;color:#3d1420;box-shadow:inset 0 -4px 6px #e8776a88}
+.soon .day{background:#ffd97a;box-shadow:inset 0 -4px 6px #e5b23f88}.okk .day{background:#a9e0d1;box-shadow:inset 0 -4px 6px #6fbfa988}.none .day{background:#dcd3ee;box-shadow:inset 0 -4px 6px #b3a3d488}
+.prog{margin:28px 0 26px;padding-top:20px;border-top:8px solid #fff3ea}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.tile,.tile:nth-child(n){background:#cfe3f7;color:var(--text);border-radius:30px;padding:12px 20px 14px;min-height:78px;display:flex;justify-content:space-between;align-items:center;gap:8px;line-height:1.3;box-shadow:inset 0 -10px 14px #0000001a,inset 0 7px 10px #ffffff90,0 12px 20px #d49a8055}
+.tile b{font-weight:400;font-size:42px;line-height:1}
+.tile:nth-child(5n+2){background:#c9c3f3}.tile:nth-child(5n+3){background:#c4e8dc}.tile:nth-child(5n+4){background:#ffbfa3}.tile:nth-child(5n){background:#f6d3e3}
+.tile.yellow{background:#ffd97a!important;color:var(--text)}.tile.red{background:#ff9f94!important}.tile.plain{background:#e6dfe3!important;box-shadow:inset 0 -10px 14px #0000001a,inset 0 7px 10px #ffffff90,0 12px 20px #d49a8055}.tile .hint{display:none}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start;margin-bottom:22px}
+.trio .row{grid-template-columns:82px minmax(0,1fr)}.trio .row .btn{grid-column:1/-1;justify-content:center}
+label,fieldset.chk legend,fieldset.chk label{color:var(--text);font-weight:400}
+input,select,textarea{background:#fff;border-color:#e9c4b3}input:focus,select:focus,textarea:focus{border-color:#ff8f7a}
+input[type=checkbox]{width:22px;height:22px;min-height:22px;accent-color:#c8506a}
+th{background:var(--surface);color:var(--muted);font-weight:400}td{border-top:1px solid #f5e0d5}tbody tr:hover td{background:#fff3ea}td b{color:#8d2f49}tr.stuck td{background:#ffece7}
+.nm{font-weight:400}td select,.tile b,td b{font-weight:400}.steps i{background:#f1ddd2}.steps i.on{background:#ff8f7a}.dash{color:#a88b91}
+dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;font-size:22px}.x{background:#ffe3d3;font-weight:700}
+#login{background:#ffe3d3}#login .card{border-radius:40px;box-shadow:var(--clay)}#login h2{font-weight:400;font-size:34px}
+.tourTip{border-color:#ff8f7a;background:var(--surface)}.toast{background:#4b2e39;font-weight:400}.netbar{background:#fffaf6ee}
+.vbar{background:#ffd97a;color:#3b2a00;font-weight:400;position:sticky;top:0;z-index:310;box-shadow:0 4px 12px #d49a8088}.vbar .btn{color:#3d1420}
+.menu-toggle{display:none!important}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.namecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px;margin-top:14px}
+.nc{display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:var(--text);border:0;cursor:pointer;background:#fffdfb;border-radius:30px;padding:0 0 18px;overflow:hidden;box-shadow:inset 0 -10px 14px #f0d3c3,0 12px 22px #d49a8055;transition:transform .15s}
+.nc:hover{transform:translateY(-3px)}.nc>*{margin-inline:20px}
+.nc .top{margin:0;padding:13px 20px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--c);box-shadow:inset 0 -6px 9px #0000001a,inset 0 5px 8px #ffffff80;font-size:17px}
+.nc .top span:last-child{background:#fffaf6;border-radius:99px;padding:1px 12px;font-size:16px;white-space:nowrap}
+.nc strong{font-weight:400;font-size:23px;line-height:1.3;overflow-wrap:anywhere}.nc .no{color:var(--muted);font-size:16px;margin-top:-4px}.nc .steps{max-width:none;width:auto}.nc .nt{font-size:16px;color:var(--muted)}
+.g-prep{--c:#cfe3f7}.g-wait{--c:#ffd97a}.g-design{--c:#c9c3f3}.g-review{--c:#f6d3e3}.g-sentg{--c:#c4e8dc}.g-quote{--c:#ffbfa3}.g-fin{--c:#cdeaf0}.g-build{--c:#cfe3f7}.g-sent,.g-done{--c:#a9e0d1}.g-cancel,.g-{--c:#e6dfe3}
+.who1{background:var(--c);border-radius:44px;padding:26px 34px;margin:16px 0 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;box-shadow:inset 0 -16px 22px #0000001f,inset 0 9px 14px #ffffff8c,0 18px 30px #d4806a55}
+.who1 h2{margin:0;font-weight:400;font-size:clamp(30px,4vw,50px);line-height:1.2;overflow-wrap:anywhere}.who1 p{margin:0;font-size:19px}.who1 .dd{text-align:center;background:#fffaf6;border-radius:34px;padding:12px 26px;box-shadow:var(--pill)}.who1 .dd b{display:block;font-weight:400;font-size:60px;line-height:1.05}
+.who1 .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}.duo .clay,.flow{margin-bottom:22px}
+.flow ol{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0 0 10px}.flow li{padding:6px 15px;border-radius:99px;background:#f6e7de;color:#7d5a64}.flow li.on{background:#c4e8dc;color:#1c4a3e}.flow li.now{background:#ff8f7a;color:#3d1420;box-shadow:inset 0 -5px 7px #e56a57;font-size:20px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 18px;margin:0 0 10px}.kv div{border-top:3px dotted #efc9b7;padding-top:6px}.kv dt{font-size:16px;color:var(--muted)}.kv dd{margin:0;font-size:20px}
+.memo{list-style:none;margin:0;padding:0 0 8px}.memo li{border-top:3px dotted #efc9b7;padding:10px 0;overflow-wrap:anywhere}
+.docs{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:12px}.docs button{font:inherit;min-height:46px;padding:6px 18px;border:0;border-radius:99px;cursor:pointer;background:#ffd0ca;color:#8d1730;box-shadow:inset 0 -4px 6px #f0aaa2}.docs button.have{background:#a9e0d1;color:#123f36;box-shadow:inset 0 -4px 6px #6fbfa9}
+.seg{display:flex;gap:8px}.seg button[aria-pressed=true]{background:#ff8f7a;color:#3d1420}
+.sv{background:#fff6d9;border-radius:36px;padding:20px 26px;margin-bottom:22px;box-shadow:inset 0 -10px 14px #ecd9a4,inset 0 6px 10px #fff,0 12px 22px #d49a8055;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center}
+.sv h2{margin:0}.sv p{margin:0}.sv .acts{display:flex;flex-wrap:wrap;gap:10px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;padding-bottom:12px}
+.shot{border-radius:26px;background:#fff3ea;overflow:hidden;box-shadow:inset 0 -6px 9px #f0d3c3;display:flex;flex-direction:column}
+.shot .pic{aspect-ratio:4/3;border:0;padding:0;background:#f6e2d6;cursor:pointer;font:inherit;color:var(--muted);display:grid;place-items:center;width:100%;position:relative;overflow:hidden}.shot .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.shot .cap{padding:10px 14px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}.shot .cap b{font-weight:400;font-size:18px}
+.shot label.btn{margin:0;color:#123f36}.shot input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0}
+.pickrow{display:flex;flex-wrap:wrap;gap:8px}.pickrow button:not(.btn){font:inherit;min-height:46px;padding:6px 18px;border:0;border-radius:99px;background:#fff8f3;color:var(--text);box-shadow:var(--pill);cursor:pointer}.pickrow button[aria-pressed=true]{background:#ff8f7a;color:#3d1420;box-shadow:inset 0 -5px 7px #e56a57}
+.ask{border-top:3px dotted #efc9b7;padding:12px 0}.ask h3{margin:0 0 8px;font-weight:400;font-size:19px}.ask.need h3::after{content:"必填";margin-left:8px;font-size:15px;background:#ffd0ca;color:#8d1730;border-radius:99px;padding:2px 10px}.ask.done h3::after{content:"填好了";background:#c4e8dc;color:#1c4a3e}
+.pp{display:block;background:#fff0c4;color:#4a3300;border-radius:12px;padding:5px 12px;margin:2px 0;font-size:17px;overflow-wrap:anywhere}.pp.no{background:#efe6e2;color:#5d4a44}.pp.ok{background:#d3efe4;color:#174a3b}.tg{border-radius:24px;margin:0 0 12px;background:#fffdfb;box-shadow:inset 0 -6px 9px #f0d3c3,0 6px 12px #d49a8033;overflow:hidden}
+.tg>summary,.tm>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}.tg>summary::-webkit-details-marker,.tm>summary::-webkit-details-marker{display:none}
+.tg>summary{background:var(--c,#e6dfe3);padding:14px 22px;font-size:22px;min-height:60px;box-shadow:inset 0 -5px 8px #0000001a,inset 0 4px 7px #ffffff80}.tg>summary::before,.tm>summary::before{content:"";flex:none;width:11px;height:11px;border:solid #3d1420;border-width:0 3px 3px 0;transform:rotate(-45deg);transition:transform .15s}.tg[open]>summary::before,.tm[open]>summary::before{transform:rotate(45deg)}
+.tg b.n,.tm b.n{margin-left:auto;white-space:nowrap;font-weight:400;background:#fffaf6;border-radius:99px;padding:1px 16px}.tg>div{padding:6px 14px 12px}
+.tm{border-bottom:3px dotted #efc9b7}.tm:last-child{border:0}.tm>summary{padding:10px 10px;font-size:19px;min-height:48px}.tm b.n{font-size:17px;background:#f6e2d6}.tm>div{padding:0 0 10px 24px}
+.tr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 110px minmax(0,1.5fr);gap:4px 16px;align-items:center;width:100%;min-height:48px;padding:8px 10px;border:0;border-top:1px solid #f3ddd1;background:none;font:inherit;color:var(--text);text-align:left;cursor:pointer}.tr:first-child{border-top:0}.tr:hover{background:#fff3ea}.tr strong{font-weight:400;font-size:19px;overflow-wrap:anywhere}.tr .no{color:var(--muted);font-size:16px}
+.k-no{--c:#e9dfdb}.k-待施工{--c:#ffe9a8}.k-施工中{--c:#ffc2a6}.k-待掛表{--c:#d5cff6}.k-完工待驗收{--c:#cfe3f7}.k-已竣工{--c:#b9e6d5}.k-m{--c:#cdeaf0}
+@media(max-width:760px){.tr{grid-template-columns:minmax(0,1fr) auto}.tr .pp{grid-column:1/-1}.tm>div{padding-left:6px}.tg>summary{padding:12px 16px;font-size:20px}}
+.sg{background:#fff6d9;border-radius:36px;padding:20px 26px;margin-bottom:22px;box-shadow:inset 0 -10px 14px #ecd9a4,inset 0 6px 10px #fff,0 12px 22px #d49a8055}.sg h3{margin:0 0 4px;font-weight:400;font-size:24px}.sg p{margin:0 0 8px;overflow-wrap:anywhere}.sg .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.sl{list-style:none;margin:0;padding:0 0 12px}.sl li{border-left:5px solid #8fd6c4;padding:4px 0 12px 16px;margin-left:6px}.sl li.bk{border-color:#ff8f7a}.sl li.now{border-color:#ffd97a;border-left-style:dashed}.sl b{font-weight:400;font-size:19px}
+#signN{background:#b00030;color:#fff;border-radius:99px;padding:0 9px;margin-left:8px;font-size:16px}#signN:empty{display:none}#sgDlg textarea{width:100%;min-height:84px;font:inherit;border-radius:16px;border:2px solid #efc9b7;padding:10px 14px;background:#fffdfb;color:var(--text)}
+.now1{padding:24px 28px}.now1 h3{font-size:30px;line-height:1.35}.now1 .nl{font-size:19px}.now1 .wrong{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:14px 0 0;color:var(--muted);font-size:16px}.now1 .wrong select{width:auto;max-width:100%;min-height:44px}
+.way{display:flex;flex-wrap:wrap;gap:6px 0;list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:3px dotted #e6cf93}.way li{display:flex;align-items:center;font-size:17px;color:#75605a}.way li:not(:last-child)::after{content:"→";margin:0 10px;color:#a58d7a}.way .ok{color:#17614c}.way .at span{background:#ff8f7a;color:#3d1420;border-radius:99px;padding:4px 16px;font-size:19px}
+.todo{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px 0 0}.todo:empty{display:none}.todo button{font:inherit;min-height:44px;padding:6px 18px;border:0;border-radius:99px;background:#fff8f3;color:var(--text);box-shadow:var(--pill);cursor:pointer}
+#finBox{margin:0 0 14px;align-items:center}.nc>.pp{margin:2px 16px;padding:5px 12px}.nc>span:empty{display:none}
+.vd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;border-top:3px dotted #efc9b7;padding:12px 0}.vd>div:first-child{flex:1 1 220px}.vd b{font-weight:400;font-size:20px}.vd progress{width:100%;height:14px;accent-color:#5fb5a0}
+#vdCam,#vpV{display:block;width:100%;max-height:calc(100dvh - 400px);background:#2b1a20;border-radius:14px;object-fit:contain}#vpV{max-height:calc(100dvh - 200px)}#vdDlg,#vpDlg{max-height:98dvh;width:min(96vw,900px);max-width:96vw}#vdDlg .db,#vpDlg .db{max-height:calc(98dvh - 72px)}
+#vdClock{font-size:30px;font-variant-numeric:tabular-nums}#vdClock.on{color:#b00030}#vdClock.on::before{content:"●";font-size:18px;margin-right:8px;vertical-align:4px}#vdSay{margin:10px 0 0;padding-left:1.4em;max-height:130px;overflow-y:auto;font-size:18px}#vdSay li{padding:3px 0}
+#msCv{max-width:100%;max-height:calc(100dvh - 370px);margin:0 auto;display:block;border-radius:6px;touch-action:none;cursor:crosshair}
+#mkCv{max-width:100%;max-height:calc(100dvh - 380px);margin:0 auto;display:block;border-radius:6px;touch-action:none;cursor:crosshair}
+#mkTip.warn{color:#b00030;font-weight:700}#mkDlg{width:min(96vw,1000px);max-width:96vw}#mkDlg,#msDlg{max-height:98dvh}#mkDlg .db,#msDlg .db{max-height:calc(98dvh - 72px)}#mkDlg.form #mkCv{max-height:calc(100dvh - 470px)}@media(min-width:761px){#mkDlg #mkCv{max-height:calc(100dvh - 295px)}#mkDlg.form #mkCv{max-height:calc(100dvh - 395px)}#mkTools,#mkInk,#mkUnit{display:inline-flex!important;vertical-align:top;margin-right:24px!important}#mkInk[hidden],#mkUnit[hidden]{display:none!important}}#mkInk[hidden],#mkUnit[hidden]{display:none}#mkDlg .pickrow{margin:0 0 10px;align-items:center}#mkDlg .ink{width:46px;padding:0;border:4px solid #fff8f3;box-shadow:0 0 0 2px #d9a994}#mkDlg .ink[aria-pressed=true]{box-shadow:0 0 0 4px #3d1420}
+#mkForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:6px}#mkForm.txt{grid-template-columns:minmax(0,1fr) auto}#mkForm[hidden],#mkForm [hidden]{display:none}
+.in-survey .side,.in-survey .topbar,.in-survey .mast p{display:none}.in-survey .mast h1{font-size:32px}.in-survey .mast{margin-bottom:16px}
+.say{margin:0 0 10px;padding:0 0 0 1.3em}.say li{padding:5px 0;font-size:19px}
+.nm a,td b a{color:inherit;font-weight:400}
+@media(max-width:1000px){.duo{grid-template-columns:1fr}}@media(max-width:760px){.who1{padding:22px;border-radius:34px}.who1 .dd{padding:8px 16px}.who1 .dd b{font-size:40px}}
+@media(max-width:1000px){.paper,.trio{grid-template-columns:1fr}.paper .clay{max-height:none}}
+@media(max-width:760px){.app{padding:18px 16px 70px}.main{padding:0}.side{display:flex;border:0;gap:8px}.side button{padding:6px 13px}.mast p{justify-content:center;border-radius:26px;font-size:16px}
+  .lead{grid-template-columns:minmax(0,1fr) 108px;padding:22px;border-radius:34px}.clay{padding:16px 18px 10px}.row{grid-template-columns:78px minmax(0,1fr)}.row .btn{grid-column:1/-1;justify-content:center}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile,.tile:nth-child(n){padding:10px 14px}.tile b{font-size:34px}.netbar{font-size:14px}}
+@media print{.mast p,.side{display:none!important}}
+</style>
+</head>
+<body class="at-home">
+<div class="vbar" id="vbar" role="status"></div>
+
+<div id="login" role="dialog" aria-labelledby="loginTitle">
+  <form class="card" id="loginForm" autocomplete="on">
+    <h2 id="loginTitle" style="margin-top:0">設計案管理系統</h2>
+    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v2.8</p>
+    <label for="acct">帳號</label><input id="acct" name="username" autocomplete="username" required>
+    <label for="pw">密碼</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
+    <div style="margin-top:16px"><button class="btn" id="loginBtn" type="submit">登入</button></div>
+    <p class="hint" id="loginMsg" role="alert" style="color:var(--bad)"></p>
+  </form>
+</div>
+
+<div class="app">
+  <header class="mast"><h1 id="mastTitle">設計案日報</h1><p><span id="mastDate"></span><span id="mastCount"></span><span>設計案管理系統 <b id="mastVer"></b></span></p></header>
+  <nav class="side" id="side" aria-label="主選單">
+    <button data-page="home" aria-current="page">首頁</button>
+    <button data-page="list">進行中案件</button>
+    <button data-page="sign">簽核<span id="signN"></span></button>
+    <button data-page="done">已結案</button>
+    <button data-page="import">匯入比對</button>
+    <button data-page="log">操作紀錄</button>
+    <button data-page="help">使用說明</button>
+    <button data-page="me">我的帳號</button>
+    <div class="me" id="meBox"></div>
+  </nav>
+  <main class="main" id="main">
+    <div class="topbar">
+      <div>
+        <button class="btn ghost menu-toggle" id="menuBtn" aria-controls="side" aria-expanded="false">☰ 選單</button>
+        <span class="where" id="where">你在：首頁</span>
+      </div>
+      <div class="no-print">
+        <button class="btn" id="addBtn">＋ 新增案件</button>
+        <button class="btn ghost" id="reloadBtn">🔄 重新整理</button>
+        <button class="btn ghost" id="tourBtn">🎓 新手教學</button>
+      </div>
+    </div>
+
+    <section data-view="home">
+      <div class="paper"><article class="lead" id="lead"></article><section class="clay"><h2 class="sec">今天還要追</h2><div id="chase"></div></section></div>
+      <section class="prog"><h2 class="sec">目前進度（點數字看清單）</h2><div class="tiles" id="tiles"></div><div class="todo" id="todo"></div></section>
+      <div class="trio"><section class="clay"><h2 class="sec">快到期</h2><div id="soonBox"></div></section><section class="clay"><h2 class="sec">沒日期、沒狀態，要補</h2><div id="noneBox"></div></section><section class="clay"><h2 class="sec">照進度走</h2><div id="okBox"></div></section></div>
+      <details class="card"><summary>其他還沒填完的欄位</summary><div class="body" id="missBox"></div></details>
+    </section>
+
+    <section data-view="list" hidden>
+      <details class="card" open><summary id="listHead">進行中案件</summary><div class="body">
+        <div class="filters">
+          <div><label for="q">搜尋</label><input id="q" placeholder="例：N083、昌和"></div>
+          <div><label for="fStatus">狀態</label><select id="fStatus"></select></div>
+          <div><label for="fQuote">報價</label><select id="fQuote"></select></div>
+          <div><label for="fSort">排序</label><select id="fSort"><option value="upd">最近更新在上面</option><option value="jh">工號（新到舊）</option><option value="stuck">最久沒進展在上面</option></select></div>
+          <div style="flex:0 0 auto"><button class="btn ghost" id="exportBtn" type="button">⬇ 匯出 Excel</button></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><p class="hint" id="listCount" style="margin:0"></p><div class="seg" role="group" aria-label="看法"><button class="btn ghost small" type="button" data-mode="tree">目錄</button><button class="btn ghost small" type="button" data-mode="card">名片</button><button class="btn ghost small" type="button" data-mode="table">表格</button></div></div>
+        <div class="pickrow" id="finBox" role="group" aria-label="工程進度" hidden></div><div id="treeBox" hidden></div><div class="namecards" id="cardBox"></div>
+        <table class="cards fixed" id="listTable"><colgroup><col style="width:13%"><col style="width:21%"><col style="width:17%"><col style="width:14%"><col style="width:12%"><col style="width:7%"><col style="width:10%"><col style="width:6%"></colgroup><thead><tr><th>工號</th><th>工程名稱</th><th>狀態</th><th>報價</th><th>收件</th><th>承辦</th><th>最後更新</th><th></th></tr></thead><tbody></tbody></table>
+      </div></details>
+    </section>
+
+    <section data-view="case" hidden id="casePage"></section>
+
+    <section data-view="survey" hidden id="svPage"></section>
+
+    <section data-view="done" hidden>
+      <details class="card" open><summary>已結案（取消的案件）</summary><div class="body">
+        <p class="hint">案件不會被刪除。狀態改回其他階段，就會回到「進行中案件」。</p><div class="tiles" id="doneTiles" style="margin-bottom:14px"></div>
+        <div class="filters"><div><label for="dq">搜尋</label><input id="dq" placeholder="例：N043、喬昱"></div><div><label for="dKind">類別</label><select id="dKind"><option value="">全部</option><option>取消</option></select></div><div><label for="dYear">結案年份</label><select id="dYear"></select></div></div>
+        <p class="hint" id="doneCount"></p>
+        <table class="cards" id="doneTable"><thead><tr><th>工號</th><th>工程名稱</th><th>結案</th><th>會勘</th><th>送承攬商確認</th><th></th></tr></thead><tbody></tbody></table>
+        <div style="text-align:center;margin-top:14px"><button class="btn ghost" id="doneMore" type="button">再看 30 件</button></div>
+      </div></details>
+    </section>
+
+    <section data-view="import" hidden>
+      <details class="card" open><summary>① 選檔案</summary><div class="body">
+        <p>把同事給的電子檔（Excel 的 <b>.xlsx</b> 或 <b>.csv</b>）選進來，系統用<b>工號</b>一筆一筆跟系統比對。選檔案時資料只在你的電腦上比對，按最下面「寫進系統」才會存。</p>
+        <p class="hint">舊版 Excel（.xls）請先用 Excel 打開 →「檔案 → 另存新檔」→ 存檔類型選「Excel 活頁簿 (*.xlsx)」。</p>
+        <input type="file" id="impFile" accept=".xlsx,.csv,text/csv">
+        <p class="hint" id="impInfo"></p>
+      </div></details>
+      <details class="card" open id="mapCard" hidden><summary>② 對欄位（系統已先自動猜，猜錯就改）</summary><div class="body">
+        <div class="grid2" id="mapBox"></div>
+        <div style="margin-top:12px"><button class="btn" id="cmpBtn" type="button">開始比對</button></div>
+      </div></details>
+      <details class="card" open id="cmpCard" hidden><summary>③ 比對結果</summary><div class="body">
+        <div class="tiles" id="cmpTiles"></div>
+        <p class="hint">「有差異」只會把檔案裡<b>有填</b>的欄位寫進來，檔案空白的欄位不會把系統資料清掉。預設只勾新案件，有差異的請一筆一筆看過再勾。</p>
+        <div class="quick" style="margin:10px 0"><button class="btn ghost small" id="pickAll" type="button">全選</button><button class="btn ghost small" id="pickNone" type="button">全不選</button></div>
+        <table class="cards" id="cmpTable"><thead><tr><th><input type="checkbox" id="cmpAll" aria-label="全選"></th><th>比對結果</th><th>工號</th><th>工程名稱</th><th>差在哪裡（系統 → 檔案）</th></tr></thead><tbody></tbody></table>
+        <div style="margin-top:12px"><button class="btn" id="impBtn" type="button">把勾選的寫進系統</button></div>
+      </div></details>
+    </section>
+
+    <section data-view="sign" hidden><div id="signBox"></div></section>
+
+    <section data-view="log" hidden>
+      <details class="card" open><summary>操作紀錄（最近 300 筆，誰、什麼時候、改了什麼）</summary><div class="body">
+        <table class="cards" id="logTable"><thead><tr><th>時間</th><th>誰</th><th>動作</th><th>工號</th><th>改前</th><th>改後</th></tr></thead><tbody></tbody></table>
+      </div></details>
+    </section>
+
+    <section data-view="help" hidden>
+      <details class="card" open><summary>這是什麼</summary><div class="body">配氣課設計案的進度表：每件設計案現在走到哪一關、有沒有報價、誰承辦，大家看同一份，改了就存。</div></details>
+      <details class="card" open><summary>狀態怎麼走</summary><div class="body" id="flowHelp"></div></details>
+      <details class="card" open><summary>「今天要追」怎麼算</summary><div class="body"><p>系統看<b>最後一次有進展是哪天</b>：先看備註裡最新的日期，備註沒寫日期就看會勘日期、收件日期。115.12.18 以後改狀態，也算有進展。</p><p id="dayHelp"></p><p>聯絡完按「已聯絡」，寫一句結果，系統會加在備註最上面，天數重新算。對方說「過完年再說」，就把「下次追」選到那一天，中間不會再提醒。</p></div></details>
+      <details class="card"><summary>怎麼用手機會勘</summary><div class="body"><ol>
+        <li>點案件名片，進專案頁，按「開始會勘」。</li><li>按「錄影」，照著畫面下面的提詞講，一段最多 3 分鐘；錄完連 Wi-Fi 按「傳到雲端」，傳完才關網頁。</li><li>拍照或放照片，有 3 格，不夠可以再加。系統會先圈出人臉和疑似車牌、門牌，<b>你看過、漏的補遮</b>，按「遮好了」。</li><li>用筆在照片上直接畫、畫箭頭、寫字；量到的長度用「標尺寸」。</li><li>填現場資料，必填有 7 項。</li><li>按「下載整包」，可以直接在公司電腦登入再下載；影片按「下載」，放到同一個資料夾，交給 Code。</li></ol><p><b>遮好的照片和填的資料會存到雲端</b>，有帳號的人換手機、換電腦登入都看得到。沒遮的原圖只留在拍照的那支手機。現場沒網路也能用，會先留在手機，看到「雲端已存」才算存好；在那之前不要清瀏覽器資料。不要用無痕視窗會勘。</p></div></details>
+      <details class="card"><summary>簽核怎麼用</summary><div class="body"><ol><li>點案件進專案頁，最上面那一塊寫現在卡在誰，下面的按鈕就是現在該按的。</li><li>主管用自己的帳號登入，直接看到「等你簽」，按「同意」或「退回」，退回要寫原因。</li><li>主管在紙本上簽好了，就按「主管簽好了」，選哪一天簽的就好；打回來就按「主管退回」，寫原因。第一次要填主管名字，之後會記住。</li><li>案子的位置不對，用「現在不是這一關？改成」直接改。</li><li>同意後，狀態自動往下走；退回就回到我們這邊。點「看每一步是誰按的」可以查。</li></ol><p>誰能簽：試算表「維護者」分頁的「角色」，填「主管」或「總經理」。這裡是記進度用的，紙本聯單該簽的還是要簽。</p></div></details>
+      <details class="card"><summary>怎麼改進度</summary><div class="body"><ol>
+        <li>上面點「進行中案件」。</li><li>找到案件那一列，直接點「狀態」或「報價」的下拉選單，選新的就自動存。</li>
+        <li>要改其他欄位（日期、來源、備註），按那一列最右邊的「編輯」。</li><li>看到右下角「已存」就成功了；存不進去會跳出擋住畫面的警告。</li></ol></div></details>
+      <details class="card"><summary>怎麼匯入同事給的檔案</summary><div class="body"><ol>
+        <li>上面點「匯入比對」→ 選檔案。</li><li>看「② 對欄位」：系統猜好的欄位對不對，錯就改下拉。</li>
+        <li>按「開始比對」→ 看結果，勾要寫入的。</li><li>按「把勾選的寫進系統」→ 確認 → 完成。每一筆都會記在操作紀錄。</li></ol></div></details>
+      <details class="card"><summary>常見問題</summary><div class="body">
+        <p><b>跳出「被別人改過」？</b> 你打開之後有同事改了同一筆。系統已經重新載入最新的，再改一次就好，不會互相蓋掉。</p>
+        <p><b>選單裡沒有我要的「資料來源」？</b> 管理員到試算表「選項」分頁加一列就有，不用改程式。</p>
+        <p><b>案件不見了？</b> 狀態選「送財務」的，點首頁「送財務」那一格就看得到；「取消」的在「已結案」。都沒有被刪掉，用工號也搜尋得到送財務的。</p>
+        <p><b>忘記密碼？</b> 請管理員到試算表「維護者」分頁，在你的「密碼」格直接打新密碼。</p></div></details>
+    </section>
+
+    <section data-view="me" hidden>
+      <details class="card" open><summary>改密碼</summary><div class="body" style="max-width:420px">
+        <label for="oldPw">舊密碼</label><input id="oldPw" type="password" autocomplete="current-password">
+        <label for="newPw">新密碼（至少 6 碼）</label><input id="newPw" type="password" autocomplete="new-password">
+        <div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="pwBtn" type="button">更新密碼</button><button class="btn ghost" id="logoutBtn" type="button">登出</button></div>
+      </div></details>
+    </section>
+  </main>
+</div>
+
+<div class="netbar" aria-live="polite"><span><span class="dot" id="netDot"></span><span id="netTxt">還沒連線</span></span><span id="verTxt"></span></div>
+
+<dialog id="editDlg" aria-labelledby="editTitle">
+  <div class="dh"><span id="editTitle">新增案件</span><button class="x" type="button" data-close aria-label="關閉">✕</button></div>
+  <form class="db" id="editForm">
+    <div class="grid2">
+      <div><label for="e_工號">工號</label><input id="e_工號" placeholder="例：261214N090"></div>
+      <div><label for="e_工程名稱">工程名稱</label><input id="e_工程名稱"></div>
+      <div><label for="e_案件規模">案件規模</label><select id="e_案件規模"><option>一般案</option><option>大案</option></select><span class="hint">大案多「初步規劃、建商確認」兩步</span></div>
+      <div><label for="e_狀態">狀態</label><select id="e_狀態"></select></div>
+      <div><label for="e_報價">是否報價</label><select id="e_報價"></select></div>
+      <div><label for="e_收件日期">收件日期 <span class="hint" id="roc_收件日期"></span></label><input id="e_收件日期" type="date"></div>
+      <div><label for="e_會勘日期">會勘日期 <span class="hint" id="roc_會勘日期"></span></label><input id="e_會勘日期" type="date"></div>
+      <div><label for="e_資料來源">資料從哪裡收到</label><select id="e_資料來源"></select><input id="e_資料來源_其他" placeholder="選「其他」時寫在這裡" hidden style="margin-top:6px"></div>
+      <div><label for="e_來源部門">哪個部門轉來</label><select id="e_來源部門"></select></div>
+      <div><label for="e_承辦人員">承辦人員</label><select id="e_承辦人員"></select></div>
+      <div><label for="e_申請總戶數">申請總戶數</label><input id="e_申請總戶數" type="number" min="0" inputmode="numeric"></div>
+      <div><label for="e_預計交屋時間">預計交屋時間 <span class="hint" id="roc_預計交屋時間"></span></label><input id="e_預計交屋時間" type="date"></div>
+      <div><label for="e_預定施工日">預定施工日 <span class="hint" id="roc_預定施工日"></span></label><input id="e_預定施工日" type="date"></div>
+      <div><label for="e_送承攬商確認日">送承攬商確認日 <span class="hint" id="roc_送承攬商確認日"></span></label><input id="e_送承攬商確認日" type="date"></div>
+      <div><label for="e_配氣送件日">配氣送件日 <span class="hint" id="roc_配氣送件日"></span></label><input id="e_配氣送件日" type="date"></div>
+      <div><label for="e_修建送件日">修建送件日 <span class="hint" id="roc_修建送件日"></span></label><input id="e_修建送件日" type="date"></div>
+      <div><label for="e_送財務日">送財務日 <span class="hint" id="roc_送財務日"></span></label><input id="e_送財務日" type="date"></div>
+    </div>
+    <fieldset class="chk"><legend>收件資料檢查（業務部給的資料有沒有）</legend>
+      <label><input type="checkbox" id="e_平面圖"> 平面圖</label><label><input type="checkbox" id="e_地面圖"> 地面圖</label><label><input type="checkbox" id="e_地籍圖"> 地籍圖</label>
+    </fieldset>
+    <label for="e_備註">備註（進度說明）</label><textarea id="e_備註"></textarea>
+    <p class="hint" id="editMeta"></p>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="saveBtn" type="submit">💾 存檔</button><button class="btn ghost" type="button" data-close>取消</button></div>
+  </form>
+</dialog>
+
+<dialog id="sgDlg" aria-labelledby="sgTitle"><div class="dh"><span id="sgTitle"></span><button class="x" type="button" data-sgclose aria-label="關閉">✕</button></div>
+  <form class="db" id="sgForm"><p id="sgInfo" style="margin:0 0 8px"></p>
+    <div id="sgPaper"><div id="sgWhoBox"><label for="sgWho">誰簽的？（下次會記住）</label><input id="sgWho" maxlength="20"></div><p id="sgWhoTxt" style="margin:0 0 4px"></p><label for="sgDay" id="sgDayL">哪一天簽的？</label><input id="sgDay" type="date"></div>
+    <label for="sgNote" id="sgNoteL"></label><textarea id="sgNote" maxlength="200"></textarea><p id="sgErr" role="alert" style="color:#b00030;margin:6px 0 0"></p>
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="sgSave" type="submit"></button><button class="btn ghost" type="button" data-sgclose>取消</button></div></form></dialog>
+
+<dialog id="ctDlg" aria-labelledby="ctTitle">
+  <div class="dh"><span id="ctTitle">已聯絡</span><button class="x" type="button" data-ctclose aria-label="關閉">✕</button></div>
+  <form class="db" id="ctForm">
+    <label for="ctTxt">結果怎麼樣？</label><input id="ctTxt" maxlength="200" required placeholder="例：王先生說水電下週來修">
+    <label for="ctSt">狀態要一起改嗎？</label><select id="ctSt"></select>
+    <label for="ctNext">下次哪天追？（不選就照平常的天數）<span class="hint" id="ctRoc"></span></label><input id="ctNext" type="date">
+    <div class="quick"><button class="btn ghost small" type="button" data-add="3">3 天後</button><button class="btn ghost small" type="button" data-add="7">7 天後</button><button class="btn ghost small" type="button" data-add="30">30 天後</button><button class="btn ghost small" type="button" data-add="0">不指定</button></div>
+    <div style="display:flex;gap:8px;margin-top:20px"><button class="btn" id="ctSave" type="submit">存檔</button><button class="btn ghost" type="button" data-ctclose>取消</button></div>
+  </form>
+</dialog>
+
+<dialog id="msDlg" aria-labelledby="msTitle"><div class="dh"><span id="msTitle">先遮敏感資料</span></div>
+  <div class="db"><p id="msTip" style="margin:4px 0 10px" role="status"></p><canvas id="msCv"></canvas>
+  <p class="hint" style="margin:10px 0">要多遮一塊：用手指在照片上拉一個框。圈錯了：點一下那塊就取消。</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" type="button" id="msOk">遮好了</button><button class="btn ghost" type="button" id="msNo">先不處理</button></div></div></dialog>
+
+<dialog id="mkDlg" aria-labelledby="mkTitle"><div class="dh"><span id="mkTitle">用筆標示</span><button class="x" type="button" id="mkX" aria-label="關閉">✕</button></div>
+  <div class="db"><div class="pickrow" id="mkTools" role="group" aria-label="工具"><button type="button" data-tool="pen">筆</button><button type="button" data-tool="arrow">箭頭</button><button type="button" data-tool="text">寫字</button><button type="button" data-tool="dim">標尺寸</button></div>
+  <div class="pickrow" id="mkInk" role="group" aria-label="顏色和粗細"><button type="button" class="ink" data-ink="#e0003c" style="background:#e0003c" aria-label="紅色"></button><button type="button" class="ink" data-ink="#ffd400" style="background:#ffd400" aria-label="黃色"></button><button type="button" class="ink" data-ink="#0a5cff" style="background:#0a5cff" aria-label="藍色"></button><button type="button" id="mkFat">粗一點</button></div>
+  <div class="pickrow" id="mkUnit" role="group" aria-label="單位" hidden><span>單位</span><button type="button" data-u="cm">cm</button><button type="button" data-u="米">米</button><button type="button" data-u="公尺">公尺</button></div>
+  <p style="margin:0 0 8px" id="mkTip" role="status"></p><canvas id="mkCv"></canvas>
+  <form id="mkForm"><div id="mkLenBox"><label for="mkLen">長度</label><input id="mkLen" autocomplete="off" placeholder="1.5"></div><div><label for="mkWhat" id="mkWhatL">這是什麼</label><input id="mkWhat" autocomplete="off"></div><button class="btn" type="submit">加上去</button></form>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" type="button" id="mkOk">好了</button><button class="btn ghost" type="button" id="mkUndo">退回一步</button></div></div></dialog>
+
+<dialog id="vdDlg" aria-labelledby="vdTitle"><div class="dh"><span id="vdTitle">錄影</span><button class="x" type="button" id="vdX" aria-label="關閉">✕</button></div>
+  <div class="db"><p style="margin:0 0 8px" id="vdTip" role="status"></p><video id="vdCam" muted playsinline autoplay></video>
+  <div style="display:flex;gap:16px;align-items:center;margin-top:10px"><button class="btn" type="button" id="vdGo">開始錄</button><span id="vdClock">0:00</span><span class="hint">最多 3 分鐘</span></div><ol id="vdSay"></ol></div></dialog>
+<dialog id="vpDlg" aria-labelledby="vpTitle"><div class="dh"><span id="vpTitle">錄影</span><button class="x" type="button" id="vpX" aria-label="關閉">✕</button></div><div class="db"><video id="vpV" controls playsinline></video><p class="hint" id="vpTip"></p></div></dialog>
+
+<dialog class="block-alert" id="blockAlert"><p id="blockAlertMsg"></p><button class="btn" type="button" onclick="document.getElementById('blockAlert').close()">知道了</button></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
+"use strict";
+const APP_VERSION = "2.8";
+const WHATS_NEW = "專案頁變簡單：最上面一塊就寫現在卡在誰、要按什麼；登記紙本改成「主管簽好了」「主管退回」";
+const LS_KEY = "design_cases_v1";
+const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
+  const p = new URLSearchParams(location.search).get("api");
+  return (p && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? p : GAS_URL;
+})();
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function toast(msg) { const t = $("#toast"); (Array.from(document.querySelectorAll("dialog[open]")).pop() || document.body).appendChild(t); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2400); }
+function alertBlock(msg) { $("#blockAlertMsg").textContent = msg; const d = $("#blockAlert"); if (!d.open) d.showModal(); }
+function net(ok, txt) { $("#netDot").className = "dot " + (ok === true ? "ok" : ok === false ? "bad" : ""); $("#netTxt").textContent = txt; }
+$("#verTxt").textContent = $("#mastVer").textContent = "v" + APP_VERSION;
+
+/* ---------- 日期（一律台灣時間、民國年顯示） ---------- */
+function todayTW() { const d = new Date(Date.now() + 8 * 3600000); return d.toISOString().slice(0, 10); }  // 先加 8 小時再取，不會差一天
+function normDate(v) {
+  if (v == null || v === "") return "";
+  if (typeof v === "number" || /^\d{5}(\.\d+)?$/.test(String(v))) {   // Excel 日期序號
+    const n = Number(v); if (n > 20000 && n < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 86400000); return d.toISOString().slice(0, 10); }
+  }
+  let s = String(v).trim().replace(/\s.*$/, ""), m;
+  if ((m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/))) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+  if ((m = s.match(/^(\d{2,3})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/))) return (Number(m[1]) + 1911) + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+  if ((m = s.match(/^(\d{3})(\d{2})(\d{2})$/))) return (Number(m[1]) + 1911) + "-" + m[2] + "-" + m[3];
+  if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return m[1] + "-" + m[2] + "-" + m[3];
+  return "";
+}
+function roc(d) { d = normDate(d); if (!d) return ""; const [y, m, dd] = d.split("-"); return (Number(y) - 1911) + "." + m + "." + dd; }
+function daysSince(d) { d = normDate(d); if (!d) return null; return Math.floor((Date.parse(todayTW()) - Date.parse(d)) / 86400000); }
+function dash(v) { return v ? esc(v) : '<span class="dash">—</span>'; }
+function kind(jh) { const c = String(jh || "").charAt(6).toUpperCase(); return { N: "新設", R: "改裝", P: "推廣", E: "汰換", F: "汰換", D: "內管" }[c] || "其他"; }
+
+/* ---------- 後端（讀 JSONP、寫 POST，都有看門狗） ---------- */
+let TOKEN = store.get(LS_KEY + "_token", ""), ME = null, DATA = { cases: [], options: {}, settings: {}, users: [], status: [] };
+function jsonp(params, sec = 20) {
+  if (API === "mock") return Promise.resolve(window.MOCK_GET(params));   // 只在 localhost 測試用
+  return new Promise((res, rej) => {
+    if (!API) return rej(new Error("還沒設定後端網址（GAS_URL），請照使用說明部署 GAS"));
+    const cb = "cb" + Date.now() + Math.floor(Math.random() * 1000), sc = document.createElement("script");
+    const dog = setTimeout(() => { clean(); rej(new Error("連線逾時（" + sec + " 秒沒有回應），請檢查網路後按「🔄 重新整理」")); }, sec * 1000);
+    function clean() { clearTimeout(dog); delete window[cb]; sc.remove(); }
+    window[cb] = d => { clean(); res(d); };
+    sc.onerror = () => { clean(); rej(new Error("連不到後端（GAS），可能網路斷線或網址錯誤")); };
+    sc.src = API + "?" + new URLSearchParams(Object.assign({}, params, { callback: cb, _: Date.now() }));
+    document.body.appendChild(sc);
+  });
+}
+async function post(body, sec = 45) {
+  if (!API) throw new Error("還沒設定後端網址（GAS_URL），請照使用說明部署 GAS");
+  if (API === "mock") return window.MOCK_POST(body);
+  const ctrl = new AbortController(), dog = setTimeout(() => ctrl.abort(), sec * 1000);
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), signal: ctrl.signal, cache: "no-store" });
+    return await r.json();
+  } catch (e) {
+    throw new Error(e.name === "AbortError" ? "存檔逾時（" + sec + " 秒沒有回應），這次可能沒存到，請重新整理確認" : "連不到後端（GAS）：" + e.message);
+  } finally { clearTimeout(dog); }
+}
+function authFail(d) { if (d && d.auth) { logout(d.msg); return true; } return false; }
+
+/* ---------- 登入 ---------- */
+function showLogin(msg) { $("#login").hidden = false; $("#loginMsg").textContent = msg || ""; setTimeout(() => { if (!$("#loginForm").contains(document.activeElement)) $("#acct").focus(); }, 50); }
+function logout(msg) { loadDone = false; TOKEN = ""; store.del(LS_KEY + "_token"); showLogin(msg || "已登出"); }
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); const b = $("#loginBtn"); b.disabled = true; b.textContent = "登入中…"; $("#loginMsg").textContent = "";
+  try {
+    const d = await post({ action: "login", acct: $("#acct").value.trim(), pw: $("#pw").value }, 20);
+    if (!d.ok) { $("#loginMsg").textContent = d.msg; return; }
+    TOKEN = d.token; store.set(LS_KEY + "_token", TOKEN); $("#pw").value = "";
+    await load(); $("#login").hidden = true;
+    if (!store.get(LS_KEY + "_tour", 0)) setTimeout(() => tour(0), 500);
+  } catch (err) { $("#loginMsg").textContent = err.message; }
+  finally { b.disabled = false; b.textContent = "登入"; }
+});
+
+/* ---------- 載入 ---------- */
+let loadDone = false;
+async function load() {
+  net(null, "讀取中…");
+  const d = await jsonp({ action: "list", token: TOKEN });
+  if (!d.ok) { if (authFail(d)) throw new Error(d.msg); throw new Error(d.msg); }
+  DATA = d; ME = d.me;
+  $("#meBox").innerHTML = "登入：" + esc(ME.name) + "　<span class='hint' style='color:inherit'>" + esc(ME.role) + "</span>";
+  net(true, "已連線　" + d.cases.length + " 筆　讀取時間 " + new Date().toLocaleTimeString("zh-TW", { hour12: false }));
+  fillSelects(); renderAll();
+  if (!(Number(d.ver) >= 1.9)) { net(false, "後端還是舊版（v" + (d.ver || "?") + "），請更新 GAS 到 v1.9"); }
+  if (!loadDone && isBoss() && !location.hash) go("sign"); loadDone = true; routeCase(); svAll(); loadPipe();
+}
+/* ---------- 簽核：規則由後端給（DATA.flow），這裡只負責顯示和送出 ---------- */
+const stepOf = c => { const f = DATA.flow || {}; return f[c.狀態 + "|" + (c.報價 || "未報價")] || f[c.狀態] || null; };
+const BTN = { "承攬商已回報價": "承攬商報價回來了", "已送承攬商報價": "已經送承攬商了" };   // 按鈕講白話，紀錄照後端的寫
+const canSign = c => { const s = stepOf(c); return !!(s && s.gate && ME && ME.role === s.role); };
+const isBoss = () => !!ME && (ME.role === "主管" || ME.role === "總經理");
+function signActs(c) {
+  const s = stepOf(c); if (!s) return ""; const b = (a, t, g) => "<button type='button' class='btn" + (g ? " ghost" : "") + "' data-sg='" + a + "' data-id='" + esc(c.id) + "'>" + esc(t) + "</button>";
+  return s.gate ? (canSign(c) ? b("ok", "同意") + b("back", "退回", 1) : b("paper_ok", s.role + "簽好了") + b("paper_back", s.role + "退回", 1)) : b("next", BTN[s.btn] || s.btn);
+}
+function nowTxt(c) {   // 現在卡在誰
+  const s = stepOf(c), st = c.狀態; if (!st) return "狀態還沒選"; if (s && s.gate) return canSign(c) ? "等你簽" + s.gate : "等" + s.role + "簽" + s.gate;
+  if (st === "承攬商報價" && c.報價 === "已送承攬商") return "等承攬商報價"; if (st === "承攬商報價" && c.報價 === "承攬商已回報價") return "報價回來了，要送主管審"; if (st === "對方確認中") return "等對方確認"; return "輪到我們：" + (s ? s.btn : st);
+}
+function dayTxt(c) { const d = track(c).days; return d === null ? "" : d === 0 ? "，今天剛動" : "，已經 " + d + " 天"; }
+function signCard(c) {
+  return "<section class='sg'><h3><a href='" + caseHref(c) + "'>" + esc(c.工程名稱 || c.工號) + "</a></h3><p class='hint'>" + esc([c.工號, kind(c.工號), c.申請總戶數 ? c.申請總戶數 + " 戶" : ""].filter(Boolean).join("・")) + "</p><p><b>" + esc(nowTxt(c)) + "</b>" + dayTxt(c) + "</p><p>" + esc(noteLine(c)) + "</p><div class='acts'>" + signActs(c) + "<a class='btn ghost' href='" + caseHref(c) + "'>看專案</a></div></section>";
+}
+/* 專案頁最上面那一塊：卡在誰、按什麼、走過哪些。只有真的有日期的才打勾 */
+const WAY = [
+  ["收件", ["收件・資料檢查"], c => c.收件日期], ["會勘", ["現場會勘", "對方確認中"], c => c.會勘日期], ["設計", ["設計中", "設計完成・出配氣聯"], (c, g) => g("送主管審配氣聯")],
+  ["簽配氣聯", ["配氣聯主管審核"], (c, g) => g("同意", "配氣聯")], ["承攬商報價", ["已送件（配氣）", "承攬商報價"], (c, g) => g("承攬商已回報價")],
+  ["簽報價", ["報價主管審核"], (c, g) => g("同意", "報價")], ["總經理核示", ["送總經理核示"], (c, g) => g("同意", "總經理核示")], ["簽修建聯", ["出修建聯", "修建聯主管審核"], (c, g) => g("同意", "修建聯")], ["送財務", ["已送件（修建）", "送財務"], c => c.送財務日]
+];
+function wayHtml(c) {
+  const at = WAY.findIndex(w => w[1].indexOf(c.狀態) >= 0); if (at < 0) return ""; const sg = Array.isArray(SIGNS) ? SIGNS : [];
+  const g = (act, gate) => { const x = sg.filter(y => y.動作.indexOf(act) === 0 && (!gate || y.關卡 === gate)).pop(); return x ? x.時間 : ""; }, md = d => { const t = normDate(String(d || "").slice(0, 10)); return t ? Number(t.slice(5, 7)) + "/" + Number(t.slice(8, 10)) : ""; };
+  return "<ol class='way' aria-label='進度'>" + WAY.map(([n, , f], i) => { const d = i < at || c.狀態 === FIN ? md(f(c, g)) : ""; return d ? "<li class='ok'><span>✔ " + d + " " + n + "</span></li>" : i === at && c.狀態 !== FIN ? "<li class='at' aria-current='step'><span>" + n + "</span></li>" : i > at ? "<li><span>" + n + "</span></li>" : ""; }).join("") + "</ol>";
+}
+function signLog() {
+  if (!DATA.flow || !SIGNS || !SIGNS.length) return ""; if (typeof SIGNS === "string") return "<p class='hint'>讀不到簽核紀錄：" + esc(SIGNS) + "</p>";
+  const me = x => /^(同意|退回)/.test(x.動作);
+  return "<details class='sgl'><summary style='cursor:pointer;margin-top:12px'>看每一步是誰按的（" + SIGNS.length + " 筆）</summary><ol class='sl' style='margin-top:12px'>" + SIGNS.slice().reverse().map(x => "<li class='" + (/^退回/.test(x.動作) ? "bk" : "") + "'><b>" + esc(roc(x.時間)) + "　" + esc(me(x) ? x.簽核人 + x.動作 + x.關卡 : x.動作) + "</b>" + (x.原因 ? "<div>" + esc(x.原因) + "</div>" : "") + "<div class='hint'>" + esc([x.代登 ? x.代登 + " 代登" : me(x) ? "" : x.簽核人, x.等了幾天 && x.等了幾天 !== "0" ? "上一步等了 " + x.等了幾天 + " 天" : ""].filter(Boolean).join("・")) + "</div></li>").join("") + "</ol></details>";
+}
+function nowCard(c) {
+  if (isClosed(c.狀態)) return ""; const t = track(c), fin = c.狀態 === FIN, ours = t.who === "我們" || !t.who, n = noteLine(c);
+  return "<section class='sg now1'><h3>" + esc(fin ? "已經送財務了" : nowTxt(c)) + (fin ? "" : dayTxt(c)) + "</h3>" + (n ? "<p class='nl'>" + esc(n) + "</p>" : "") + (t.next ? "<p>下次追 " + roc(t.next) + "</p>" : "") +
+    "<div class='acts'>" + signActs(c) + (fin ? "" : "<button class='btn" + (stepOf(c) ? " ghost" : "") + "' type='button' id='cCt'>" + (ours ? "記進度" : "還沒好，我催過了") + "</button>") + "</div>" + wayHtml(c) +
+    (fin ? "" : "<p class='wrong'><label for='cSt' style='margin:0'>現在不是這一關？改成</label><select id='cSt'>" + opts(statusFor(c.案件規模), c.狀態, "（未設定）") + "</select></p>") + signLog() + "</section>";
+}
+function signBind(box) { box.querySelectorAll("[data-sg]").forEach(b => b.onclick = () => sgOpen(b.dataset.id, b.dataset.sg)); }
+function renderSign() {
+  const old = (a, b) => (track(b).days || 0) - (track(a).days || 0), w = DATA.cases.filter(c => { const s = stepOf(c); return s && s.gate; }).sort(old), mine = w.filter(canSign), other = w.filter(c => !canSign(c));
+  $("#signN").textContent = (isBoss() ? mine.length : w.length) || "";
+  $("#signBox").innerHTML = !DATA.flow ? "<p>試算表的 GAS 更新到 v1.9 才有簽核。</p>" : (isBoss() ? "<h2 class='sec'>等你簽（" + mine.length + " 件）</h2>" + (mine.map(c => signCard(c)).join("") || "<p>現在沒有要簽的案件。</p>") : "") +
+    (other.length || !isBoss() ? "<h2 class='sec'>" + (isBoss() ? "等其他人簽" : "送出去等簽") + "（" + other.length + " 件）</h2>" + (other.map(c => signCard(c)).join("") || "<p>現在沒有案件在等簽。</p>") : "") + "<p class='hint'>這裡是記進度用的，紙本聯單該簽的還是要簽。</p>";
+  signBind($("#signBox"));
+}
+let SG = null;
+function sgOpen(id, act) {
+  const c = DATA.cases.find(x => x.id === id), s = c && stepOf(c); if (!s) return; SG = { c, s, act };
+  if (act === "next") { if (confirm((c.工程名稱 || c.工號) + "\n要登記「" + s.btn + "」嗎？")) sgSend("next", {}); return; }
+  const paper = /^paper_/.test(act), back = /back$/.test(act), who = store.get(LS_KEY + "_who_" + s.role, "");
+  $("#sgTitle").textContent = paper ? s.role + (back ? "退回" : "簽好了") : back ? "退回" : "同意"; $("#sgInfo").textContent = (c.工程名稱 || "") + "　" + s.gate;
+  $("#sgPaper").hidden = !paper; $("#sgWho").value = who; $("#sgWhoBox").hidden = !!who; $("#sgWhoTxt").hidden = !who; $("#sgWhoTxt").innerHTML = esc(s.role) + "：" + esc(who) + "　<button type='button' class='btn ghost small' id='sgOther'>換人</button>"; $("#sgOther").onclick = () => { $("#sgWhoBox").hidden = false; $("#sgWhoTxt").hidden = true; $("#sgWho").select(); };
+  $("#sgDayL").textContent = back ? "哪一天退回的？" : "哪一天簽的？"; $("#sgDay").value = $("#sgDay").max = todayTW(); $("#sgNote").value = $("#sgErr").textContent = ""; $("#sgNoteL").textContent = back ? "為什麼退回？（一定要寫）" : "要交代的話（可以不寫）"; $("#sgSave").textContent = back ? "確定退回" : "確定"; $("#sgDlg").showModal();
+}
+document.querySelectorAll("[data-sgclose]").forEach(b => b.onclick = () => $("#sgDlg").close());
+$("#sgForm").addEventListener("submit", async e => {
+  e.preventDefault(); const note = $("#sgNote").value.trim(), paper = /^paper_/.test(SG.act), back = /back$/.test(SG.act), who = $("#sgWho").value.trim(), day = $("#sgDay").value;
+  const bad = paper && !who ? "請填是誰簽的" : paper && (!day || day > todayTW()) ? "日期不能空白，也不能是未來" : back && !note ? "退回要寫原因，對方才知道改哪裡" : ""; $("#sgErr").textContent = bad; if (bad) return;
+  const b = $("#sgSave"), t = b.textContent; b.disabled = true; b.textContent = "存檔中…"; const ok = await sgSend(SG.act, { note, who, day }); if (ok && paper) store.set(LS_KEY + "_who_" + SG.s.role, who); b.disabled = false; b.textContent = t; if (ok) $("#sgDlg").close();
+});
+async function sgSend(act, more) {
+  const c = SG.c; SAVING++;
+  try {
+    const d = await post(Object.assign({ action: "flow", token: TOKEN, id: c.id, base: c.版本, act }, more)); if (authFail(d)) { $("#sgDlg").close(); return false; }
+    if (d.conflict) { replaceCase(d.cur); renderAll(); $("#sgDlg").close(); alertBlock(d.msg); return false; }
+    if (!d.ok) { if ($("#sgDlg").open) $("#sgErr").textContent = d.msg; else alertBlock("沒有存到：" + d.msg); return false; }
+    replaceCase(d.rec); SIGNS = null; renderAll(); if (CASE === c.id && !$("#casePage").hidden) loadCaseLog(); toast("已存 ✔ 現在：" + d.rec.狀態); return true;
+  } catch (e) { if ($("#sgDlg").open) $("#sgErr").textContent = "沒有存到：" + e.message; else alertBlock("沒有存到！\n" + e.message); return false; } finally { SAVING--; }
+}
+let SIGNS = null;   // 目前專案頁的簽核紀錄
+async function loadSigns(id) { SIGNS = null; if (!DATA.flow) return; try { const d = await jsonp({ action: "signs", token: TOKEN, id }); if (d.ok && id === CASE) { SIGNS = d.signs; renderCase(); } else if (!d.ok) authFail(d); } catch (e) { if (id === CASE) { SIGNS = e.message; renderCase(); } } }
+/* ---------- 工程管線進度：用工號對，只看不改 ---------- */
+let PIPE = null, PIPE_ERR = "", FP = "";
+const PIPE_ST = ["待施工", "施工中", "待掛表", "完工待驗收", "已竣工"], NOPIPE = "還沒開案";
+async function loadPipe() {
+  if (!(Number(DATA.ver) >= 1.8)) return;
+  try { const d = await jsonp({ action: "pipe", token: TOKEN, fresh: PIPE ? "1" : "" }, 30); if (!d.ok) { if (authFail(d)) return; throw new Error(d.msg); } PIPE = d.pipe; PIPE_ERR = ""; }
+  catch (e) { PIPE_ERR = e.message; }
+  renderList(); if (!$("#casePage").hidden) renderCase();
+}
+const pipeOf = c => PIPE && c.工號 ? PIPE[c.工號.trim().toUpperCase()] || null : null;
+const pipeSt = c => { const p = pipeOf(c); return p ? p.狀態 || "沒寫狀態" : PIPE && c.狀態 === FIN ? NOPIPE : ""; };
+function pipeTxt(c) {
+  const p = pipeOf(c); if (!p) return pipeSt(c) ? "工程還沒開案" : ""; const d = p.完工日 ? roc(p.完工日) + " 完工" : p.施工日 ? roc(p.施工日) + " 開工" : p.預定施工日 ? "預定 " + (roc(p.預定施工日) || p.預定施工日) : "";
+  return ["工程" + (p.狀態 || "沒寫狀態"), p.廠商, d].filter(Boolean).join("，");
+}
+function pipeTag(c) { const t = pipeTxt(c); return t ? "<span class='pp" + (t === "工程還沒開案" ? " no" : pipeSt(c) === "已竣工" ? " ok" : "") + "'>" + esc(t) + "</span>" : ""; }
+function pipeSec(c) {
+  const p = pipeOf(c), open = "<p style='margin:0 0 14px'><a class='btn ghost small' href='pipeline.html' target='_blank' rel='noopener'>打開工程管線系統</a></p>"; if (!PIPE) return PIPE_ERR ? "<section class='clay'><h2 class='sec'>工程進度</h2><p>讀不到工程管線：" + esc(PIPE_ERR) + "</p></section>" : "";
+  if (!p) return c.狀態 === FIN ? "<section class='clay'><h2 class='sec'>工程進度</h2><p>工程管線系統還沒有這個工號。</p>" + open + "</section>" : "";
+  return "<section class='clay'><h2 class='sec'>工程進度（來自工程管線，只能看）</h2><dl class='kv'>" + [["狀態", p.狀態], ["廠商", p.廠商], ["繳費", roc(p.繳費日) || p.繳費日], ["預定施工", roc(p.預定施工日) || p.預定施工日], ["開工", roc(p.施工日) || p.施工日], ["完工", roc(p.完工日) || p.完工日], ["現況", p.現況]].map(([k, v]) => "<div><dt>" + k + "</dt><dd>" + dash(v) + "</dd></div>").join("") + "</dl>" + open + "</section>";
+}
+function renderFin() {   // 只在看「送財務」時出現：照工程走到哪裡分
+  const on = $("#fStatus").value === "g:fin" || $("#fStatus").value === FIN, box = $("#finBox"); box.hidden = !on || (FMODE === "tree" && !!PIPE); if (!on) { FP = ""; return; }
+  if (!PIPE) { box.innerHTML = PIPE_ERR ? "<span class='hint'>讀不到工程管線：" + esc(PIPE_ERR) + "</span>" : "<span class='hint'>讀取工程進度中…</span>"; return; }
+  const a = DATA.cases.filter(c => c.狀態 === FIN), n = {}; a.forEach(c => { const k = pipeSt(c); n[k] = (n[k] || 0) + 1; });
+  const ks = [NOPIPE].concat(PIPE_ST, Object.keys(n).filter(k => k !== NOPIPE && PIPE_ST.indexOf(k) < 0)).filter(k => n[k]); if (FP && !n[FP]) FP = "";
+  box.innerHTML = "<span>工程：</span>" + [["", "全部", a.length]].concat(ks.map(k => [k, k, n[k]])).map(([v, t, m]) => "<button type='button' data-fp='" + esc(v) + "' aria-pressed='" + (FP === v) + "'>" + esc(t) + " " + m + "</button>").join("");
+  box.querySelectorAll("button").forEach(b => b.onclick = () => { FP = b.dataset.fp; renderList(); });
+}
+async function boot() {
+  if (!TOKEN) return showLogin();
+  try { await load(); $("#login").hidden = true; }
+  catch (e) { net(false, e.message); if (!TOKEN) return; showLogin(e.message); }
+}
+$("#reloadBtn").addEventListener("click", () => load().then(() => toast("已更新")).catch(e => { net(false, e.message); alertBlock("讀取失敗：" + e.message); }));
+
+/* ---------- 下拉選單 ---------- */
+function opts(list, cur, blank) {
+  let h = blank !== undefined ? '<option value="">' + esc(blank) + "</option>" : "";
+  const all = (list || []).slice(); if (cur && all.indexOf(cur) < 0) all.push(cur);
+  return h + all.map(v => '<option' + (v === cur ? " selected" : "") + ">" + esc(v) + "</option>").join("");
+}
+function fillSelects() {
+  $("#fStatus").innerHTML = '<option value="">全部狀態</option><option value="_none">（未設定）</option><option value="_miss">收件資料有缺或未檢查</option><optgroup label="依階段">' + GROUPS.filter(g => !g.closed && (g.k !== "build" || DATA.cases.some(c => c.狀態 === "施工中"))).map(g => "<option value='g:" + g.k + "'>" + esc(g.n) + "</option>").join("") + "</optgroup><optgroup label='單一狀態'>" + DATA.status.filter(s => !isClosed(s) && GONE.indexOf(s) < 0).map(s => "<option>" + esc(s) + "</option>").join("") + "</optgroup>";
+  $("#fQuote").innerHTML = '<option value="">全部</option><option value="_none">（未設定）</option>' + (DATA.options["報價"] || []).map(s => "<option>" + esc(s) + "</option>").join("");
+  $("#flowHelp").innerHTML = "<p><b>一般案</b>：" + statusFor("一般案").filter(s => s !== CANCEL).map(esc).join(" → ") + "</p><p><b>大案</b>：" + statusFor("大案").filter(s => s !== CANCEL).map(esc).join(" → ") + "</p><p>任何一步都可以選「取消」，取消的會移到「已結案」。流程最後一步就是送財務，之後的施工進度會自動從工程管線帶過來，不用自己選。<b>送財務</b>算我們這邊做完了，放在首頁「送財務」那一格，不再提醒。點進去是目錄，一類一行，點了才展開；可以看工程那邊走到哪裡（還沒開案、施工中、已竣工），資料來自工程管線系統，這裡只能看、不能改。改成已送件或送財務時，日期沒填會自動填今天。已送件（配氣）、已送件（修建）都還要繼續追。審核沒過要退回，就把狀態改回前面那一步。</p>";
+  $("#dayHelp").textContent = "等主管 " + limitOf("主管") + " 天、等對方或承攬商 " + limitOf("對方") + " 天、輪到我們 " + limitOf("我們") + " 天，超過就列進「今天要追」。報價選「已送承攬商」時，算等承攬商。";
+}
+/* ---------- 追蹤：等誰、幾天沒進展、今天要不要追 ---------- */
+const SEED_DAY = "2026-12-18";   // 資料匯入那天；這天的「狀態日期」是匯入時寫的，不算進展
+const LIMIT = { 主管: 3, 對方: 7, 我們: 10 };
+function limitOf(w) { const k = w === "主管" || w === "總經理" ? "主管" : w === "我們" ? "我們" : "對方"; return Number(DATA.settings["追蹤天數_" + k]) || LIMIT[k]; }
+function waitOf(c) {
+  const s = c.狀態;
+  if (!s || s === "施工中" || s === FIN) return "";
+  if (s === "送總經理核示") return "總經理";
+  if (/主管審核/.test(s)) return "主管";   // 在簽核關卡就是等主管，不管報價寫什麼
+  if (s === "建商確認") return "建商";
+  if (s === "對方確認中") return "對方";
+  if (s === "承攬商報價" || c.報價 === "已送承攬商") return "承攬商";
+  return "我們";
+}
+const NEXT_RE = /下次追\s*(\d{3}\/\d{1,2}\/\d{1,2})/;
+function realDay(d) { const t = new Date(d + "T00:00:00Z"); return !isNaN(t) && t.toISOString().slice(0, 10) === d; }
+function noteDay(note) {   // 備註裡最新、且不超過今天的日期
+  const today = todayTW(), y = Number(today.slice(0, 4)), p = n => String(n).padStart(2, "0"); let best = "";
+  const t = String(note || "").replace(new RegExp(NEXT_RE.source, "g"), "").replace(/追蹤表\s*[(（][^)）]*[)）]/g, "");
+  const re = /(?:(\d{4}|\d{3})([\/.\-]))?(\d{1,2})([\/.\-])(\d{1,2})(?![\d\/.\-]*\d)(?!\s*["\u201d\u2033吋英])/g; let m;
+  while ((m = re.exec(t))) {
+    if (!m[1] && m[4] !== "/") continue;                       // 沒寫年份的只認 12/4 這種
+    if (m.index > 0 && /[\d\/.\-]/.test(t[m.index - 1])) continue;
+    let d;
+    if (m[1]) d = (m[1].length === 4 ? m[1] : Number(m[1]) + 1911) + "-" + p(m[3]) + "-" + p(m[5]);
+    else { d = y + "-" + p(m[3]) + "-" + p(m[5]); if (d > today) d = (y - 1) + d.slice(4); }
+    if (realDay(d) && d <= today && d > best) best = d;
+  }
+  return best;
+}
+/* 更正關卡不算進度：天數照更正前的日期算 */
+const FIX_RE = /^(\d{3}\/\d{1,2}\/\d{1,2}) 更正關卡，從 (\d{3}\/\d{1,2}\/\d{1,2}) 起算/;
+const realNote = c => String(c.備註 || "").split("\n").filter(x => !FIX_RE.test(x.trim())).join("\n");
+function lastDay(c) {
+  const fix = String(c.備註 || "").split("\n").map(x => x.trim().match(FIX_RE)).find(Boolean), fd = fix ? normDate(fix[1]) : "";
+  const today = todayTW(), ok = d => { d = normDate(d); return d && d <= today ? d : ""; };
+  let d = [noteDay(realNote(c)) || [ok(c.會勘日期), ok(c.收件日期)].sort().pop(), fix ? ok(fix[2]) : ""].sort().pop();
+  const s = ok(c.狀態日期); if (s > SEED_DAY && s > d && s !== fd) d = s;
+  return d;
+}
+function track(c) {   // k：late 今天要追／soon 快到期／ok 照進度／none 缺資料／off 不提醒
+  const who = waitOf(c), last = lastDay(c), days = last ? daysSince(last) : null, m = newLine(c).match(NEXT_RE), next = m ? normDate(m[1]) : "";
+  let left = null;
+  if (isClosed(c.狀態)) return { who, days, next, k: "off" };
+  if (next) left = -daysSince(next);
+  else if (c.狀態 === "施工中" || c.狀態 === FIN) return { who, days, next, k: "off" };
+  else if (!c.狀態 || days === null) return { who, days, next, k: "none" };
+  else left = limitOf(who) - days;
+  return { who, days, next, left, k: left < 0 || (next && left === 0) ? "late" : left <= 1 ? "soon" : "ok" };
+}
+
+/* ---------- 畫面 ---------- */
+const FIN = "送財務", CLOSED = ["完工", "取消"], CANCEL = "取消";   // 送財務：我們這邊做完了，放自己那一格、不提醒
+const isOpen = c => !isClosed(c.狀態) && c.狀態 !== FIN;
+function isClosed(s) { return CLOSED.indexOf(s) >= 0; }
+const GROUPS = [
+  { k: "prep", n: "準備中（收件～會勘）", s: ["收件・資料檢查", "初步規劃", "建商確認", "現場會勘"] },
+  { k: "wait", n: "對方確認中", s: ["對方確認中"] },
+  { k: "design", n: "設計、出聯單", s: ["設計中", "設計完成・出配氣聯", "出修建聯"] },
+  { k: "review", n: "等主管／總經理審核", s: ["配氣聯主管審核", "報價主管審核", "送總經理核示", "修建聯主管審核"] },
+  { k: "sentg", n: "已送件（配氣）", s: ["已送件（配氣）"] },
+  { k: "quote", n: "承攬商報價", s: ["承攬商報價"] },
+  { k: "sent", n: "已送件（修建）", s: ["已送件（修建）"] },
+  { k: "fin", n: "送財務", s: [FIN] },
+  { k: "build", n: "施工中", s: ["施工中"] },
+  { k: "done", n: "完工", s: ["完工"], closed: true },
+  { k: "cancel", n: "取消", s: ["取消"], closed: true }];
+function groupOf(s) { const g = GROUPS.find(x => x.s.indexOf(s) >= 0); return g ? g.k : ""; }
+const GONE = ["施工中", "完工"];   // 不再讓人選：施工進度直接看工程管線；舊案子如果有，照樣顯示
+function statusFor(scale) { const big = DATA.bigOnly || []; return DATA.status.filter(s => GONE.indexOf(s) < 0).filter(s => scale === "大案" || big.indexOf(s) < 0); }
+const DOCS = ["平面圖", "地面圖", "地籍圖"];
+function missingDocs(c) { return DOCS.filter(k => c[k] !== "有"); }
+function docBadge(c) {
+  if (c.狀態 === FIN) return "";
+  const m = missingDocs(c); if (!m.length) return "<span class='badge ok'>資料齊全</span>";
+  return m.length === 3 ? "<span class='badge mute'>資料未檢查</span>" : "<span class='badge bad'>缺：" + m.join("、") + "</span>";
+}
+function stepBar(st, scale) {
+  if (st === CANCEL) return "<div class='steps'><span class='badge mute'>已取消</span></div>";
+  const flow = statusFor(scale).filter(s => s !== CANCEL), i = flow.indexOf(st);
+  return '<div class="steps" aria-hidden="true">' + flow.map((_, j) => "<i class='" + (j <= i ? "on" : "") + "'></i>").join("") + "</div>";
+}
+function stuckOf(c) { const t = track(c); return t.k === "late" ? (t.days || 1) : 0; }
+function renderAll() { renderSign(); renderHome(); renderList(); renderDone(); if (!$("#casePage").hidden) renderCase(); }
+function renderHome() {
+  const act = DATA.cases.filter(isOpen);
+  const t = GROUPS.filter(g => !g.closed).map(g => ({ s: "g:" + g.k, n: DATA.cases.filter(c => groupOf(c.狀態) === g.k).length, name: g.n })).filter(x => x.n || x.s === "g:fin");   // 沒有案子的階段先藏起來，有案子會自己出現
+  const missN = act.filter(c => missingDocs(c).length).length;
+  const none = act.filter(c => !c.狀態).length;
+  const noQ = act.filter(c => !c.報價 || c.報價 === "未報價").length;
+  $("#tiles").innerHTML = '<button class="tile" data-f="">進行中<b>' + act.length + "</b></button>" +
+    t.map(x => '<button class="tile' + (x.s === "g:wait" ? " yellow" : "") + '" data-f="' + esc(x.s) + '">' + esc(x.name) + "<b>" + x.n + "</b></button>").join("") +
+    (none ? '<button class="tile red" data-f="_none">狀態未設定<b>' + none + "</b></button>" : "");
+  $("#todo").innerHTML = missN || noQ ? "<span>要補的資料：</span>" + (missN ? '<button type="button" data-f="_miss">收件資料 ' + missN + " 件</button>" : "") + (noQ ? '<button type="button" data-q="_none">報價 ' + noQ + " 件</button>" : "") : "";
+  document.querySelectorAll("#tiles button,#todo button").forEach(b => b.onclick = () => {
+    $("#fStatus").value = b.dataset.f || ""; $("#fQuote").value = b.dataset.q ? "_none" : ""; $("#q").value = ""; go("list"); renderList();
+  });
+  renderPaper(act);
+  const miss = act.filter(c => !c.狀態 || !c.收件日期 || !c.資料來源 || !c.來源部門 || !c.承辦人員);
+  $("#missBox").innerHTML = miss.length ? "<p class='hint'>下面這些案件有欄位還空著（狀態、收件日期、資料來源、部門、承辦人員），按工號可以直接補。</p><ul>" + miss.map(c => "<li><a href='#' data-id='" + esc(c.id) + "'>" + esc(c.工號 || "（沒工號）") + "</a> " + esc(c.工程名稱) + "：缺 " + ["狀態", "收件日期", "資料來源", "來源部門", "承辦人員"].filter(k => !c[k]).join("、") + "</li>").join("") + "</ul>" : "<p>全部填好了 👍</p>";
+  $("#missBox").querySelectorAll("a").forEach(a => a.onclick = e => { e.preventDefault(); openEdit(a.dataset.id); });
+}
+const METER = n => '<svg viewBox="0 0 220 220" role="img" aria-label="打瞌睡的黏土瓦斯表"><defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#fff6ee"/><stop offset="1" stop-color="#f1c9b2"/></linearGradient><linearGradient id="g2" x2="0" y2="1"><stop stop-color="#ffe08a"/><stop offset="1" stop-color="#eeb13c"/></linearGradient></defs><ellipse cx="112" cy="206" rx="78" ry="10" fill="#b9564655"/><rect x="48" y="4" width="34" height="56" rx="15" fill="url(#g2)"/><rect x="138" y="4" width="34" height="56" rx="15" fill="url(#g2)"/><rect x="18" y="38" width="184" height="164" rx="52" fill="url(#g1)"/><path d="M40 70Q52 50 84 49" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/><rect x="50" y="66" width="120" height="50" rx="22" fill="#4b2e39"/><text x="110" y="102" text-anchor="middle" font-size="34" fill="#a9e0d1">' + n + '</text><path d="M66 142q12 10 24 0M130 142q12 10 24 0" stroke="#4b2e39" stroke-width="6" stroke-linecap="round" fill="none"/><ellipse cx="60" cy="163" rx="13" ry="8" fill="#ff9f94"/><ellipse cx="160" cy="163" rx="13" ry="8" fill="#ff9f94"/><ellipse cx="110" cy="166" rx="9" ry="11" fill="#c95f5a"/></svg>';
+function whoTxt(w) { return !w ? "" : w === "我們" ? "輪到我們" : "等" + w; }
+function newest(parts) {   // 挑日期最新的一句；同一天有「115/12/18」開頭的（系統寫的在最上面）優先，不然取最後寫的
+  let best = "", day = "";
+  parts.forEach(p => { const d = noteDay(p); if (!d) { if (!best) best = p; return; } if (d > day || (d === day && !/^\d{3}\//.test(best))) { day = d; best = p; } });
+  return best;
+}
+function newLine(c) { return newest(realNote(c).split("\n").map(x => x.trim()).filter(Boolean)); }
+function noteLine(c) { const l = newLine(c), t = /（下次追/.test(l) ? l : newest(l.split(/(?<=。)/).map(x => x.trim()).filter(Boolean)); return t.length > 46 ? t.slice(0, 46) + "…" : t; }
+function renderPaper(act) {
+  const all = act.map(c => ({ c, t: track(c) })), by = k => all.filter(x => x.t.k === k).sort((a, b) => (b.t.days || 0) - (a.t.days || 0));
+  const late = by("late"), l = late[0];
+  const row = (x, cls) => "<div class='row " + cls + "'><span class='day'>" + (x.t.days === null ? "沒日期" : x.t.days + " 天") + "</span><div><h3><a href='" + caseHref(x.c) + "'>" + esc(x.c.工程名稱 || x.c.工號) + "</a></h3><p>" + esc([whoTxt(x.t.who), x.c.狀態 || "狀態還沒選", x.t.next ? "下次追 " + roc(x.t.next) : ""].filter(Boolean).join("・")) + "</p></div><button class='btn small' type='button' " + (cls === "none" ? "data-ed='" : "data-ct='") + esc(x.c.id) + "'>" + (cls === "none" ? "去補資料" : x.t.who === "我們" ? "記進度" : "已聯絡") + "</button></div>";
+  const list = (a, cls, empty) => a.length ? a.map(x => row(x, cls)).join("") : "<p class='hint'>" + empty + "</p>";
+  $("#lead").className = "lead" + (l ? "" : " calm");
+  $("#lead").innerHTML = l ? "<h2>" + esc(l.c.工程名稱 || l.c.工號) + "，" + esc(l.t.who === "我們" ? "輪到我們處理" : l.t.who ? "還在等" + l.t.who : "該追了") + "</h2><div class='big'>" + (l.t.days === null ? "—" : l.t.days) + "<small> 天</small></div>" + METER(l.t.days === null ? "?" : l.t.days) + "<p>停在「" + esc(l.c.狀態 || "還沒選狀態") + "」。" + esc(noteLine(l.c)) + "</p><button class='btn' type='button' data-ct='" + esc(l.c.id) + "'>" + (l.t.who === "我們" ? "記進度" : "已聯絡") + "</button>" : "<h2>今天沒有要追的案件</h2><div class='big'>0<small> 件</small></div>" + METER("OK") + "<p>該追的都追完了。</p>";
+  $("#chase").innerHTML = list(late.slice(1), "late", l ? "只有頭條那一件。" : "沒有要追的。");
+  $("#soonBox").innerHTML = list(by("soon"), "soon", "這兩天沒有快到期的。");
+  $("#noneBox").innerHTML = list(by("none"), "none", "都填好了。");
+  $("#okBox").innerHTML = list(by("ok"), "okk", "目前沒有。");
+  $("#mastCount").textContent = "今天要追 " + late.length + " 件";
+  document.querySelectorAll("[data-view=home] [data-ct]").forEach(b => b.onclick = () => openCt(b.dataset.ct));
+  document.querySelectorAll("[data-view=home] [data-ed]").forEach(b => b.onclick = e => { e.preventDefault(); openEdit(b.dataset.ed); });
+}
+{ const t = todayTW(); $("#mastDate").textContent = "民國 " + (Number(t.slice(0, 4)) - 1911) + " 年 " + Number(t.slice(5, 7)) + " 月 " + Number(t.slice(8)) + " 日　星期" + "日一二三四五六"[new Date(t + "T00:00:00Z").getUTCDay()]; }
+
+/* ---------- 已聯絡：結果寫進備註最上面一行，用原本的存檔，不用改後端 ---------- */
+let CT = null;
+function openCt(id) {
+  CT = DATA.cases.find(c => c.id === id); if (!CT) return;
+  const ours = track(CT).who === "我們";
+  $("#ctTitle").textContent = (ours ? "記進度：" : "已聯絡：") + (CT.工程名稱 || CT.工號);
+  $("#ctTxt").value = ""; $("#ctNext").value = ""; $("#ctNext").min = todayTW(); $("#ctRoc").textContent = "";
+  $("#ctSt").innerHTML = opts(statusFor(CT.案件規模), CT.狀態, "（未設定）");
+  $("#ctDlg").showModal(); $("#ctTxt").focus();
+}
+function ctRoc() { $("#ctRoc").textContent = $("#ctNext").value ? "＝民國 " + roc($("#ctNext").value) : ""; }
+$("#ctNext").addEventListener("input", ctRoc);
+document.querySelectorAll("[data-ctclose]").forEach(b => b.onclick = () => $("#ctDlg").close());
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { const n = Number(b.dataset.add); $("#ctNext").value = n ? new Date(Date.parse(todayTW()) + n * 86400000).toISOString().slice(0, 10) : ""; ctRoc(); });
+$("#ctForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const txt = $("#ctTxt").value.trim(), st = $("#ctSt").value, nx = $("#ctNext").value; if (!txt) return $("#ctTxt").focus();
+  if (st === CANCEL && CT.狀態 !== CANCEL && !confirm("確定要把這件改成取消嗎？")) return;
+  const d = x => roc(x).replace(/\./g, "/");
+  const rec = { id: CT.id, 備註: d(todayTW()) + " " + txt + (nx ? "（下次追 " + d(nx) + "）" : "") + (CT.備註 ? "\n" + CT.備註 : "") };
+  if (st !== (CT.狀態 || "")) rec.狀態 = st;
+  const b = $("#ctSave"); b.disabled = true; b.textContent = "存檔中…";
+  const r = await saveRec(rec, CT.版本);
+  b.disabled = false; b.textContent = "存檔";
+  if (r) $("#ctDlg").close(); else CT = DATA.cases.find(c => c.id === CT.id) || CT;
+});
+
+function filtered() {
+  const q = $("#q").value.trim().toLowerCase(), fs = $("#fStatus").value, fq = $("#fQuote").value;
+  const fin = fs === "g:fin" || fs === FIN; let a = DATA.cases.filter(c => isOpen(c) || (c.狀態 === FIN && (fin || (q && !fs))));   // 送財務的平常不混進來，選了或搜尋才出現
+  if (q) a = a.filter(c => [c.工號, c.工程名稱, c.備註, c.承辦人員].join(" ").toLowerCase().indexOf(q) >= 0);
+  if (fs) a = a.filter(c => fs === "_none" ? !c.狀態 : fs === "_miss" ? missingDocs(c).length > 0 : fs.indexOf("g:") === 0 ? groupOf(c.狀態) === fs.slice(2) : c.狀態 === fs);
+  if (fq) a = a.filter(c => fq === "_none" ? (!c.報價 || c.報價 === "未報價") : c.報價 === fq);
+  if (fin && FP) a = a.filter(c => pipeSt(c) === FP);
+  const s = $("#fSort").value; if (fin && s !== "jh") return a.sort((x, y) => endDay(y).localeCompare(endDay(x)) || String(y.工號).localeCompare(String(x.工號)));
+  a.sort(s === "jh" ? (x, y) => String(y.工號).localeCompare(String(x.工號)) : s === "stuck" ? (x, y) => stuckOf(y) - stuckOf(x) : (x, y) => String(y.更新時間).localeCompare(String(x.更新時間)));
+  return a;
+}
+let MODE = store.get(LS_KEY + "_mode", "card");
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { if (isFin()) { FMODE = b.dataset.mode; store.set(LS_KEY + "_fmode", FMODE); } else { MODE = b.dataset.mode; store.set(LS_KEY + "_mode", MODE); } renderList(); });
+const isFin = () => $("#fStatus").value === "g:fin" || $("#fStatus").value === FIN;
+let FMODE = store.get(LS_KEY + "_fmode", "tree"), TBY = store.get(LS_KEY + "_tby", "pipe"); const TOPEN = new Set();   // TOPEN：目前打開的分類
+const ymTxt = d => d ? (Number(d.slice(0, 4)) - 1911) + " 年 " + Number(d.slice(5, 7)) + " 月" : "沒有日期";
+function groupBy(a, f) { const m = new Map(); a.forEach(c => { const k = f(c); if (!m.has(k)) m.set(k, []); m.get(k).push(c); }); return m; }
+function treeRow(c) { return "<button type='button' class='tr' data-open='" + esc(c.id) + "'><strong>" + esc(c.工程名稱 || "（沒名稱）") + "</strong><span class='no'>" + esc(c.工號) + "・" + kind(c.工號) + "</span><span class='no'>" + (c.狀態 === FIN ? roc(endDay(c)) : "") + "</span>" + (pipeTxt(c) === "工程還沒開案" && TBY === "pipe" && isFin() ? "<span></span>" : pipeTag(c) || "<span></span>") + "</button>"; }
+function renderTree(a) {
+  const box = $("#treeBox"), fin = isFin(), q = $("#q").value.trim(), by = fin ? (PIPE ? TBY : "month") : "stage";
+  const ym = c => endDay(c).slice(0, 7), months = x => [...groupBy(x, ym)].sort((p, n) => n[0].localeCompare(p[0]));
+  let gs;   // [代號, 標題, 顏色, 案件]
+  if (by === "stage") { const m = groupBy(a, c => groupOf(c.狀態)); gs = [["", "狀態還沒選"]].concat(GROUPS.map(g => [g.k, g.n])).filter(g => m.has(g[0])).map(g => ["s" + g[0], g[1], "g-" + g[0], m.get(g[0])]); }
+  else if (by === "month") gs = months(a).map(([k, v]) => ["m" + k, ymTxt(k), "k-m", v]);
+  else { const m = groupBy(a, pipeSt), ks = [NOPIPE].concat(PIPE_ST); gs = ks.concat([...m.keys()].filter(k => ks.indexOf(k) < 0)).filter(k => m.has(k)).map(k => ["p" + k, k === NOPIPE ? "工程還沒開案" : k, k === NOPIPE ? "k-no" : "k-" + esc(k), m.get(k)]); }
+  const op = k => q || TOPEN.has(k) ? " open" : "";
+  box.innerHTML = (a.length ? "<div class='pickrow' style='margin:0 0 14px;align-items:center'>" + (fin && PIPE ? "<span>分類：</span><button type='button' data-by='pipe' aria-pressed='" + (by === "pipe") + "'>工程進度</button><button type='button' data-by='month' aria-pressed='" + (by === "month") + "'>送財務月份</button>" : "") + "<button type='button' class='btn ghost small' data-all='1'>全部打開</button><button type='button' class='btn ghost small' data-all=''>全部收起</button></div>" : "<p>沒有符合的案件。</p>") +
+    gs.map(([k, t, cls, v]) => "<details class='tg " + cls + "' data-k='" + esc(k) + "'" + op(k) + "><summary>" + esc(t) + "<b class='n'>" + v.length + " 件</b></summary><div>" + (by === "pipe" && v.length > 12 ? months(v).map(([m, x]) => "<details class='tm' data-k='" + esc(k + m) + "'" + op(k + m) + "><summary>" + ymTxt(m) + "<b class='n'>" + x.length + " 件</b></summary><div>" + x.map(treeRow).join("") + "</div></details>").join("") : v.map(treeRow).join("")) + "</div></details>").join("");
+  box.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => { if (q) return; d.open ? TOPEN.add(d.dataset.k) : TOPEN.delete(d.dataset.k); }));
+  box.querySelectorAll("[data-by]").forEach(b => b.onclick = () => { TBY = b.dataset.by; store.set(LS_KEY + "_tby", TBY); renderList(); });
+  box.querySelectorAll("[data-all]").forEach(b => b.onclick = () => box.querySelectorAll("details").forEach(d => { d.open = !!b.dataset.all; }));
+  box.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openCase(b.dataset.open));
+}
+function caseHref(c) { return "#case-" + encodeURIComponent(c.工號 || c.id); }
+function nameCard(c) {
+  const t = track(c);
+  return "<button type='button' class='nc g-" + groupOf(c.狀態) + "' data-open='" + esc(c.id) + "'><span class='top'><span>" + esc(c.狀態 || "狀態還沒選") + "</span><span>" + (c.狀態 === FIN ? roc(endDay(c)) : t.days === null ? "沒日期" : t.days + " 天") + "</span></span><strong>" + esc(c.工程名稱 || "（沒名稱）") + "</strong><span class='no'>" + esc([c.工號, kind(c.工號), c.案件規模 === "大案" ? "大案" : ""].filter(Boolean).join("・")) + "</span>" + stepBar(c.狀態, c.案件規模) + "<span class='nt clip'>" + esc(noteLine(c) || "還沒有紀錄") + "</span>" + pipeTag(c) + "<span>" + (t.k === "late" ? "<span class='badge bad'>今天要追</span> " : "") + (t.who ? "<span class='badge mute'>" + esc(whoTxt(t.who)) + "</span> " : "") + docBadge(c) + "</span></button>";
+}
+function renderList() {
+  $("#listHead").textContent = isFin() ? "送財務" : "進行中案件"; renderFin();
+  const mode = isFin() ? FMODE : MODE; $("#listTable").hidden = mode !== "table"; $("#cardBox").hidden = mode !== "card"; $("#treeBox").hidden = mode !== "tree"; if (mode === "tree") FP = "";
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  $("#cardBox").innerHTML = filtered().map(nameCard).join("") || "<p>沒有符合的案件。</p>";
+  $("#cardBox").querySelectorAll("[data-open]").forEach(b => b.onclick = () => openCase(b.dataset.open));
+  const a = filtered(); if (mode === "tree") renderTree(a);
+  $("#listCount").textContent = "共 " + a.length + " 件";
+  $("#listTable tbody").innerHTML = a.length ? a.map(c => {
+    const st = stuckOf(c);
+    return "<tr class='" + (st ? "stuck" : "") + "' data-id='" + esc(c.id) + "'>" +
+      "<td data-label='工號'><b>" + dash(c.工號) + "</b><div><span class='badge mute'>" + kind(c.工號) + "</span></div></td>" +
+      "<td class='l' data-label='工程名稱'><span class='nm'><a href='" + caseHref(c) + "'>" + dash(c.工程名稱) + "</a></span> " + (c.案件規模 === "大案" ? "<span class='badge warn'>大案</span> " : "") + docBadge(c) + pipeTag(c) + (c.備註 ? "<div class='hint clip'>" + esc(c.備註) + "</div>" : "") + "</td>" +
+      "<td data-label='狀態'><select data-k='狀態' aria-label='狀態' class='sg-" + groupOf(c.狀態) + "'>" + opts(statusFor(c.案件規模), c.狀態, "（未設定）") + "</select>" + stepBar(c.狀態, c.案件規模) + (st ? "<span class='badge bad'>" + st + " 天沒進展</span>" : "") + "</td>" +
+      "<td data-label='報價'><select data-k='報價' aria-label='報價' class='q" + ((DATA.options["報價"] || []).indexOf(c.報價) + 1) + "'>" + opts(DATA.options["報價"], c.報價, "（未設定）") + "</select></td>" +
+      "<td data-label='收件'>" + dash(roc(c.收件日期)) + "<div class='hint'>" + (c.資料來源 || c.來源部門 ? esc([c.資料來源, c.來源部門].filter(x => x).join("・")) : "<span class='dash'>來源未填</span>") + "</div></td>" +
+      "<td data-label='承辦人員'>" + dash(c.承辦人員) + "</td>" +
+      "<td data-label='最後更新'>" + dash(roc(c.更新時間)) + "<div class='hint'>" + esc(c.更新者) + "</div></td>" +
+      "<td data-label=''><button class='btn ghost small' data-edit>編輯</button></td></tr>";
+  }).join("") : "<tr><td colspan='8'>沒有符合的案件。清掉搜尋字或把篩選改成「全部」試試。</td></tr>";
+  $("#listTable tbody").querySelectorAll("select[data-k]").forEach(s => s.onchange = () => quickSave(s));
+  $("#listTable tbody").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openEdit(b.closest("tr").dataset.id));
+}
+let DONE_N = 30;
+function endDay(c) { return normDate(c.狀態 === FIN ? c.送財務日 || c.狀態日期 : c.狀態日期); }
+function renderDone() {
+  const all = DATA.cases.filter(c => isClosed(c.狀態)).sort((x, y) => endDay(y).localeCompare(endDay(x)) || String(y.工號).localeCompare(String(x.工號)));
+  const n = s => all.filter(c => c.狀態 === s).length;
+  $("#doneTiles").innerHTML = [["完工", "完工"], [CANCEL, "取消"]].filter(([s]) => s === CANCEL || n(s)).map(([s, t]) => "<button type='button' class='tile" + (s === CANCEL ? " plain" : "") + "' data-d='" + s + "'>" + t + "<b>" + n(s) + "</b></button>").join("");
+  $("#doneTiles").querySelectorAll("button").forEach(b => b.onclick = () => { $("#dKind").value = b.dataset.d; $("#dYear").value = $("#dq").value = ""; DONE_N = 30; renderDone(); });
+  const ys = [...new Set(all.map(c => endDay(c).slice(0, 4)).filter(Boolean))].sort().reverse(), cy = $("#dYear").value;
+  $("#dYear").innerHTML = "<option value=''>全部</option>" + ys.map(y => "<option value='" + y + "'" + (y === cy ? " selected" : "") + ">" + (y - 1911) + " 年</option>").join("");
+  const q = $("#dq").value.trim().toLowerCase(), k = $("#dKind").value, yv = $("#dYear").value;
+  const a = all.filter(c => (!k || c.狀態 === k) && (!yv || endDay(c).slice(0, 4) === yv) && (!q || [c.工號, c.工程名稱, c.備註, c.承辦人員].join(" ").toLowerCase().indexOf(q) >= 0));
+  $("#doneCount").textContent = "共 " + a.length + " 件" + (a.length > DONE_N ? "，先顯示 " + DONE_N + " 件" : "");
+  $("#doneMore").hidden = a.length <= DONE_N;
+  $("#doneTable tbody").innerHTML = a.length ? a.slice(0, DONE_N).map(c => "<tr><td data-label='工號'><b>" + dash(c.工號) + "</b><div><span class='badge mute'>" + kind(c.工號) + "</span></div></td><td class='l' data-label='工程名稱'><span class='nm'><a href='" + caseHref(c) + "'>" + dash(c.工程名稱) + "</a></span>" + (c.備註 ? "<div class='hint clip'>" + esc(c.備註) + "</div>" : "") + "</td><td data-label='結案'><span class='badge " + (c.狀態 === CANCEL ? "mute" : "ok") + "'>" + esc(c.狀態) + "</span><div class='hint'>" + dash(roc(endDay(c))) + "</div></td><td data-label='會勘'>" + dash(roc(c.會勘日期)) + "</td><td data-label='送承攬商確認'>" + dash(roc(c.送承攬商確認日)) + "</td><td data-label=''><button class='btn ghost small' data-id='" + esc(c.id) + "'>編輯</button></td></tr>").join("") : "<tr><td colspan='6'>沒有符合的案件。</td></tr>";
+  $("#doneTable tbody").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => openEdit(b.dataset.id));
+}
+["#dq", "#dKind", "#dYear"].forEach(s => $(s).addEventListener("input", () => { DONE_N = 30; renderDone(); }));
+$("#doneMore").onclick = () => { DONE_N += 30; renderDone(); };
+["#q", "#fStatus", "#fQuote", "#fSort"].forEach(s => $(s).addEventListener("input", renderList));
+
+/* ---------- 存檔 ---------- */
+let SAVING = 0;
+window.addEventListener("beforeunload", e => { if (SAVING) { e.preventDefault(); e.returnValue = ""; } });
+function replaceCase(rec) { const i = DATA.cases.findIndex(c => c.id === rec.id); if (i >= 0) DATA.cases[i] = rec; else DATA.cases.push(rec); }
+async function saveRec(rec, base) {
+  SAVING++;
+  try {
+    const d = await post({ action: "save", token: TOKEN, rec, base });
+    if (authFail(d)) throw new Error(d.msg);
+    if (d.conflict) { replaceCase(d.cur); renderAll(); alertBlock(d.msg); return null; }
+    if (!d.ok) { alertBlock("沒有存到：" + d.msg); return null; }
+    replaceCase(d.rec); renderAll(); toast(d.same ? "內容沒變，不用存" : "已存 ✔"); net(true, "已連線　最後存檔 " + new Date().toLocaleTimeString("zh-TW", { hour12: false }));
+    return d.rec;
+  } catch (e) { net(false, e.message); alertBlock("沒有存到！\n" + e.message); return null; }
+  finally { SAVING--; }
+}
+async function quickSave(sel) {
+  const id = sel.closest("tr").dataset.id, c = DATA.cases.find(x => x.id === id), k = sel.dataset.k;
+  if (k === "狀態" && sel.value === CANCEL && !confirm("確定要把「" + (c.工號 || c.工程名稱) + "」改成取消嗎？\n存好後會打開編輯視窗，請在備註寫取消原因。")) { sel.value = c.狀態 || ""; return; }
+  sel.disabled = true;
+  const r = await saveRec({ id, [k]: sel.value }, c.版本);
+  if (!r) renderList();
+  else if (k === "狀態" && sel.value === CANCEL) { openEdit(id); $("#e_備註").focus(); toast("已改成取消，請在備註寫原因"); }
+}
+
+/* ---------- 新增／編輯視窗 ---------- */
+const FIELDS = ["工號", "工程名稱", "案件規模", "狀態", "報價", "收件日期", "會勘日期", "資料來源", "來源部門", "承辦人員", "備註", "申請總戶數", "預計交屋時間", "預定施工日", "送承攬商確認日", "配氣送件日", "修建送件日", "送財務日"];
+const DATE_F = ["收件日期", "會勘日期", "預計交屋時間", "預定施工日", "送承攬商確認日", "配氣送件日", "修建送件日", "送財務日"];
+function fillStatusSel(scale, cur) {
+  const list = statusFor(scale);
+  if (cur && list.indexOf(cur) < 0) { toast("一般案沒有「" + cur + "」這一步，狀態先清空，請重選"); cur = ""; }
+  $("#e_狀態").innerHTML = opts(list, cur, "（未設定）");
+}
+$("#e_案件規模").addEventListener("change", () => fillStatusSel($("#e_案件規模").value, $("#e_狀態").value));
+let EDITING = null;
+function openEdit(id) {
+  const c = id ? DATA.cases.find(x => x.id === id) : null; EDITING = c;
+  $("#editTitle").textContent = c ? "編輯：" + (c.工號 || c.工程名稱) : "新增案件";
+  $("#e_案件規模").value = c && c.案件規模 === "大案" ? "大案" : "一般案";
+  fillStatusSel($("#e_案件規模").value, c ? c.狀態 : "收件・資料檢查");
+  DOCS.forEach(k => $("#e_" + k).checked = !!(c && c[k] === "有"));
+  $("#e_申請總戶數").value = c ? (c.申請總戶數 || "") : "";
+  $("#e_報價").innerHTML = opts(DATA.options["報價"], c ? c.報價 : "", "（未設定）");
+  const src = DATA.options["資料來源"] || [], cs = c ? c.資料來源 : "";
+  const isOther = cs && src.indexOf(cs) < 0;
+  $("#e_資料來源").innerHTML = opts(src.indexOf("其他") < 0 ? src.concat("其他") : src, isOther ? "其他" : cs, "（請選）");
+  $("#e_資料來源_其他").hidden = !isOther; $("#e_資料來源_其他").value = isOther ? cs : "";
+  $("#e_來源部門").innerHTML = opts(DATA.options["部門"], c ? c.來源部門 : "", "（請選）");
+  $("#e_承辦人員").innerHTML = opts(DATA.users, c ? c.承辦人員 : ME.name, "（請選）");
+  ["工號", "工程名稱", "備註"].forEach(k => $("#e_" + k).value = c ? (c[k] || "") : "");
+  DATE_F.forEach(k => { $("#e_" + k).value = c ? normDate(c[k]) : (k === "收件日期" ? todayTW() : ""); showRoc(k); });
+  $("#editMeta").textContent = c ? "最後更新：" + c.更新時間 + "（" + c.更新者 + "）" : "";
+  $("#editDlg").showModal(); $("#e_工號").focus();
+}
+function showRoc(k) { const v = $("#e_" + k).value; $("#roc_" + k).textContent = v ? "＝民國 " + roc(v) : ""; }
+DATE_F.forEach(k => $("#e_" + k).addEventListener("input", () => showRoc(k)));
+$("#e_資料來源").addEventListener("change", () => { $("#e_資料來源_其他").hidden = $("#e_資料來源").value !== "其他"; });
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("#editDlg").close());
+$("#addBtn").onclick = () => openEdit(null);
+$("#editForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const rec = {}; FIELDS.forEach(k => rec[k] = ($("#e_" + k).value || "").trim());
+  DOCS.forEach(k => rec[k] = $("#e_" + k).checked ? "有" : "");
+  if (rec.資料來源 === "其他" && $("#e_資料來源_其他").value.trim()) rec.資料來源 = $("#e_資料來源_其他").value.trim();
+  if (!rec.工號 && !rec.工程名稱) return alertBlock("工號和工程名稱至少要填一個。");
+  if (rec.狀態 === CANCEL && !rec.備註) { alertBlock("狀態是「取消」，請在備註寫取消原因再存。"); return $("#e_備註").focus(); }
+  if (rec.工號 && !/^\d{6}[A-Z]\d{3}$/i.test(rec.工號) && !confirm("工號「" + rec.工號 + "」不是常見格式（例：261214N090），確定要這樣存嗎？")) return;
+  rec.工號 = rec.工號.toUpperCase();
+  const b = $("#saveBtn"); b.disabled = true; b.textContent = "存檔中…";
+  if (EDITING) rec.id = EDITING.id;
+  const r = await saveRec(rec, EDITING ? EDITING.版本 : "");
+  b.disabled = false; b.textContent = "💾 存檔";
+  if (r) $("#editDlg").close();
+  else if (EDITING) { const fresh = DATA.cases.find(x => x.id === EDITING.id); if (fresh && fresh.版本 !== EDITING.版本) { $("#editDlg").close(); openEdit(EDITING.id); } }
+});
+
+/* ---------- 匯出（Excel 打得開的 CSV，含 BOM 中文不亂碼） ---------- */
+$("#exportBtn").onclick = () => {
+  const keys = ["工號", "工程名稱", "類別", "案件規模", "狀態", "報價", "收件日期", "會勘日期", "資料來源", "來源部門", "承辦人員", "平面圖", "地面圖", "地籍圖", "申請總戶數", "預計交屋時間", "預定施工日", "送承攬商確認日", "配氣送件日", "修建送件日", "送財務日", "工程進度", "備註", "狀態日期", "更新時間", "更新者"];
+  const rows = DATA.cases.map(c => keys.map(k => k === "類別" ? kind(c.工號) : k === "工程進度" ? pipeTxt(c) : (/日期/.test(k) || DATE_F.indexOf(k) >= 0) ? (roc(c[k]) || c[k] || "") : (c[k] || "")));
+  const csv = "\ufeff" + [keys].concat(rows).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "設計案_" + roc(todayTW()).replace(/\./g, "") + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("已下載，全部 " + rows.length + " 筆");
+};
+
+/* ---------- 操作紀錄 ---------- */
+async function loadLog() {
+  $("#logTable tbody").innerHTML = "<tr><td colspan='6'>讀取中…</td></tr>";
+  try {
+    const d = await jsonp({ action: "log", token: TOKEN });
+    if (!d.ok) { if (authFail(d)) return; throw new Error(d.msg); }
+    $("#logTable tbody").innerHTML = d.logs.length ? d.logs.map(l => "<tr><td data-label='時間'>" + esc(l.時間) + "</td><td data-label='誰'>" + esc(l.姓名) + "</td><td data-label='動作'>" + esc(l.動作) + "</td><td data-label='工號'>" + dash(l.工號) + "</td><td class='l' data-label='改前'>" + dash(l.改前) + "</td><td class='l' data-label='改後'>" + dash(l.改後) + "</td></tr>").join("") : "<tr><td colspan='6'>還沒有紀錄。</td></tr>";
+  } catch (e) { $("#logTable tbody").innerHTML = "<tr><td colspan='6'>讀不到：" + esc(e.message) + "</td></tr>"; }
+}
+
+/* ---------- 改密碼 ---------- */
+$("#pwBtn").onclick = async () => {
+  try {
+    const d = await post({ action: "changePw", token: TOKEN, old: $("#oldPw").value, nw: $("#newPw").value }, 20);
+    if (!d.ok) return alertBlock(d.msg);
+    TOKEN = d.token; store.set(LS_KEY + "_token", TOKEN); $("#oldPw").value = $("#newPw").value = ""; toast(d.msg);
+  } catch (e) { alertBlock("密碼沒有改成功：" + e.message); }
+};
+$("#logoutBtn").onclick = () => logout("已登出");
+
+/* ---------- 匯入：讀 xlsx（不用外部套件）／csv ---------- */
+async function inflateRaw(u8) {
+  const ds = new DecompressionStream("deflate-raw");
+  const buf = await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function unzip(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf), files = {};
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("這不是正常的 .xlsx 檔（可能是舊版 .xls 改了副檔名）");
+  let p = dv.getUint32(eocd + 16, true); const n = dv.getUint16(eocd + 10, true);
+  for (let k = 0; k < n; k++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+    const lnl = dv.getUint16(off + 26, true), lxl = dv.getUint16(off + 28, true);
+    const data = u8.subarray(off + 30 + lnl + lxl, off + 30 + lnl + lxl + csize);
+    files[name] = { method, data };
+    p += 46 + nl + xl + cl;
+  }
+  return {
+    async text(name) { const f = files[name]; if (!f) return null; const raw = f.method === 8 ? await inflateRaw(f.data) : f.data; return new TextDecoder("utf-8").decode(raw); },
+    has: name => !!files[name]
+  };
+}
+function colIdx(ref) { const m = ref.match(/^[A-Z]+/)[0]; let n = 0; for (const ch of m) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; }
+async function readXlsx(buf) {
+  const z = await unzip(buf), xp = s => new DOMParser().parseFromString(s, "application/xml");
+  const ss = [], sst = await z.text("xl/sharedStrings.xml");
+  if (sst) xp(sst).querySelectorAll("si").forEach(si => ss.push(Array.from(si.getElementsByTagName("t")).map(t => t.textContent).join("")));
+  const wbx = xp(await z.text("xl/workbook.xml")), first = wbx.getElementsByTagName("sheet")[0];
+  const rid = first.getAttribute("r:id") || first.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+  let path = "xl/worksheets/sheet1.xml";
+  const rels = await z.text("xl/_rels/workbook.xml.rels");
+  if (rels && rid) { const rel = Array.from(xp(rels).getElementsByTagName("Relationship")).find(r => r.getAttribute("Id") === rid); if (rel) { const t = rel.getAttribute("Target"); path = t.startsWith("/") ? t.slice(1) : "xl/" + t.replace(/^\.\//, ""); } }
+  const styles = await z.text("xl/styles.xml"), dateStyles = new Set();
+  if (styles) {   // 找出日期格式，序號轉日期
+    const sx = xp(styles), custom = {};
+    Array.from(sx.getElementsByTagName("numFmt")).forEach(f => custom[f.getAttribute("numFmtId")] = f.getAttribute("formatCode"));
+    const xfs = sx.getElementsByTagName("cellXfs")[0];
+    if (xfs) Array.from(xfs.getElementsByTagName("xf")).forEach((xf, i) => { const id = Number(xf.getAttribute("numFmtId")); if ((id >= 14 && id <= 22) || (id >= 176 && /[ymd]/i.test(custom[id] || "") && !/[hs]/.test((custom[id] || "").replace(/".*?"/g, "")))) dateStyles.add(i); });
+  }
+  const rows = [];
+  xp(await z.text(path)).querySelectorAll("sheetData > row").forEach(r => {
+    const arr = [];
+    r.querySelectorAll("c").forEach(c => {
+      const t = c.getAttribute("t"), v = c.getElementsByTagName("v")[0], s = Number(c.getAttribute("s") || 0);
+      let val = v ? v.textContent : "";
+      if (t === "s") val = ss[Number(val)] || ""; else if (t === "inlineStr") val = Array.from(c.getElementsByTagName("t")).map(x => x.textContent).join("");
+      else if (!t && val !== "" && dateStyles.has(s)) val = normDate(Number(val));
+      arr[colIdx(c.getAttribute("r"))] = val;
+    });
+    rows.push(Array.from(arr, x => x == null ? "" : String(x).trim()));
+  });
+  return rows;
+}
+function readCsv(buf) {
+  let txt; try { txt = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { txt = new TextDecoder("big5").decode(buf); }
+  txt = txt.replace(/^\ufeff/, ""); const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if (q) { if (ch === '"' && txt[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === ",") { row.push(cur.trim()); cur = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && txt[i + 1] === "\n") i++; row.push(cur.trim()); rows.push(row); row = []; cur = ""; }
+    else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur.trim()); rows.push(row); }
+  return rows;
+}
+const SYN = { 工號: ["工程編號", "工號", "案號"], 工程名稱: ["工程名稱", "裝設戶名", "戶名", "名稱", "案件名稱"], 收件日期: ["收件日期", "受理日期", "收文日期", "申請日期"], 會勘日期: ["會勘日期", "勘測日期", "堪測日期", "現勘日期"], 狀態: ["狀態", "目前狀況", "進度"], 報價: ["報價", "是否報價"], 資料來源: ["資料來源", "來源"], 來源部門: ["部門", "來源部門", "轉案部門"], 承辦人員: ["承辦人員", "承辦人", "承辦"], 備註: ["備註", "延遲原因", "說明"], 申請總戶數: ["申請總戶數", "總戶數", "戶數"], 預計交屋時間: ["預計交屋時間", "交屋時間", "交屋日期"], 預定施工日: ["預定施工日", "施工日期", "預定施工日期"], 送承攬商確認日: ["送承攬商確認日", "送承攬商確認"], 配氣送件日: ["配氣送件日"], 修建送件日: ["修建送件日"], 送財務日: ["送財務日", "送件日期", "送件"] };
+const STATUS_ALIAS = { "已送件": FIN, "已送財務": FIN, "送修建": "已送件（修建）", "送配氣": "已送件（配氣）", "待通知用戶現場會勘": "現場會勘", "待會勘": "現場會勘", "會勘": "現場會勘", "對方確認": "對方確認中", "待對方確認": "對方確認中", "設計繪圖": "設計中", "已取消": "取消" };
+let IMP = { head: [], rows: [], map: {}, items: [] };
+$("#impFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $("#impInfo").textContent = "讀取中…"; $("#mapCard").hidden = $("#cmpCard").hidden = true;
+  try {
+    if (/\.xls$/i.test(f.name)) throw new Error("這是舊版 .xls，請先用 Excel 另存成 .xlsx 再選一次");
+    const buf = await f.arrayBuffer(), all = /\.csv$/i.test(f.name) ? readCsv(buf) : await readXlsx(buf);
+    const allSyn = [].concat(...Object.values(SYN));   // 前 30 列裡，表頭字最多的那列＝表頭
+    let hi = -1, best = 0;
+    all.slice(0, 30).forEach((r, i) => { const n = r.filter(c => allSyn.indexOf(String(c).trim()) >= 0).length; if (n > best) { best = n; hi = i; } });
+    if (hi < 0) hi = all.findIndex(r => r.filter(c => c).length >= 2);
+    if (hi < 0) throw new Error("檔案裡找不到資料");
+    IMP.head = all[hi].map((h, i) => h || "（第 " + (i + 1) + " 欄）");
+    IMP.rows = all.slice(hi + 1).filter(r => r.some(c => c));
+    $("#impInfo").textContent = "讀到「" + f.name + "」：表頭在第 " + (hi + 1) + " 列，資料 " + IMP.rows.length + " 列。";
+    $("#mapBox").innerHTML = Object.keys(SYN).map(k => {
+      let guess = -1;
+      for (const w of SYN[k]) { guess = IMP.head.findIndex(h => String(h).trim() === w); if (guess >= 0) break; }   // 照同義字的順序挑（受理日期優先於申請日期）
+      if (guess < 0 && k === "工號") guess = IMP.head.findIndex((h, i) => { const v = IMP.rows.map(r => r[i]).filter(x => x); return v.length && v.filter(x => /^\d{6}[A-Z]\d{3}$/i.test(x)).length / v.length >= 0.8; });   // 表頭空白時看內容
+      return "<div><label for='m_" + k + "'>系統的「" + k + "」← 檔案的</label><select id='m_" + k + "'><option value='-1'>（不匯入）</option>" + IMP.head.map((h, i) => "<option value='" + i + "'" + (i === guess ? " selected" : "") + ">" + esc(h) + "</option>").join("") + "</select></div>";
+    }).join("");
+    $("#mapCard").hidden = false;
+  } catch (err) { $("#impInfo").textContent = ""; alertBlock("檔案讀不進來：" + err.message); }
+});
+$("#cmpBtn").onclick = () => {
+  const map = {}; Object.keys(SYN).forEach(k => map[k] = Number($("#m_" + k).value));
+  if (!(Number(DATA.ver) >= 1.7)) return alertBlock("後端還是舊版，先不要匯入。\n請先更新 GAS 到 v1.7，再按「重新整理」。");
+  if (map.工號 < 0) return alertBlock("一定要選「工號」是檔案的哪一欄，系統才能比對。");
+  const byJh = {}; DATA.cases.forEach(c => { if (c.工號) byJh[c.工號.toUpperCase()] = c; });
+  const seen = new Set(), items = [], warn = [];
+  IMP.rows.forEach((r, ri) => {
+    const jh = String(r[map.工號] || "").trim().toUpperCase(); if (!jh) return;
+    if (seen.has(jh)) { warn.push("工號 " + jh + " 在檔案裡出現兩次以上，只用第一次"); return; }
+    seen.add(jh);
+    const rec = {};
+    Object.keys(map).forEach(k => {
+      if (k === "工號" || map[k] < 0) return; let v = String(r[map[k]] || "").trim(); if (!v) return;
+      if (DATE_F.indexOf(k) >= 0) { const d = normDate(v) || yearByJh(v, jh); if (!d) { warn.push(jh + " 的「" + k + "」看不懂（" + v + "），不匯入"); return; } v = d; }
+      if (k === "狀態") { const a = STATUS_ALIAS[v] || v, s = DATA.status.indexOf(a) >= 0 && GONE.indexOf(a) < 0 ? a : ""; if (!s) { warn.push(jh + " 的狀態「" + v + "」對不到系統的狀態選項，這一欄不匯入"); return; } v = s; }
+      rec[k] = v;
+    });
+    const cur = byJh[jh];
+    if (!cur) { items.push({ type: "new", jh, rec: Object.assign({ 工號: jh }, rec), name: rec.工程名稱 || "", check: true }); return; }
+    const diff = Object.keys(rec).filter(k => normCmp(k, cur[k]) !== normCmp(k, rec[k]));
+    if (diff.length) items.push({ type: "diff", jh, cur, rec: Object.assign({ id: cur.id }, ...diff.map(k => ({ [k]: rec[k] }))), diff, name: cur.工程名稱, check: false });
+    else items.push({ type: "same", jh, name: cur.工程名稱, check: false });
+  });
+  DATA.cases.filter(c => isOpen(c) && c.工號 && !seen.has(c.工號.toUpperCase())).forEach(c => items.push({ type: "miss", jh: c.工號, name: c.工程名稱, check: false }));
+  items.sort((a, b) => ["diff", "new", "same", "miss"].indexOf(a.type) - ["diff", "new", "same", "miss"].indexOf(b.type));   // 有差異的排最前面
+  IMP.items = items;
+  const cnt = t => items.filter(i => i.type === t).length;
+  $("#cmpTiles").innerHTML = [["new", "新案件"], ["diff", "有差異"], ["same", "一樣"], ["miss", "系統有、檔案沒有"]].map(([t, n]) => "<div class='tile" + (t === "diff" ? " red" : "") + "'>" + n + "<b>" + cnt(t) + "</b></div>").join("") + (warn.length ? "<div class='alert' style='grid-column:1/-1'>要注意：<br>" + warn.map(esc).join("<br>") + "</div>" : "");
+  const label = { new: "<span class='badge ok'>新案件</span>", diff: "<span class='badge warn'>有差異</span>", same: "<span class='badge mute'>一樣</span>", miss: "<span class='badge mute'>檔案沒有</span>" };
+  $("#cmpTable tbody").innerHTML = items.map((it, i) => "<tr><td data-label='勾選'>" + (it.type === "new" || it.type === "diff" ? "<input type='checkbox' data-i='" + i + "'" + (it.check ? " checked" : "") + " aria-label='寫入 " + esc(it.jh) + "'>" : "") + "</td><td data-label='比對結果'>" + label[it.type] + "</td><td data-label='工號'><b>" + esc(it.jh) + "</b></td><td class='l' data-label='工程名稱'>" + dash(it.name) + "</td><td class='diff' data-label='差在哪裡'>" +
+    (it.type === "diff" ? it.diff.map(k => esc(k) + "：<s>" + esc(it.cur[k] || "空白") + "</s> → <ins>" + esc(it.rec[k]) + "</ins>").join("<br>") : it.type === "new" ? Object.keys(it.rec).filter(k => k !== "工號").map(k => esc(k) + "：" + esc(it.rec[k])).join("；") : it.type === "miss" ? "只是提醒，不會動系統資料" : "") + "</td></tr>").join("");
+  $("#cmpTable tbody").querySelectorAll("input[data-i]").forEach(cb => cb.onchange = () => IMP.items[cb.dataset.i].check = cb.checked);
+  $("#cmpAll").checked = false; $("#cmpCard").hidden = false; $("#cmpCard").scrollIntoView({ block: "start" });
+};
+function yearByJh(v, jh) {   // 「6月17日」沒寫年份：用工號的年份，比工號早超過半年就算隔年
+  const m = String(v).match(/^(\d{1,2})\s*[月\/]\s*(\d{1,2})\s*日?$/), b = String(jh).match(/^(\d\d)(\d\d)(\d\d)/); if (!m || !b) return "";
+  const md = "-" + m[1].padStart(2, "0") + "-" + m[2].padStart(2, "0"), y = 2000 + Number(b[1]), base = Date.parse(y + "-" + b[2] + "-" + b[3]);
+  const d = (base - Date.parse(y + md)) / 86400000 > 180 ? (y + 1) + md : y + md;
+  return realDay(d) ? d : "";
+}
+function normCmp(k, v) { v = String(v || "").trim(); return DATE_F.indexOf(k) >= 0 ? normDate(v) || v : v; }
+[["#pickAll", true], ["#pickNone", false]].forEach(([b, v]) => $(b).onclick = () => { $("#cmpAll").checked = v; $("#cmpAll").onchange({ target: { checked: v } }); });
+$("#cmpAll").onchange = e => $("#cmpTable tbody").querySelectorAll("input[data-i]").forEach(cb => { cb.checked = e.target.checked; IMP.items[cb.dataset.i].check = cb.checked; });
+$("#impBtn").onclick = async () => {
+  const pick = IMP.items.filter(i => i.check && (i.type === "new" || i.type === "diff"));
+  if (!pick.length) return alertBlock("還沒勾任何一筆。");
+  const nN = pick.filter(i => i.type === "new").length, nD = pick.length - nN;
+  if (!confirm("要寫進系統：新增 " + nN + " 筆、修改 " + nD + " 筆。\n每一筆都會記在操作紀錄。確定嗎？")) return;
+  const b = $("#impBtn"); b.disabled = true; b.textContent = "寫入中…"; SAVING++;
+  try {
+    const d = await post({ action: "import", token: TOKEN, items: pick.map(i => ({ key: i.jh, rec: i.rec, base: i.cur ? i.cur.版本 : "" })) }, 75);
+    if (authFail(d)) return;
+    if (!d.ok) return alertBlock("沒有寫入：" + d.msg);
+    const bad = d.results.filter(r => !r.ok);
+    d.results.filter(r => r.ok && r.rec).forEach(r => replaceCase(r.rec));
+    renderAll();
+    if (bad.length) alertBlock("成功 " + (d.results.length - bad.length) + " 筆，失敗 " + bad.length + " 筆：\n" + bad.map(r => r.key + "：" + r.msg).join("\n"));
+    else toast("全部寫入成功：" + d.results.length + " 筆");
+    $("#cmpCard").hidden = true; $("#impFile").value = "";
+  } catch (e) { alertBlock("沒有寫入完成：" + e.message + "\n請到「進行中案件」重新整理確認哪些已經存了。"); }
+  finally { b.disabled = false; b.textContent = "把勾選的寫進系統"; SAVING--; }
+};
+
+/* ---------- 每個案子的專案頁（網址 #case-工號，可以存書籤、按上一頁回來） ---------- */
+let CASE = "", LOGS = null;
+/* ---------- 現場會勘：照片和尺寸先存在這支手機 ---------- */
+const SHOTS = ["照片1", "照片2", "照片3"];
+const OLD_SHOTS = ["房子正面", "預留管、表位", "馬路到房子", "接管的位置", "水溝", "障礙物", "手繪草圖"];
+function svFix(v) {   // 舊版用名稱分格，改成照片1、照片2…，照片和標過的都留著；存雲端要的編號也在這裡補
+  const at = k => { const i = OLD_SHOTS.indexOf(k); return i < 0 ? 99 : i; }, ks = Object.keys(v.shots), o = {};
+  if (!ks.every(k => /^照片\d+$/.test(k))) { ks.sort((a, b) => at(a) - at(b)).forEach((k, i) => { o["照片" + (i + 1)] = v.shots[k]; }); v.shots = o; v.moved = true; }
+  Object.values(v.shots).forEach(x => { if (!x.uid) { x.uid = crypto.randomUUID(); x.ts = x.sts = 1; if (x.ok) { x.ok = false; x.recheck = true; } v.moved = true; } });
+  if (!v.vids) v.vids = []; if (!v.gone) v.gone = []; if (!v.dirty) { v.dirty = {}; Object.keys(v.ans).forEach(k => { if (v.ans[k]) v.dirty[k] = 1; }); }
+  return v;
+}
+const ASKS = [["用戶種類", 1, ["民生", "工業"]], ["戶數", 1, "例：1（大樓寫總戶數）"], ["樓層", 1, "例：地上 3 層、地下 0 層"], ["接法", 1, ["從主管分歧", "從既有立管接", "既有表改裝"]], ["表位", 1, ["陽台", "集中", "其他"]], ["表內管做不做", 1, ["做", "不做"]], ["地址", 1, "門牌或地號"], ["用戶預留管位置", 0, "例：陽台右邊，離地 1.5 公尺"], ["器具清單", 0, "例：熱水器 16L×1、雙口爐×1"], ["主管資料", 0, "材質、管徑、在路的哪一側"], ["路寬", 0, "公尺"], ["路面", 0, ["柏油", "水泥", "人行道"]], ["有沒有水溝", 0, "例：有，寬 0.4M／沒有"], ["現場障礙", 0, "自來水、電信、樹、牆…"], ["會勘人員", 0, "姓名"]];
+let SV = svFix({ id: "", shots: {}, ans: {} });
+const SVC = {};   // 同一個案件只用同一份，存雲端和畫面才不會各改各的
+function shotKeys(v) { const ex = Object.keys(v.shots).filter(k => SHOTS.indexOf(k) < 0).sort((a, b) => a.slice(2) - b.slice(2)); return SHOTS.concat(ex); }
+function svDirty(v) { return !!v.edit && (!v.dl || v.edit > v.dl); }
+const svDb = () => new Promise((ok, no) => { const q = indexedDB.open("designSurvey", 1); q.onupgradeneeded = () => q.result.createObjectStore("s", { keyPath: "id" }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+async function svGet(id) { if (SVC[id]) return SVC[id]; const d = await svDb(); const v = await new Promise((ok, no) => { const q = d.transaction("s").objectStore("s").get(id); q.onsuccess = () => ok(q.result || { id, shots: {}, ans: {} }); q.onerror = () => no(q.error); }); svFix(v); if (SVC[id]) return SVC[id]; SVC[id] = v; if (v.moved) { delete v.moved; await svKeep(v); } return v; }
+async function svKeep(v) { const d = await svDb(); await new Promise((ok, no) => { const t = d.transaction("s", "readwrite"); t.objectStore("s").put(v); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+async function svPut(dl) { const v = SV; if (dl) v.dl = Date.now(); else v.edit = Date.now(); try { await svKeep(v); } catch (e) { alertBlock("會勘資料沒有存進這支裝置：" + (e && e.message || e)); } if (!dl) svSync(v); }
+/* ---------- 會勘存雲端：只送遮好的照片；沒網路先留在手機，有網路再補 ---------- */
+let svQ = Promise.resolve(), CLOUD = {}; const svWait = {};
+const svNew = (img, o) => Object.assign({ uid: crypto.randomUUID(), img, marks: [], masks: null, ok: false, ts: 0, sts: 0 }, o);
+const svLeft = v => Object.values(v.shots).filter(x => x.ok && x.ts !== x.base).length;
+const svNeed = v => svLeft(v) > 0 || v.gone.length > 0 || Object.keys(v.dirty).length > 0;
+const loadImg = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("照片讀不出來")); i.src = u; });
+async function makeView(x) { if (!x.marks.length) { x.view = ""; return; } const im = await loadImg(x.safe), v = document.createElement("canvas"); v.width = im.width; v.height = im.height; drawMark(v, { x, im, pts: [], cur: null }); x.view = v.toDataURL("image/jpeg", .85); }
+async function bake(src, masks) { const im = await loadImg(src), v = document.createElement("canvas"), g = v.getContext("2d"); v.width = im.width; v.height = im.height; g.drawImage(im, 0, 0); g.fillStyle = "#8c8c8c"; (masks || []).filter(b => b.on).forEach(b => g.fillRect(b.x * v.width, b.y * v.height, b.w * v.width, b.h * v.height)); return v.toDataURL("image/jpeg", .85); }
+const union = (a, b) => { const seen = new Set(), o = []; (a || []).concat(b || []).forEach(m => { const t = JSON.stringify(m); if (!seen.has(t)) { seen.add(t); o.push(m); } }); return o; };
+function cloudHtml(v) {
+  const c = CLOUD[v.id] || {}, n = svLeft(v);
+  if (c.busy) return "<span class='badge warn'>跟雲端同步中…</span>";
+  if (c.err) return "<span class='badge bad'>" + (svNeed(v) ? "還沒存到雲端，先留在這支裝置" : "讀不到雲端") + "</span> <span class='hint'>" + esc(c.err) + "</span> <button type='button' class='btn ghost small' data-again>再試一次</button>";
+  if (svNeed(v)) return "<span class='badge warn'>" + (n ? n + " 張照片" : "資料") + "等著存雲端</span>";
+  const w = Object.values(v.shots).filter(x => !x.ok).length; if (w) return "<span class='badge bad'>" + w + " 張還沒遮，遮好才會存雲端</span>";
+  return c.at && (Object.keys(v.shots).length || v.vids.length || Object.values(v.ans).some(Boolean)) ? "<span class='badge ok'>雲端已存，換裝置也看得到</span>" : "";
+}
+function cloudShow(v) { if (v.id !== SV.id) return; document.querySelectorAll(".cloud").forEach(e => { e.innerHTML = cloudHtml(v); const b = e.querySelector("[data-again]"); if (b) b.onclick = () => svSync(v); }); }
+function svSync(v) { if (!v.id || svWait[v.id]) return svQ; svWait[v.id] = 1; svQ = svQ.then(() => { delete svWait[v.id]; return syncOne(v); }).catch(() => {}); return svQ; }
+const svBusy = v => v.id === SV.id && !!document.querySelector("#mkDlg[open],#msDlg[open],#vdDlg[open]");
+function svSoon(v) { clearTimeout(v.id in svSoon ? svSoon[v.id] : 0); svSoon[v.id] = setTimeout(() => svSync(v), 4000); }
+async function syncOne(v) {
+  if (!TOKEN) return; const c = CLOUD[v.id] = CLOUD[v.id] || {};
+  if (!(Number(DATA.ver) >= 1.5)) { c.err = "試算表的 GAS 還沒更新到 v1.5"; cloudShow(v); return; }
+  c.busy = true; c.err = ""; cloudShow(v);
+  const ask = async b => { for (let i = 0; ; i++) { const d = await post(Object.assign({ action: "svSave", token: TOKEN, id: v.id }, b), 60); if (d.ok) return d; if (/忙碌/.test(d.msg) && i < 3) { await new Promise(ok => setTimeout(ok, 3000)); continue; } authFail(d); throw new Error(d.msg); } };
+  let later = false;
+  try {
+    const d = await jsonp({ action: "svGet", token: TOKEN, id: v.id }, 30); if (!d.ok) { authFail(d); throw new Error(d.msg); }
+    if (!await svMerge(v, d.meta)) later = true;
+    else {
+      if (v.gone.length) { const g = v.gone.slice(); await ask({ gone: g }); v.gone = v.gone.filter(x => g.indexOf(x) < 0); }
+      const a = {}; Object.keys(v.dirty).forEach(k => { a[k] = v.ans[k] || ""; });
+      if (Object.keys(a).length) { await ask({ ans: a }); Object.keys(a).forEach(k => { if ((v.ans[k] || "") === a[k]) delete v.dirty[k]; }); }
+      for (const k of shotKeys(v)) {
+        const x = v.shots[k]; if (!x || !x.ok || x.ts === x.base) continue;
+        const sent = { uid: x.uid, slot: k, ts: x.ts, sts: x.sts, base: x.base || 0, marks: x.marks.slice(), masks: x.masks || [] }, r = await ask({ shot: sent, img: x.sts !== x.bsts ? x.safe : "" });
+        if (r.conflict) { if (!await svMerge(v, r.meta)) { later = true; break; } later = true; continue; }   // 別台先改過：合併好，等一下再送
+        x.base = sent.ts; x.bsts = sent.sts;
+      }
+    }
+    await svKeep(v); c.at = Date.now();
+  } catch (e) { c.err = e.message; clearTimeout(c.t); c.t = setTimeout(() => { if (svNeed(v)) svSync(v); }, 60000); }
+  c.busy = false; cloudShow(v); if (later) svSoon(v);
+}
+async function svMerge(v, meta) {   // 把雲端的併進來；正在畫或正在遮的時候先不動，回傳 false
+  const list = meta.shots.filter(q => v.gone.indexOf(q.uid) < 0), mine = {}, got = {}; Object.keys(v.shots).forEach(k => { mine[v.shots[k].uid] = v.shots[k]; });
+  for (const q of list) { const x = mine[q.uid]; if (!x || q.sts !== x.bsts) { const d = await jsonp({ action: "svPhoto", token: TOKEN, id: v.id, uid: q.uid }, 60); if (!d.ok) throw new Error(d.msg); got[q.uid] = d.img; } }
+  if (svBusy(v)) return false;
+  let ch = vdMerge(v, meta.vids || []); const ids = list.map(q => q.uid), redo = [];
+  Object.keys(meta.ans).forEach(k => { if (!v.dirty[k] && (v.ans[k] || "") !== meta.ans[k]) { v.ans[k] = meta.ans[k]; ch = true; } });
+  Object.keys(v.shots).forEach(k => { const x = v.shots[k]; if (x.base && ids.indexOf(x.uid) < 0) { if (x.ok && x.ts === x.base) { delete v.shots[k]; ch = true; } else { x.uid = crypto.randomUUID(); x.base = x.bsts = 0; } } });   // 別台拿掉的：沒改過就跟著拿掉，改過就當新的照片留著
+  for (const q of list) {
+    const x = mine[q.uid], img = got[q.uid];
+    if (!x) { let k = q.slot; if (!/^照片\d+$/.test(k) || v.shots[k]) { let i = 1; while (v.shots["照片" + i]) i++; k = "照片" + i; } redo.push(v.shots[k] = svNew(img, { uid: q.uid, safe: img, ok: true, marks: q.marks, masks: q.masks, ts: q.ts, base: q.ts, sts: q.sts, bsts: q.sts })); ch = true; continue; }
+    if (q.ts === x.base) continue; if (q.ts === x.ts) { x.base = q.ts; x.bsts = q.sts; continue; }   // 上次其實有存到，只是沒收到回覆
+    ch = true;
+    const clean = x.ts === x.base && x.ok, own = x.sts !== x.bsts;
+    if (clean) { x.marks = q.marks; x.masks = q.masks; x.ts = q.ts; x.sts = q.sts; } else { x.marks = union(q.marks, x.marks); x.masks = union(q.masks, x.masks); x.ts = Date.now(); }
+    if (img) { if (x.img === x.safe) x.img = img; x.safe = img; if (!clean && own) x.bake = true; if (!own) x.sts = q.sts; }
+    x.base = q.ts; x.bsts = q.sts; redo.push(x);
+  }
+  for (const x of redo) { if (x.bake) { x.safe = await bake(x.safe, x.masks); x.sts = Date.now(); delete x.bake; } if (x.safe) await makeView(x); }
+  if (ch) { await svKeep(v); svRefresh(v); }
+  return true;
+}
+function svRefresh(v) {   // 正在打字就等打完再更新畫面
+  if (v.id !== SV.id || v.id !== CASE) return; const a = document.activeElement, on = $("#svPage").hidden ? $("#casePage").hidden ? null : renderCase : renderSurvey; if (!on) return;
+  if (svBusy(v) || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "file")) { clearTimeout(svRefresh.t); svRefresh.t = setTimeout(() => svRefresh(v), 1500); return; }
+  const y = scrollY; on(); scrollTo(0, y);
+}
+/* ---------- 會勘錄影：先存這支裝置（designVideo），再切成小段傳雲端 ---------- */
+let VD_PART = 3 * 1024 * 1024, VD_MAX = 180, VD = null; const VD_BIG = 110 * 1024 * 1024, VDUP = {};   // VDUP：正在傳或下載的進度
+const vdDb = () => new Promise((ok, no) => { const q = indexedDB.open("designVideo", 1); q.onupgradeneeded = () => q.result.createObjectStore("v", { keyPath: "uid" }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+async function vdKeep(uid, blob) { const d = await vdDb(); await new Promise((ok, no) => { const t = d.transaction("v", "readwrite"); t.objectStore("v").put({ uid, blob }); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error || new Error("空間不夠")); }); }
+async function vdBlob(uid) { const d = await vdDb(); return new Promise((ok, no) => { const q = d.transaction("v").objectStore("v").get(uid); q.onsuccess = () => ok(q.result ? q.result.blob : null); q.onerror = () => no(q.error); }); }
+async function vdDrop(uid) { const d = await vdDb(); await new Promise((ok, no) => { const t = d.transaction("v", "readwrite"); t.objectStore("v").delete(uid); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+const vdTime = n => Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0"), vdMB = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + " MB";
+const vdExt = m => /mp4/.test(m) ? "mp4" : /quicktime/.test(m) ? "mov" : "webm";
+function vdMerge(v, list) {   // 雲端清單為準；還沒傳完的留著
+  let ch = false; const ids = list.map(q => q.uid);
+  const keep = v.vids.filter(x => !x.done || ids.indexOf(x.uid) >= 0); if (keep.length !== v.vids.length) { v.vids = keep; ch = true; }
+  list.forEach(q => { const x = v.vids.find(y => y.uid === q.uid); if (!x) { v.vids.push({ uid: q.uid, mime: q.mime, size: q.size, sec: q.sec, parts: q.parts, by: q.by, at: q.at, done: true }); ch = true; } else if (!x.done) { x.done = true; x.by = q.by; x.at = q.at; ch = true; } });
+  return ch;
+}
+function vdHtml(v) {
+  return v.vids.map((x, i) => { const p = VDUP[x.uid] || {}; return "<div class='vd'><div><b>錄影 " + (i + 1) + "</b>　<span class='hint'>" + [x.sec ? vdTime(x.sec) : "", vdMB(x.size), x.by || ""].filter(Boolean).map(esc).join("・") + "</span><br>" +
+    (p.txt ? "<span class='badge warn'>" + p.txt + "</span><progress max='" + p.all + "' value='" + p.n + "' aria-label='進度'></progress>" : x.done ? "<span class='badge ok'>雲端已存</span>" : "<span class='badge bad'>只在這支裝置，還沒傳雲端</span>") + (p.err ? " <span class='hint'>" + esc(p.err) + "</span>" : "") + "</div><div class='pickrow'>" +
+    (x.done || p.txt ? "" : "<button type='button' class='btn small' data-vup='" + x.uid + "'>傳到雲端</button>") + "<button type='button' class='btn small' data-vplay='" + x.uid + "'>播放</button><button type='button' class='btn ghost small' data-vdl='" + x.uid + "'>下載</button>" + (p.txt ? "" : "<button type='button' class='btn ghost small' data-vdel='" + x.uid + "'>拿掉</button>") + "</div></div>"; }).join("");
+}
+function vdShow(v) {
+  if (v.id !== SV.id || !$("#vdBox")) return; const box = $("#vdBox"); box.innerHTML = vdHtml(v); const on = (k, f) => box.querySelectorAll("[data-" + k + "]").forEach(b => b.onclick = () => f(v, v.vids.find(x => x.uid === b.dataset[k])));
+  on("vup", vdUp); on("vplay", vdPlay); on("vdel", vdDel);
+  on("vdl", async (v, x) => { try { const b = await vdGet(v, x), c = DATA.cases.find(q => q.id === v.id), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = ((c && c.工號) || "會勘").replace(/[\\\/:*?"<>|]/g, "_") + "_錄影" + (v.vids.indexOf(x) + 1) + "." + vdExt(x.mime); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } catch (e) {} });
+}
+async function vdTry(f) { for (let i = 0; ; i++) { try { const d = await f(); if (!d.ok) { const e = new Error(d.msg); e.stop = !!d.auth; authFail(d); throw e; } return d; } catch (e) { if (i >= 2 || e.stop) throw e; await new Promise(ok => setTimeout(ok, 2000 * (i + 1))); } } }
+const b64 = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1] || ""); f.onerror = () => no(f.error); f.readAsDataURL(blob); });
+async function vdUp(v, x) {
+  if (VDUP[x.uid] && VDUP[x.uid].txt) return; if (!(Number(DATA.ver) >= 1.6)) { VDUP[x.uid] = { err: "試算表的 GAS 還沒更新到 v1.6，錄影先留在這支裝置" }; return vdShow(v); }
+  const say = (n, t) => { VDUP[x.uid] = { n, all: x.parts, txt: t || "傳到雲端中 " + n + "／" + x.parts + "，先不要關網頁" }; vdShow(v); };
+  try {
+    const blob = await vdBlob(x.uid); if (!blob) throw new Error("這支裝置找不到這段錄影"); x.parts = Math.ceil(blob.size / VD_PART); x.sent = x.sent || []; say(x.sent.length);
+    await vdTry(() => post({ action: "vdStart", token: TOKEN, id: v.id }, 60));
+    for (let round = 0; ; round++) {
+      for (let n = 1; n <= x.parts; n++) { if (x.sent.indexOf(n) >= 0) continue; const data = await b64(blob.slice((n - 1) * VD_PART, n * VD_PART)); await vdTry(() => post({ action: "vdPart", token: TOKEN, id: v.id, uid: x.uid, n, data }, 90)); x.sent.push(n); await svKeep(v); say(x.sent.length); }
+      const d = await vdTry(() => post({ action: "vdEnd", token: TOKEN, id: v.id, vid: { uid: x.uid, mime: x.mime, size: x.size, sec: x.sec, parts: x.parts } }, 60));
+      if (d.miss) { if (round > 1) throw new Error("有 " + d.miss.length + " 小段沒存到"); x.sent = x.sent.filter(n => d.miss.indexOf(n) < 0); continue; }
+      vdMerge(v, d.meta.vids || []); break;
+    }
+    delete x.sent; delete VDUP[x.uid]; await svKeep(v); toast("錄影已存到雲端");
+  } catch (e) { VDUP[x.uid] = { err: "沒傳完：" + e.message + "。按「傳到雲端」會接著傳" }; }
+  vdShow(v);
+}
+async function vdGet(v, x) {   // 這支裝置有就直接用，沒有才從雲端抓
+  const own = await vdBlob(x.uid).catch(() => null); if (own) return own; if (VDUP[x.uid] && VDUP[x.uid].txt) { toast("還在處理，請等一下"); throw new Error("busy"); }
+  const out = []; try {
+    for (let n = 1; n <= x.parts; n++) { VDUP[x.uid] = { n: n - 1, all: x.parts, txt: "從雲端下載中 " + (n - 1) + "／" + x.parts }; vdShow(v); const d = await vdTry(() => jsonp({ action: "vdGet", token: TOKEN, id: v.id, uid: x.uid, n }, 90)); out.push(bytes("," + d.data)); }
+    const b = new Blob(out, { type: x.mime.split(";")[0] }); if (b.size !== x.size) throw new Error("檔案大小不對，請再試一次"); await vdKeep(x.uid, b).catch(() => {}); delete VDUP[x.uid]; vdShow(v); return b;
+  } catch (e) { VDUP[x.uid] = { err: "下載失敗：" + e.message }; vdShow(v); throw e; }
+}
+async function vdPlay(v, x) {
+  let b; try { b = await vdGet(v, x); } catch (e) { return; } if (v.id !== SV.id || $("#svPage").hidden) return; const p = $("#vpV"); $("#vpTitle").textContent = "錄影 " + (v.vids.indexOf(x) + 1); $("#vpTip").textContent = ""; p.src = URL.createObjectURL(b);
+  p.onerror = () => { if (p.src) $("#vpTip").textContent = "這個瀏覽器播不出來，請關掉後按「下載」，用電腦的播放程式開。"; }; $("#vpDlg").showModal(); p.play().catch(() => {});
+}
+function vpClose() { const p = $("#vpV"), u = p.src; p.onerror = null; p.pause(); p.removeAttribute("src"); p.load(); if (u) URL.revokeObjectURL(u); if ($("#vpDlg").open) $("#vpDlg").close(); }
+$("#vpX").onclick = vpClose; $("#vpDlg").addEventListener("cancel", e => { e.preventDefault(); vpClose(); });
+async function vdDel(v, x) {
+  if (!confirm(x.done ? "拿掉這段錄影？雲端的會丟進垃圾桶，30 天內救得回來；大家都會看不到。" : "這段還沒傳雲端，拿掉就救不回來了。確定嗎？")) return;
+  try { if (x.done) await vdTry(() => post({ action: "vdDel", token: TOKEN, id: v.id, uid: x.uid }, 60)); v.vids = v.vids.filter(y => y.uid !== x.uid); delete VDUP[x.uid]; await svKeep(v); await vdDrop(x.uid); } catch (e) { alertBlock("沒有拿掉：" + e.message); }
+  vdShow(v);
+}
+async function vdAdd(v, blob, sec, mime) {
+  const x = { uid: crypto.randomUUID(), mime, size: blob.size, sec: Math.round(sec) || 0, parts: Math.ceil(blob.size / VD_PART), by: ME ? ME.name : "" };
+  try { await vdKeep(x.uid, blob); } catch (e) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "會勘錄影." + vdExt(mime); document.body.appendChild(a); a.click(); a.remove(); return alertBlock("這支裝置空間不夠，網頁存不下錄影，已改成直接下載檔案，請到「下載」資料夾找。"); }
+  v.vids.push(x); await svKeep(v); vdShow(v);
+  const net = navigator.connection && navigator.connection.type; if (net === "wifi" || net === "ethernet") vdUp(v, x); else toast("錄影已存在這支裝置，有 Wi-Fi 再按「傳到雲端」");
+}
+async function vdPick(v, f) {
+  if (!/^video\//.test(f.type)) return alertBlock("這個不是影片檔。"); if (f.size > VD_BIG) return alertBlock("這個影片有 " + vdMB(f.size) + "，超過 110 MB 傳不上去。\n請用這裡的「錄影」錄，檔案會小很多；或把影片剪短。");
+  const sec = await new Promise(ok => { const t = document.createElement("video"), u = URL.createObjectURL(f), end = n => { URL.revokeObjectURL(u); ok(n); }; t.preload = "metadata"; t.onloadedmetadata = () => end(isFinite(t.duration) ? t.duration : 0); t.onerror = () => end(0); setTimeout(() => ok(0), 4000); t.src = u; }); await vdAdd(v, f, sec, f.type);
+}
+async function vdOpen(v) {
+  const c = DATA.cases.find(x => x.id === v.id); $("#vdSay").innerHTML = svSay(c).map(x => "<li>" + esc(x) + "</li>").join(""); $("#vdClock").textContent = "0:00"; $("#vdClock").className = ""; $("#vdGo").textContent = "開始錄"; $("#vdGo").disabled = true; $("#vdTip").textContent = "開相機中…手機跳出詢問時，請按「允許」。"; $("#vdDlg").showModal();
+  const me = VD = { v, st: null, rec: null, buf: [], t0: 0 };
+  try {
+    if (!navigator.mediaDevices || !window.MediaRecorder) throw Object.assign(new Error(), { name: "old" });
+    const st = await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } } });
+    if (VD !== me) { st.getTracks().forEach(t => t.stop()); return; }
+    me.st = st; $("#vdCam").srcObject = st; $("#vdGo").disabled = false; $("#vdTip").innerHTML = "影片沒辦法自動遮，<b>鏡頭避開人臉、車牌、門牌</b>。下面是要講的。";
+  } catch (e) { if (VD !== me) return; $("#vdTip").textContent = e.name === "NotAllowedError" ? "相機或麥克風沒有開放。請點網址列左邊的圖示，把相機、麥克風改成允許，再重新整理網頁。" : e.name === "NotFoundError" ? "這台沒有相機或麥克風，請用手機開同一個網址錄。" : e.name === "NotReadableError" ? "相機正被別的程式使用，請先關掉那個程式。" : "這個瀏覽器不能直接錄，請先用手機相機錄，再按「放影片」。"; }
+}
+function vdGoRec() {
+  const me = VD; if (!me || !me.st) return; if (me.rec) { if (me.rec.state !== "inactive") me.rec.stop(); return; }
+  const mime = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm"].find(m => MediaRecorder.isTypeSupported(m)) || "";
+  try { me.rec = new MediaRecorder(me.st, Object.assign({ videoBitsPerSecond: 2000000, audioBitsPerSecond: 64000 }, mime ? { mimeType: mime } : {})); } catch (e) { $("#vdTip").textContent = "這個瀏覽器不能直接錄，請先用手機相機錄，再按「放影片」。"; return; }
+  me.rec.ondataavailable = e => { if (e.data && e.data.size) me.buf.push(e.data); };
+  me.rec.onstop = async () => { clearInterval(me.tick); const sec = Math.min(VD_MAX, (Date.now() - me.t0) / 1000), type = (me.rec.mimeType || mime || "video/mp4").split(";")[0], blob = new Blob(me.buf, { type }); vdOff(me); if (!blob.size) return alertBlock("沒有錄到畫面，請再錄一次。"); await vdAdd(me.v, blob, sec, type); };
+  me.st.getTracks().forEach(t => { t.onended = () => { if (me.rec && me.rec.state !== "inactive") me.rec.stop(); }; });
+  me.rec.start(1000); me.t0 = Date.now(); $("#vdGo").textContent = "錄好了"; $("#vdClock").className = "on";
+  if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { me.lock = l; if (VD !== me) l.release(); }).catch(() => {});
+  me.tick = setInterval(() => { const n = (Date.now() - me.t0) / 1000; $("#vdClock").textContent = vdTime(Math.min(n, VD_MAX)); if (n >= VD_MAX && me.rec.state !== "inactive") me.rec.stop(); }, 250);
+}
+function vdOff(me) { if (me.st) me.st.getTracks().forEach(t => { t.onended = null; t.stop(); }); if (me.lock) me.lock.release().catch(() => {}); $("#vdCam").srcObject = null; if (VD === me) VD = null; if ($("#vdDlg").open) $("#vdDlg").close(); }
+function vdClose() { const me = VD; if (me && me.rec && me.rec.state !== "inactive") { if (!confirm("還在錄影。要停下來並存檔嗎？")) return; me.rec.stop(); return; } if (me) vdOff(me); else $("#vdDlg").close(); }
+$("#vdGo").onclick = vdGoRec; $("#vdX").onclick = vdClose; $("#vdDlg").addEventListener("cancel", e => { e.preventDefault(); vdClose(); });
+window.addEventListener("beforeunload", e => { if ((VD && VD.rec) || Object.values(VDUP).some(p => /傳到/.test(p.txt || ""))) { e.preventDefault(); e.returnValue = ""; } });
+async function svAll() { try { const d = await svDb(), ids = await new Promise((ok, no) => { const q = d.transaction("s").objectStore("s").getAllKeys(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); for (const id of ids) { const v = await svGet(id); if (svNeed(v) && DATA.cases.some(c => c.id === id)) svSync(v); } } catch (e) {} }
+window.addEventListener("online", svAll);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && SV.id && CASE === SV.id && TOKEN) svSync(SV); });
+const dimsOf = x => x.marks.filter(m => !m.t);
+function svCount(v) { return { all: Object.keys(v.shots).length, m: Object.values(v.shots).reduce((n, x) => n + dimsOf(x).length, 0), need: ASKS.filter(a => a[1]).length, ok: ASKS.filter(a => a[1] && v.ans[a[0]]).length }; }
+function svCard(c) { const n = svCount(SV.id === c.id ? SV : { shots: {}, ans: {} }); return "<section class='sv'><div><h2 class='sec'>現場會勘</h2><p>照片 " + n.all + " 張，錄影 " + (SV.id === c.id ? SV.vids.length : 0) + " 段，尺寸 " + n.m + " 條，必填 " + n.ok + "／" + n.need + "</p>" + "<p class='cloud' role='status'>" + (SV.id === c.id ? cloudHtml(SV) : "") + "</p></div><div class='acts'><button class='btn' type='button' id='svGo'>" + (n.all + n.ok + (SV.id === c.id ? SV.vids.length : 0) ? "繼續會勘" : "開始會勘") + "</button></div></section>"; }
+function renderSurvey() {
+  const c = DATA.cases.find(x => x.id === CASE), n = svCount(SV); $("#mastTitle").textContent = "現場會勘"; $("#where").textContent = "你在：" + (c.工程名稱 || c.工號) + " 的會勘";
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  $("#svPage").innerHTML = "<button class='btn ghost' type='button' id='svBack'>← 回專案頁</button><div class='who1 g-wait'><div><h2>" + esc(c.工程名稱 || c.工號) + "</h2><p>" + esc(c.工號) + "</p></div><div class='dd'>必填<b>" + n.ok + "／" + n.need + "</b></div></div>" +
+    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>錄影</h2><p style='margin:0 0 12px'>一段最多 3 分鐘。錄完先存在這支裝置，再傳雲端。影片沒辦法自動遮，<b>鏡頭避開人臉、車牌、門牌</b>。</p><div class='pickrow' style='margin-bottom:12px'><button type='button' class='btn' id='vdNew'>錄影</button><label class='btn ghost' style='position:relative;margin:0'>放影片<input type='file' accept='video/*' id='vdFile' style='position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0'></label></div><div id='vdBox'></div><details style='padding-bottom:12px'><summary style='cursor:pointer'>要講什麼</summary><ol class='say'>" + svSay(c).map(x => "<li>" + esc(x) + "</li>").join("") + "</ol><p class='hint'>指到哪、講到哪，數字講兩次，捲尺拍進畫面。</p></details></section>" +
+    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>照片</h2><p style='margin:0 0 12px'>放上照片 → 遮臉、車牌、門牌 → 用筆標示。要改，點照片。</p><p class='cloud' role='status' style='margin:0 0 12px'>" + cloudHtml(SV) + "</p><div class='shots'>" + shotKeys(SV).map((k, i) => { const x = SV.shots[k]; return "<div class='shot'><button class='pic' type='button' data-mk='" + i + "' aria-label='" + esc(k) + "用筆標示'" + (x ? "" : " disabled") + ">" + (x ? "<img alt='" + esc(k) + "' data-k='" + i + "'>" : "還沒放照片") + "</button><div class='cap'>" + (x ? x.ok ? x.marks.length ? "<span class='badge ok'>已標示</span>" : "" : "<span class='badge bad'>" + (x.recheck ? "存雲端前再看一次遮蔽" : "還沒遮") + "</span>" : "") + "<div class='pickrow' style='width:100%'><label class='btn small'>" + (x ? "重拍" : "拍照") + "<input type='file' accept='image/*' capture='environment' data-shot='" + i + "'></label><label class='btn ghost small'>放照片<input type='file' accept='image/*' data-shot='" + i + "'></label>" + (x && x.ok ? "<button type='button' class='btn small' data-pen='" + i + "'>用筆標示</button>" : "") + (x ? "<button type='button' class='btn ghost small' data-ms='" + i + "'>" + (x.ok ? "改遮蔽" : "去遮") + "</button>" : "") + "</div></div></div>"; }).join("") + "</div><label class='btn ghost' style='position:relative;margin:4px 0 14px'>＋ 一次放好幾張<input type='file' accept='image/*' multiple id='svMore' style='position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0'></label></section>" +
+    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>現場資料</h2>" + ASKS.map(([k, must, o], i) => "<div class='ask" + (must ? " need" : "") + (must && SV.ans[k] ? " done" : "") + "'><h3 id='q" + i + "'>" + k + "</h3>" + (Array.isArray(o) ? "<div class='pickrow' role='group' aria-labelledby='q" + i + "'>" + o.map(v => "<button type='button' data-a='" + i + "' data-v='" + v + "' aria-pressed='" + (SV.ans[k] === v) + "'>" + v + "</button>").join("") + "</div>" : "<input data-t='" + i + "' aria-labelledby='q" + i + "' value='" + esc(SV.ans[k] || "") + "' placeholder='" + o + "'>") + "</div>").join("") + "</section>" +
+    "<section class='sv'><div><h2 class='sec'>下載給 Code</h2><p>" + (svDirty(SV) ? "<span class='badge bad'>還沒下載</span> " : SV.dl ? "<span class='badge ok'>已下載最新的</span> " : "") + (n.ok < n.need ? "還缺：" + ASKS.filter(a => a[1] && !SV.ans[a[0]]).map(a => a[0]).join("、") : "必填都齊了。") + "</p></div><button class='btn' type='button' id='svZip'>下載整包</button></section>";
+  cloudShow(SV); vdShow(SV); { const v = SV; $("#vdNew").onclick = () => vdOpen(v); $("#vdFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) vdPick(v, f); }; }
+  $("#svBack").onclick = () => { location.hash = caseHref(c); };
+  $("#svPage").querySelectorAll("[data-shot]").forEach(f => f.onchange = async () => { if (!f.files[0]) return; const k = shotKeys(SV)[f.dataset.shot], old = SV.shots[k];
+    if (old && old.marks.length && !confirm("換照片後，這張原本標的 " + old.marks.length + " 個記號會不見。確定嗎？")) { f.value = ""; return; }
+    try { SV.shots[k] = svNew(await shrink(f.files[0])); if (old && old.base) SV.gone.push(old.uid); } catch (e) { return alertBlock("這張照片讀不進來，請換一張 JPG 或重拍。"); }
+    await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); openMask(k); });
+  $("#svMore").onchange = async e => { for (const f of [...e.target.files]) { let i = 1; while (SV.shots["照片" + i]) i++; try { SV.shots["照片" + i] = svNew(await shrink(f)); } catch (er) { alertBlock("有照片讀不進來，請換成 JPG。"); } } await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); QUEUE = e.target.files.length > 1; nextMask(); };
+  $("#svPage").querySelectorAll("img[data-k]").forEach(m => { const x = SV.shots[shotKeys(SV)[m.dataset.k]]; m.src = x.ok ? x.view || x.safe : x.img; });
+  $("#svZip").onclick = () => svZip(c);
+  $("#svPage").querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { const k = shotKeys(SV)[b.dataset.mk]; SV.shots[k].ok ? openMark(k) : openMask(k); });
+  $("#svPage").querySelectorAll("[data-pen]").forEach(b => b.onclick = () => openMark(shotKeys(SV)[b.dataset.pen]));
+  $("#svPage").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => openMask(shotKeys(SV)[b.dataset.ms]));
+  faceNet().catch(() => {});
+  $("#svPage").querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { const k = ASKS[b.dataset.a][0]; SV.ans[k] = SV.ans[k] === b.dataset.v ? "" : b.dataset.v; SV.dirty[k] = 1; await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); });
+  $("#svPage").querySelectorAll("[data-t]").forEach(i => i.onchange = async () => { SV.ans[ASKS[i.dataset.t][0]] = i.value.trim(); SV.dirty[ASKS[i.dataset.t][0]] = 1; await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); });
+}
+async function shrink(file) { const b = await createImageBitmap(file, { imageOrientation: "from-image" }), k = Math.min(1, 1600 / Math.max(b.width, b.height)), v = document.createElement("canvas"); v.width = Math.round(b.width * k); v.height = Math.round(b.height * k); v.getContext("2d").drawImage(b, 0, 0, v.width, v.height); return v.toDataURL("image/jpeg", .85); }
+function svSay(c) { return ["這是" + (c.工程名稱 || "（案名）") + "，工號 " + (c.工號 || "（工號）").slice(-4) + "，幾樓、幾戶、什麼建築。", "表位在這裡。（鏡頭停 3 秒）離地幾公尺，再說一次。", "用戶預留管在這裡，什麼材質、多粗。", "從哪裡接過來，主管在路的哪一側，要不要過馬路，路寬幾公尺，再說一次。", "路面是柏油、水泥還是人行道。有沒有水溝，多寬。", "這邊有什麼障礙：自來水、電信、樹、牆。", "表內管做不做，客戶有什麼要求。"]; }
+/* 下載整包：不用外部套件，自己做 xlsx 和 zip */
+const TPL = [["竹建瓦斯　工程設計條件單（會勘後填，交給 Code 設計用）","","",""],["黃色欄由會勘人員填；★＝必填，沒有就不能開始設計。","","",""],["項目","填寫","填法／選項","為什麼需要"],["★工號","","例：261102N075","對應材料表、設計圖"],["★地址","","門牌或地號","從底圖找位置"],["★用戶種類","","民生／工業","單價、表的種類"],["★戶數","","數字（大樓寫總戶數）","決定管徑、表數"],["★樓層","","地上幾層＋地下幾層","10 樓以上要 ESV"],["器具清單","","例：熱水器 16L×1、雙口爐×1","算燈數、選表"],["★接法","","從主管分歧／從既有立管接／既有表改裝","決定路線起點"],["主管資料","","材質、管徑、在路的哪一側","鞍座規格、過不過馬路"],["★表位","","陽台／集中／其他","路線終點"],["用戶預留管位置","","照片或手繪標示","表位要配合預留管"],["★表內管做不做","","做／不做","設計範圍"],["路寬","","公尺","刨封面積、套管"],["路面","","柏油／水泥／人行道","瀝青、刨封"],["有沒有水溝","","有（寬＿M）／沒有","跨水溝要套管"],["現場障礙","","自來水、電信、樹、牆、其他管線…","路線要繞開；不可壓在其他管線正上方"],["附件","","現場照片、手繪草圖（幾張）","Code 看得到實際狀況"],["會勘人員／日期","","",""]];
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function zip(files) {   // files：[檔名, Uint8Array 或文字]；不壓縮，照片本來就壓過了
+  const te = new TextEncoder(), out = [], cen = []; let off = 0;
+  const now = new Date(), dt = ((now.getFullYear() - 1980) << 9 | (now.getMonth() + 1) << 5 | now.getDate()) & 65535, tm = now.getHours() << 11 | now.getMinutes() << 5;
+  const rec = (sig, len, f) => { const b = new Uint8Array(len), v = new DataView(b.buffer); v.setUint32(0, sig, true); f(v); return b; };
+  files.forEach(([name, data]) => {
+    const n = te.encode(name), d = typeof data === "string" ? te.encode(data) : data; let c = 0xffffffff; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); c = (c ^ 0xffffffff) >>> 0;
+    const at = off, com = (v, o) => { v.setUint16(o, 20, true); v.setUint16(o + 2, 0x800, true); v.setUint16(o + 6, tm, true); v.setUint16(o + 8, dt, true); v.setUint32(o + 10, c, true); v.setUint32(o + 14, d.length, true); v.setUint32(o + 18, d.length, true); v.setUint16(o + 22, n.length, true); };
+    out.push(rec(0x04034b50, 30, v => com(v, 4)), n, d); off += 30 + n.length + d.length;
+    cen.push(rec(0x02014b50, 46, v => { v.setUint16(4, 20, true); com(v, 6); v.setUint32(42, at, true); }), n);
+  });
+  const cs = cen.reduce((a, b) => a + b.length, 0); cen.push(rec(0x06054b50, 22, v => { v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, cs, true); v.setUint32(16, off, true); }));
+  return new Blob(out.concat(cen), { type: "application/zip" });
+}
+async function xlsx(sheets) {   // sheets：[名稱, 列, 欄寬, 合併]
+  const x = v => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", P = "http://schemas.openxmlformats.org/package/2006/";
+  const f = [["[Content_Types].xml", H + '<Types xmlns="' + P + 'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((_, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("") + "</Types>"],
+    ["_rels/.rels", H + '<Relationships xmlns="' + P + 'relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ["xl/workbook.xml", H + '<workbook xmlns="' + M + '" xmlns:r="' + R + '"><sheets>' + sheets.map((s, i) => '<sheet name="' + x(s[0]) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join("") + "</sheets></workbook>"],
+    ["xl/_rels/workbook.xml.rels", H + '<Relationships xmlns="' + P + 'relationships">' + sheets.map((_, i) => '<Relationship Id="rId' + (i + 1) + '" Type="' + R + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join("") + '<Relationship Id="rId99" Type="' + R + '/styles" Target="styles.xml"/></Relationships>'],
+    ["xl/styles.xml", H + '<styleSheet xmlns="' + M + '"><fonts count="2"><font><sz val="12"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="13"/><name val="Microsoft JhengHei"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3">' + [[0, 0], [1, 0], [0, 2]].map(([a, b]) => '<xf numFmtId="49" fontId="' + a + '" fillId="' + b + '" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>').join("") + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']];
+  sheets.forEach(([, rows, w, mg], i) => f.push(["xl/worksheets/sheet" + (i + 1) + ".xml", H + '<worksheet xmlns="' + M + '"><cols>' + w.map((n, j) => '<col min="' + (j + 1) + '" max="' + (j + 1) + '" width="' + n + '" customWidth="1"/>').join("") + "</cols><sheetData>" + rows.map((r, y) => '<row r="' + (y + 1) + '">' + r.map((v, j) => '<c r="' + "ABCDEF"[j] + (y + 1) + '" s="' + (y < (mg ? 3 : 1) ? 1 : mg && j === 1 ? 2 : 0) + '" t="inlineStr"><is><t xml:space="preserve">' + x(v) + "</t></is></c>").join("") + "</row>").join("") + "</sheetData>" + (mg ? '<mergeCells count="' + mg.length + '">' + mg.map(m => '<mergeCell ref="' + m + '"/>').join("") + "</mergeCells>" : "") + "</worksheet>"]));
+  return new Uint8Array(await zip(f).arrayBuffer());
+}
+const bytes = u => Uint8Array.from(atob(u.split(",")[1]), c => c.charCodeAt(0));
+async function svZip(c) {
+  const b = $("#svZip"), n = svCount(SV); if (!n.all && !n.ok) return toast("還沒有拍照也沒有填資料");
+  const raw = shotKeys(SV).filter(k => SV.shots[k] && !SV.shots[k].ok); if (raw.length) { alertBlock("還有照片沒檢查遮蔽，先不能下載：\n" + raw.join("、")); return; }
+  const lack = ASKS.filter(a => a[1] && !SV.ans[a[0]]).map(a => a[0]); if (lack.length && !confirm("必填還缺：" + lack.join("、") + "。\n還是可以先下載，Code 會停下來問這幾項。要下載嗎？")) return;
+  b.disabled = true; b.textContent = "打包中…";
+  try {
+    const no = (c.工號 || "沒有工號").replace(/[\\\/:*?"<>|]/g, "_"), day = roc(todayTW()).replace(/\./g, ""), keys = shotKeys(SV).filter(k => SV.shots[k]), dims = [];
+    const files = [], seq = k => "照片" + String(keys.indexOf(k) + 1).padStart(2, "0");
+    keys.forEach(k => { const x = SV.shots[k]; files.push(["照片/" + seq(k) + ".jpg", bytes(x.safe)]); if (x.marks.length) files.push(["照片標示/" + seq(k) + "_標示.jpg", bytes(x.view)]); dimsOf(x).forEach(m => dims.push([seq(k), m.what || "（沒寫）", String(m.len), m.unit || "公尺"])); });
+    const A = Object.assign({}, SV.ans, { 工號: c.工號, 附件: "照片 " + keys.length + " 張、有標示 " + keys.filter(k => SV.shots[k].marks.length).length + " 張、尺寸 " + dims.length + " 條", "會勘人員／日期": (SV.ans.會勘人員 || "") + "　" + roc(todayTW()) });
+    const form = TPL.map((r, i) => i < 3 ? r : [r[0], A[r[0].replace("★", "")] || "", r[2], r[3]]);
+    files.push([no + "_設計條件單.xlsx", await xlsx([["條件單", form, [24, 34, 34, 34], ["A1:D1", "A2:D2"]], ["尺寸", [["照片", "這是什麼", "長度", "單位"]].concat(dims), [34, 34, 16, 12]]])]);
+    files.push(["給Code的說明.txt", "\ufeff" + ["目標：照這包會勘資料，設計「" + (c.工程名稱 || "") + "」（工號 " + no + "）的瓦斯配管。", "", "背景：", "- 先讀 F:\\CODE-CAD專用\\CLAUDE.md 和 gongwu-design-rules。", "- 條件單在「" + no + "_設計條件單.xlsx」，第 2 頁「尺寸」是現場捲尺量的長度。", "- 「照片標示」裡的線、箭頭、字是會勘人員在現場畫的，先看這個資料夾；「照片」是同一張、沒有畫的。看不懂的記號列出來問，不准猜。", "- 這個資料夾如果有影片，用「看影片」轉逐字稿。專有名詞：表位、主管、鞍座、PE管、被覆鋼管、套管、水溝、CLSM。", "- 案件紀錄：" + (String(c.備註 || "").replace(/\n/g, "；") || "無"), "", "現在還缺的必填：" + (lack.join("、") || "無"), "", "避坑：", "- 必填缺任何一格就停下來問，不准猜。影片有講到的可以先填，附幾分幾秒，等我核對。", "- 「尺寸」頁有單位欄（cm、米、公尺），用之前先看單位；米和公尺一樣。", "- 尺寸以「尺寸」頁為準；影片聽到的數字和它不一樣，列出來問，不自己選。", "- 照片上的灰色方塊是遮住的人臉、車牌、門牌，不是現場的東西。", "- 照片有遠近，不准從照片量長度。", "- 可施工檢查 14 項，用範本「設計條件單_工務設計_v1.xlsx」的第 2 頁。", "- 不登入設計系統、不上傳、不刪檔；圖和客戶資料只留在這台電腦。", "", "完成的樣子：先給我「條件單核對表＋路線說明」，我說 OK 再畫圖。", "", "怎麼檢查：每段管的長度都要寫出來自哪一條尺寸；對不上的列成問題。"].join("\r\n")]);
+    const blob = zip(files.map(([f, d]) => [no + "_會勘/" + f, d])), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = no + "_會勘_" + day + ".zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    await svPut(true); renderSurvey(); toast("已下載 " + (blob.size / 1048576).toFixed(1) + " MB，請確認檔案有在手機裡");
+  } catch (e) { alertBlock("打包失敗，資料還在手機裡：" + e.message); b.disabled = false; b.textContent = "下載整包"; }
+}
+/* 疑似車牌／門牌：白底深色字或深底淺色字、橫長、字的直線很密、上下外圍乾淨 */
+function findText(cv) {
+  const k = Math.min(1, 1100 / Math.max(cv.width, cv.height)), W = Math.round(cv.width * k), H = Math.round(cv.height * k), c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(cv, 0, 0, W, H); const p = g.getImageData(0, 0, W, H).data, N = (W + 1) * (H + 1);
+  const Y = new Float32Array(W * H); for (let i = 0; i < W * H; i++) Y[i] = .3 * p[i * 4] + .59 * p[i * 4 + 1] + .11 * p[i * 4 + 2];
+  const IE = new Float64Array(N), IY = new Float64Array(N), I2 = new Float64Array(N);
+  for (let y = 0; y < H; y++) { let a = 0, b = 0, d = 0; for (let x = 0; x < W; x++) { const i = y * W + x, e = x && x < W - 1 && Math.abs(Y[i + 1] - Y[i - 1]) > 55 ? 1 : 0; a += e; b += Y[i]; d += Y[i] * Y[i]; const q = (y + 1) * (W + 1) + x + 1, u = q - W - 1; IE[q] = IE[u] + a; IY[q] = IY[u] + b; I2[q] = I2[u] + d; } }
+  const S = (I, x, y, w, h) => { const a = y * (W + 1) + x, b = (y + h) * (W + 1) + x; return (I[b + w] - I[b] - I[a + w] + I[a]) / (w * h); };
+  const out = [];
+  for (let h = 11; h < H / 6; h = Math.ceil(h * 1.25)) for (const r of [2.1, 2.8]) { const w = Math.round(h * r), m = Math.max(3, Math.round(h * .35)), st = Math.max(2, h >> 2);
+    for (let y = m; y + h + m < H; y += st) for (let x = m; x + w + m < W; x += st) {
+      const e = S(IE, x, y, w, h); if (e < .2 || e > .72) continue;
+      const sd = Math.sqrt(Math.max(0, S(I2, x, y, w, h) - S(IY, x, y, w, h) ** 2)); if (sd < 48) continue;
+      let lo = 1; for (let j = 0; j < 5; j++) lo = Math.min(lo, S(IE, x + (j * w / 5 | 0), y, w / 5 | 0, h)); if (lo < e * .45) continue;
+      const o = Math.max(S(IE, x, y - m, w, m), S(IE, x, y + h, w, m)); if (o > e * .38) continue;
+      let n = 0, prev = 0; const my = S(IY, x, y, w, h); for (let i = 0, yy = y + (h >> 1); i < w; i++) { const v = Y[yy * W + x + i] > my ? 1 : -1; if (prev && v !== prev) n++; prev = v; } if (n < 7 || n > 26) continue;
+      out.push([x / W, y / H, w / W, h / H, e * sd * (1 - o / e)]); } }
+  out.sort((a, b) => b[4] - a[4]); const keep = [];
+  for (const a of out) { if (keep.length >= 6) break; if (!keep.some(b => Math.min(a[0] + a[2], b[0] + b[2]) > Math.max(a[0], b[0]) && Math.min(a[1] + a[3], b[1] + b[3]) > Math.max(a[1], b[1]))) keep.push(a); }
+  return keep;
+}
+/* 人臉偵測：模型第一次要下載約 7 MB，之後存在手機裡；照片不會傳出去 */
+let FN = null;
+async function keepFetch(u) { try { const c = await caches.open("designFace-1"), h = await c.match(u); if (h) return h; const r = await fetch(u); if (!r.ok) throw new Error(u + " 讀不到"); await c.put(u, r.clone()); return r; } catch (e) { const r = await fetch(u); if (!r.ok) throw new Error(u + " 讀不到"); return r; } }
+function faceNet() {
+  return FN = FN || (async () => {
+    const js = URL.createObjectURL(new Blob([await (await keepFetch("design_face.js")).text()], { type: "text/javascript" }));
+    await new Promise((ok, no) => { const t = document.createElement("script"); t.src = js; t.onload = ok; t.onerror = () => no(new Error("偵測程式載不進來")); document.head.appendChild(t); }); URL.revokeObjectURL(js);
+    const tf = faceapi.tf; try { await tf.setBackend("webgl"); } catch (e) { await tf.setBackend("cpu"); } await tf.ready();
+    faceapi.nets.ssdMobilenetv1.loadFromWeightMap(tf.io.decodeWeights(await (await keepFetch("design_face.bin")).arrayBuffer(), DESIGN_FACE_MANIFEST[0].weights));
+  })().catch(e => { FN = null; throw e; });
+}
+async function findFaces(im) {   // 整張掃一次，再切 6 塊放大掃，小臉才抓得到
+  await faceNet(); const W = im.width, H = im.height, o = new faceapi.SsdMobilenetv1Options({ minConfidence: .3, maxResults: 50 }), out = [];
+  for (const [x, y, w, h] of [[0, 0, W, H], ...[0, 1, 2].flatMap(i => [0, 1].map(j => [i * W / 4, j * H / 3, W / 2, H * 2 / 3]))]) {
+    const c = document.createElement("canvas"), k = 800 / Math.max(w, h); c.width = w * k; c.height = h * k; c.getContext("2d").drawImage(im, x, y, w, h, 0, 0, c.width, c.height);
+    for (const d of await faceapi.detectAllFaces(c, o)) out.push([(x + d.box.x / k) / W, (y + d.box.y / k) / H, d.box.width / k / W, d.box.height / k / H, d.score]);
+  }
+  out.sort((a, b) => b[4] - a[4]); const keep = [];
+  out.forEach(a => { if (!keep.some(b => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1])) > .3 * Math.min(a[2] * a[3], b[2] * b[3]))) keep.push(a); });
+  return keep;
+}
+let MS = null;
+function grow(b, px, py) { const x = Math.max(0, b[0] - b[2] * px), y = Math.max(0, b[1] - b[3] * py); return { x, y, w: Math.min(1, b[0] + b[2] * (1 + px)) - x, h: Math.min(1, b[1] + b[3] * (1 + py)) - y, on: true }; }
+async function openMask(k) {
+  const x = SV.shots[k], im = new Image(); await new Promise(ok => { im.onload = ok; im.src = x.img; });
+  const me = MS = { k, x, im, box: x.masks ? x.masks.map(b => ({ ...b })) : [], from: null, to: null, busy: !x.masks };
+  const v = $("#msCv"); v.width = im.width; v.height = im.height; $("#msTitle").textContent = "先遮敏感資料：" + k; drawMask(); if (!$("#msDlg").open) $("#msDlg").showModal();
+  msTip(); if (!me.busy) return;
+  await new Promise(ok => setTimeout(ok, 60));
+  try { findText(im).forEach(b => me.box.push({ ...grow(b, .4, .45), t: "字" })); } catch (e) {}
+  try { const f = await Promise.race([findFaces(im), new Promise((_, no) => setTimeout(() => no(new Error("太久")), 40000))]); f.forEach(b => me.box.push({ ...grow(b, .25, .3), t: "臉" })); } catch (e) { me.fail = true; }
+  me.busy = false; if (MS === me) { drawMask(); msTip(); }
+}
+function msTip() {
+  const n = t => MS.box.filter(b => b.t === t).length;
+  $("#msTip").innerHTML = MS.busy ? "掃描中，請等一下…（掃描在這支裝置上做）" : (MS.fail ? "<b>自動抓人臉沒有成功，人臉請自己框。</b>" : "系統圈到人臉 " + n("臉") + " 個") + "，疑似車牌、門牌 " + n("字") + " 個。<b>系統會漏，尤其是遠的車牌，請自己再看一遍。</b>按「遮好了」就會把遮過的照片存到雲端。";
+  $("#msOk").disabled = MS.busy;
+}
+function drawMask(clean) {
+  const v = $("#msCv"), g = v.getContext("2d"), u = v.width / 100; g.drawImage(MS.im, 0, 0);
+  MS.box.forEach(b => { const a = [b.x * v.width, b.y * v.height, b.w * v.width, b.h * v.height]; if (b.on) { g.fillStyle = "#8c8c8c"; g.fillRect(...a); } if (!clean) { g.lineWidth = u * .5; g.setLineDash(b.on ? [] : [u * 1.5, u]); g.strokeStyle = b.on ? "#ff3b6b" : "#ffd400"; g.strokeRect(...a); g.setLineDash([]); } });
+  if (!clean && MS.from && MS.to) { g.fillStyle = "#ff3b6b66"; g.fillRect(MS.from[0] * v.width, MS.from[1] * v.height, (MS.to[0] - MS.from[0]) * v.width, (MS.to[1] - MS.from[1]) * v.height); }
+}
+const msPt = e => { const q = $("#msCv").getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - q.left) / q.width)), Math.max(0, Math.min(1, (e.clientY - q.top) / q.height))]; };
+$("#msCv").addEventListener("pointerdown", e => { if (MS.busy) return; MS.from = msPt(e); MS.to = null; try { $("#msCv").setPointerCapture(e.pointerId); } catch (er) {} });
+$("#msCv").addEventListener("pointermove", e => { if (MS && MS.from) { MS.to = msPt(e); drawMask(); } });
+$("#msCv").addEventListener("pointerup", e => {
+  if (!MS.from) return; const a = MS.from, b = msPt(e), w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]); MS.from = MS.to = null;
+  if (w < .015 && h < .015) { const i = MS.box.findLastIndex(q => a[0] >= q.x && a[0] <= q.x + q.w && a[1] >= q.y && a[1] <= q.y + q.h); if (i >= 0) { if (MS.box[i].t === "手") MS.box.splice(i, 1); else MS.box[i].on = !MS.box[i].on; } }
+  else MS.box.push({ x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.max(w, .01), h: Math.max(h, .01), on: true, t: "手" });
+  drawMask();
+});
+$("#msCv").addEventListener("pointercancel", () => { MS.from = MS.to = null; drawMask(); });
+let QUEUE = false;   // 一次放好幾張：先一張一張遮完，再自己點要標的
+function nextMask() { const k = shotKeys(SV).find(q => SV.shots[q] && !SV.shots[q].ok); if (k) openMask(k); else QUEUE = false; }
+$("#msOk").onclick = async () => {
+  const { k, x, box } = MS; drawMask(true); x.masks = box; x.safe = $("#msCv").toDataURL("image/jpeg", .85); x.ok = true; x.recheck = false; x.ts = x.sts = Date.now(); $("#msDlg").close(); await makeView(x);
+  await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); if (QUEUE) nextMask(); else if (!x.marks.length) openMark(k);
+};
+$("#msNo").onclick = () => { QUEUE = false; MS = { ...MS, from: null }; $("#msDlg").close(); };
+/* 照片上標示：筆、箭頭、寫字、標尺寸；位置用比例存，原圖不動 */
+let MK = null, TOOL = "pen", INK = "#e0003c", FAT = false;
+const TIPS = { pen: "用手指或滑鼠直接在照片上畫。", arrow: "從起點拉到要指的地方。", text: "點照片上要寫字的位置，再打字。", dim: "點兩個點，再輸入捲尺量到的長度。剛畫的是箭頭，可以直接打長度。" };
+function openMark(k) { const x = SV.shots[k], im = new Image(); im.onload = () => { MK = { k, x, im, pts: [], cur: null, was: JSON.stringify(x.marks) }; const v = $("#mkCv"); v.width = im.width; v.height = im.height; setTool("pen"); drawMark(); if (!$("#mkDlg").open) $("#mkDlg").showModal(); }; im.src = x.safe; }
+function setTool(t) {
+  TOOL = t; if (MK) { MK.pts = []; MK.cur = null; MK.asked = false; } $("#mkTip").classList.remove("warn"); $("#mkTip").textContent = TIPS[t]; $("#mkLen").value = $("#mkWhat").value = "";
+  $("#mkTools").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === t));
+  $("#mkInk").querySelectorAll("[data-ink]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ink === INK)); $("#mkFat").setAttribute("aria-pressed", FAT);
+  $("#mkInk").hidden = t === "dim"; $("#mkUnit").hidden = t !== "dim"; setUnit(UNIT); $("#mkDlg").classList.toggle("form", t === "text" || t === "dim"); $("#mkForm").hidden = t === "pen" || t === "arrow"; $("#mkForm").classList.toggle("txt", t === "text"); $("#mkLenBox").hidden = t !== "dim";
+  $("#mkWhatL").textContent = t === "text" ? "要寫什麼" : "這是什麼"; $("#mkWhat").placeholder = t === "text" ? "表位放這裡" : "馬路到表位";
+}
+function drawMark(v = $("#mkCv"), S = MK) {
+  const g = v.getContext("2d"), u = Math.max(v.width, v.height) / 120, P = p => [p[0] * v.width, p[1] * v.height]; g.drawImage(S.im, 0, 0); g.lineCap = g.lineJoin = "round";
+  const dot = (p, f) => { g.beginPath(); g.arc(...P(p), u * 1.5, 0, 7); g.fillStyle = f; g.fill(); g.lineWidth = u * .5; g.strokeStyle = "#fff"; g.stroke(); };
+  const line = (ps, f, w) => [[f === "#ffd400" ? "#3b2a00" : "#fff", w + u * .7], [f, w]].forEach(([c, lw]) => { g.beginPath(); ps.forEach((seg, j) => seg.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q))); g.strokeStyle = c; g.lineWidth = lw; g.stroke(); });
+  const tag = (t, x, y, f, sz) => { g.font = sz + "px Huninn,'Microsoft JhengHei',sans-serif"; let tw = g.measureText(t).width; const mx = v.width - u * 4; if (tw > mx) { sz *= mx / tw; g.font = sz + "px Huninn,'Microsoft JhengHei',sans-serif"; tw = g.measureText(t).width; }
+    const w = tw + u * 3, h = sz * 1.5, cx = Math.max(w / 2, Math.min(v.width - w / 2, x)), cy = Math.max(h / 2, Math.min(v.height - h / 2, y)); g.fillStyle = f; g.beginPath(); g.roundRect(cx - w / 2, cy - h / 2, w, h, u * 1.6); g.fill(); g.fillStyle = f === "#ffd400" ? "#3b2a00" : "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, cx, cy); };
+  S.x.marks.concat(S.cur || []).forEach(m => {
+    const w = u * (m.fat ? 1.8 : .9);
+    if (m.t === "pen") { const q = m.p.map(P); line([q.length > 1 ? q : [q[0], q[0]]], m.c, w); }
+    else if (m.t === "arrow") { const a = P(m.a), b = P(m.b), r = Math.atan2(b[1] - a[1], b[0] - a[0]), L = u * (m.fat ? 6 : 4), e = d => [b[0] - L * Math.cos(r + d), b[1] - L * Math.sin(r + d)]; line([[a, b], [e(.55), b, e(-.55)]], m.c, w); }
+    else if (m.t === "text") tag(m.s, ...P(m.a), m.c, u * (m.fat ? 6.5 : 4.5));
+    else { const a = P(m.a), b = P(m.b); line([[a, b]], "#d6003c", u * .8); dot(m.a, "#d6003c"); dot(m.b, "#d6003c"); tag((m.what ? m.what + " " : "") + lenTxt(m), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, "#d6003c", u * 4.2); }
+  });
+  S.pts.forEach(p => dot(p, "#ff8f7a"));
+}
+const mkPt = e => { const q = $("#mkCv").getBoundingClientRect(), f = z => Math.round(Math.max(0, Math.min(1, z)) * 1e4) / 1e4; return [f((e.clientX - q.left) / q.width), f((e.clientY - q.top) / q.height)]; };
+$("#mkCv").addEventListener("pointerdown", e => {
+  if (!e.isPrimary || e.button) return; e.preventDefault(); const p = mkPt(e);
+  if (TOOL === "pen") MK.cur = { t: "pen", c: INK, fat: FAT, p: [p] };
+  else if (TOOL === "arrow") MK.cur = { t: "arrow", c: INK, fat: FAT, a: p, b: p };
+  else { if (TOOL === "text" || MK.pts.length === 2) MK.pts = []; MK.pts.push(p); if (TOOL === "text" || MK.pts.length === 2) setTimeout(() => $(TOOL === "text" ? "#mkWhat" : "#mkLen").focus(), 50); }
+  if (MK.cur) try { $("#mkCv").setPointerCapture(e.pointerId); } catch (er) {}
+  drawMark();
+});
+$("#mkCv").addEventListener("pointermove", e => { if (!MK || !MK.cur || !e.isPrimary) return; const p = mkPt(e); if (MK.cur.t === "pen") MK.cur.p.push(p); else MK.cur.b = p; drawMark(); });
+function mkEnd() { const m = MK && MK.cur; if (!m) return; MK.cur = null; if (m.t === "pen" || Math.hypot(m.a[0] - m.b[0], m.a[1] - m.b[1]) > .02) MK.x.marks.push(m); drawMark(); }
+$("#mkCv").addEventListener("pointerup", mkEnd); $("#mkCv").addEventListener("pointercancel", mkEnd);
+const UNITS = ["cm", "米", "公尺"]; let UNIT = store.get(LS_KEY + "_unit", "公尺");
+function setUnit(u) { UNIT = u; store.set(LS_KEY + "_unit", u); $("#mkUnit").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.u === u)); $("#mkLen").placeholder = u === "cm" ? "150" : "1.5"; }
+function lenOf(v) {   // 打 13、13米、１３M、30公分 都可以；有打單位就照打的，不換算
+  const m = String(v).normalize("NFKC").replace(/[\s,]/g, "").match(/^(\d+(?:\.\d+)?|\.\d+)(m|米|公尺|cm|公分)?$/i); if (!m || !(Number(m[1]) > 0)) return null;
+  const t = (m[2] || "").toLowerCase(); return { n: Number(m[1]), u: !t ? UNIT : t === "米" ? "米" : t === "cm" || t === "公分" ? "cm" : "公尺" };
+}
+const lenTxt = m => m.len + (m.unit || "公尺");
+function mkAdd() {   // 回傳 "" 代表加好了，其他是要提醒的話
+  const s = $("#mkWhat").value.trim(), n = lenOf($("#mkLen").value), last = MK.x.marks[MK.x.marks.length - 1];
+  if (TOOL === "text") { if (!MK.pts.length) return "先點照片上要寫字的位置"; if (!s) return "還沒打字"; MK.x.marks.push({ t: "text", c: INK, fat: FAT, a: MK.pts[0], s }); }
+  else { const ar = !MK.pts.length && last && last.t === "arrow"; if (!ar && MK.pts.length < 2) return MK.pts.length ? "還要再點一個點" : "先在照片上點兩個點"; if (!n) return "長度要填數字，例如 1.5"; setUnit(n.u); if (ar) { MK.x.marks.pop(); MK.pts = [last.a, last.b]; } MK.x.marks.push({ a: MK.pts[0], b: MK.pts[1], len: n.n, unit: n.u, what: s }); }
+  MK.pts = []; $("#mkLen").value = $("#mkWhat").value = ""; drawMark(); return "";
+}
+function mkSay(m) { $("#mkTip").textContent = m || TIPS[TOOL]; $("#mkTip").classList.toggle("warn", !!m); if (!m) MK.asked = false; return m; }
+$("#mkForm").addEventListener("submit", e => { e.preventDefault(); if (!mkSay(mkAdd())) toast("加好了"); });
+$("#mkTools").querySelectorAll("button").forEach(b => b.onclick = () => { setTool(b.dataset.tool); drawMark(); });
+$("#mkInk").querySelectorAll("[data-ink]").forEach(b => b.onclick = () => { INK = b.dataset.ink; const p = MK.pts, w = $("#mkWhat").value; setTool(TOOL); MK.pts = p; $("#mkWhat").value = w; });
+$("#mkUnit").querySelectorAll("button").forEach(b => b.onclick = () => setUnit(b.dataset.u));
+$("#mkFat").onclick = () => { FAT = !FAT; $("#mkFat").setAttribute("aria-pressed", FAT); };
+$("#mkUndo").onclick = () => { if (MK.pts.length) MK.pts = []; else MK.x.marks.pop(); drawMark(); };
+async function closeMark(force) {
+  if (!$("#mkForm").hidden && ($("#mkLen").value || $("#mkWhat").value.trim())) { const m = mkAdd(); if (m && !force && !MK.asked) { MK.asked = true; $("#mkTip").textContent = m + "。不加了就再按一次「好了」。"; $("#mkTip").classList.add("warn"); return; } }   // 打了字沒按「加上去」也不會掉；但一定關得掉
+  MK.pts = []; MK.cur = null; drawMark(); const x = MK.x; x.view = x.marks.length ? $("#mkCv").toDataURL("image/jpeg", .85) : ""; $("#mkDlg").close(); if (JSON.stringify(x.marks) !== MK.was) { x.ts = Date.now(); await svPut(); } const y = scrollY; renderSurvey(); scrollTo(0, y);
+}
+$("#mkOk").onclick = () => closeMark(false); $("#mkX").onclick = () => closeMark(true); $("#mkDlg").addEventListener("cancel", e => { e.preventDefault(); closeMark(true); });
+function openCase(id) { const c = DATA.cases.find(x => x.id === id); if (c) location.hash = caseHref(c); }
+function routeCase() {
+  const m = decodeURIComponent(location.hash).match(/^#(case|survey)-(.+)$/);
+  if (!m) { if (!$("#casePage").hidden || !$("#svPage").hidden) go(BACK); return; }
+  const c = DATA.cases.find(x => x.工號 === m[2] || x.id === m[2]);
+  if (!c) { if (DATA.cases.length) { toast("找不到案件 " + m[2]); history.replaceState(null, "", location.pathname + location.search); } return; }
+  CASE = c.id;
+  const show = () => { if (CASE !== c.id) return; if (m[1] === "survey") { go("survey"); renderSurvey(); } else { go("case"); renderCase(); loadCaseLog(); } };
+  if (SV.id === c.id && SVC[c.id] === SV) return show();
+  SV = svFix({ id: c.id, shots: {}, ans: {} }); svGet(c.id).then(v => { if (CASE === c.id) SV = v; }).catch(() => { SVC[c.id] = SV; }).finally(() => { if (CASE !== c.id) return; show(); svSync(SV); });
+}
+window.addEventListener("hashchange", routeCase);
+async function loadCaseLog() {
+  LOGS = null; const id = CASE; loadSigns(id);
+  try { const d = await jsonp({ action: "log", token: TOKEN }); if (!d.ok) { authFail(d); return; } if (id === CASE) { LOGS = d.logs; renderCase(); } } catch (e) { if (id === CASE) { LOGS = e.message; renderCase(); } }
+}
+function renderCase() {
+  const c = DATA.cases.find(x => x.id === CASE); if (!c) return;
+  const t = track(c), closed = isClosed(c.狀態);
+  const memo = String(c.備註 || "").split("\n").map(x => x.trim()).filter(Boolean).map((x, i) => [x, noteDay(x), i]).sort((a, b) => b[1].localeCompare(a[1]) || (/^\d{3}\//.test(a[0]) && /^\d{3}\//.test(b[0]) ? a[2] - b[2] : b[2] - a[2])).map(x => x[0]), logs = Array.isArray(LOGS) ? LOGS.filter(l => c.工號 && l.工號 === c.工號) : [];
+  const days = [["收件", c.收件日期], ["會勘", c.會勘日期], ["送承攬商確認", c.送承攬商確認日], ["配氣送件", c.配氣送件日], ["修建送件", c.修建送件日], ["送財務", c.送財務日], ["預定施工", c.預定施工日], ["預計交屋", c.預計交屋時間]].filter(x => x[1]);   // 沒填的不佔位置
+  const info = [["申請總戶數", c.申請總戶數], ["報價", c.報價], ["承辦人員", c.承辦人員], ["資料來源", c.資料來源], ["哪個部門轉來", c.來源部門], ["最後更新", roc(c.更新時間) + (c.更新者 ? "　" + c.更新者 : "")]];
+  const kv = a => "<dl class='kv'>" + a.map(([k, v]) => "<div><dt>" + k + "</dt><dd>" + dash(v) + "</dd></div>").join("") + "</dl>";
+  $("#mastTitle").textContent = "專案頁"; $("#where").textContent = "你在：" + (c.工程名稱 || c.工號);
+  $("#casePage").innerHTML = "<button class='btn ghost' type='button' id='cBack'>← 回" + esc(NAMES[BACK]) + "</button>" +
+    "<div class='who1 g-" + groupOf(c.狀態) + "'><div><h2>" + esc(c.工程名稱 || "（沒名稱）") + "</h2><p>" + esc([c.工號, kind(c.工號), c.案件規模].filter(Boolean).join("・")) + (closed ? "・已" + esc(c.狀態.replace(/^已/, "")) : "") + "</p></div>" +
+    (closed || c.狀態 === FIN ? "<div class='dd'>" + (closed ? "結案" : "送財務") + "<b style='font-size:26px;line-height:1.8'>" + (roc(endDay(c)) || "—") + "</b></div>" : "") +
+    "<div class='acts'><button class='btn ghost' type='button' id='cEd'>編輯資料</button></div></div>" + nowCard(c) + svCard(c) +
+    "<div class='duo'><div><section class='clay'><h2 class='sec'>聯絡和進度紀錄</h2><ul class='memo'>" + (memo.map(x => "<li>" + esc(x) + "</li>").join("") || "<li>還沒有紀錄。</li>") + "</ul></section><section class='clay'><h2 class='sec'>誰改過什麼</h2><ul class='memo'>" + (LOGS === null ? "<li>讀取中…</li>" : typeof LOGS === "string" ? "<li>讀不到：" + esc(LOGS) + "</li>" : logs.slice(0, 20).map(l => "<li>" + esc(l.改後 || l.動作) + "<div class='hint'>" + esc(l.時間) + "　" + esc(l.姓名) + "</div></li>").join("") || "<li>最近沒有人改過。</li>") + "</ul></section></div>" +
+    "<div>" + pipeSec(c) + "<section class='clay'><h2 class='sec'>重要日期</h2>" + (days.length ? kv(days.map(([k, v]) => [k, roc(v) || v])) : "<p>還沒有日期，按上面「編輯資料」補。</p>") + "</section><section class='clay'><h2 class='sec'>收件資料（點一下就改）</h2><div class='docs'>" + DOCS.map(k => "<button type='button' data-doc='" + k + "' class='" + (c[k] === "有" ? "have" : "") + "' aria-pressed='" + (c[k] === "有") + "'>" + k + (c[k] === "有" ? "　有" : "　缺") + "</button>").join("") + "</div></section><section class='clay'><h2 class='sec'>基本資料</h2>" + kv(info) + "</section></div></div>";
+  signBind($("#casePage"));
+  if ($("#cSt")) $("#cSt").onchange = async e => { const v = e.target.value; if (!confirm("把「" + (c.工程名稱 || c.工號) + "」改成「" + (v || "未設定") + "」嗎？")) { e.target.value = c.狀態; return; } e.target.disabled = true; const d0 = lastDay(c), sl = d => roc(d).replace(/\./g, "/"), rec = { id: c.id, 狀態: v }; if (d0 && v) rec.備註 = sl(todayTW()) + " 更正關卡，從 " + sl(d0) + " 起算" + (c.備註 ? "\n" + c.備註 : ""); if (await saveRec(rec, c.版本)) loadCaseLog(); else renderCase(); };
+  if ($("#svGo")) $("#svGo").onclick = () => { location.hash = "#survey-" + encodeURIComponent(c.工號 || c.id); };
+  $("#cBack").onclick = () => go(BACK); $("#cEd").onclick = () => openEdit(c.id); if ($("#cCt")) $("#cCt").onclick = () => openCt(c.id);
+  $("#casePage").querySelectorAll("[data-doc]").forEach(b => b.onclick = async () => { b.disabled = true; if (await saveRec({ id: c.id, [b.dataset.doc]: c[b.dataset.doc] === "有" ? "" : "有" }, c.版本)) loadCaseLog(); else renderCase(); });
+}
+
+/* ---------- 頁面切換＋你在哪 ---------- */
+let BACK = "home";
+const NAMES = { home: "首頁", list: "進行中案件", sign: "簽核", done: "已結案", import: "匯入比對", log: "操作紀錄", help: "使用說明", me: "我的帳號", case: "專案頁", survey: "現場會勘" };
+function go(p) {
+  if (p !== "case" && p !== "survey") { BACK = p === "home" || p === "list" || p === "done" || p === "sign" ? p : "list"; if (/^#(case|survey)-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); }
+  document.querySelectorAll("[data-view]").forEach(s => s.hidden = s.dataset.view !== p);
+  document.querySelectorAll(".side button").forEach(b => b.dataset.page === (p === "case" || p === "survey" ? BACK : p) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  $("#where").textContent = "你在：" + NAMES[p]; document.body.classList.toggle("at-home", p === "home"); document.body.classList.toggle("in-survey", p === "survey"); $("#mastTitle").textContent = p === "home" ? "設計案日報" : NAMES[p]; scrollTo(0, 0); $("#side").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false");
+  if (p === "log") loadLog();
+}
+document.querySelectorAll(".side button").forEach(b => b.addEventListener("click", () => go(b.dataset.page)));
+$("#menuBtn").addEventListener("click", e => { const s = $("#side"); s.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", s.classList.contains("open")); });
+
+/* ---------- 新手教學（第一次自動跑，可跳過、可重看） ---------- */
+const TOUR = [
+  ["#lead", "這是今天最該追的案件。聯絡完按按鈕，寫一句結果就好。"],
+  ["#tiles", "這裡是每個階段各有幾件，點數字就跳到那些案件。"],
+  ["#addBtn", "有新的設計案，按這裡新增。"],
+  ["[data-page='list']", "進行中的案件都在這裡，狀態和報價直接點下拉就能改，改完自動存。"],
+  ["[data-page='sign']", "送出去等主管簽的都在這裡。主管用自己的帳號登入，會直接看到「等你簽」。"],
+  ["[data-page='import']", "同事給電子檔（Excel），在這裡匯入，系統會幫你一筆一筆比對。"],
+  ["#where", "每個案子都有自己的專案頁。點名片或案名就會進去，會勘也在裡面。"],
+  ["#tourBtn", "忘記怎麼用，隨時按這裡重看教學。"]
+];
+function tour(i = 0, steps) {
+  if (!steps) { if (innerWidth <= 760) $("#side").classList.add("open"); steps = TOUR.filter(s => { const e = document.querySelector(s[0]); return e && e.offsetParent; }); }
+  document.querySelectorAll(".tourTip").forEach(n => n.remove());
+  if (i >= steps.length) { store.set(LS_KEY + "_tour", 1); $("#side").classList.remove("open"); return; }
+  const [sel, txt] = steps[i], el = document.querySelector(sel);
+  el.scrollIntoView({ block: "nearest" });
+  const r = el.getBoundingClientRect(), tip = document.createElement("div");
+  tip.className = "tourTip"; tip.setAttribute("role", "dialog");
+  tip.style.left = Math.max(8, Math.min(r.left, innerWidth - 336)) + "px"; tip.style.top = Math.max(8, Math.min(r.bottom + 8, innerHeight - 170)) + "px";
+  tip.innerHTML = "<div>" + (i + 1) + "／" + steps.length + "　" + txt + "</div><div style='margin-top:10px;display:flex;gap:8px'><button class='btn'>" + (i + 1 === steps.length ? "完成" : "下一步") + "</button><button class='btn ghost'>跳過</button></div>";
+  tip.querySelector(".btn").onclick = () => tour(i + 1, steps);
+  tip.querySelector(".ghost").onclick = () => tour(steps.length, steps);
+  document.body.appendChild(tip); tip.querySelector(".btn").focus();
+}
+$("#tourBtn").addEventListener("click", () => { go("home"); tour(0); });
+
+/* ---------- 版本更新提示 ---------- */
+let VCHK = 0;
+function checkVersion() {
+  VCHK = Date.now();
+  const ctrl = new AbortController(), dog = setTimeout(() => ctrl.abort(), 8000);
+  fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store", signal: ctrl.signal })
+    .then(r => r.text()).then(html => {
+      const m = html.match(/APP_VERSION\s*=\s*"([^"]+)"/), n = html.match(/WHATS_NEW\s*=\s*"([^"]*)"/);
+      if (m && m[1] !== APP_VERSION) {
+        const bar = $("#vbar");
+        bar.innerHTML = "有新版本 v" + esc(m[1]) + "（你現在是 v" + APP_VERSION + "）" + (n ? "：" + esc(n[1]) : "") + " <button class='btn' onclick='location.reload()'>立即更新</button><button class='btn ghost' onclick='document.getElementById(\"vbar\").classList.remove(\"show\")'>稍後</button>";
+        bar.classList.add("show");
+      }
+    }).catch(() => {}).finally(() => clearTimeout(dog));
+}
+checkVersion(); setInterval(checkVersion, 600000);
+document.addEventListener("click", () => { if (Date.now() - VCHK > 60000) checkVersion(); });   // 正在用的時候，最多隔 1 分鐘查一次
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion(); });
+
+if (API === "mock") {   // 本機模擬後端：載入假試算表＋真正的 GAS 程式
+  const load1 = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
+  load1("test/mock_gas_env.js").then(() => load1("GAS_設計案管理系統_v1.9.gs")).then(() => window.MOCK_READY()).then(boot).catch(e => alertBlock("模擬後端載入失敗：" + e.message));
+} else boot();
+</script>
+</body>
+</html>

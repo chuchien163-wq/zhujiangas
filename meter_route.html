@@ -1,0 +1,3025 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="game-iso">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>竹建瓦斯抄表闖關導航 v1.2</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #fef9c3;
+      --bg-soft: #fffbeb;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #1e293b;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #facc15;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warn: #f97316;
+      --shadow-sm: 3px 3px 0 #1e293b;
+      --shadow-md: 5px 5px 0 #1e293b;
+      --radius: 18px;
+      --font: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+
+    /* ── 動畫定義 ── */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -40; }
+    }
+    @keyframes scooterBounce {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-5px) rotate(2deg); }
+    }
+    @keyframes puffOut {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 0.9; }
+      100% { transform: translate(-20px, -10px) scale(1.6); opacity: 0; }
+    }
+    @keyframes radarWave {
+      0% { transform: scale(0.8); opacity: 0.85; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    @keyframes stickerFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      65% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes confettiDrop {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.4) rotate(420deg); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-bounce, .anim-float, .anim-puff, .anim-radar, .route-anim {
+        animation: none !important;
+      }
+    }
+
+    /* ── 頂部版本提示列與離線提示列 ── */
+    .vbar, .offline-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      border-bottom: 3px solid var(--border);
+      z-index: 1200;
+    }
+    .vbar {
+      background: #fde047;
+      color: var(--ink);
+    }
+    .vbar.show { display: flex; }
+    .offline-bar {
+      background: #fed7aa;
+      color: #7c2d12;
+    }
+    .offline-bar.show { display: flex; }
+
+    /* ── 主架構：左選單 + 右內容（鎖頁高、滿版無白邊） ── */
+    .app {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+    .side {
+      width: 256px;
+      flex-shrink: 0;
+      background: #1e293b;
+      color: #ffffff;
+      border-right: 4px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+    .brand {
+      background: var(--accent);
+      color: var(--ink);
+      border: 3px solid #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 4px 4px 0 #020617;
+      margin-bottom: 6px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+    .brand .ver-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 10px;
+      font-size: 14px;
+      font-weight: 900;
+      background: var(--ink);
+      color: var(--accent);
+      border-radius: 999px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      font-family: var(--font);
+      font-size: 16px;
+      font-weight: 800;
+      color: #f8fafc;
+      background: #334155;
+      border: 3px solid #0f172a;
+      border-radius: 14px;
+      box-shadow: 3px 3px 0 #020617;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .nav-btn:hover { background: #475569; }
+    .nav-btn[aria-current="page"] {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .nav-btn:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid #facc15;
+      outline-offset: 2px;
+    }
+    .side-meta {
+      margin-top: auto;
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    .side-meta strong { color: #fde047; }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at top right, #fef08a 0%, #fef9c3 48%, #e0f2fe 100%);
+    }
+
+    /* ── 頂部導覽列 ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: #ffffff;
+      border-bottom: 3px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .where-pill {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .ver-pill {
+      background: var(--accent);
+      color: var(--ink);
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    /* ── 遊戲風格按鈕與卡片 ── */
+    .btn {
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 900;
+      padding: 10px 14px;
+      border: 3px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 4px 0 var(--border);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #ffffff;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+      text-decoration: none;
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .btn.yellow { background: var(--accent); color: var(--ink); }
+    .btn.green { background: var(--success); color: #ffffff; }
+    .btn.orange { background: var(--warn); color: #ffffff; }
+    .btn.red { background: var(--danger); color: #ffffff; }
+    .btn.ghost { background: #ffffff; color: var(--ink); }
+    .btn.lg {
+      min-height: 54px;
+      font-size: 17px;
+      padding: 12px 18px;
+      border-radius: 16px;
+    }
+    .btn.menu-toggle {
+      display: none;
+    }
+
+    .content {
+      padding: 14px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .content > section {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    details.game-card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 16px;
+      font-size: 17px;
+      font-weight: 900;
+      background: #f8fafc;
+      border-bottom: 3px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+    details.game-card:not([open]) > summary { border-bottom: none; }
+    details.game-card > summary::after {
+      content: "▾";
+      font-size: 18px;
+      font-weight: 900;
+      transition: transform 0.15s ease;
+    }
+    details.game-card:not([open]) > summary::after {
+      transform: rotate(-90deg);
+    }
+    .card-body { padding: 14px 16px; }
+
+    /* ── 路線切換條 ── */
+    .route-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .route-tab {
+      font-family: var(--font);
+      background: #ffffff;
+      color: var(--ink);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .route-tab:active { transform: translateY(2px); }
+    .route-tab.active {
+      background: var(--accent);
+      box-shadow: 0 5px 0 var(--border);
+    }
+    .route-tab .rt-name {
+      font-size: 16px;
+      font-weight: 900;
+      display: block;
+    }
+    .route-tab .rt-meta {
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* ── 地圖舞台 ── */
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: #eff6ff;
+      border-bottom: 3px solid var(--border);
+    }
+    .gps-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .gps-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #94a3b8;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+    .gps-dot.live { background: #22c55e; }
+    .gps-dot.sim { background: #f59e0b; }
+    .gps-dot.err { background: #ef4444; }
+
+    .map-wrap {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      background: #dbeafe;
+      overflow: hidden;
+    }
+    #leafletMap, #fallbackMap {
+      width: 100%;
+      height: 100%;
+    }
+    #fallbackMap {
+      display: none;
+      position: relative;
+      background: linear-gradient(180deg, #e0f2fe 0%, #dcfce7 100%);
+    }
+    .map-loading {
+      position: absolute;
+      inset: 0;
+      z-index: 650;
+      background: rgba(254, 249, 195, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 900;
+      text-align: center;
+      padding: 16px;
+    }
+    .map-loading.hidden { display: none; }
+
+    /* 浮動秘笈提醒貼紙 */
+    .secret-banner {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 600;
+      background: #ffffff;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 4px 4px 0 var(--border);
+      padding: 9px 12px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .secret-banner.show {
+      display: flex;
+      animation: stickerFloat 2.4s ease-in-out infinite;
+    }
+    .secret-tag {
+      background: #ef4444;
+      color: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 2px 8px;
+      font-size: 14px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .secret-banner.near {
+      background: #fef08a;
+      border-color: #b91c1c;
+    }
+
+    /* 地圖上機車自訂圖示 */
+    .scooter-icon-wrap {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scooter-radar {
+      position: absolute;
+      inset: 2px;
+      border-radius: 999px;
+      border: 3px solid #2563eb;
+      background: rgba(59, 130, 246, 0.22);
+      animation: radarWave 1.8s ease-out infinite;
+    }
+    .scooter-badge {
+      position: relative;
+      z-index: 2;
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: #fde047;
+      border: 3px solid #0f172a;
+      box-shadow: 3px 3px 0 #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      animation: scooterBounce 1.2s ease-in-out infinite;
+    }
+    .scooter-puff {
+      position: absolute;
+      left: -6px;
+      bottom: 6px;
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid #64748b;
+      animation: puffOut 0.9s ease-out infinite;
+    }
+    .flag-pin {
+      padding: 3px 9px;
+      border-radius: 12px;
+      border: 2.5px solid #0f172a;
+      box-shadow: 2px 2px 0 #0f172a;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      color: #ffffff;
+      background: #ef4444;
+    }
+    .flag-pin.done { background: #10b981; }
+    .flag-pin.active { background: #2563eb; transform: scale(1.1); }
+    .note-pin {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid #0f172a;
+      box-shadow: 2px 2px 0 #0f172a;
+      background: #fef08a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    /* Leaflet 流動路徑 */
+    .route-anim {
+      stroke-dasharray: 12 10;
+      animation: dashFlow 1.1s linear infinite;
+    }
+
+    /* ── 外送員進度儀表與單手控制區 ── */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 3px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 3px 3px 0 var(--border);
+    }
+    .stat-box .st-lbl {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .stat-box .st-val {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .stat-box.hl-blue { background: #dbeafe; }
+    .stat-box.hl-green { background: #d1fae5; }
+    .stat-box.hl-yellow { background: #fef08a; }
+
+    .target-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .target-title {
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .stage-badge {
+      background: #a7f3d0;
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .hp-bar-wrap {
+      height: 22px;
+      background: #e2e8f0;
+      border: 3px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #84cc16 0%, #facc15 50%, #f97316 100%);
+      transition: width 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+    .hp-bar-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink);
+      text-shadow: 0 0 4px #ffffff;
+    }
+
+    .action-dock {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ── 表格（手機自動變卡片，不橫捲） ── */
+    table.cards {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+    table.cards th, table.cards td {
+      border: 2px solid var(--border);
+      padding: 10px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.cards th {
+      background: var(--accent);
+      font-weight: 900;
+    }
+    table.cards tr.is-done td { background: #ecfdf5; }
+    table.cards tr.is-current td { background: #eff6ff; }
+
+    .status-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .status-tag.done { background: #86efac; }
+    .status-tag.cur { background: #fde047; }
+    .status-tag.todo { background: #e2e8f0; }
+
+    /* ── 慶祝彩帶容器、Toast 與擋路警告 Dialog ── */
+    #fxLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2000;
+      overflow: hidden;
+    }
+    .confetti-bit {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1.5px solid #0f172a;
+      animation: confettiDrop 1s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fde047;
+      border: 3px solid #fde047;
+      border-radius: 16px;
+      padding: 11px 18px;
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 2100;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    dialog.block-alert {
+      max-width: 460px;
+      width: 92vw;
+      border: 4px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 8px 8px 0 var(--border);
+      padding: 20px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font);
+    }
+    dialog.block-alert::backdrop {
+      background: rgba(15, 23, 42, 0.58);
+    }
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .dialog-close {
+      min-width: 42px;
+      min-height: 42px;
+      border-radius: 12px;
+      border: 3px solid var(--border);
+      background: #fee2e2;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* ── 新手教學提示卡 ── */
+    .tour-tip {
+      position: fixed;
+      z-index: 2200;
+      width: min(320px, 90vw);
+      background: #ffffff;
+      border: 4px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 6px 6px 0 var(--border);
+      padding: 16px;
+      animation: popIn 0.25s ease forwards;
+    }
+    .tour-step {
+      display: inline-block;
+      background: var(--accent);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    /* ── 手機版自適應（≤ 900px 與 ≤ 640px） ── */
+    .side-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 950;
+    }
+    .side-backdrop.show { display: block; }
+
+    @media (max-width: 900px) {
+      .side {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+      }
+      .side.open { transform: translateX(0); }
+      .btn.menu-toggle { display: inline-flex; }
+    }
+
+    /* ── 大馬路路名牌與地標（仿 Google Map 清晰度） ── */
+    .road-pill {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      padding: 1px 7px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.25);
+      pointer-events: none;
+    }
+    .poi-pill {
+      background: rgba(255, 247, 237, 0.95);
+      color: #9a3412;
+      border: 2px solid #ea580c;
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.22);
+      pointer-events: none;
+    }
+
+    /* ── 藍色指引線標籤（機車到起點方向與距離） ── */
+    .guide-label {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: 2.5px solid #0f172a;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0 #0f172a;
+    }
+    .guide-anim {
+      stroke-dasharray: 10 8;
+      animation: dashFlow 0.9s linear infinite;
+    }
+
+    /* 地圖工具按鈕群組 */
+    .map-btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 6px 8px; gap: 5px; flex-wrap: nowrap; }
+      .top-left { gap: 5px; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+      .top-right { flex-shrink: 0; }
+      .topbar .btn { padding: 5px 8px; font-size: 14px; white-space: nowrap; flex-shrink: 0; box-shadow: 0 3px 0 var(--border); }
+      .where-pill { padding: 3px 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ver-pill { padding: 3px 7px; font-size: 14px; flex-shrink: 0; }
+      .content { padding: 6px 8px 20px; gap: 7px; }
+      .route-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+      .route-tab { padding: 5px 5px; border-radius: 12px; text-align: center; box-shadow: 2px 2px 0 var(--border); }
+      .route-tab .rt-name { font-size: 14px; line-height: 1.15; }
+      .route-tab .rt-meta { font-size: 14px; margin-top: 1px; }
+      .map-toolbar { padding: 6px 8px; gap: 6px; }
+      .gps-badge { width: 100%; justify-content: center; padding: 3px 8px; font-size: 14px; }
+      .map-btn-row { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .map-btn-row .btn { padding: 6px 6px; font-size: 14px; width: 100%; box-shadow: 0 3px 0 var(--border); }
+      .map-wrap { height: 435px; }
+      .secret-banner { top: 8px; left: 8px; right: 8px; padding: 6px 10px; font-size: 14px; gap: 7px; }
+      .hud-grid { grid-template-columns: 1fr; gap: 8px; }
+      .stat-box { display: flex; align-items: center; justify-content: space-between; }
+      .stat-box .st-val { font-size: 19px; margin-top: 0; }
+      .action-dock { grid-template-columns: 1fr 1fr; }
+      .action-dock .btn-main-pass { grid-column: 1 / -1; }
+
+      /* 表格變卡片，保證 390px 零橫捲 */
+      table.cards thead { display: none; }
+      table.cards, table.cards tbody, table.cards tr, table.cards td {
+        display: block;
+        width: 100%;
+      }
+      table.cards tr {
+        margin-bottom: 12px;
+        border: 3px solid var(--border);
+        border-radius: 14px;
+        box-shadow: 3px 3px 0 var(--border);
+        overflow: hidden;
+        background: #ffffff;
+      }
+      table.cards td {
+        border: none;
+        border-bottom: 1.5px dashed #cbd5e1;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        text-align: right;
+      }
+      table.cards td:last-child { border-bottom: none; }
+      table.cards td::before {
+        content: attr(data-label);
+        font-weight: 900;
+        color: #334155;
+        text-align: left;
+        flex-shrink: 0;
+      }
+    }
+
+    @media print {
+      .side, .topbar, .action-dock, .map-toolbar, .vbar, .offline-bar { display: none !important; }
+      .app, .main { height: auto; overflow: visible; display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div class="vbar" id="vbar" role="status" aria-live="polite"></div>
+  <div class="offline-bar" id="offlineBar" role="status" aria-live="polite">
+    📴 目前離線中：已打勾的抄表進度都安全存在手機裡，放心繼續抄！
+  </div>
+  <div class="side-backdrop" id="sideBackdrop" onclick="closeMenu()"></div>
+  <div id="fxLayer" aria-hidden="true"></div>
+
+  <div class="app">
+    <nav class="side" id="side" aria-label="主選單">
+      <div class="brand">
+        <h1>🛵 竹建瓦斯<br />抄表闖關導航</h1>
+        <span class="ver-tag" id="sideVer">v1.2</span>
+      </div>
+      <button class="nav-btn" type="button" data-page="map" aria-current="page">🗺️ 抄表地圖導航</button>
+      <button class="nav-btn" type="button" data-page="list">📋 關卡與備註總表</button>
+      <button class="nav-btn" type="button" data-page="help">❓ 新手說明與隱私</button>
+      <div class="side-meta">
+        <div><strong>隱私保障：</strong>定位只留在你的手機畫面，絕不上傳伺服器。</div>
+        <div style="margin-top:6px;"><strong>底圖來源：</strong>內政部國土測繪中心「臺灣通用電子地圖」免費開放圖資。</div>
+      </div>
+    </nav>
+
+    <main class="main" id="main">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="btn ghost menu-toggle" id="menuBtn" type="button" aria-controls="side" aria-expanded="false">☰ 選單</button>
+          <span class="where-pill" id="where">地圖導航</span>
+          <span class="ver-pill" id="topVer">v1.2</span>
+        </div>
+        <div class="top-right">
+          <button class="btn yellow" id="tourBtn" type="button">🎓 教學</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- ======================================================= -->
+        <!-- 頁面 1：抄表地圖導航 -->
+        <!-- ======================================================= -->
+        <section data-view="map" aria-label="抄表地圖導航">
+          <!-- 路線切換 -->
+          <div class="route-tabs" id="routeTabs" role="tablist" aria-label="切換抄表路線"></div>
+
+          <!-- 地圖主卡片 -->
+          <div class="game-card" style="margin-top:12px;">
+            <div class="map-toolbar">
+              <div class="gps-badge" id="gpsBadge">
+                <span class="gps-dot" id="gpsDot"></span>
+                <span id="gpsText">尚未開啟定位（點右邊按鈕出發）</span>
+              </div>
+              <div class="map-btn-row">
+                <button class="btn green" id="btnGps" type="button" onclick="toggleRealGps()">📍 開啟定位</button>
+                <button class="btn orange" id="btnSim" type="button" onclick="toggleSimulation()">🎮 模擬騎車</button>
+                <button class="btn yellow" id="btnFitAll" type="button" onclick="fitScooterAndRoute()">👀 看全路線</button>
+                <button class="btn ghost" id="btnMapLayer" type="button" onclick="cycleBaseLayer()">🗺️ 換底圖</button>
+              </div>
+            </div>
+
+            <div class="map-wrap" id="mapWrap">
+              <div class="map-loading" id="mapLoading">
+                <div>🛵 正在載入竹南地圖與抄表路線...</div>
+                <div style="font-size:14px;color:#475569;">若超過 8 秒未載入，會自動切換離線向量地圖</div>
+              </div>
+              <div class="secret-banner" id="secretBanner" role="status" aria-live="polite">
+                <span class="secret-tag" id="secretTag">秘笈</span>
+                <span id="secretText"></span>
+              </div>
+              <div id="leafletMap" aria-label="竹南瓦斯抄表互動地圖"></div>
+              <div id="fallbackMap" aria-label="離線向量路線地圖"></div>
+            </div>
+          </div>
+
+          <!-- 外送員進度條與單手大按鈕 -->
+          <details class="game-card" open style="margin-top:12px;">
+            <summary>🔥 任務進度與單手操作</summary>
+            <div class="card-body">
+              <div class="target-row">
+                <div>
+                  <div style="font-size:14px;font-weight:800;color:#2563eb;">目前目標關卡</div>
+                  <div class="target-title" id="hudTargetTitle">—</div>
+                </div>
+                <span class="stage-badge" id="hudStageBadge">⭐ 第 1 / 5 關</span>
+              </div>
+
+              <div class="hud-grid">
+                <div class="stat-box hl-blue">
+                  <div class="st-lbl">距此站起點</div>
+                  <div class="st-val" id="hudDistNext">—</div>
+                </div>
+                <div class="stat-box hl-yellow">
+                  <div class="st-lbl">距整條路線終點</div>
+                  <div class="st-val" id="hudDistEnd">—</div>
+                </div>
+                <div class="stat-box hl-green">
+                  <div class="st-lbl">預估剩餘時間（估算）</div>
+                  <div class="st-val" id="hudEta">—</div>
+                </div>
+              </div>
+
+              <div class="hp-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hpBarWrap">
+                <div class="hp-bar-fill" id="hpBarFill"></div>
+                <div class="hp-bar-text" id="hpBarText">完成度 0%</div>
+              </div>
+
+              <div class="action-dock">
+                <button class="btn lg btn-main-pass" id="btnComplete" type="button" onclick="completeCurrentSegment()">
+                  ⚡ 通關！抄完衝下一站
+                </button>
+                <button class="btn lg yellow" id="btnGoogleNav" type="button" onclick="openGoogleNav()">
+                  🧭 開 Google 導航
+                </button>
+                <button class="btn lg ghost" id="btnFollow" type="button" onclick="toggleFollow()">
+                  🎯 鎖定機車：開
+                </button>
+              </div>
+              <div style="margin-top:10px;font-size:14px;color:#475569;">
+                💡 預估時間依抄表平均均速 <strong>12 公里／小時</strong>（含停靠看表）估算，僅供參考；點地圖上任一紅旗或黃色圖示可看詳細備註。
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 頁面 2：關卡與備註總表 + 備份匯出 -->
+        <!-- ======================================================= -->
+        <section data-view="list" hidden aria-label="關卡與備註總表">
+          <details class="game-card" open>
+            <summary>📋 目前路線關卡與特殊表位清單</summary>
+            <div class="card-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                <div>
+                  <strong id="listRouteName" style="font-size:18px;">—</strong>
+                  <div id="listRouteSub" style="font-size:14px;color:#475569;">—</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn yellow" type="button" onclick="exportCsv()">📥 匯出 CSV（Excel）</button>
+                  <button class="btn ghost" type="button" onclick="exportJson()">💾 備份進度 JSON</button>
+                  <button class="btn red" type="button" onclick="confirmResetRoute()">↺ 重設本路線進度</button>
+                </div>
+              </div>
+              <table class="cards">
+                <thead>
+                  <tr>
+                    <th>關卡</th>
+                    <th>路段與動線</th>
+                    <th>長度（估算）</th>
+                    <th>原圖特殊備註</th>
+                    <th>狀態</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="segmentTableBody"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <details class="game-card" style="margin-top:12px;">
+            <summary>🗂️ 竹南 3 條路線總覽（點一列直接切換）</summary>
+            <div class="card-body">
+              <table class="cards">
+                <thead>
+                  <tr>
+                    <th>路線名稱</th>
+                    <th>來源圖資</th>
+                    <th>關卡數</th>
+                    <th>路線總長</th>
+                    <th>特殊備註數</th>
+                    <th>今日完成</th>
+                  </tr>
+                </thead>
+                <tbody id="allRoutesBody"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 頁面 3：使用說明 -->
+        <!-- ======================================================= -->
+        <section data-view="help" hidden aria-label="新手說明與隱私">
+          <details class="game-card" open>
+            <summary>📖 這是什麼？第一次怎麼用？</summary>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+              <div><strong>用途：</strong>把竹南 3 張紙本瓦斯抄表路線圖做成手機即時導航，騎車時看著機車圖示就能知道自己在哪、離下個抄表起點和終點還有幾公尺、約幾分鐘，靠近隱藏門或集中表位時會自動跳秘笈提醒。</div>
+              <div><strong>三步驟上手：</strong></div>
+              <ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;">
+                <li>在最上方選今天要抄的路線（路線 1／路線 2／路線 3）。</li>
+                <li>按 <strong>「📍 開啟機車定位」</strong>，手機跳出詢問視窗時按「允許」。</li>
+                <li>每抄完一段，單手按 <strong>「⚡ 通關！抄完衝下一站」</strong>，系統會自動算下一站與終點剩餘距離。</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="game-card" style="margin-top:12px;" open>
+            <summary>📱 手機定位被擋怎麼辦？</summary>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+              <div><strong>iPhone（Safari）：</strong>手機「設定」→「隱私權與安全性」→「定位服務」開啟 → 往下找「Safari 網站」→ 改成「使用 App 期間」。</div>
+              <div><strong>Android（Chrome）：</strong>點網址列最左邊的鎖頭或設定圖示 →「權限」→「位置」改成「允許」，再重新整理頁面。</div>
+              <div><strong>電腦看本機檔：</strong>瀏覽器規定一定要用 <code>https://</code> 網址（上傳到公司網站後）才能讀真實定位；在電腦驗收請直接按 <strong>「🎮 模擬騎車體驗」</strong>！</div>
+            </div>
+          </details>
+
+          <details class="game-card" style="margin-top:12px;">
+            <summary>🛡️ 隱私、座標與版本說明</summary>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+              <div><strong>隱私零外流：</strong>本系統純前端運作，手機 GPS（全球定位系統）座標與抄表打勾紀錄只存在你自己的手機裡，不會傳送到任何外部伺服器。</div>
+              <div><strong>座標與時間說明：</strong>3 條路線座標是依你提供的 3 張路線圖對照竹南真實路名與地標繪製，巷內極細門位（如水塔後小門、火鍋店柱子）以現場實況為準；預估時間依平均 12 公里／小時（含停靠抄表）估算。</div>
+              <div><strong>版本紀錄：</strong><code>v1.2</code>（115.12.18）全面以 OpenStreetMap 竹南真實路網重繪 3 條路線（修正 1-1 偏移穿越郵局問題，完全貼齊大馬路），並疊加清楚大馬路名稱牌與常見地標。<br /><code>v1.1</code>（115.12.18）修正人在公司或抄表區外開定位看不到路線的問題：新增機車到起點的藍色指引線與方向距離、自動縮放讓機車與路線同時入鏡、新增「👀 看全路線」鈕、縮放鈕改放右下角不擋秘笈、手機地圖面積加大。<br /><code>v1.0</code>（115.12.18）第一版上線，內含竹南 3 條路線、立體闖關遊戲風、機車定位、距離與時間計算、秘笈提醒、模擬騎車與進度匯出。</div>
+            </div>
+          </details>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="block-alert" id="blockAlert" aria-labelledby="blockAlertTitle">
+    <div class="dialog-head">
+      <strong id="blockAlertTitle" style="font-size:18px;">⚠️ 注意</strong>
+      <button class="dialog-close" type="button" aria-label="關閉視窗" onclick="closeAlert()">✕</button>
+    </div>
+    <div id="blockAlertMsg" style="font-size:16px;white-space:pre-line;margin-bottom:16px;"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;" id="blockAlertActions">
+      <button class="btn" type="button" onclick="closeAlert()">知道了</button>
+    </div>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    "use strict";
+
+    /* ===== 版本與儲存設定 ===== */
+    const WEB_VER = "1.2";
+    const APP_VERSION = "1.2";
+    const WHATS_NEW = "3 條路線全面改用竹南真實大馬路中心線座標（1-1 不再穿過竹南郵局）、地圖疊加清楚大馬路路名牌與麥當勞／郵局／慈祐醫院等地標";
+    const LS_KEY = "zhujiangas_meter_route_v1";
+    const AVG_SPEED_MPM = 200; // 12 km/h = 200 公尺/分鐘（含騎乘與停靠抄表估算）
+
+    const store = {
+      get(k, fallback) {
+        try {
+          const raw = localStorage.getItem(k);
+          return raw === null ? fallback : JSON.parse(raw);
+        } catch (e) {
+          return fallback;
+        }
+      },
+      set(k, val) {
+        try {
+          localStorage.setItem(k, JSON.stringify(val));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+    };
+
+    /* ===== 竹南 3 條抄表路線資料（完整對照 3 份 PDF 原圖與備註） ===== */
+    const ROUTES = [
+  {
+    "id": "route1",
+    "name": "路線 1｜民權光復區",
+    "subtitle": "民權街(麥當勞)・光復路・民治街(慈祐醫院)・中正路・環市路一段・民族街倒著補抄",
+    "sourcePdf": "抄表路線圖 1（民權街～環市路一段）",
+    "color": "#ef4444",
+    "segments": [
+      {
+        "id": "r1-s1",
+        "code": "1-1 起點",
+        "title": "麥當勞南側 → 民族街 → 民權街大馬路 → 光復路 → 民治街",
+        "start": [
+          24.685575,
+          120.87868
+        ],
+        "path": [
+          [
+            24.685575,
+            120.87868
+          ],
+          [
+            24.685585,
+            120.878379
+          ],
+          [
+            24.685808,
+            120.878393
+          ],
+          [
+            24.685778,
+            120.879148
+          ],
+          [
+            24.684841,
+            120.879088
+          ],
+          [
+            24.684862,
+            120.87878
+          ],
+          [
+            24.68509,
+            120.878795
+          ],
+          [
+            24.68509,
+            120.878825
+          ],
+          [
+            24.684862,
+            120.878815
+          ]
+        ],
+        "notes": [
+          {
+            "text": "喜得早餐旁有門可以進去",
+            "pos": [
+              24.68488,
+              120.87879
+            ],
+            "type": "door"
+          }
+        ],
+        "meters": 321
+      },
+      {
+        "id": "r1-s2",
+        "code": "1-2 起點",
+        "title": "慈祐醫院南側 → 光復路 → 中正路南巷 → 環市路一段",
+        "start": [
+          24.68454,
+          120.87881
+        ],
+        "path": [
+          [
+            24.68454,
+            120.87881
+          ],
+          [
+            24.68453,
+            120.879068
+          ],
+          [
+            24.6844,
+            120.87906
+          ],
+          [
+            24.68441,
+            120.8788
+          ],
+          [
+            24.6844,
+            120.87906
+          ],
+          [
+            24.68399,
+            120.879034
+          ],
+          [
+            24.683968,
+            120.87872
+          ],
+          [
+            24.683885,
+            120.878725
+          ],
+          [
+            24.6839,
+            120.879029
+          ],
+          [
+            24.683527,
+            120.878999
+          ],
+          [
+            24.68347,
+            120.878799
+          ],
+          [
+            24.68378,
+            120.87874
+          ],
+          [
+            24.683755,
+            120.87851
+          ],
+          [
+            24.68377,
+            120.878665
+          ],
+          [
+            24.68366,
+            120.87868
+          ],
+          [
+            24.68365,
+            120.87856
+          ],
+          [
+            24.68362,
+            120.87869
+          ],
+          [
+            24.683431,
+            120.878615
+          ],
+          [
+            24.683395,
+            120.87849
+          ],
+          [
+            24.683527,
+            120.878999
+          ],
+          [
+            24.683033,
+            120.878982
+          ],
+          [
+            24.683055,
+            120.87845
+          ],
+          [
+            24.683033,
+            120.878982
+          ],
+          [
+            24.68265,
+            120.87903
+          ],
+          [
+            24.682225,
+            120.879285
+          ]
+        ],
+        "notes": [
+          {
+            "text": "水塔後有門可以進去",
+            "pos": [
+              24.68454,
+              120.87881
+            ],
+            "type": "door"
+          }
+        ],
+        "meters": 734
+      },
+      {
+        "id": "r1-s3",
+        "code": "1-3 起點",
+        "title": "民族街南側 → 環市路一段東側巷弄（多處集中表位）",
+        "start": [
+          24.68265,
+          120.878225
+        ],
+        "path": [
+          [
+            24.68265,
+            120.878225
+          ],
+          [
+            24.68245,
+            120.87845
+          ],
+          [
+            24.68263,
+            120.87875
+          ],
+          [
+            24.68255,
+            120.87863
+          ],
+          [
+            24.68266,
+            120.87854
+          ],
+          [
+            24.68254,
+            120.87843
+          ],
+          [
+            24.68228,
+            120.87862
+          ],
+          [
+            24.682225,
+            120.879285
+          ],
+          [
+            24.68232,
+            120.87892
+          ],
+          [
+            24.68262,
+            120.87892
+          ],
+          [
+            24.68235,
+            120.87896
+          ],
+          [
+            24.68234,
+            120.87922
+          ],
+          [
+            24.68249,
+            120.87906
+          ]
+        ],
+        "notes": [
+          {
+            "text": "有4處集中表位",
+            "pos": [
+              24.68244,
+              120.87898
+            ],
+            "type": "cluster"
+          },
+          {
+            "text": "修理廠旁藝品店內集中表位",
+            "pos": [
+              24.68229,
+              120.87882
+            ],
+            "type": "cluster"
+          }
+        ],
+        "meters": 369
+      },
+      {
+        "id": "r1-s4",
+        "code": "1-4 起點",
+        "title": "民族街西側 → 環市路一段西側（集中表位・車庫鐵皮屋）",
+        "start": [
+          24.68245,
+          120.878155
+        ],
+        "path": [
+          [
+            24.68245,
+            120.878155
+          ],
+          [
+            24.682291,
+            120.878148
+          ],
+          [
+            24.682275,
+            120.87788
+          ],
+          [
+            24.68242,
+            120.87788
+          ],
+          [
+            24.682275,
+            120.87788
+          ],
+          [
+            24.68225,
+            120.87752
+          ],
+          [
+            24.682291,
+            120.878148
+          ],
+          [
+            24.68198,
+            120.87813
+          ],
+          [
+            24.68198,
+            120.87821
+          ]
+        ],
+        "notes": [
+          {
+            "text": "集中表位",
+            "pos": [
+              24.6824,
+              120.877865
+            ],
+            "type": "cluster"
+          },
+          {
+            "text": "表位在車庫鐵皮屋內 右側牆上須有人開門",
+            "pos": [
+              24.68229,
+              120.87752
+            ],
+            "type": "door"
+          }
+        ],
+        "meters": 220
+      },
+      {
+        "id": "r1-s5",
+        "code": "1-5 起點（終點段）",
+        "title": "民族街全程由南往北倒著補抄回來",
+        "start": [
+          24.68282,
+          120.87818
+        ],
+        "path": [
+          [
+            24.68282,
+            120.87818
+          ],
+          [
+            24.68307,
+            120.878197
+          ],
+          [
+            24.683939,
+            120.878261
+          ],
+          [
+            24.68462,
+            120.878312
+          ]
+        ],
+        "notes": [
+          {
+            "text": "民族路的表全部跳過最後倒著補抄回來",
+            "pos": [
+              24.68462,
+              120.878312
+            ],
+            "type": "warn"
+          }
+        ],
+        "meters": 201
+      }
+    ],
+    "totalMeters": 1845
+  },
+  {
+    "id": "route2",
+    "name": "路線 2｜自由博愛區",
+    "subtitle": "光復路193巷・全聯・自由街・竹南第二市場・博愛街・民權街",
+    "sourcePdf": "抄表路線圖 2（光復路193巷～民權街）",
+    "color": "#f97316",
+    "segments": [
+      {
+        "id": "r2-s1",
+        "code": "1-1 起點",
+        "title": "光復路193巷口 → 光復路 → 自由街42巷／54巷 → 全聯 → 自由街",
+        "start": [
+          24.688135,
+          120.879289
+        ],
+        "path": [
+          [
+            24.688135,
+            120.879289
+          ],
+          [
+            24.687603,
+            120.879259
+          ],
+          [
+            24.687615,
+            120.87904
+          ],
+          [
+            24.68783,
+            120.879055
+          ],
+          [
+            24.687615,
+            120.87904
+          ],
+          [
+            24.687639,
+            120.878609
+          ],
+          [
+            24.688192,
+            120.878619
+          ],
+          [
+            24.688165,
+            120.87895
+          ],
+          [
+            24.688192,
+            120.878619
+          ],
+          [
+            24.688231,
+            120.878153
+          ],
+          [
+            24.687666,
+            120.878123
+          ],
+          [
+            24.688231,
+            120.878153
+          ],
+          [
+            24.688258,
+            120.877817
+          ],
+          [
+            24.688192,
+            120.878619
+          ],
+          [
+            24.687639,
+            120.878609
+          ],
+          [
+            24.687687,
+            120.877731
+          ],
+          [
+            24.687727,
+            120.877013
+          ]
+        ],
+        "notes": [
+          {
+            "text": "1-1起點表在火鍋店裡面柱子上",
+            "pos": [
+              24.688135,
+              120.879289
+            ],
+            "type": "warn"
+          }
+        ],
+        "meters": 813
+      },
+      {
+        "id": "r2-s2",
+        "code": "1-2 起點",
+        "title": "自由街口 → 光復路 → 博愛街 → 竹南第二市場東側",
+        "start": [
+          24.68761,
+          120.87912
+        ],
+        "path": [
+          [
+            24.68761,
+            120.87912
+          ],
+          [
+            24.687603,
+            120.879259
+          ],
+          [
+            24.686708,
+            120.879204
+          ],
+          [
+            24.686755,
+            120.878448
+          ],
+          [
+            24.68738,
+            120.878505
+          ]
+        ],
+        "notes": [],
+        "meters": 260
+      },
+      {
+        "id": "r2-s3",
+        "code": "1-3 起點（終點段）",
+        "title": "博愛街口 → 光復路 → 民權街（世界健身）→ 民族街回博愛街",
+        "start": [
+          24.686714,
+          120.87908
+        ],
+        "path": [
+          [
+            24.686714,
+            120.87908
+          ],
+          [
+            24.686708,
+            120.879204
+          ],
+          [
+            24.685778,
+            120.879148
+          ],
+          [
+            24.685808,
+            120.878393
+          ],
+          [
+            24.686755,
+            120.878448
+          ],
+          [
+            24.686714,
+            120.87908
+          ]
+        ],
+        "notes": [],
+        "meters": 362
+      }
+    ],
+    "totalMeters": 1435
+  },
+  {
+    "id": "route3",
+    "name": "路線 3｜維新華夏區",
+    "subtitle": "南平路・自強路二段・維新路・三平路・東平路(124線)・新平街・天文路",
+    "sourcePdf": "抄表路線圖 3（天文路～自強路二段）",
+    "color": "#2563eb",
+    "segments": [
+      {
+        "id": "r3-s1",
+        "code": "1-1 起點",
+        "title": "南平路（安全衛生協會旁）→ 自強路二段北側 → 維新路 → 三平路",
+        "start": [
+          24.68265,
+          120.880802
+        ],
+        "path": [
+          [
+            24.68265,
+            120.880802
+          ],
+          [
+            24.68315,
+            120.88148
+          ],
+          [
+            24.68276,
+            120.880785
+          ],
+          [
+            24.6827,
+            120.8813
+          ],
+          [
+            24.68282,
+            120.88172
+          ],
+          [
+            24.68266,
+            120.8817
+          ],
+          [
+            24.68266,
+            120.88128
+          ],
+          [
+            24.682472,
+            120.881873
+          ],
+          [
+            24.682404,
+            120.882091
+          ],
+          [
+            24.683548,
+            120.882057
+          ],
+          [
+            24.683527,
+            120.881881
+          ],
+          [
+            24.68346,
+            120.881188
+          ],
+          [
+            24.683481,
+            120.881057
+          ],
+          [
+            24.683576,
+            120.880868
+          ]
+        ],
+        "notes": [],
+        "meters": 666
+      },
+      {
+        "id": "r3-s2",
+        "code": "1-2 起點",
+        "title": "維新路中段（華夏路側巷）→ 維新路北段（2戶透天・天文路・五谷街107巷）",
+        "start": [
+          24.68422,
+          120.882027
+        ],
+        "path": [
+          [
+            24.68422,
+            120.882027
+          ],
+          [
+            24.684,
+            120.882037
+          ],
+          [
+            24.684,
+            120.88225
+          ],
+          [
+            24.684,
+            120.882037
+          ],
+          [
+            24.68383,
+            120.882045
+          ],
+          [
+            24.68383,
+            120.88225
+          ],
+          [
+            24.68383,
+            120.882045
+          ],
+          [
+            24.68366,
+            120.882052
+          ],
+          [
+            24.68366,
+            120.88225
+          ],
+          [
+            24.68366,
+            120.882052
+          ],
+          [
+            24.684452,
+            120.882017
+          ],
+          [
+            24.685091,
+            120.881909
+          ],
+          [
+            24.685182,
+            120.881054
+          ],
+          [
+            24.685091,
+            120.881909
+          ],
+          [
+            24.685684,
+            120.881795
+          ],
+          [
+            24.686022,
+            120.881733
+          ],
+          [
+            24.686066,
+            120.882162
+          ],
+          [
+            24.685657,
+            120.882099
+          ],
+          [
+            24.685469,
+            120.882039
+          ]
+        ],
+        "notes": [
+          {
+            "text": "這條就最裡面那2戶透天",
+            "pos": [
+              24.685182,
+              120.881054
+            ],
+            "type": "warn"
+          },
+          {
+            "text": "裡面有1支表",
+            "pos": [
+              24.686066,
+              120.882162
+            ],
+            "type": "cluster"
+          },
+          {
+            "text": "2支表集中",
+            "pos": [
+              24.685657,
+              120.882099
+            ],
+            "type": "cluster"
+          },
+          {
+            "text": "牆上有1支表",
+            "pos": [
+              24.68551,
+              120.882055
+            ],
+            "type": "cluster"
+          }
+        ],
+        "meters": 737
+      },
+      {
+        "id": "r3-s3",
+        "code": "1-3 起點 → 結束",
+        "title": "東平路(124線) → 新平街北巷 → 沿東平路彎道至「結束」",
+        "start": [
+          24.684565,
+          120.88296
+        ],
+        "path": [
+          [
+            24.684565,
+            120.88296
+          ],
+          [
+            24.68464,
+            120.88355
+          ],
+          [
+            24.684539,
+            120.882727
+          ],
+          [
+            24.685162,
+            120.882657
+          ],
+          [
+            24.684539,
+            120.882727
+          ],
+          [
+            24.684452,
+            120.882017
+          ],
+          [
+            24.684407,
+            120.881678
+          ],
+          [
+            24.684305,
+            120.881416
+          ],
+          [
+            24.684119,
+            120.881192
+          ],
+          [
+            24.683576,
+            120.880868
+          ]
+        ],
+        "notes": [
+          {
+            "text": "結束（本路線終點）",
+            "pos": [
+              24.683576,
+              120.880868
+            ],
+            "type": "end"
+          }
+        ],
+        "meters": 519
+      }
+    ],
+    "totalMeters": 1922
+  }
+];
+
+    const ROAD_LABELS = [{"name": "民權街", "pos": [24.685793, 120.87877]}, {"name": "光復路", "pos": [24.68531, 120.879118]}, {"name": "光復路", "pos": [24.68351, 120.879005]}, {"name": "民治街", "pos": [24.684866, 120.87871]}, {"name": "中正路", "pos": [24.683965, 120.87865]}, {"name": "民族街", "pos": [24.68442, 120.878295]}, {"name": "和平街", "pos": [24.68441, 120.877545]}, {"name": "福德路", "pos": [24.683051, 120.87859]}, {"name": "環市路一段", "pos": [24.682255, 120.87868]}, {"name": "自由街", "pos": [24.68766, 120.87815]}, {"name": "博愛街", "pos": [24.686732, 120.878825]}, {"name": "光復路193巷", "pos": [24.688192, 120.878619]}, {"name": "維新路", "pos": [24.6853, 120.88187]}, {"name": "維新路", "pos": [24.6831, 120.88207]}, {"name": "東平路(124)", "pos": [24.68458, 120.8831]}, {"name": "東平路", "pos": [24.684119, 120.881192]}, {"name": "三平路", "pos": [24.68351, 120.88155]}, {"name": "華夏路", "pos": [24.683988, 120.882782]}, {"name": "新平街", "pos": [24.685162, 120.882657]}, {"name": "天文路", "pos": [24.68611, 120.8826]}, {"name": "自強路二段", "pos": [24.68244, 120.8829]}];
+    const LANDMARKS = [{"name": "🍔 麥當勞", "pos": [24.685687, 120.878353]}, {"name": "📮 竹南郵局", "pos": [24.685981, 120.878609]}, {"name": "🏥 慈祐醫院", "pos": [24.68477, 120.878639]}, {"name": "🥟 擱再來包子", "pos": [24.68412, 120.87822]}, {"name": "🛒 全聯光復店", "pos": [24.688229, 120.877471]}, {"name": "🥬 竹南第二市場", "pos": [24.68722, 120.87815]}, {"name": "💪 世界健身", "pos": [24.68582, 120.87795]}];
+
+    /* ===== 應用狀態 ===== */
+    const saved = store.get(LS_KEY, {});
+    const appState = {
+      routeId: saved.routeId || "route1",
+      doneMap: saved.doneMap || {},       // { segId: "2026-12-18 10:45" }
+      activeSegIdx: 0,
+      followScooter: true,
+      gpsMode: "idle",                    // idle | live | sim
+      gpsWatchId: null,
+      gpsFirstFix: true,
+      scooterPos: null,                   // [lat, lng]
+      baseLayerIdx: 0,                    // 0=NLSC 1=OSM 2=OfflineSVG
+      useFallbackSvg: false,
+      simTimer: null,
+      simPath: [],
+      simCursor: 0
+    };
+
+    let map = null;
+    let tileLayers = [];
+    let routeLayerGroup = null;
+    let guideLayerGroup = null;
+    let labelLayerGroup = null;
+    let scooterMarker = null;
+    let accuracyCircle = null;
+    let tileWatchdog = null;
+
+    /* ===== 工具函式 ===== */
+    function haversine(a, b) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(b[0] - a[0]);
+      const dLon = toRad(b[1] - a[1]);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    function compassDir(from, to) {
+      const dLat = to[0] - from[0];
+      const dLng = (to[1] - from[1]) * Math.cos(from[0] * Math.PI / 180);
+      const deg = (Math.atan2(dLng, dLat) * 180 / Math.PI + 360) % 360;
+      const dirs = ["北", "東北", "東", "東南", "南", "西南", "西", "西北"];
+      return dirs[Math.round(deg / 45) % 8];
+    }
+
+    function fmtDist(m) {
+      if (m === null || isNaN(m)) return "待定位";
+      if (m >= 1000) return (m / 1000).toFixed(2) + " 公里";
+      return Math.round(m) + " 公尺";
+    }
+
+    function fmtEta(m) {
+      if (m === null || isNaN(m)) return "—";
+      if (m <= 15) return "即將到達！";
+      const mins = Math.max(1, Math.round(m / AVG_SPEED_MPM));
+      return "約 " + mins + " 分鐘";
+    }
+
+    function nowStamp() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
+
+    function getRoute() {
+      return ROUTES.find(r => r.id === appState.routeId) || ROUTES[0];
+    }
+
+    function saveState() {
+      const ok = store.set(LS_KEY, {
+        routeId: appState.routeId,
+        doneMap: appState.doneMap
+      });
+      if (!ok) {
+        alertBlock("手機儲存空間可能已滿，目前打勾的進度暫時無法寫入本機暫存，建議先按「匯出 CSV」備份！", "存檔提醒");
+      }
+    }
+
+    function pickFirstTodoIndex(route) {
+      const idx = route.segments.findIndex(s => !appState.doneMap[s.id]);
+      return idx === -1 ? route.segments.length - 1 : idx;
+    }
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function alertBlock(msg, title, extraBtnHtml) {
+      document.getElementById("blockAlertTitle").textContent = title || "⚠️ 注意";
+      document.getElementById("blockAlertMsg").textContent = msg;
+      const act = document.getElementById("blockAlertActions");
+      act.innerHTML = (extraBtnHtml || "") + '<button class="btn" type="button" onclick="closeAlert()">知道了</button>';
+      const dlg = document.getElementById("blockAlert");
+      if (typeof dlg.showModal === "function") {
+        if (!dlg.open) dlg.showModal();
+      } else {
+        alert(msg);
+      }
+    }
+
+    function closeAlert() {
+      const dlg = document.getElementById("blockAlert");
+      if (dlg.open) dlg.close();
+    }
+
+    function spawnConfetti(big) {
+      const layer = document.getElementById("fxLayer");
+      const colors = ["#facc15", "#2563eb", "#ef4444", "#10b981", "#f97316", "#a855f7"];
+      const count = big ? 48 : 22;
+      const cx = window.innerWidth * 0.5;
+      const cy = window.innerHeight * 0.65;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-bit";
+        el.style.background = colors[i % colors.length];
+        el.style.left = cx + "px";
+        el.style.top = cy + "px";
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4);
+        const dist = (big ? 140 : 80) + Math.random() * (big ? 190 : 120);
+        el.style.setProperty("--tx", Math.round(Math.cos(angle) * dist) + "px");
+        el.style.setProperty("--ty", Math.round(Math.sin(angle) * dist - 90) + "px");
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1050);
+      }
+    }
+
+    /* ===== 頁面切換與手機側邊選單 ===== */
+    const PAGE_NAMES = { map: "地圖導航", list: "關卡總表", help: "使用說明" };
+    function goPage(p) {
+      document.querySelectorAll("[data-view]").forEach(s => { s.hidden = s.dataset.view !== p; });
+      document.querySelectorAll(".side .nav-btn").forEach(b => {
+        if (b.dataset.page === p) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+      document.getElementById("where").textContent = (window.innerWidth <= 640 ? "" : "你在：") + PAGE_NAMES[p];
+      closeMenu();
+      if (p === "map" && map && !appState.useFallbackSvg) {
+        setTimeout(() => map.invalidateSize(), 120);
+      }
+      if (p === "list") renderTables();
+    }
+    function closeMenu() {
+      document.getElementById("side").classList.remove("open");
+      document.getElementById("sideBackdrop").classList.remove("show");
+      document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
+    }
+    document.querySelectorAll(".side .nav-btn").forEach(b => b.addEventListener("click", () => goPage(b.dataset.page)));
+    document.getElementById("menuBtn").addEventListener("click", () => {
+      const s = document.getElementById("side");
+      const open = s.classList.toggle("open");
+      document.getElementById("sideBackdrop").classList.toggle("show", open);
+      document.getElementById("menuBtn").setAttribute("aria-expanded", String(open));
+    });
+
+    /* ===== 路線分頁列 ===== */
+    function renderRouteTabs() {
+      const box = document.getElementById("routeTabs");
+      box.innerHTML = ROUTES.map(r => {
+        const doneCount = r.segments.filter(s => appState.doneMap[s.id]).length;
+        const active = r.id === appState.routeId;
+        return (
+          '<button type="button" role="tab" aria-selected="' + active + '" class="route-tab' + (active ? ' active' : '') + '" onclick="selectRoute(\'' + r.id + '\')">' +
+          '<span class="rt-name">' + r.name + '</span>' +
+          '<span class="rt-meta">⭐ ' + doneCount + ' / ' + r.segments.length + ' 關・約 ' + (r.totalMeters / 1000).toFixed(2) + ' 公里</span>' +
+          '</button>'
+        );
+      }).join("");
+    }
+
+    function selectRoute(routeId) {
+      stopSimulation(true);
+      appState.routeId = routeId;
+      const route = getRoute();
+      appState.activeSegIdx = pickFirstTodoIndex(route);
+      if (appState.gpsMode !== "live") {
+        appState.scooterPos = route.segments[appState.activeSegIdx].start.slice();
+      } else {
+        appState.gpsFirstFix = true;
+      }
+      saveState();
+      renderRouteTabs();
+      drawRouteOnMap(true);
+      updateHud();
+      renderTables();
+      toast("已切換：" + route.name);
+    }
+
+    /* ===== 地圖初始化（內政部臺灣通用電子地圖 + OSM + 離線向量備援） ===== */
+    function initMap() {
+      const loading = document.getElementById("mapLoading");
+      if (typeof L === "undefined") {
+        enableFallbackSvg("目前無法連線載入電子地圖，已自動切換為「離線向量路線圖」（所有路線、距離與模擬騎車都能正常用！）");
+        return;
+      }
+
+      map = L.map("leafletMap", { zoomControl: false, maxZoom: 19, minZoom: 12 }).setView([24.6845, 120.8788], 16);
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+      const nlsc = L.tileLayer("https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "圖資來源：內政部國土測繪中心"
+      });
+      const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "OpenStreetMap"
+      });
+      tileLayers = [nlsc, osm];
+      let loadedAny = false;
+      nlsc.on("tileload", () => {
+        loadedAny = true;
+        clearTimeout(tileWatchdog);
+        loading.classList.add("hidden");
+      });
+      nlsc.addTo(map);
+      routeLayerGroup = L.layerGroup().addTo(map);
+      guideLayerGroup = L.layerGroup().addTo(map);
+      labelLayerGroup = L.layerGroup().addTo(map);
+      map.on("zoomend", renderRoadLabels);
+      renderRoadLabels();
+
+      // 8 秒逾時看門狗：避免在無外網環境一直轉圈
+      tileWatchdog = setTimeout(() => {
+        if (!loadedAny) {
+          enableFallbackSvg("電子地圖圖磚載入逾時，已自動切換為「離線向量路線圖」，連線後點「切換底圖」可切回！");
+        }
+      }, 8000);
+
+      map.on("dragstart", () => {
+        if (appState.followScooter) {
+          appState.followScooter = false;
+          updateFollowBtn();
+        }
+      });
+
+      const route = getRoute();
+      appState.activeSegIdx = pickFirstTodoIndex(route);
+      appState.scooterPos = route.segments[appState.activeSegIdx].start.slice();
+      drawRouteOnMap(true);
+      updateHud();
+    }
+
+    function enableFallbackSvg(msg) {
+      appState.useFallbackSvg = true;
+      appState.baseLayerIdx = 2;
+      document.getElementById("mapLoading").classList.add("hidden");
+      document.getElementById("leafletMap").style.display = "none";
+      document.getElementById("fallbackMap").style.display = "block";
+      const route = getRoute();
+      if (!appState.scooterPos) {
+        appState.activeSegIdx = pickFirstTodoIndex(route);
+        appState.scooterPos = route.segments[appState.activeSegIdx].start.slice();
+      }
+      drawFallbackSvg();
+      updateHud();
+      if (msg) toast(msg);
+    }
+
+    function cycleBaseLayer() {
+      if (typeof L === "undefined" || !map) {
+        toast("目前沒有連線到地圖程式庫，維持離線向量底圖");
+        return;
+      }
+      appState.baseLayerIdx = (appState.baseLayerIdx + 1) % 3;
+      if (appState.baseLayerIdx === 2) {
+        enableFallbackSvg("已切換：離線向量闖關地圖");
+        return;
+      }
+      appState.useFallbackSvg = false;
+      document.getElementById("fallbackMap").style.display = "none";
+      document.getElementById("leafletMap").style.display = "block";
+      tileLayers.forEach(tl => { if (map.hasLayer(tl)) map.removeLayer(tl); });
+      tileLayers[appState.baseLayerIdx].addTo(map);
+      map.invalidateSize();
+      drawRouteOnMap(false);
+      toast(appState.baseLayerIdx === 0 ? "已切換：內政部臺灣通用電子地圖" : "已切換：OpenStreetMap 街道圖");
+    }
+
+    function noteIconEmoji(type) {
+      if (type === "door") return "🚪";
+      if (type === "cluster") return "📦";
+      if (type === "end") return "🏁";
+      return "⚠️";
+    }
+
+    function renderRoadLabels() {
+      if (!labelLayerGroup || !map || appState.useFallbackSvg) return;
+      labelLayerGroup.clearLayers();
+      const z = map.getZoom();
+      if (z < 15) return;
+      ROAD_LABELS.forEach(item => {
+        const icon = L.divIcon({
+          className: "",
+          html: '<div class="road-pill">' + item.name + "</div>",
+          iconSize: [90, 24],
+          iconAnchor: [45, 12]
+        });
+        L.marker(item.pos, { icon: icon, interactive: false, zIndexOffset: 200 }).addTo(labelLayerGroup);
+      });
+      if (z >= 16) {
+        LANDMARKS.forEach(item => {
+          const icon = L.divIcon({
+            className: "",
+            html: '<div class="poi-pill">' + item.name + "</div>",
+            iconSize: [110, 24],
+            iconAnchor: [55, 12]
+          });
+          L.marker(item.pos, { icon: icon, interactive: false, zIndexOffset: 250 }).addTo(labelLayerGroup);
+        });
+      }
+    }
+
+    function drawRouteOnMap(fit) {
+      if (appState.useFallbackSvg) {
+        drawFallbackSvg();
+        return;
+      }
+      if (!map || !routeLayerGroup) return;
+      routeLayerGroup.clearLayers();
+      const route = getRoute();
+      const allPts = [];
+
+      route.segments.forEach((seg, idx) => {
+        const isDone = Boolean(appState.doneMap[seg.id]);
+        const isCur = idx === appState.activeSegIdx;
+        seg.path.forEach(p => allPts.push(p));
+
+        // 粗黑底邊（遊戲立體感）
+        L.polyline(seg.path, {
+          color: "#0f172a",
+          weight: isCur ? 10 : 7,
+          opacity: isDone ? 0.45 : 0.85,
+          lineCap: "round",
+          lineJoin: "round"
+        }).addTo(routeLayerGroup);
+
+        // 主色線＋目前段流動虛線
+        L.polyline(seg.path, {
+          color: isDone ? "#10b981" : (isCur ? "#facc15" : route.color),
+          weight: isCur ? 6 : 4,
+          opacity: 1,
+          className: isCur ? "route-anim" : ""
+        }).addTo(routeLayerGroup);
+
+        // 起點旗幟標記（地圖上用精簡編號 1-1..1-5 防重疊）
+        const shortCode = seg.code.split(" ")[0];
+        const flagHtml = '<div class="flag-pin ' + (isDone ? "done" : (isCur ? "active" : "")) + '">' + (isDone ? "✓ " : "") + shortCode + "</div>";
+        const flagIcon = L.divIcon({ className: "", html: flagHtml, iconSize: [58, 28], iconAnchor: [29, 14] });
+        const fm = L.marker(seg.start, { icon: flagIcon }).addTo(routeLayerGroup);
+        fm.on("click", () => focusSegment(idx));
+        fm.bindPopup(
+          "<strong>" + seg.code + "</strong><br/>" + seg.title +
+          "<br/>估算長度：" + seg.meters + " 公尺" +
+          (seg.notes.length ? "<br/><strong>備註：</strong>" + seg.notes.map(n => n.text).join("；") : "")
+        );
+
+        // 藍色特殊備註標記（微偏移避免壓住起點旗幟）
+        seg.notes.forEach(n => {
+          const nIcon = L.divIcon({
+            className: "",
+            html: '<div class="note-pin" title="' + n.text.replace(/"/g, "") + '">' + noteIconEmoji(n.type) + "</div>",
+            iconSize: [34, 34],
+            iconAnchor: [-4, 28]
+          });
+          L.marker(n.pos, { icon: nIcon })
+            .bindPopup("<strong>" + noteIconEmoji(n.type) + " " + seg.code + " 備註</strong><br/>" + n.text)
+            .addTo(routeLayerGroup);
+        });
+      });
+
+      if (fit && allPts.length) {
+        if (appState.gpsMode === "live" && appState.scooterPos) {
+          allPts.push(appState.scooterPos);
+        }
+        map.fitBounds(L.latLngBounds(allPts), { padding: [54, 40] });
+      }
+      updateScooterMarker();
+    }
+
+    function fitScooterAndRoute() {
+      const route = getRoute();
+      if (appState.useFallbackSvg) {
+        drawFallbackSvg();
+        toast("已顯示機車與全路線");
+        return;
+      }
+      if (!map) return;
+      const pts = [];
+      route.segments.forEach(s => s.path.forEach(p => pts.push(p)));
+      if (appState.scooterPos) pts.push(appState.scooterPos);
+      appState.followScooter = false;
+      updateFollowBtn();
+      map.fitBounds(L.latLngBounds(pts), { padding: [56, 40], animate: true });
+      toast("👀 已縮放顯示機車與整條路線");
+    }
+
+    function updateGuideLine() {
+      if (!guideLayerGroup || appState.useFallbackSvg) return;
+      guideLayerGroup.clearLayers();
+      if (!appState.scooterPos) return;
+      const route = getRoute();
+      const curSeg = route.segments[appState.activeSegIdx] || route.segments[0];
+      const dist = haversine(appState.scooterPos, curSeg.start);
+      if (dist <= 35) return;
+
+      // 機車 → 目前目標起點的藍色指引線（白描邊 + 流動藍虛線）
+      L.polyline([appState.scooterPos, curSeg.start], {
+        color: "#ffffff",
+        weight: 8,
+        opacity: 0.9
+      }).addTo(guideLayerGroup);
+      L.polyline([appState.scooterPos, curSeg.start], {
+        color: "#2563eb",
+        weight: 4.5,
+        opacity: 1,
+        className: "guide-anim"
+      }).addTo(guideLayerGroup);
+
+      const mid = [
+        (appState.scooterPos[0] + curSeg.start[0]) / 2,
+        (appState.scooterPos[1] + curSeg.start[1]) / 2
+      ];
+      const dir = compassDir(appState.scooterPos, curSeg.start);
+      const shortCode = curSeg.code.split(" ")[0];
+      const lblIcon = L.divIcon({
+        className: "",
+        html: '<div class="guide-label">➡ 往' + dir + " " + fmtDist(dist) + " 到 " + shortCode + "</div>",
+        iconSize: [185, 30],
+        iconAnchor: [92, 15]
+      });
+      L.marker(mid, { icon: lblIcon, interactive: false }).addTo(guideLayerGroup);
+    }
+
+    function updateScooterMarker(accuracy) {
+      if (!appState.scooterPos) return;
+      if (appState.useFallbackSvg) {
+        drawFallbackSvg();
+        return;
+      }
+      if (!map) return;
+
+      if (!scooterMarker) {
+        const icon = L.divIcon({
+          className: "",
+          html: '<div class="scooter-icon-wrap"><span class="scooter-radar anim-radar"></span><span class="scooter-puff anim-puff"></span><div class="scooter-badge anim-bounce">🛵</div></div>',
+          iconSize: [52, 52],
+          iconAnchor: [26, 26]
+        });
+        scooterMarker = L.marker(appState.scooterPos, { icon: icon, zIndexOffset: 1000 }).addTo(map);
+      } else {
+        scooterMarker.setLatLng(appState.scooterPos);
+      }
+
+      if (accuracy && accuracy > 0) {
+        if (!accuracyCircle) {
+          accuracyCircle = L.circle(appState.scooterPos, {
+            radius: Math.min(accuracy, 80),
+            color: "#2563eb",
+            fillColor: "#60a5fa",
+            fillOpacity: 0.18,
+            weight: 2
+          }).addTo(map);
+        } else {
+          accuracyCircle.setLatLng(appState.scooterPos).setRadius(Math.min(accuracy, 80));
+        }
+      }
+
+      updateGuideLine();
+
+      const route = getRoute();
+      const curSeg = route.segments[appState.activeSegIdx] || route.segments[0];
+      const distToStart = haversine(appState.scooterPos, curSeg.start);
+      if (appState.gpsMode === "live" && appState.gpsFirstFix) {
+        appState.gpsFirstFix = false;
+        if (distToStart > 150) {
+          fitScooterAndRoute();
+          toast("📍 你目前在抄表區外（往" + compassDir(appState.scooterPos, curSeg.start) + " " + fmtDist(distToStart) + "），照藍色虛線騎過去！");
+          return;
+        }
+      }
+      if (appState.followScooter) {
+        map.panTo(appState.scooterPos, { animate: true, duration: 0.45 });
+      }
+    }
+
+    /* ===== 離線向量地圖備援（斷網或受限網路照樣流暢） ===== */
+    function drawFallbackSvg() {
+      const box = document.getElementById("fallbackMap");
+      const route = getRoute();
+      const allPts = [];
+      route.segments.forEach(s => s.path.forEach(p => allPts.push(p)));
+      if (appState.scooterPos) allPts.push(appState.scooterPos);
+
+      let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+      allPts.forEach(p => {
+        if (p[0] < minLat) minLat = p[0];
+        if (p[0] > maxLat) maxLat = p[0];
+        if (p[1] < minLng) minLng = p[1];
+        if (p[1] > maxLng) maxLng = p[1];
+      });
+      const padLat = Math.max(0.0005, (maxLat - minLat) * 0.16);
+      const padLng = Math.max(0.0005, (maxLng - minLng) * 0.16);
+      minLat -= padLat; maxLat += padLat; minLng -= padLng; maxLng += padLng;
+
+      const W = 760, H = 430;
+      const proj = p => {
+        const x = ((p[1] - minLng) / (maxLng - minLng)) * (W - 60) + 30;
+        const y = (1 - (p[0] - minLat) / (maxLat - minLat)) * (H - 70) + 45;
+        return [Math.round(x), Math.round(y)];
+      };
+
+      let svg = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:100%;display:block;" aria-label="離線抄表路線圖">';
+      svg += '<defs><pattern id="gridP" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#bfdbfe" stroke-width="1.5"/></pattern></defs>';
+      svg += '<rect width="' + W + '" height="' + H + '" fill="url(#gridP)"/>';
+      svg += '<text x="16" y="28" font-size="15" font-weight="900" fill="#1e3a8a">離線向量模式・' + route.name + "</text>";
+      ROAD_LABELS.forEach(item => {
+        if (item.pos[0] >= minLat && item.pos[0] <= maxLat && item.pos[1] >= minLng && item.pos[1] <= maxLng) {
+          const [lx, ly] = proj(item.pos);
+          svg += '<rect x="' + (lx - 32) + '" y="' + (ly - 10) + '" width="64" height="20" rx="6" fill="rgba(255,255,255,0.9)" stroke="#475569" stroke-width="1.2"/>';
+          svg += '<text x="' + lx + '" y="' + (ly + 4) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">' + item.name + "</text>";
+        }
+      });
+
+      route.segments.forEach((seg, idx) => {
+        const isDone = Boolean(appState.doneMap[seg.id]);
+        const isCur = idx === appState.activeSegIdx;
+        const ptsStr = seg.path.map(p => proj(p).join(",")).join(" ");
+        svg += '<polyline points="' + ptsStr + '" fill="none" stroke="#0f172a" stroke-width="' + (isCur ? 10 : 7) + '" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>';
+        svg += '<polyline points="' + ptsStr + '" fill="none" stroke="' + (isDone ? "#10b981" : (isCur ? "#facc15" : route.color)) + '" stroke-width="' + (isCur ? 6 : 4) + '" stroke-linecap="round" stroke-linejoin="round" class="' + (isCur ? "route-anim" : "") + '"/>';
+        const [sx, sy] = proj(seg.start);
+        const shortCode = seg.code.split(" ")[0];
+        svg += '<g style="cursor:pointer" onclick="focusSegment(' + idx + ')">';
+        svg += '<rect x="' + (sx - 24) + '" y="' + (sy - 13) + '" width="48" height="24" rx="10" fill="' + (isDone ? "#10b981" : (isCur ? "#2563eb" : "#ef4444")) + '" stroke="#0f172a" stroke-width="2.5"/>';
+        svg += '<text x="' + sx + '" y="' + (sy + 4) + '" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">' + shortCode + "</text></g>";
+        seg.notes.forEach((n, nIdx) => {
+          const [nx0, ny0] = proj(n.pos);
+          const sameAsStart = Math.abs(nx0 - sx) < 20 && Math.abs(ny0 - sy) < 20;
+          const nx = sameAsStart ? nx0 + 28 : nx0;
+          const ny = sameAsStart ? ny0 - 16 - (nIdx * 12) : ny0;
+          svg += '<circle cx="' + nx + '" cy="' + ny + '" r="12" fill="#fef08a" stroke="#0f172a" stroke-width="2"/>';
+          svg += '<text x="' + nx + '" y="' + (ny + 5) + '" text-anchor="middle" font-size="14">' + noteIconEmoji(n.type) + "</text>";
+        });
+      });
+
+      if (appState.scooterPos) {
+        const curSeg = route.segments[appState.activeSegIdx] || route.segments[0];
+        const distG = haversine(appState.scooterPos, curSeg.start);
+        const [mx, my] = proj(appState.scooterPos);
+        if (distG > 35) {
+          const [tx, ty] = proj(curSeg.start);
+          const midX = Math.round((mx + tx) / 2);
+          const midY = Math.round((my + ty) / 2);
+          const dir = compassDir(appState.scooterPos, curSeg.start);
+          svg += '<line x1="' + mx + '" y1="' + my + '" x2="' + tx + '" y2="' + ty + '" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>';
+          svg += '<line x1="' + mx + '" y1="' + my + '" x2="' + tx + '" y2="' + ty + '" stroke="#2563eb" stroke-width="4" stroke-linecap="round" class="guide-anim"/>';
+          svg += '<rect x="' + (midX - 78) + '" y="' + (midY - 14) + '" width="156" height="26" rx="13" fill="#1d4ed8" stroke="#0f172a" stroke-width="2.5"/>';
+          svg += '<text x="' + midX + '" y="' + (midY + 4) + '" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">➡ 往' + dir + " " + fmtDist(distG) + "</text>";
+        }
+        svg += '<circle cx="' + mx + '" cy="' + my + '" r="24" fill="#3b82f6" opacity="0.22"/>';
+        svg += '<rect x="' + (mx - 20) + '" y="' + (my - 20) + '" width="40" height="40" rx="12" fill="#fde047" stroke="#0f172a" stroke-width="3"/>';
+        svg += '<text x="' + mx + '" y="' + (my + 8) + '" text-anchor="middle" font-size="22">🛵</text>';
+      }
+      svg += "</svg>";
+      box.innerHTML = svg;
+    }
+
+    /* ===== GPS 即時定位與模擬騎車 ===== */
+    function setGpsStatus(mode, text) {
+      const dot = document.getElementById("gpsDot");
+      dot.className = "gps-dot " + (mode === "live" ? "live" : (mode === "sim" ? "sim" : (mode === "err" ? "err" : "")));
+      document.getElementById("gpsText").textContent = text;
+    }
+
+    function toggleRealGps() {
+      if (appState.gpsMode === "live") {
+        stopRealGps();
+        toast("已暫停機車定位");
+        return;
+      }
+      stopSimulation(true);
+      if (!navigator.geolocation) {
+        setGpsStatus("err", "此裝置不支援定位");
+        alertBlock("這台裝置或瀏覽器不支援 GPS（全球定位系統）定位。\n\n你可以先按「模擬騎車體驗」預覽路線與距離功能。", "無法使用定位");
+        return;
+      }
+      if (location.protocol === "file:") {
+        setGpsStatus("err", "本機檔案無法開真實 GPS");
+        alertBlock(
+          "瀏覽器安全規定：必須透過公司網站（https://）打開，手機才能讀取真實 GPS 定位。\n\n如果你現在是在電腦上驗收，請直接按「🎮 模擬騎車體驗」！",
+          "需要加密網址才能開定位",
+          '<button class="btn orange" type="button" onclick="closeAlert();toggleSimulation();">🎮 立即模擬騎車</button>'
+        );
+        return;
+      }
+
+      setGpsStatus("live", "正在抓取機車定位...");
+      document.getElementById("btnGps").textContent = "⏹ 停止定位";
+      appState.gpsMode = "live";
+      appState.gpsFirstFix = true;
+      appState.followScooter = true;
+      updateFollowBtn();
+
+      appState.gpsWatchId = navigator.geolocation.watchPosition(
+        pos => {
+          appState.scooterPos = [pos.coords.latitude, pos.coords.longitude];
+          const acc = Math.round(pos.coords.accuracy || 0);
+          setGpsStatus("live", "即時定位中（誤差約 " + acc + " 公尺）");
+          updateScooterMarker(acc);
+          updateHud();
+        },
+        err => {
+          stopRealGps();
+          setGpsStatus("err", "定位未開啟或被拒絕");
+          let guide = "找不到你的定位訊號，請到戶外空曠處再試一次。";
+          if (err.code === 1) {
+            guide = "你剛才按到「拒絕定位」或手機尚未允許權限。\n\n• iPhone：設定 → 隱私權與安全性 → 定位服務 → Safari 網站 → 使用 App 期間\n• Android：點網址列左側鎖頭 → 權限 → 位置 → 允許";
+          } else if (err.code === 3) {
+            guide = "定位逾時（室內收不到衛星訊號），請移到戶外或先玩模擬騎車測試。";
+          }
+          alertBlock(guide, "定位開啟教學", '<button class="btn orange" type="button" onclick="closeAlert();toggleSimulation();">🎮 改用模擬騎車</button>');
+        },
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 12000 }
+      );
+    }
+
+    function stopRealGps() {
+      if (appState.gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(appState.gpsWatchId);
+      }
+      appState.gpsWatchId = null;
+      if (appState.gpsMode === "live") appState.gpsMode = "idle";
+      document.getElementById("btnGps").textContent = "📍 開啟定位";
+      setGpsStatus("idle", "定位已暫停（點按鈕重新開啟）");
+    }
+
+    function buildInterpolatedSimPath(route) {
+      const pts = [];
+      route.segments.forEach((seg, sIdx) => {
+        for (let i = 0; i < seg.path.length - 1; i++) {
+          const a = seg.path[i], b = seg.path[i + 1];
+          const dist = haversine(a, b);
+          const steps = Math.max(2, Math.ceil(dist / 12));
+          for (let k = 0; k < steps; k++) {
+            const t = k / steps;
+            pts.push({
+              pos: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t],
+              segIdx: sIdx
+            });
+          }
+        }
+        pts.push({ pos: seg.path[seg.path.length - 1], segIdx: sIdx });
+      });
+      return pts;
+    }
+
+    function toggleSimulation() {
+      if (appState.gpsMode === "sim") {
+        stopSimulation(false);
+        return;
+      }
+      stopRealGps();
+      const route = getRoute();
+      appState.simPath = buildInterpolatedSimPath(route);
+      appState.simCursor = 0;
+      appState.gpsMode = "sim";
+      appState.followScooter = true;
+      updateFollowBtn();
+      document.getElementById("btnSim").textContent = "⏸ 停止模擬";
+      setGpsStatus("sim", "模擬騎車展示中（機車沿紅線前進）");
+      toast("🛵 開始模擬騎車！看機車沿紅線移動與距離倒數");
+
+      appState.simTimer = setInterval(() => {
+        if (appState.simCursor >= appState.simPath.length) {
+          appState.simCursor = 0;
+        }
+        const item = appState.simPath[appState.simCursor++];
+        appState.scooterPos = item.pos.slice();
+        if (item.segIdx !== appState.activeSegIdx) {
+          appState.activeSegIdx = item.segIdx;
+          drawRouteOnMap(false);
+        } else {
+          updateScooterMarker();
+        }
+        updateHud();
+      }, 420);
+    }
+
+    function stopSimulation(silent) {
+      if (appState.simTimer) {
+        clearInterval(appState.simTimer);
+        appState.simTimer = null;
+      }
+      if (appState.gpsMode === "sim") {
+        appState.gpsMode = "idle";
+        setGpsStatus("idle", "模擬已停止（可開啟真實定位）");
+      }
+      document.getElementById("btnSim").textContent = "🎮 模擬騎車";
+      if (!silent) toast("已停止模擬騎車");
+    }
+
+    function toggleFollow() {
+      appState.followScooter = !appState.followScooter;
+      updateFollowBtn();
+      if (appState.followScooter && appState.scooterPos && map && !appState.useFallbackSvg) {
+        map.panTo(appState.scooterPos, { animate: true });
+      }
+    }
+
+    function updateFollowBtn() {
+      document.getElementById("btnFollow").textContent = appState.followScooter ? "🎯 鎖定機車：開" : "🎯 鎖定機車：關";
+    }
+
+    /* ===== 外送員距離、時間與靠近秘笈提醒計算 ===== */
+    function updateHud() {
+      const route = getRoute();
+      const segs = route.segments;
+      const curSeg = segs[appState.activeSegIdx] || segs[0];
+      const doneCount = segs.filter(s => appState.doneMap[s.id]).length;
+      const allDone = doneCount === segs.length;
+      const pct = Math.round((doneCount / segs.length) * 100);
+
+      document.getElementById("hudTargetTitle").textContent = allDone ? "🏆 本路線全部通關！" : (curSeg.code + "｜" + curSeg.title);
+      document.getElementById("hudStageBadge").textContent = allDone ? "👑 " + doneCount + " / " + segs.length + " 全破" : "⭐ 第 " + (appState.activeSegIdx + 1) + " / " + segs.length + " 關";
+
+      // 計算距此站起點 & 距路線終點剩餘距離
+      let distToStart = null;
+      let distToEnd = 0;
+      if (appState.scooterPos) {
+        distToStart = haversine(appState.scooterPos, curSeg.start);
+      }
+      if (allDone) {
+        distToEnd = 0;
+      } else {
+        // 沿著本段實際路徑節點估算剩餘距離 + 後續尚未完成各段總長（與路線總長完全一致）
+        let curRemain = curSeg.meters;
+        if (appState.scooterPos && curSeg.path.length >= 2) {
+          let bestIdx = 0;
+          let bestD = Infinity;
+          for (let k = 0; k < curSeg.path.length; k++) {
+            const d = haversine(appState.scooterPos, curSeg.path[k]);
+            if (d < bestD) { bestD = d; bestIdx = k; }
+          }
+          let tail = 0;
+          for (let k = bestIdx; k < curSeg.path.length - 1; k++) {
+            tail += haversine(curSeg.path[k], curSeg.path[k + 1]);
+          }
+          curRemain = bestD > 120 ? (bestD + curSeg.meters) : (bestD + tail);
+        }
+        distToEnd = curRemain;
+        for (let i = appState.activeSegIdx + 1; i < segs.length; i++) {
+          if (!appState.doneMap[segs[i].id]) distToEnd += segs[i].meters;
+        }
+      }
+
+      document.getElementById("hudDistNext").textContent = allDone ? "0 公尺" : fmtDist(distToStart);
+      document.getElementById("hudDistEnd").textContent = fmtDist(distToEnd);
+      document.getElementById("hudEta").textContent = allDone ? "完成！" : fmtEta(distToEnd);
+
+      document.getElementById("hpBarFill").style.width = pct + "%";
+      document.getElementById("hpBarText").textContent = "完成度 " + pct + "%（" + doneCount + "／" + segs.length + " 關）";
+      document.getElementById("hpBarWrap").setAttribute("aria-valuenow", String(pct));
+
+      const passBtn = document.getElementById("btnComplete");
+      passBtn.textContent = allDone ? "🎉 已全破！點此看進度總表" : "⚡ 通關！「" + curSeg.code + "」抄完衝下一站";
+
+      // 靠近特殊備註自動提醒（80 公尺內優先跳出，否則顯示目前關卡備註）
+      const banner = document.getElementById("secretBanner");
+      const sTag = document.getElementById("secretTag");
+      const sText = document.getElementById("secretText");
+      let nearNote = null;
+      if (appState.scooterPos) {
+        let bestD = 80;
+        segs.forEach(s => {
+          s.notes.forEach(n => {
+            const d = haversine(appState.scooterPos, n.pos);
+            if (d <= bestD) {
+              bestD = d;
+              nearNote = { text: n.text, dist: Math.round(d), segCode: s.code };
+            }
+          });
+        });
+      }
+
+      if (nearNote) {
+        banner.className = "secret-banner show near";
+        sTag.textContent = "靠近 " + nearNote.dist + "m";
+        sText.textContent = nearNote.segCode + "：" + nearNote.text;
+      } else if (curSeg.notes.length > 0) {
+        banner.className = "secret-banner show";
+        sTag.textContent = "本段秘笈";
+        sText.textContent = curSeg.notes.map(n => noteIconEmoji(n.type) + " " + n.text).join("　|　");
+      } else {
+        banner.className = "secret-banner";
+      }
+    }
+
+    /* ===== 通關操作與 Google 導航 ===== */
+    function completeCurrentSegment() {
+      const route = getRoute();
+      const doneCountBefore = route.segments.filter(s => appState.doneMap[s.id]).length;
+      if (doneCountBefore === route.segments.length) {
+        goPage("list");
+        return;
+      }
+      const curSeg = route.segments[appState.activeSegIdx];
+      appState.doneMap[curSeg.id] = nowStamp();
+      saveState();
+
+      const nextIdx = route.segments.findIndex(s => !appState.doneMap[s.id]);
+      if (nextIdx === -1) {
+        spawnConfetti(true);
+        toast("🏆 太強了！「" + route.name + "」全部通關完成！");
+      } else {
+        appState.activeSegIdx = nextIdx;
+        if (appState.gpsMode !== "live") {
+          appState.scooterPos = route.segments[nextIdx].start.slice();
+        }
+        spawnConfetti(false);
+        toast("⚡ +1 關通關！前進 " + route.segments[nextIdx].code);
+      }
+
+      renderRouteTabs();
+      drawRouteOnMap(false);
+      updateHud();
+      renderTables();
+    }
+
+    function toggleSegmentDone(segId) {
+      if (appState.doneMap[segId]) {
+        delete appState.doneMap[segId];
+        toast("已取消完成標記");
+      } else {
+        appState.doneMap[segId] = nowStamp();
+        spawnConfetti(false);
+        toast("✓ 已標記完成！");
+      }
+      saveState();
+      const route = getRoute();
+      appState.activeSegIdx = pickFirstTodoIndex(route);
+      renderRouteTabs();
+      drawRouteOnMap(false);
+      updateHud();
+      renderTables();
+    }
+
+    function focusSegment(idx) {
+      const route = getRoute();
+      if (idx < 0 || idx >= route.segments.length) return;
+      appState.activeSegIdx = idx;
+      if (appState.gpsMode === "idle") {
+        appState.scooterPos = route.segments[idx].start.slice();
+      }
+      goPage("map");
+      drawRouteOnMap(false);
+      if (map && !appState.useFallbackSvg) {
+        map.panTo(route.segments[idx].start, { animate: true });
+      }
+      updateHud();
+      toast("已定位到 " + route.segments[idx].code);
+    }
+
+    function openGoogleNav(lat, lng) {
+      const route = getRoute();
+      const seg = route.segments[appState.activeSegIdx] || route.segments[0];
+      const tLat = lat !== undefined ? lat : seg.start[0];
+      const tLng = lng !== undefined ? lng : seg.start[1];
+      const url = "https://www.google.com/maps/dir/?api=1&destination=" + tLat + "," + tLng + "&travelmode=driving";
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    /* ===== 關卡總表與資料匯出 ===== */
+    function renderTables() {
+      const route = getRoute();
+      document.getElementById("listRouteName").textContent = route.name;
+      document.getElementById("listRouteSub").textContent = route.subtitle + "（總長約 " + route.totalMeters + " 公尺）";
+
+      const tb = document.getElementById("segmentTableBody");
+      tb.innerHTML = route.segments.map((seg, idx) => {
+        const doneAt = appState.doneMap[seg.id];
+        const isCur = idx === appState.activeSegIdx && !doneAt;
+        const notesHtml = seg.notes.length
+          ? seg.notes.map(n => noteIconEmoji(n.type) + " " + n.text).join("<br/>")
+          : '<span style="color:#64748b;">—</span>';
+        const statusHtml = doneAt
+          ? '<span class="status-tag done">✓ 已完成 ' + doneAt.slice(11) + "</span>"
+          : (isCur ? '<span class="status-tag cur">▶ 目前目標</span>' : '<span class="status-tag todo">待抄</span>');
+        return (
+          '<tr class="' + (doneAt ? "is-done" : (isCur ? "is-current" : "")) + '">' +
+          '<td data-label="關卡"><strong>' + seg.code + "</strong></td>" +
+          '<td data-label="路段與動線">' + seg.title + "</td>" +
+          '<td data-label="長度（估算）">' + seg.meters + " 公尺</td>" +
+          '<td data-label="原圖特殊備註">' + notesHtml + "</td>" +
+          '<td data-label="狀態">' + statusHtml + "</td>" +
+          '<td data-label="操作"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
+            '<button class="btn ghost" type="button" onclick="focusSegment(' + idx + ')">看地圖</button>' +
+            '<button class="btn ' + (doneAt ? "orange" : "green") + '" type="button" onclick="toggleSegmentDone(\'' + seg.id + '\')">' + (doneAt ? "取消打勾" : "打勾完成") + "</button>" +
+            '<button class="btn yellow" type="button" onclick="openGoogleNav(' + seg.start[0] + "," + seg.start[1] + ')">導航</button>' +
+          "</div></td></tr>"
+        );
+      }).join("");
+
+      const allTb = document.getElementById("allRoutesBody");
+      allTb.innerHTML = ROUTES.map(r => {
+        const doneCount = r.segments.filter(s => appState.doneMap[s.id]).length;
+        const noteCount = r.segments.reduce((acc, s) => acc + s.notes.length, 0);
+        return (
+          '<tr style="cursor:pointer" onclick="selectRoute(\'' + r.id + '\');goPage(\'map\')">' +
+          '<td data-label="路線名稱"><strong>' + r.name + "</strong></td>" +
+          '<td data-label="來源圖資">' + r.sourcePdf + "</td>" +
+          '<td data-label="關卡數">' + r.segments.length + " 關</td>" +
+          '<td data-label="路線總長">' + r.totalMeters + " 公尺</td>" +
+          '<td data-label="特殊備註數">' + noteCount + " 處</td>" +
+          '<td data-label="今日完成">' + doneCount + " / " + r.segments.length + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportCsv() {
+      const lines = [["路線", "關卡", "路段", "估算長度(公尺)", "原圖備註", "完成狀態", "完成時間"]];
+      ROUTES.forEach(r => {
+        r.segments.forEach(s => {
+          const doneAt = appState.doneMap[s.id] || "";
+          lines.push([
+            r.name, s.code, s.title, s.meters,
+            s.notes.map(n => n.text).join(" / "),
+            doneAt ? "已完成" : "未完成",
+            doneAt
+          ]);
+        });
+      });
+      const csv = "\uFEFF" + lines.map(row => row.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+      downloadFile("竹建瓦斯抄表進度_" + nowStamp().slice(0, 10) + ".csv", csv, "text/csv;charset=utf-8");
+      toast("📥 已匯出 Excel 相容 CSV！");
+    }
+
+    function exportJson() {
+      const payload = { version: APP_VERSION, exportedAt: nowStamp(), doneMap: appState.doneMap };
+      downloadFile("竹建瓦斯抄表備份_" + nowStamp().slice(0, 10) + ".json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+      toast("💾 已匯出進度備份 JSON！");
+    }
+
+    function confirmResetRoute() {
+      const route = getRoute();
+      alertBlock(
+        "確定要清除「" + route.name + "」的打勾進度，重新開始抄表嗎？（其他 2 條路線的紀錄不受影響）",
+        "確認重設進度",
+        '<button class="btn red" type="button" onclick="doResetRoute()">確定重設</button>'
+      );
+    }
+
+    function doResetRoute() {
+      closeAlert();
+      const route = getRoute();
+      route.segments.forEach(s => { delete appState.doneMap[s.id]; });
+      appState.activeSegIdx = 0;
+      saveState();
+      renderRouteTabs();
+      drawRouteOnMap(false);
+      updateHud();
+      renderTables();
+      toast("已重設「" + route.name + "」進度");
+    }
+
+    /* ===== 遊戲式新手教學（首次自動跑、可跳過、可重看） ===== */
+    const TOUR_STEPS = [
+      ["#routeTabs", "這裡切換 3 條竹南抄表路線（民權光復、自由博愛、維新華夏）。"],
+      ["#btnGps", "出發前按這裡開定位；人在公司時會自動畫藍色虛線指出起點方向，按「看全路線」隨時看全圖。"],
+      ["#btnComplete", "每抄完一段，單手按這顆大按鈕就能通關跳下一站，還會自動重算離終點多久！"],
+      ["#tourBtn", "忘記怎麼用時，隨時按這裡重看教學。"]
+    ];
+
+    function runTour(idx, steps) {
+      document.querySelectorAll(".tour-tip").forEach(n => n.remove());
+      steps = steps || TOUR_STEPS.filter(s => {
+        const el = document.querySelector(s[0]);
+        return el && el.offsetParent !== null;
+      });
+      if (idx >= steps.length) {
+        store.set(LS_KEY + "_tour_done", 1);
+        return;
+      }
+      const [sel, text] = steps[idx];
+      const el = document.querySelector(sel);
+      const r = el.getBoundingClientRect();
+      const tip = document.createElement("div");
+      tip.className = "tour-tip";
+      tip.setAttribute("role", "dialog");
+      tip.setAttribute("aria-label", "新手教學第 " + (idx + 1) + " 步");
+      const left = Math.max(10, Math.min(r.left, window.innerWidth - 332));
+      const top = r.bottom + 140 < window.innerHeight ? (r.bottom + 10) : Math.max(10, r.top - 155);
+      tip.style.left = left + "px";
+      tip.style.top = top + "px";
+      tip.innerHTML =
+        '<div class="tour-step">🎓 教學 ' + (idx + 1) + "／" + steps.length + "</div>" +
+        '<div style="font-size:15px;font-weight:700;margin-bottom:12px;">' + text + "</div>" +
+        '<div style="display:flex;gap:8px;justify-content:flex-end;">' +
+          '<button class="btn ghost" type="button" id="tourSkip">跳過</button>' +
+          '<button class="btn" type="button" id="tourNext">' + (idx === steps.length - 1 ? "開始出發！" : "下一步") + "</button>" +
+        "</div>";
+      document.body.appendChild(tip);
+      tip.querySelector("#tourNext").onclick = () => runTour(idx + 1, steps);
+      tip.querySelector("#tourSkip").onclick = () => runTour(steps.length, steps);
+      tip.querySelector("#tourNext").focus();
+    }
+    document.getElementById("tourBtn").addEventListener("click", () => { goPage("map"); setTimeout(() => runTour(0), 150); });
+
+    /* ===== 版本更新檢查（開頁 / 每 10 分鐘 / 手機切回，8 秒看門狗） ===== */
+    function checkVersion() {
+      if (location.protocol === "file:") return;
+      const ctrl = new AbortController();
+      const dog = setTimeout(() => ctrl.abort(), 8000);
+      fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store", signal: ctrl.signal })
+        .then(r => r.text())
+        .then(html => {
+          const m = html.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+          const n = html.match(/WHATS_NEW\s*=\s*"([^"]*)"/);
+          if (m && m[1] !== APP_VERSION) {
+            const bar = document.getElementById("vbar");
+            bar.innerHTML =
+              "<span>🔔 有新版本 v" + m[1] + "（你現在是 v" + APP_VERSION + "）" + (n ? "：" + n[1] : "") + "</span>" +
+              '<button class="btn" type="button" onclick="location.reload()">🔄 立即更新</button>';
+            bar.classList.add("show");
+          }
+        })
+        .catch(() => {})
+        .finally(() => clearTimeout(dog));
+    }
+
+    /* ===== 離線狀態偵測 ===== */
+    function syncOnlineState() {
+      document.getElementById("offlineBar").classList.toggle("show", !navigator.onLine);
+    }
+    window.addEventListener("online", syncOnlineState);
+    window.addEventListener("offline", syncOnlineState);
+
+    /* ===== 啟動初始化 ===== */
+    document.getElementById("sideVer").textContent = "v" + WEB_VER;
+    document.getElementById("topVer").textContent = "v" + WEB_VER;
+    syncOnlineState();
+    renderRouteTabs();
+    renderTables();
+    initMap();
+    checkVersion();
+    setInterval(checkVersion, 600000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion(); });
+    if (!store.get(LS_KEY + "_tour_done", 0)) {
+      setTimeout(() => runTour(0), 700);
+    }
+  </script>
+</body>
+</html>

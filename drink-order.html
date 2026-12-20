@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竹建瓦斯 × 一沐日 下午茶登記表</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft JhengHei","微軟正黑體",-apple-system,'Noto Sans TC',sans-serif;background:#f3ede1;color:#4a3f33;min-height:100vh;padding:0 0 2rem}
+.container{max-width:540px;margin:0 auto;padding:0 1rem}
+.hero{background:linear-gradient(165deg,#fbf7ee 0%,#efe6d4 100%);padding:2.4rem 1.5rem 1.8rem;margin-bottom:1.4rem;text-align:center;position:relative;overflow:hidden;border-bottom:3px solid #c8a96a}
+.hero::before{content:"";position:absolute;top:14px;left:50%;transform:translateX(-50%);width:60px;height:60px;border:2px solid #c8a96a55;border-radius:50%}
+.hero-sun{font-size:30px;position:relative;z-index:1}
+.hero-eyebrow{font-size:11px;letter-spacing:.3em;color:#b89355;font-weight:700;margin:8px 0 6px}
+.hero-name{font-size:30px;font-weight:800;letter-spacing:.15em;color:#5a4a36;position:relative}
+.hero-en{font-size:11px;letter-spacing:.3em;color:#a8915f;margin-top:4px}
+.hero-divider{width:40px;height:2px;background:#c8a96a;margin:13px auto}
+.hero-company{font-size:20px;font-weight:700;color:#4a3f33;letter-spacing:.04em}
+.hero-store{font-size:11px;color:#9a8a6f;margin-top:6px;letter-spacing:.1em}
+.card{background:#fffdf8;border:1px solid #e6dcc6;border-radius:16px;padding:1.1rem 1.25rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(120,95,55,.06)}
+.card-title{font-size:12px;font-weight:800;color:#a8824a;letter-spacing:.08em;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.card-title .emo{font-size:16px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:13px;color:#8a7a60;margin-bottom:5px;font-weight:600}
+.field input,.field select{width:100%;padding:10px 12px;font-size:14px;border:1.5px solid #e6dcc6;border-radius:11px;background:#fffdf8;color:#4a3f33;outline:none;transition:border .15s}
+.field input:focus,.field select:focus{border-color:#c8a96a;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.section-label{font-size:11px;font-weight:800;color:#b09865;letter-spacing:.06em;margin:14px 0 7px;display:flex;align-items:center;gap:5px}
+.chip-group{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:7px 14px;font-size:13px;border:1.5px solid #e6dcc6;border-radius:22px;cursor:pointer;background:#fffdf8;color:#8a7a60;transition:all .15s;user-select:none;font-weight:600}
+.chip.active{background:#a8824a;border-color:#a8824a;color:#fff;box-shadow:0 2px 8px rgba(168,130,74,.3)}
+.chip:hover:not(.active){border-color:#c8a96a;background:#faf4e8}
+.chip.disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.info-tip{background:#faf2e0;border:1px solid #e8d9b8;border-radius:10px;padding:8px 12px;font-size:12px;color:#a07a3a;margin-top:10px;line-height:1.5;display:none}
+.add-btn{width:100%;padding:12px;font-size:15px;border:1.5px dashed #d4b577;border-radius:12px;background:transparent;color:#a8824a;cursor:pointer;margin-top:12px;font-weight:800}
+.add-btn:hover{background:#faf4e8}
+.order-item{background:#faf6ec;border:1px solid #e6dcc6;border-radius:12px;padding:11px 42px 11px 14px;margin-bottom:9px;position:relative}
+.order-item .del{position:absolute;right:11px;top:50%;transform:translateY(-50%);background:#f0e2c8;border:none;border-radius:50%;width:26px;height:26px;color:#a8824a;cursor:pointer;font-size:17px;line-height:26px;padding:0}
+.order-item .del:hover{background:#a8824a;color:#fff}
+.order-summary{font-size:14px;font-weight:700;color:#4a3f33}
+.order-meta{font-size:12px;color:#9a8a6f;margin-top:4px;line-height:1.5}
+.sumbar{display:flex;justify-content:space-between;font-weight:800;color:#a8824a;font-size:16px;padding:11px 4px 2px;border-top:2px dashed #e0d0a8;margin-top:8px}
+.badge{display:inline-block;padding:3px 11px;border-radius:14px;font-size:11px;background:#f0e2c8;color:#a8824a;font-weight:800;margin-left:6px}
+.empty{text-align:center;padding:22px;color:#c0b298;font-size:13px}
+.submit-btn{width:100%;padding:17px;font-size:18px;font-weight:800;background:#d8c9a8;border:none;border-radius:16px;color:#fff;cursor:pointer;letter-spacing:.1em;transition:all .35s ease}
+.submit-btn.ready{background:#a8824a;color:#fff;box-shadow:0 6px 20px rgba(168,130,74,.4)}
+.submit-btn.ready:hover{background:#8a6a3a}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:13px 26px;border-radius:14px;font-size:14px;font-weight:700;color:#fff;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.success{background:#a8824a}.toast.error{background:#b0653a}.toast.show{opacity:1}
+.success-banner{background:linear-gradient(165deg,#fffdf8,#f3ead6);border:1px solid #e0d0a8;border-radius:16px;padding:1.6rem 1.25rem;margin-top:1rem;text-align:center}
+.success-banner .icon{font-size:40px;margin-bottom:8px}
+.success-banner p{font-size:16px;color:#a8824a;font-weight:800;margin-bottom:4px}
+.success-banner small{font-size:12px;color:#9a8a6f}
+.note-bar{background:#faf2e0;border:1px solid #e8d9b8;border-radius:12px;padding:10px 14px;font-size:12px;color:#a07a3a;margin-bottom:1rem;line-height:1.6}
+@media(max-width:400px){.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-sun">☀️</div>
+  <div class="hero-eyebrow">A NICE HOLIDAY × CHUCHIEN</div>
+  <div class="hero-name">一沐日</div>
+  <div class="hero-en">給你美好的一日</div>
+  <div class="hero-divider"></div>
+  <div class="hero-company">竹建瓦斯股份有限公司</div>
+  <div class="hero-store">下午茶登記表 · 頭份建國店</div>
+</div>
+
+<div class="container">
+
+  <div class="note-bar">
+    ☕ 菜單與價格來自一沐日官網（頭份建國店）。部分品項有固定糖度限制，選擇飲品後會自動提示。冰量 660ml／熱飲 600ml。
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="emo">🙋</span>訂購人資訊</div>
+    <div class="field"><label>姓名</label><input type="text" id="name" placeholder="請輸入您的姓名"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="emo">🍵</span>選擇飲品</div>
+    <div class="field">
+      <label>飲品系列</label>
+      <select id="category" onchange="updateItems()">
+        <option value="">── 選擇系列 ──</option>
+        <option value="原味茶">茶人系列・原味茶</option>
+        <option value="風味茶">講究系列・風味茶</option>
+        <option value="奶茶">香醇系列・奶茶</option>
+        <option value="奶蓋">濃韻系列・芝士奶蓋</option>
+        <option value="鮮奶茶">自然系列・鮮奶茶</option>
+        <option value="冬瓜茶">堅持系列・冬瓜茶</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>飲品名稱</label>
+      <select id="item" onchange="onItemChange()"><option>── 請先選系列 ──</option></select>
+    </div>
+    <div class="info-tip" id="info-tip"></div>
+
+    <div class="row2">
+      <div class="field"><label>容量</label><select id="size"><option value="冰">冰 660ml</option><option value="熱">熱 600ml</option></select></div>
+      <div class="field"><label>數量</label><select id="qty"><option>1</option><option>2</option><option>3</option></select></div>
+    </div>
+
+    <div class="section-label">🍯 甜度</div>
+    <div class="chip-group" id="sweet-chips">
+      <span class="chip" onclick="pick(this,'sweet')">正常甜</span>
+      <span class="chip" onclick="pick(this,'sweet')">七分甜</span>
+      <span class="chip active" onclick="pick(this,'sweet')">五分甜</span>
+      <span class="chip" onclick="pick(this,'sweet')">三分甜</span>
+      <span class="chip" onclick="pick(this,'sweet')">一分糖</span>
+      <span class="chip" onclick="pick(this,'sweet')">無糖</span>
+    </div>
+
+    <div class="section-label" style="margin-top:14px">🧊 冰量</div>
+    <div class="chip-group" id="ice-chips">
+      <span class="chip" onclick="pick(this,'ice')">正常冰</span>
+      <span class="chip" onclick="pick(this,'ice')">少冰</span>
+      <span class="chip active" onclick="pick(this,'ice')">微冰</span>
+      <span class="chip" onclick="pick(this,'ice')">去冰</span>
+      <span class="chip" onclick="pick(this,'ice')">完全去冰</span>
+    </div>
+
+    <div class="section-label" style="margin-top:14px">🧆 加好料（可複選）</div>
+    <div class="chip-group" id="extra-chips">
+      <span class="chip" onclick="toggle(this)">+15 招牌粉粿</span>
+      <span class="chip" onclick="toggle(this)">+15 草仔粿</span>
+      <span class="chip" onclick="toggle(this)">+15 雙粉</span>
+      <span class="chip" onclick="toggle(this)">+10 琥珀粉圓</span>
+      <span class="chip" onclick="toggle(this)">+15 蘆薈</span>
+      <span class="chip" onclick="toggle(this)">+10 嫩仙草</span>
+    </div>
+
+    <div class="field" style="margin-top:14px"><label>備註</label><input type="text" id="note" placeholder="其他特別需求（選填）"></div>
+    <button class="add-btn" onclick="addItem()">＋ 加入清單</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:0"><span class="emo">📋</span>我的清單 <span id="count-badge" class="badge">0 項</span></div>
+    <div id="order-list" style="margin-top:12px"><div class="empty">尚未加入任何品項</div></div>
+    <div class="sumbar" id="sumbar" style="display:none"><span>合計</span><span id="total">$0</span></div>
+  </div>
+
+  <button class="submit-btn" id="submit-btn" onclick="submitOrder()">送出我的訂單</button>
+
+  <div id="success-area" style="display:none">
+    <div class="success-banner"><div class="icon">☀️</div><p>訂單已成功送出！</p><small>祝你有美好的一日</small></div>
+  </div>
+
+  <div style="text-align:center;margin-top:2rem;padding-bottom:1rem">
+    <div style="font-size:11px;color:#b0a288;letter-spacing:.1em">一沐日 A Nice Holiday · 給你美好的一日</div>
+    <div style="font-size:10px;color:#c8bca0;margin-top:2px">aniceholiday.com.tw</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====== 後端網址（你部署的 Google Apps Script）====== */
+const API_URL='https://script.google.com/macros/s/AKfycbz4hcFPD63-JWN52jxKEasbrB-Dw5vHs50_DJgFDyDFWlO07jGqQ5d5UGeXOwVwPdPkyA/exec';
+
+/* ====== 一沐日菜單（頭份建國店，來自官網）======
+   [品名, 價格, 特殊限制提示(無則空)] */
+const MENU={
+  "原味茶":[
+    ["輕香烏龍綠",45,""],["糯米香茶",45,""],["島韻紅茶",40,""],
+    ["炭培烏龍",40,""],["油切蕎麥茶（無咖啡因）",40,""],["手採高山青",40,""]
+  ],
+  "風味茶":[
+    ["牡丹紅柚",70,"固定糖度"],["粉粿牡丹紅柚",85,"固定糖度"],
+    ["牡丹高山青",60,"僅供正常與半糖"],["牡丹蕎麥茶（無咖啡因）",60,"僅供正常與半糖"],
+    ["粉粿牡丹檸檬",70,"僅供正常與半糖"],["酸梅湯烏龍綠",65,"甜度冰量固定"],
+    ["輕檸烏龍綠",65,""],["糯香檸檬茶",65,""],
+    ["粉粿桂花檸檬",70,"僅供正常或半糖"],["粉粿黑糖檸檬",70,"僅供正常或半糖"],
+    ["荔枝烏龍",60,""],["荔枝蘆薈",65,"甜度冰量固定"],
+    ["檸檬紅茶",60,""],["檸檬高山青",60,""],
+    ["桂花蕎麥茶（無咖啡因）",60,"僅供正常與半糖，推薦半糖"]
+  ],
+  "奶茶":[
+    ["烏龍綠奶茶",60,""],["糯香奶茶",60,""],["粉粿黑糖奶茶",70,"僅供正常或半糖"],
+    ["黃金蕎麥奶茶（無咖啡因）",55,""],["逮丸奶茶",75,""],["極黑芝麻奶茶",70,""],
+    ["島韻紅奶茶",55,""],["烏龍奶茶",55,""],["高山青奶茶",55,""],["嫩仙草奶茶",65,""]
+  ],
+  "奶蓋":[
+    ["奶蓋烏龍綠",75,""],["奶蓋糯香茶",75,""],["奶蓋島韻紅",70,""],
+    ["奶蓋烏龍茶",70,""],["奶蓋蕎麥茶（無咖啡因）",70,""],["奶蓋高山青",70,""]
+  ],
+  "鮮奶茶":[
+    ["烏龍綠鮮奶茶",80,""],["糯香鮮奶茶",80,""],["蕎麥鮮奶茶（無咖啡因）",75,""],
+    ["烏龍鮮奶茶",75,""],["島韻紅鮮奶茶",75,""],["極黑芝麻鮮奶茶",85,""],
+    ["粉粿黑糖鮮奶茶",85,"僅供正常或半糖"],["高山青鮮奶茶",75,""]
+  ],
+  "冬瓜茶":[
+    ["冬瓜紅茶",50,""],["冬瓜青茶",50,""],["冬瓜檸檬（無咖啡因）",55,""],
+    ["冬瓜仙草蜜",55,"冰量固定"],["冬瓜蕎麥茶（無咖啡因）",50,""],["冬瓜烏龍茶",50,""]
+  ]
+};
+
+let selectedSweet="五分甜",selectedIce="微冰";
+const orders=[];
+
+function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type+' show';setTimeout(()=>t.className='toast '+type,2500);}
+function updateItems(){
+  const cat=document.getElementById('category').value,sel=document.getElementById('item');
+  document.getElementById('info-tip').style.display='none';
+  if(!cat){sel.innerHTML='<option>── 請先選系列 ──</option>';return;}
+  sel.innerHTML='<option value="">── 請選擇 ──</option>';
+  MENU[cat].forEach(d=>{const o=document.createElement('option');o.value=JSON.stringify(d);o.textContent=d[0]+'　$'+d[1];sel.appendChild(o);});
+}
+function onItemChange(){
+  const v=document.getElementById('item').value,tip=document.getElementById('info-tip');
+  if(!v){tip.style.display='none';return;}
+  const d=JSON.parse(v);
+  if(d[2]){tip.textContent='⚠️ '+d[0]+'：'+d[2];tip.style.display='block';}
+  else tip.style.display='none';
+}
+function pick(el,type){const g=type==='sweet'?'sweet-chips':'ice-chips';document.getElementById(g).querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');if(type==='sweet')selectedSweet=el.textContent;else selectedIce=el.textContent;}
+function toggle(el){el.classList.toggle('active');}
+function getExtras(){return[...document.getElementById('extra-chips').querySelectorAll('.chip.active')].map(c=>c.textContent);}
+function addItem(){
+  const name=document.getElementById('name').value.trim(),itemVal=document.getElementById('item').value;
+  if(!name){showToast('請先填寫姓名','error');return;}
+  if(!itemVal||itemVal.startsWith('──')){showToast('請選擇飲品','error');return;}
+  const d=JSON.parse(itemVal),iname=d[0],base=d[1];
+  const size=document.getElementById('size').value,qty=parseInt(document.getElementById('qty').value);
+  const extras=getExtras(),note=document.getElementById('note').value.trim();
+  const extraCost=extras.reduce((s,e)=>{const m=e.match(/\+(\d+)/);return s+(m?parseInt(m[1]):0);},0);
+  const price=(base+extraCost)*qty;
+  orders.push({name,item:iname,size,qty,sweet:selectedSweet,ice:selectedIce,extras,note,price});
+  renderOrders();document.getElementById('note').value='';showToast('已加入清單 ✓');document.getElementById('submit-btn').classList.add('ready');
+}
+function renderOrders(){
+  const el=document.getElementById('order-list');document.getElementById('count-badge').textContent=orders.length+' 項';
+  if(!orders.length){el.innerHTML='<div class="empty">尚未加入任何品項</div>';document.getElementById('sumbar').style.display='none';return;}
+  let total=0;
+  el.innerHTML=orders.map((o,i)=>{total+=o.price;return `<div class="order-item"><button class="del" onclick="removeOrder(${i})">×</button><div class="order-summary">${o.name} ${o.size} ×${o.qty}　<span style="color:#a8824a">$${o.price}</span></div><div class="order-meta">訂購人：${o.name}　${o.sweet}／${o.ice}${o.extras.length?'　加料：'+o.extras.join('、'):''}${o.note?'　備註：'+o.note:''}</div></div>`;}).join('');
+  document.getElementById('total').textContent='$'+total;document.getElementById('sumbar').style.display='flex';
+}
+function removeOrder(i){orders.splice(i,1);renderOrders();}
+function submitOrder(){
+  if(!orders.length){showToast('清單是空的，請先加入品項','error');return;}
+  const btn=document.getElementById('submit-btn');btn.disabled=true;btn.textContent='⏳ 送出中...';
+  const cleanOrders=orders.map(o=>({...o,price:o.price||0}));
+  const url=API_URL+'?data='+encodeURIComponent(JSON.stringify({orders:cleanOrders}));
+  const script=document.createElement('script');
+  script.src=url+'&callback=handleSubmitResponse&t='+Date.now();
+  function done(){try{document.head.removeChild(script);}catch(e){}document.getElementById('submit-btn').style.display='none';document.getElementById('success-area').style.display='block';window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+  window.handleSubmitResponse=done;script.onerror=done;
+  document.head.appendChild(script);
+  setTimeout(done,3000);
+}
+</script>
+</body>
+</html>

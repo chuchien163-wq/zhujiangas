@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竹建瓦斯｜會議暨教育訓練追蹤系統 v10.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#182430;--ink2:#5f6d7c;--faint:#5d6876;--line:#e3e8ee;--bg:#eef1f5;--card:#ffffff;
+  --flame:#155fbf;--flame-deep:#0c3a74;--flame-soft:#e9f1fb;--flame-line:#c9dcf3;
+  --cyan:#1fa3bd;
+  --amber:#8a5a08;--amber-soft:#faf1dc;
+  --violet:#6b3fa0;--violet-soft:#efe8f8;
+  --red:#b8423a;--red-soft:#faecea;
+  --green:#25764c;--green-soft:#e5f3ea;
+  --gray-soft:#edf0f4;
+  --radius:12px;
+  --shadow:0 1px 2px rgba(16,30,45,.05),0 4px 14px rgba(16,30,45,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans TC","Microsoft JhengHei","微軟正黑體",sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.65}
+
+/* ── 頂欄 ── */
+.topbar{background:linear-gradient(180deg,#14293e,#0e1f31);color:#fff;padding:16px 26px 15px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:relative}
+.topbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--flame-deep),var(--flame) 40%,var(--cyan) 75%,rgba(31,163,189,0))}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .flame{flex-shrink:0;filter:drop-shadow(0 0 10px rgba(90,168,255,.45))}
+.topbar h1{font-family:"Noto Serif TC","Noto Sans TC",serif;font-size:22px;font-weight:900;letter-spacing:1.5px}
+.topbar .sub{font-size:15px;opacity:.85;letter-spacing:.14em;margin-top:1px}
+.role-switch{margin-left:auto;display:flex;gap:4px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);padding:4px;border-radius:10px}
+.role-switch button{border:none;background:transparent;color:rgba(255,255,255,.82);padding:7px 15px;border-radius:7px;cursor:pointer;font-size:15px;font-family:inherit;font-weight:700;letter-spacing:.03em;transition:background .15s,color .15s}
+.role-switch button:hover{color:#fff}
+.role-switch button.active{background:#fff;color:var(--flame-deep)}
+.role-switch button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* ── 版面：左側欄 + 主內容 ── */
+.layout{display:flex;gap:20px;align-items:flex-start;padding:20px 26px;max-width:1680px;margin:0 auto}
+.sidebar{width:214px;flex-shrink:0;position:sticky;top:16px;display:flex;flex-direction:column;gap:14px}
+.side-group{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px}
+.side-title{font-size:15px;font-weight:900;letter-spacing:.2em;color:var(--faint);padding:4px 12px 8px}
+#sideNav{display:flex;flex-direction:column;gap:2px}
+.side-item{display:flex;align-items:center;gap:9px;width:100%;border:none;background:transparent;padding:9px 12px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:16px;font-weight:600;color:var(--ink2);text-align:left;transition:background .15s,color .15s}
+.side-item:hover{background:#eef2f7;color:var(--ink)}
+.side-item.active{background:var(--flame-soft);color:var(--flame-deep);font-weight:800}
+.side-item:focus-visible{outline:2px solid var(--flame);outline-offset:1px}
+.si-dot{width:8px;height:8px;border-radius:50%;background:var(--c,#5f6d7c);flex-shrink:0}
+.side-item[data-st="待歸檔"]{--c:#8a95a1}
+.side-item[data-st="待指派"]{--c:var(--amber)}
+.side-item[data-st="待核准"]{--c:var(--violet)}
+.side-item[data-st="已核准"]{--c:var(--flame)}
+.side-item[data-st="逾期"]{--c:var(--red)}
+.side-item[data-st="@todo"]{--c:var(--flame)}
+.side-item[data-st="@todo"]{font-weight:800}
+.side-item[data-st="待評分"]{--c:#1fa3bd}
+.side-item[data-st="已報告"]{--c:var(--green)}
+.side-item[data-st="免報告"]{--c:#a6afb9}
+.si-n{margin-left:auto;font-size:15px;font-weight:800;background:#e9edf2;color:#5f6d7c;padding:1px 8px;border-radius:10px;font-variant-numeric:tabular-nums}
+.side-item.active .si-n{background:#fff;color:var(--flame-deep)}
+.si-n.warn{background:var(--red-soft);color:var(--red)}
+
+/* 側欄：簽辦流程（直式管線） */
+.flow{display:flex;flex-direction:column;padding:2px 6px 4px}
+.fl-node{position:relative;padding:7px 0 7px 24px;font-size:15px;font-weight:700;color:var(--ink2)}
+.fl-node::before{content:"";position:absolute;left:7px;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;background:var(--c,var(--faint));box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--faint)) 16%,transparent)}
+.fl-node:not(:last-child)::after{content:"";position:absolute;left:7px;top:calc(50% + 8px);transform:translateX(-50%);width:2px;height:calc(100% - 14px);background:#cfd7e0}
+.fl-node[data-c="wait"]{--c:#8a95a1}
+.fl-node[data-c="archived"]{--c:var(--amber)}
+.fl-node[data-c="pending"]{--c:var(--violet)}
+.fl-node[data-c="assigned"]{--c:var(--flame)}
+.fl-node[data-c="grade"]{--c:#1fa3bd}
+.fl-node[data-c="done"]{--c:var(--green)}
+.main{flex:1;min-width:0}
+
+.role-hint{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--flame);color:var(--ink2);padding:10px 16px;border-radius:10px;font-size:15px;margin-bottom:14px;box-shadow:var(--shadow)}
+.cfgbar{background:var(--amber-soft);border:1px solid #ecd9ad;color:#7d5510;padding:10px 16px;border-radius:10px;font-size:15px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cfgbar input{flex:1;min-width:240px}
+
+/* ── 工具列 ── */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.btn{border:none;border-radius:8px;padding:10px 18px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.02em;transition:background .15s,border-color .15s,color .15s,transform .05s}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--flame);outline-offset:2px}
+.btn-primary{background:var(--flame);color:#fff}.btn-primary:hover{background:var(--flame-deep)}
+.btn-ghost{background:#fff;color:var(--ink);border:1px solid #d3dae2}.btn-ghost:hover{border-color:var(--flame);color:var(--flame-deep)}
+.btn-danger{background:#fff;color:var(--red);border:1px solid #eccfcc}.btn-danger:hover{background:var(--red-soft)}
+.btn-sm{padding:7px 13px;font-size:15.5px;border-radius:7px}
+input,select,textarea{font-family:inherit;font-size:16px;border:1px solid #d3dae2;border-radius:8px;padding:9px 11px;width:100%;color:var(--ink);background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--flame);box-shadow:0 0 0 3px rgba(21,95,191,.12)}
+.search{max-width:260px}.filter{max-width:150px}
+
+/* ── 收合式列表 ── */
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc,var(--line));border-radius:10px;box-shadow:var(--shadow);overflow:hidden;animation:fadeIn .25s ease both}
+.item[data-st="待歸檔"]{--acc:#b6bfc9}
+.item[data-st="待指派"]{--acc:var(--amber)}
+.item[data-st="待核准"]{--acc:var(--violet)}
+.item[data-st="已核准"]{--acc:var(--flame)}
+.item[data-st="待評分"]{--acc:#1fa3bd}
+.item[data-st="已報告"]{--acc:var(--green)}
+.item[data-st="逾期"]{--acc:var(--red)}
+.item[data-st="免報告"]{--acc:#d4dae1}
+.item-head{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;user-select:none;flex-wrap:wrap}
+.item-head:hover{background:#f8fafc}
+.it-title{font-size:17.5px;font-weight:700;flex:1;min-width:220px;line-height:1.5;letter-spacing:.01em}
+.it-dept{font-size:15px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.it-date{font-size:15px;font-weight:800;color:var(--flame-deep);background:var(--flame-soft);border:1px solid var(--flame-line);padding:3px 10px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0}
+.it-date.none{color:#5d6876;background:var(--gray-soft);border-color:var(--line)}
+.it-date.rep{color:var(--green);background:var(--green-soft);border-color:#cfe8da}
+.it-rd{font-size:15px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.item[data-st="逾期"] .it-rd{color:var(--red)}
+.chev{flex-shrink:0;width:16px;height:16px;color:var(--faint);transition:transform .2s}
+.item.open .chev{transform:rotate(180deg)}
+.item-body{display:none;border-top:1px dashed var(--line);padding:13px 18px 14px 20px;background:#fbfcfe}
+.item.open .item-body{display:block}
+.ib-meta{font-size:15px;color:var(--ink2);margin-bottom:10px}
+.ib-row{display:flex;gap:10px;font-size:15.5px;align-items:flex-start;line-height:1.6;margin-bottom:8px}
+.ib-row:last-child{margin-bottom:0}
+.ib-row .k{flex-shrink:0;font-size:15px;font-weight:900;color:var(--faint);letter-spacing:.14em;background:#eef2f6;border-radius:5px;padding:2.5px 7px;margin-top:2px}
+.ib-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+.apv{color:var(--green);font-size:15px;font-weight:800;margin-left:6px;white-space:nowrap}
+.rdate{margin-top:4px;font-size:15px;font-weight:700;color:var(--flame-deep);font-variant-numeric:tabular-nums}
+
+/* ── 狀態籤 ── */
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;font-size:15px;font-weight:700;white-space:nowrap}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.tag-wait{background:var(--gray-soft);color:#63707e}
+.tag-archived{background:var(--amber-soft);color:var(--amber)}
+.tag-pending{background:var(--violet-soft);color:var(--violet)}
+.tag-assigned{background:var(--flame-soft);color:var(--flame-deep)}
+.tag-grade{background:#e2f4f7;color:#0d7a8e}
+.tag-done{background:var(--green-soft);color:var(--green)}
+.tag-overdue{background:var(--red-soft);color:var(--red)}
+.tag-none{background:var(--gray-soft);color:#5d6876}
+
+.occ{font-size:15px;color:var(--ink2);display:inline-block;margin-top:3px}
+.occ-blk{display:block;margin-top:3px;line-height:1.5}
+.occ-title{font-size:16.5px;font-weight:800;color:var(--ink)}
+.mdate{display:inline-block;font-size:15px;font-weight:700;color:var(--flame-deep);background:var(--flame-soft);border:1px solid var(--flame-line);padding:2.5px 9px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mdate.none{color:#5d6876;background:var(--gray-soft);border-color:var(--line)}
+.muted{color:#5d6876}
+.namebox{display:flex;flex-wrap:wrap;gap:4px}
+.chip{background:#f1f4f8;color:#3a4756;border:1px solid #e2e8ef;padding:2.5px 9px;border-radius:6px;font-size:15px;font-weight:500}
+
+/* ── Modal ── */
+.mask{position:fixed;inset:0;background:rgba(12,24,38,.5);backdrop-filter:blur(2px);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:16px;border-top:4px solid var(--flame);width:100%;max-width:560px;padding:26px;box-shadow:0 24px 70px rgba(10,22,36,.3)}
+.modal h2{font-family:"Noto Serif TC","Noto Sans TC",serif;font-size:21px;font-weight:900;margin-bottom:4px;letter-spacing:.04em}
+.modal .desc{font-size:15px;color:var(--ink2);margin-bottom:18px}
+.field{margin-bottom:14px}.field label{display:block;font-size:15px;font-weight:700;margin-bottom:5px;color:#2c3a48}
+.field .req{color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.checklist{border:1px solid #d9e0e8;border-radius:8px;padding:10px;max-height:200px;overflow:auto;background:#f9fafc}
+.checklist .dept-h{font-size:15px;font-weight:900;color:var(--flame-deep);letter-spacing:.1em;margin:9px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.checklist .dept-h:first-child{margin-top:0}
+.checklist label{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:6px;cursor:pointer;font-weight:400;font-size:15px}
+.checklist label:hover{background:#fff}.checklist input{width:auto;accent-color:var(--flame)}
+
+.empty{text-align:center;padding:56px 20px;color:#5d6876;background:var(--card);border:1px dashed #ccd4dd;border-radius:var(--radius)}
+.empty .big{font-size:17px;margin-bottom:6px;color:var(--ink2);font-weight:700}
+.footer{text-align:center;color:#5d6876;font-size:15px;padding:26px;letter-spacing:.06em}
+.busy-pill{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-60px);background:#12212f;color:#fff;padding:9px 18px 9px 14px;border-radius:99px;font-size:15.5px;font-weight:700;z-index:120;display:flex;align-items:center;gap:9px;box-shadow:0 8px 24px rgba(10,22,36,.35);transition:transform .25s;pointer-events:none}
+.busy-pill.show{transform:translateX(-50%) translateY(0)}
+.busy-pill::before{content:"";width:14px;height:14px;border:2.5px solid rgba(255,255,255,.25);border-top-color:#6db3ff;border-radius:50%;animation:spin .7s linear infinite}
+body.busy-lock .btn,body.busy-lock .side-item,body.busy-lock .item-head{pointer-events:none;opacity:.55}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#12212f;color:#fff;padding:11px 20px;border-radius:10px;font-size:16px;z-index:99;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 8px 24px rgba(10,22,36,.3)}
+.toast.show{opacity:1}
+.loading{text-align:center;padding:56px 20px;color:var(--ink2);font-size:17px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.spinner{width:42px;height:42px;margin:0 auto 16px;border:4px solid var(--flame-soft);border-top-color:var(--flame);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading .hint{font-size:15.5px;color:#5d6876;margin-top:6px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v10.4：版本更新提示 */
+.verbar{position:sticky;top:0;z-index:40;background:#fff6dc;border-bottom:2px solid #e8c766;color:#5c3f05;padding:10px 26px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:16px;font-weight:700}
+.verbar[hidden]{display:none}
+.verbar .vb-new{font-weight:500;color:#5c3f05;flex:1 1 300px}
+.verbar .btn{margin-left:auto}
+.ver-tag{display:inline-block;margin-left:8px;padding:0 7px;border:1px solid rgba(255,255,255,.4);border-radius:6px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+/* v10.4：鍵盤操作 */
+.item-head:focus-visible,.st-row:focus-visible{outline:3px solid var(--flame);outline-offset:-3px;background:#f3f7fd}
+/* v10.4：統計列與評分列 */
+.st-row{display:flex;align-items:center;padding:11px 10px;font-size:18px;border-bottom:1px solid #f0f3f6;cursor:pointer}
+.st-row:hover{background:#f6f9fc}
+.gr-row{display:flex;align-items:center;gap:12px;padding:11px 10px;font-size:17px;border-bottom:1px solid #f0f3f6}
+.qg-save{display:none}
+.qg-save.show{display:inline-block}
+
+/* ── 手機／窄螢幕 ── */
+@media(max-width:900px){
+  .topbar{padding:14px 16px 13px}
+  .topbar h1{font-size:19px;letter-spacing:.8px}
+  .role-switch{width:100%;margin-left:0}
+  .role-switch button{flex:1;font-size:15px;padding:8px 6px}
+  .layout{flex-direction:column;padding:12px;gap:12px}
+  .sidebar{width:100%;position:static}
+  .side-flow{display:none}
+  .side-group{padding:8px}
+  .side-title{display:none}
+  #sideNav{flex-direction:row;overflow-x:auto;gap:6px;padding:2px;-webkit-overflow-scrolling:touch}
+  #sideNav::-webkit-scrollbar{display:none}
+  .side-item{width:auto;flex-shrink:0;padding:8px 12px;font-size:15.5px;white-space:nowrap}
+  .si-n{margin-left:6px}
+  .cards{grid-template-columns:1fr;gap:12px}
+  .grid2{grid-template-columns:1fr}
+  .toolbar{gap:8px}
+  .search,.filter{max-width:none;flex:1 1 100%}
+  .btn-sm{padding:9px 15px;font-size:17px}
+  .item-head{gap:8px;padding:11px 13px}
+  .it-title{min-width:100%;order:-1}
+  .item-body{padding:12px 14px}
+  .ib-actions{justify-content:flex-end}
+  .verbar{padding:10px 14px}
+}
+@media(max-width:640px){
+  .mask{padding:16px 8px}
+  .modal{padding:18px 14px}
+  .st-head{display:none!important}
+  .st-row{flex-wrap:wrap;gap:4px 12px}
+  .st-row .c-name{flex:1 1 auto!important}
+  .st-row .c-dept{width:auto!important;flex:0 0 auto}
+  .st-row .c-num{width:auto!important;text-align:left!important;font-size:16px!important}
+  .st-row .c-num::before{content:attr(data-l)"：";font-size:15px;font-weight:600;color:var(--ink2)}
+  .st-row .c-brk{flex-basis:100%;height:0}
+  .st-row .c-more{width:auto!important;margin-left:auto}
+  .gr-row{flex-wrap:wrap;gap:6px 10px}
+  .gr-row .gr-name{flex:1 1 100%!important;order:2}
+  .gr-row .gr-date{order:1}
+  .gr-row .gr-who{order:1}
+  .gr-row .gr-act{order:3;margin-left:auto;display:flex;gap:8px}
+}
+</style>
+</head>
+<body>
+<div class="verbar" id="verBar" role="status" hidden></div>
+<div class="topbar">
+  <div class="brand">
+    <svg class="flame" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+      <defs><linearGradient id="fg" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#1fa3bd"/><stop offset="1" stop-color="#63a9ff"/>
+      </linearGradient></defs>
+      <path fill="url(#fg)" d="M12 2c1.2 4.2-4.2 6.3-4.2 11.1a6.2 6.2 0 0 0 12.4 0c0-3-1.9-5-3.1-6.2.1 2-.9 3.2-2 3.4.6-2.2-.4-6.2-3.1-8.3z"/>
+    </svg>
+    <div>
+      <h1>會議暨教育訓練追蹤系統</h1>
+      <div class="sub">竹建瓦斯股份有限公司 ・ 管理部<span class="ver-tag" id="verTag"></span></div>
+    </div>
+  </div>
+  <div class="role-switch" id="roleSwitch">
+    <button data-role="admin" class="active">管理部（建檔）</button>
+    <button data-role="manager">部門主管（指派）</button>
+    <button data-role="boss">總經理（檢視）</button>
+  </div>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="side-group">
+    <div class="side-title">狀態分類</div>
+    <nav id="sideNav"></nav>
+  </div>
+  <div class="side-group side-flow">
+    <div class="side-title">簽辦流程</div>
+    <div class="flow">
+      <span class="fl-node" data-c="wait">待歸檔</span>
+      <span class="fl-node" data-c="archived">待指派</span>
+      <span class="fl-node" data-c="pending">待核准</span>
+      <span class="fl-node" data-c="assigned">已核准</span>
+      <span class="fl-node" data-c="grade">待評分</span>
+      <span class="fl-node" data-c="done">已評分</span>
+    </div>
+  </div>
+</aside>
+<main class="main">
+  <div class="cfgbar" id="cfgbar">
+    <span>⚙️ 後端網址 (GAS URL)：</span>
+    <input id="gasUrl" placeholder="貼上你部署後的 https://script.google.com/macros/s/.../exec">
+    <button class="btn btn-primary btn-sm" id="btnSaveUrl">儲存並連線</button>
+  </div>
+
+  <div class="role-hint" id="roleHint"></div>
+
+  <div class="toolbar">
+    <button class="btn btn-primary" id="btnNew">＋ 收文建檔</button>
+    <input class="search" id="search" placeholder="搜尋會議名稱 / 文號 / 主辦單位…">
+    <select class="filter" id="fDept"><option value="">全部部門</option></select>
+    <button class="btn btn-ghost btn-sm" id="btnImport">📋 一鍵匯入行事曆</button>
+    <button class="btn btn-ghost btn-sm" id="btnLog" onclick="openLog()">📜 今日動態</button>
+    <button class="btn btn-ghost btn-sm" id="btnStats" onclick="openStats()">📊 報告評分與統計</button>
+    <button class="btn btn-ghost btn-sm" id="btnToggleAll" onclick="toggleAll()">展開全部</button>
+    <a class="btn btn-ghost btn-sm" href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">📅 開啟行事曆</a>
+    <button class="btn btn-ghost btn-sm" id="btnReload">🔄 重新整理</button>
+    <button class="btn btn-ghost btn-sm" id="btnExport" style="margin-left:auto">匯出 CSV</button>
+  </div>
+
+  <div id="tableArea"><div class="loading">請先在上方貼入後端網址並連線…</div></div>
+</main>
+</div>
+
+<!-- 建檔/編輯 -->
+<div class="mask" id="maskEdit"><div class="modal">
+  <h2 id="editTitle">收文建檔</h2>
+  <div class="desc">收文當下先建立事件；公文歸檔回來後再補參加人員。</div>
+  <div class="grid2">
+    <div class="field"><label>收文日期 <span class="req">*</span></label><input type="date" id="f_recv"></div>
+    <div class="field"><label>文號</label><input id="f_no" placeholder="例：竹建字第1150123號"></div>
+  </div>
+  <div class="field"><label>會議／說明會／教育訓練名稱 <span class="req">*</span></label><input id="f_name"></div>
+  <div class="grid2">
+    <div class="field"><label>主辦單位</label><input id="f_org"></div>
+    <div class="field"><label>會議日期</label><input type="date" id="f_date"></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label>承辦部門 <span class="req">*</span></label><select id="f_dept"></select></div>
+    <div class="field"><label>類別</label><select id="f_type"><option>會議</option><option>說明會</option><option>教育訓練</option><option>研習</option><option>參訪</option></select></div>
+  </div>
+  <div class="field"><label>參加人員 <span class="muted">（歸檔後再勾選，現在可留空）</span></label><div class="checklist" id="f_people"></div></div>
+  <div class="field"><label>備註</label><textarea id="f_note" rows="2"></textarea></div>
+  <div class="grid2" id="f_repwrap" style="display:none">
+    <div class="field"><label>報告場合 <span class="muted">（未指派請留空）</span></label>
+      <select id="f_occ"><option value="">未指派</option><option>職員會議</option><option>主管會議</option><option value="免報告">免報告</option></select></div>
+    <div class="field"><label>預計報告日</label><input type="date" id="f_repdate"></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" onclick="closeModal('maskEdit')">取消</button>
+    <button class="btn btn-primary" id="btnSave">儲存</button>
+  </div>
+</div></div>
+
+<!-- 指派 -->
+<div class="mask" id="maskAssign"><div class="modal">
+  <h2>指派報告</h2>
+  <div class="desc" id="assignSub"></div>
+  <div class="field"><label>報告場合 <span class="req">*</span></label>
+    <select id="a_occ"><option value="免報告">免報告（存查結案）</option><option value="職員會議">職員會議</option><option value="主管會議">主管會議</option></select></div>
+  <div id="a_detail">
+  <div class="field"><label>指派報告人</label><div class="checklist" id="a_people"></div></div>
+  <div class="field"><label>預計報告日</label><input type="date" id="a_date"></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" onclick="closeModal('maskAssign')">取消</button>
+    <button class="btn btn-primary" id="btnAssignSave">確定指派</button>
+  </div>
+</div></div>
+
+<!-- 總經理改期核准 -->
+<div class="mask" id="maskApprove"><div class="modal">
+  <h2>核准報告（可改期）</h2>
+  <div class="desc" id="apvSub"></div>
+  <div class="field"><label>核定報告日期</label><input type="date" id="apv_date"></div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" onclick="closeModal('maskApprove')">取消</button>
+    <button class="btn btn-primary" id="btnApproveSave">確定核准</button>
+  </div>
+</div></div>
+
+<!-- 報告完成評等 -->
+<div class="mask" id="maskReport"><div class="modal" style="max-width:460px">
+  <h2 id="rp_title">報告完成</h2>
+  <div class="desc" id="rp_desc">標記已報告，並可留下表現等第（加分用，可不評）。</div>
+  <div class="field"><label>表現等第</label>
+    <select id="rp_grade"><option value="">先不評（留給總經理評分）</option><option value="優">優</option><option value="良">良</option><option value="佳">佳</option><option value="免評">不評等（直接結案）</option></select>
+  </div>
+  <div class="field"><label>評語（選填）</label><input id="rp_comment" placeholder="例：內容完整、台風穩健"></div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" onclick="closeModal('maskReport')">取消</button>
+    <button class="btn btn-primary" id="btnReportSave">完成</button>
+  </div>
+</div></div>
+
+<!-- 報告統計 -->
+<div class="mask" id="maskStats"><div class="modal" style="max-width:780px">
+  <h2>報告評分與統計</h2>
+  <div class="desc">每人已完成報告次數與等第分佈（考核加分參考）。點選姓名可展開明細；總經理與管理部可直接評分。</div>
+  <div class="checklist" id="statsList" style="max-height:460px;background:#fff"></div>
+  <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('maskStats')">關閉</button></div>
+</div></div>
+
+<!-- 操作紀錄 -->
+<div class="mask" id="maskLog"><div class="modal" style="max-width:1000px">
+  <h2>操作紀錄</h2>
+  <div class="desc">系統自動記錄：建檔、指派、核准、免報告、刪除、Email 提醒寄送。最新在前。</div>
+  <div class="checklist" id="logList" style="max-height:72vh;background:#fff"></div>
+  <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('maskLog')">關閉</button></div>
+</div></div>
+
+<!-- 匯入行事曆勾選 -->
+<div class="mask" id="maskImport"><div class="modal" style="max-width:660px">
+  <h2>匯入行事曆行程</h2>
+  <div class="desc">即時讀取行事曆（竹建＋外部訓練）近期行程。勾選要納入追蹤的、選好承辦部門，按「匯入選取」寫入；已在系統中的不會重複顯示。</div>
+  <div class="checklist" id="impList" style="max-height:340px"></div>
+  <div class="modal-foot" style="justify-content:space-between">
+    <button class="btn btn-ghost btn-sm" id="btnImpAll" onclick="impToggleAll()">全不選</button>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" onclick="closeModal('maskImport')">取消</button>
+      <button class="btn btn-primary" id="btnImpSave">匯入選取（0）</button>
+    </div>
+  </div>
+</div></div>
+
+<div class="busy-pill" id="busy">處理中…</div>
+<div class="toast" id="toast"></div>
+<div class="footer">竹建瓦斯 · 會議追蹤系統 <span id="verFoot"></span> · 資料儲存於 Google Sheets<div id="connInfo" style="margin-top:6px;font-size:15px;letter-spacing:.02em"></div></div>
+
+<script>
+/* ===== 版本（每次改版三處一起改：WEB_VER、WHATS_NEW、<title> 的 v） ===== */
+const WEB_VER="10.4";
+const WHATS_NEW="評分改成按「儲存」才寫入；新增版本更新提示；手機版統計看得清楚；字放大、灰字加深；可用鍵盤 Tab 操作";
+/* ===== 員工名冊 ===== */
+const STAFF=[
+{no:"001",name:"童政宏",dept:"總經理室",sub:"",title:"總經理"},{no:"003",name:"林昭偉",dept:"總經理室",sub:"",title:"經理"},
+{no:"004",name:"李志倉",dept:"業務部",sub:"",title:"經理"},{no:"007",name:"陳儒彥",dept:"管理部",sub:"",title:"經理"},
+{no:"008",name:"陳炳宏",dept:"工務部",sub:"",title:"經理"},{no:"009",name:"蕭惠萍",dept:"財務部",sub:"",title:"經理"},
+{no:"013",name:"彭敬文",dept:"工務部",sub:"工安課",title:"課長"},{no:"014",name:"陳淑貞",dept:"業務部",sub:"營業課",title:"副理"},
+{no:"015",name:"邱育生",dept:"工務部",sub:"配氣課",title:"副理"},{no:"021",name:"黃美月",dept:"財務部",sub:"",title:"副理"},
+{no:"023",name:"黃晨晞",dept:"資訊室",sub:"",title:"副理"},{no:"033",name:"林曉琪",dept:"管理部",sub:"",title:"課長"},
+{no:"037",name:"陳郁夫",dept:"業務部",sub:"服務課",title:"課長"},{no:"042",name:"鍾興翰",dept:"管理部",sub:"",title:"課長"},
+{no:"046",name:"廖珮雯",dept:"業務部",sub:"營業課",title:"課長"},{no:"054",name:"廖偉村",dept:"管理部",sub:"",title:"代理課長"},
+{no:"060",name:"白沛豫",dept:"管理部",sub:"",title:"專員"},{no:"061",name:"林孟賢",dept:"業務部",sub:"安檢課",title:"專員"},
+{no:"066",name:"陳人豪",dept:"工務部",sub:"配氣課",title:"代理專員"},{no:"067",name:"洪姝筠",dept:"財務部",sub:"",title:"代理專員"},
+{no:"068",name:"陳朝鑫",dept:"總經理室",sub:"",title:"秘書"},{no:"070",name:"張鈞豪",dept:"工務部",sub:"修建課",title:"工務員"},
+{no:"071",name:"劉建彣",dept:"工務部",sub:"工安課",title:"工務員"},{no:"072",name:"黃禹竣",dept:"業務部",sub:"安檢課",title:"助理員"},
+{no:"074",name:"劉德泓",dept:"工務部",sub:"修建課",title:"助理員"},{no:"075",name:"王璽凱",dept:"工務部",sub:"修建課",title:"助理員"},
+{no:"077",name:"林琮炫",dept:"業務部",sub:"服務課",title:"助理員"},{no:"078",name:"蔡凱程",dept:"業務部",sub:"",title:"雇員"},
+{no:"079",name:"陳東彥",dept:"工務部",sub:"配氣課",title:"雇員"}];
+const DEPTS=["總經理室","業務部","管理部","工務部","財務部","資訊室"];
+const DEPT_HEAD={"總經理室":"童政宏","業務部":"李志倉","管理部":"陳儒彥","工務部":"陳炳宏","財務部":"蕭惠萍","資訊室":"黃晨晞"};
+
+/* v9：匯入改為即時讀取行事曆（GAS ?action=calEvents），不再使用寫死清單 */
+let IMP_EVENTS=[];
+
+/* ===== 狀態 ===== */
+const URLKEY="zhujian_meeting_gasurl";
+/* 後端網址已內建，主管/總經理打開即用，不需再貼 */
+const GAS_BUILTIN="https://script.google.com/macros/s/AKfycbwK4nxTH16O9NcD2JmIxs2HqmCXbwAW9GEIVXdUd21tSzU-R_KnT5WCofC8FX7Cup0v/exec";
+let GAS=GAS_BUILTIN||localStorage.getItem(URLKEY)||"";
+const ADMIN_PW="1688";          // 管理部密碼
+let adminUnlocked=false;          // 管理部是否已解鎖
+let mgrDept="";                   // 主管目前選的部門
+let DATA=[],ROLE="boss",editId=null,assignId=null;
+
+function gText(g){return g==="免評"?"不評等":(g||"未評");}
+function todayLocal(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* ===== 後端通訊 ===== */
+async function apiList(){
+  if(!GAS){document.getElementById("tableArea").innerHTML='<div class="loading">請先在上方貼入後端網址並連線…</div>';return;}
+  document.getElementById("tableArea").innerHTML='<div class="loading"><div class="spinner"></div>資料更新中，再等一下下…<div class="hint">系統正在跟雲端同步，最多等 20 秒</div></div>';
+  try{
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),20000);
+    const r=await fetch(GAS+"?action=list&_="+Date.now(),{signal:ctrl.signal,cache:"no-store"});
+    clearTimeout(timer);
+    const txt=await r.text();
+    let j;try{j=JSON.parse(txt);}catch(pe){throw new Error("後端回傳的不是資料："+txt.slice(0,80));}
+    if(!j||j.ok!==true||!Array.isArray(j.rows))throw new Error("後端回應異常："+txt.slice(0,80));
+    DATA=j.rows;LAST_SYNC=new Date();render();updateConnInfo();
+  }catch(e){
+    updateConnInfo(e);
+    const timeout=e&&e.name==="AbortError";
+    const msg=timeout?"連線逾時（後端 20 秒沒回應）":"連線失敗";
+    document.getElementById("tableArea").innerHTML=`<div class="empty"><div class="big">${msg}</div><div>常見原因：後端 Google Apps Script 剛喚醒較慢、部署權限不是「任何人」、或網址失效。<br>請按下方重新整理再試一次；若一直失敗，直接用瀏覽器開啟後端網址測試是否有回應。</div><div style="margin-top:14px"><button class="btn btn-primary btn-sm" onclick="apiList()">🔄 重新整理</button></div></div>`;
+  }
+}
+const ROLE_LABEL={admin:"管理部",manager:"部門主管",boss:"總經理"};
+let BUSY=0;
+function busyOn(msg){
+  BUSY++;
+  const el=document.getElementById("busy");
+  el.textContent=msg||"處理中…";
+  el.classList.add("show");
+  document.body.classList.add("busy-lock");
+}
+function busyOff(){
+  BUSY=Math.max(0,BUSY-1);
+  if(!BUSY){
+    document.getElementById("busy").classList.remove("show");
+    document.body.classList.remove("busy-lock");
+  }
+}
+/* v10.3：存檔失敗一律跳「擋路式」警告，不再只閃 2 秒 toast（舊版最大的資料消失元兇） */
+const ACT_LABEL={add:"收文建檔",addBatch:"匯入",update:"編輯",delete:"刪除",assign:"指派",approve:"核准",reported:"標記已報告／評分"};
+async function apiPost(payload){
+  payload.by=ROLE_LABEL[ROLE]||"";
+  busyOn("儲存到雲端中…請勿關閉或重新整理");
+  let why="";
+  try{
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),45000);
+    let r;
+    try{r=await fetch(GAS,{method:"POST",body:JSON.stringify(payload),signal:ctrl.signal,cache:"no-store"});}
+    finally{clearTimeout(timer);}
+    const txt=await r.text();
+    let j=null;try{j=JSON.parse(txt);}catch(pe){}
+    if(!j){why="後端回傳的不是資料（多半是 Google 要求重新授權，或部署網址失效）："+txt.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,120);throw new Error("fail");}
+    if(j.ok!==true){why="後端拒絕："+(j.msg||"未知錯誤");throw new Error("fail");}
+    LAST_SAVE=new Date();updateConnInfo();
+    return j;
+  }catch(e){
+    if(!why)why=(e&&e.name==="AbortError")?"後端 45 秒沒回應（逾時）":"網路連線失敗："+(e&&e.message||e);
+    alert("⚠️ 剛才的「"+(ACT_LABEL[payload.action]||payload.action)+"」沒有存進雲端！\n\n原因："+why+"\n\n資料目前不在試算表裡，重新整理後會看不到。請按「確定」後再試一次；若連續失敗，請把這段訊息截圖給管理部。");
+    updateConnInfo(new Error(why));
+    throw e;
+  }finally{
+    busyOff();
+  }
+}
+let LAST_SYNC=null,LAST_SAVE=null;
+function hhmm(d){return d?d.toLocaleTimeString("zh-TW",{hour12:false}):"—";}
+function updateConnInfo(err){
+  const el=document.getElementById("connInfo");if(!el)return;
+  const tail=GAS?("…"+GAS.split("/s/")[1].split("/")[0].slice(-6)):"未設定";
+  if(err){el.innerHTML=`<span style="color:#b8423a;font-weight:700">● 雲端連線異常</span>　後端 ${tail}　${String(err.message||err).slice(0,60)}`;return;}
+  el.innerHTML=`<span style="color:#25764c;font-weight:700">● 已連線雲端</span>　後端 ${tail}　共 ${DATA.length} 筆　最後讀取 ${hhmm(LAST_SYNC)}　最後存檔 ${hhmm(LAST_SAVE)}${SHEET_NAME?"　資料表「"+SHEET_NAME+"」":""}`;
+}
+let SHEET_NAME="";
+async function pingSheet(){
+  try{
+    const r=await fetch(GAS+"?action=ping&_="+Date.now(),{cache:"no-store"});
+    const j=await r.json();
+    if(j&&j.ss){SHEET_NAME=j.ss;updateConnInfo();}
+  }catch(e){}
+}
+/* 存檔還在跑時關頁／重整，跳出確認，避免操作被中斷 */
+window.addEventListener("beforeunload",e=>{if(BUSY>0){e.preventDefault();e.returnValue="";}});
+
+/* ===== 狀態判定 ===== */
+function statusOf(r){
+  if(!r.people.length && !r.occ) return "待歸檔";
+  if(!r.occ) return "待指派";
+  if(r.occ==="免報告") return "免報告";
+  if(r.reported) return r.grade?"已報告":"待評分";
+  if(!r.approved) return "待核准";
+  if(r.reportDate && r.reportDate<todayLocal()) return "逾期";
+  return "已核准";
+}
+const ST_LABEL={"已報告":"已評分"};
+function stLabel(s){return ST_LABEL[s]||s;}
+const STATUS_TAG={"待歸檔":"tag-wait","待指派":"tag-archived","待核准":"tag-pending","已核准":"tag-assigned","待評分":"tag-grade","已報告":"tag-done","逾期":"tag-overdue","免報告":"tag-none"};
+const ROLE_HINT={
+ admin:"📥 管理部視角：你負責「收文建檔」、公文歸檔後「補登參加人員」，可編輯／刪除／拆分／匯入。",
+ manager:"👔 部門主管視角：對事件指派報告人與報告場合、標記已報告。參加人員如需異動，請洽管理部修改。",
+ boss:"👁 總經理視角：「待核准」可核准／改期／免報告；「待評分」為已完成的報告，請點「評分」給予等第。"
+};
+
+/* ===== UI 初始化 ===== */
+function initSelects(){
+  const fd=document.getElementById("f_dept");DEPTS.forEach(d=>fd.insertAdjacentHTML("beforeend",`<option>${d}</option>`));
+  const ff=document.getElementById("fDept");DEPTS.forEach(d=>ff.insertAdjacentHTML("beforeend",`<option>${d}</option>`));
+}
+function peopleChecklist(cid,checked){
+  const box=document.getElementById(cid);box.innerHTML="";
+  DEPTS.forEach(dep=>{
+    const list=STAFF.filter(s=>s.dept===dep);if(!list.length)return;
+    box.insertAdjacentHTML("beforeend",`<div class="dept-h">${dep}</div>`);
+    list.forEach(s=>{
+      const ck=checked&&checked.includes(s.name)?"checked":"";
+      const role=DEPT_HEAD[s.dept]===s.name?" ⭐主管":"";
+      box.insertAdjacentHTML("beforeend",`<label><input type="checkbox" value="${s.name}" ${ck}> ${s.name} <span class="muted">${s.sub?s.sub+" ":""}${s.title}${role}</span></label>`);
+    });
+  });
+}
+function getChecked(cid){return [...document.querySelectorAll(`#${cid} input:checked`)].map(i=>i.value);}
+
+/* ===== 渲染 ===== */
+let FSTAT="";
+let AUTOX=false; // 進入角色待辦分類時，本次渲染自動展開
+const OPEN=new Set();
+function shouldAutoX(){return (ROLE==="boss"&&(FSTAT==="待核准"||FSTAT==="@todo"))||(ROLE==="manager"&&FSTAT==="待指派");}
+const SIDE_ITEMS=[["","全部"],["待歸檔","待歸檔"],["待指派","待指派"],["待核准","待核准"],["已核准","已核准待報告"],["逾期","逾期"],["待評分","待評分"],["已報告","已評分"],["免報告","免報告"]];
+function setStat(v){FSTAT=v;AUTOX=shouldAutoX();render();}
+function kbdClick(e){
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  if(e.target!==e.currentTarget)return;
+  e.preventDefault();if(BUSY>0)return;e.currentTarget.click();
+}
+function toggleItem(id,el){
+  const it=el.closest(".item");it.classList.toggle("open");
+  el.setAttribute("aria-expanded",it.classList.contains("open")?"true":"false");
+  if(it.classList.contains("open"))OPEN.add(id);else OPEN.delete(id);
+}
+function toggleAll(){
+  const items=[...document.querySelectorAll(".item")];
+  const anyClosed=items.some(x=>!x.classList.contains("open"));
+  items.forEach(x=>{
+    x.classList.toggle("open",anyClosed);
+    const hd=x.querySelector(".item-head");if(hd)hd.setAttribute("aria-expanded",anyClosed?"true":"false");
+    const id=x.dataset.id;
+    if(anyClosed)OPEN.add(id);else OPEN.delete(id);
+  });
+  document.getElementById("btnToggleAll").textContent=anyClosed?"收合全部":"展開全部";
+}
+function buildSideNav(counts){
+  const nav=document.getElementById("sideNav");
+  const items=ROLE==="boss"?[["@todo","我的待辦"],...SIDE_ITEMS]:SIDE_ITEMS;
+  nav.innerHTML=items.map(it=>{
+    const v=it[0],label=it[1];
+    const n=v===""?counts.all:(v==="@todo"?(counts["待核准"]||0)+(counts["待評分"]||0):(counts[v]||0));
+    const warn=((v==="逾期"||v==="@todo")&&n>0)?" warn":"";
+    return `<button class="side-item${FSTAT===v?" active":""}" data-st="${v}" onclick="setStat('${v}')"><span class="si-dot"></span>${label}<span class="si-n${warn}">${n}</span></button>`;
+  }).join("");
+}
+function render(){
+  document.getElementById("roleHint").innerHTML=ROLE_HINT[ROLE];
+  const all=DATA;
+  const cnt=s=>all.filter(r=>statusOf(r)===s).length;
+  buildSideNav({all:all.length,"待歸檔":cnt("待歸檔"),"待指派":cnt("待指派"),"待核准":cnt("待核准"),"已核准":cnt("已核准"),"逾期":cnt("逾期"),"待評分":cnt("待評分"),"已報告":cnt("已報告"),"免報告":cnt("免報告")});
+
+  const q=document.getElementById("search").value.trim();
+  const fdept=document.getElementById("fDept").value;
+  let rows=all.filter(r=>{
+    if(fdept&&r.dept!==fdept)return false;
+    if(FSTAT==="@todo"){const s=statusOf(r);if(s!=="待核准"&&s!=="待評分")return false;}
+    else if(FSTAT&&statusOf(r)!==FSTAT)return false;
+    if(q&&!(`${r.name} ${r.no} ${r.org}`).includes(q))return false;
+    return true;
+  }).sort((a,b)=>{
+    // 顯示排序(依流程)：待指派 → 待核准 → 逾期 → 已核准 → 待歸檔 → 已報告 → 免報告
+    const ORDER={"待指派":1,"待核准":2,"逾期":3,"已核准":4,"待歸檔":5,"待評分":6,"已報告":7,"免報告":8};
+    const cmpDate=(x,y)=>{const dx=(x||"").trim(),dy=(y||"").trim();if(!dx&&!dy)return 0;if(!dx)return 1;if(!dy)return -1;return dx.localeCompare(dy);};
+    const sa=statusOf(a),sb=statusOf(b);
+    const pa=ORDER[sa]||99,pb=ORDER[sb]||99;
+    if(pa!==pb)return pa-pb;
+    if(sa==="待指派")return cmpDate(a.date,b.date);
+    if(sa==="已核准"||sa==="逾期"||sa==="待評分")return cmpDate(a.reportDate,b.reportDate);
+    return cmpDate(a.date,b.date);
+  });
+
+  const area=document.getElementById("tableArea");
+  if(!rows.length){
+    let big="目前沒有符合條件的紀錄",sub="左側換個分類看看，或按「收文建檔」新增。";
+    if(FSTAT==="@todo"&&ROLE==="boss"){big="✅ 沒有待您處理的項目";sub="核准與評分都完成了。左側可切換檢視其他狀態。";}
+    else if(FSTAT==="待核准"&&ROLE==="boss"){big="✅ 沒有等您核准的報告";sub="全部處理完了。左側可切換檢視其他狀態。";}
+    else if(FSTAT==="待指派"&&ROLE==="manager"){big="✅ 沒有待指派的事件";sub="都指派完了。左側「已核准待報告」可查看待報告進度。";}
+    else if(FSTAT&&FSTAT!=="@todo"){big=`「${stLabel(FSTAT)}」目前沒有項目`;sub="左側可切換其他分類。";}
+    area.innerHTML=`<div class="empty"><div class="big">${big}</div><div>${sub}</div></div>`;return;
+  }
+
+  if(AUTOX){rows.forEach(r=>OPEN.add(String(r.id)));AUTOX=false;}
+  const isAdmin=ROLE==="admin"&&adminUnlocked;
+  const isMgr=ROLE==="manager";
+  const isBoss=ROLE==="boss";
+  area.innerHTML=`<div class="list">${rows.map(r=>{
+    const st=statusOf(r);
+    const people=r.people.length?`<div class="namebox">${r.people.map(n=>`<span class="chip">${fullName(n)}</span>`).join("")}</div>`:`<span class="muted">—</span>`;
+    let act="";
+    if(isAdmin){
+      act+=`<button class="btn btn-ghost btn-sm" onclick="openEdit('${r.id}')">編輯</button>`;
+      const crossDept=[...new Set(r.people.map(deptOf).filter(Boolean))];
+      if(crossDept.length>1) act+=`<button class="btn btn-ghost btn-sm" onclick="splitDept('${r.id}')">📑 拆分部門</button>`;
+      act+=`<button class="btn btn-danger btn-sm" onclick="delRow('${r.id}')">刪除</button>`;
+      if(st==="待評分") act+=`<button class="btn btn-primary btn-sm" onclick="openRegrade('${r.id}')">評分</button>`;
+      if(st==="已報告") act+=`<button class="btn btn-ghost btn-sm" onclick="openRegrade('${r.id}')">調整等第</button>`;
+    }
+    if(isMgr){
+      if(st==="待指派"||st==="待核准") act+=`<button class="btn btn-primary btn-sm" onclick="openAssign('${r.id}')">指派</button>`;
+      if(st==="已核准"||st==="逾期") act+=`<button class="btn btn-ghost btn-sm" onclick="markReported('${r.id}')">標記已報告</button>`;
+      if(st==="待評分"||st==="已報告") act+=`<button class="btn btn-ghost btn-sm" onclick="unreport('${r.id}')">↩ 退回未報告</button>`;
+    }
+    if(isBoss){
+      if(st==="待核准"){
+        act+=`<button class="btn btn-primary btn-sm" onclick="approveDirect('${r.id}')">核准</button>`;
+        act+=`<button class="btn btn-ghost btn-sm" onclick="openApprove('${r.id}')">改期核准</button>`;
+        act+=`<button class="btn btn-ghost btn-sm" onclick="bossNoReport('${r.id}')">改免報告</button>`;
+      }
+      if(st==="已核准"||st==="逾期"){
+        act+=`<button class="btn btn-ghost btn-sm" onclick="bossNoReport('${r.id}')">免報告結案</button>`;
+      }
+      if(st==="待評分"){
+        act+=`<button class="btn btn-primary btn-sm" onclick="openRegrade('${r.id}')">評分</button>`;
+      }
+      if(st==="已報告"){
+        act+=`<button class="btn btn-ghost btn-sm" onclick="openRegrade('${r.id}')">調整等第</button>`;
+      }
+    }
+    const meta=[r.type,r.org?`主辦｜${r.org}`:"",r.no||"",`收文 ${r.recv||"—"}`,((st==="已報告"||st==="待評分")&&r.date)?`會議日 ${fmtDate(r.date)}`:""].filter(Boolean).join("　");
+    const rep=r.occ?`<div class="ib-row"><span class="k">報告</span><div><span class="occ-title">${r.occ}</span>${r.approved&&r.occ!=="免報告"?`<span class="apv">✔ 總經理已核准</span>`:""}${r.reporters.length?`<div class="namebox" style="margin-top:5px">${r.reporters.map(n=>`<span class="chip">${fullName(n)}</span>`).join("")}</div>`:""}${r.reportDate?`<div class="rdate">預計報告日 ${fmtDate(r.reportDate)}</div>`:""}${r.reported&&r.grade?`<div style="margin-top:5px;font-size:15px"><span class="tag tag-assigned" style="padding:2px 9px">${r.grade==="免評"?"不評等（已結案）":"等第："+r.grade}</span>${r.gcomment?`<span class="muted" style="margin-left:7px">${r.gcomment}</span>`:""}</div>`:""}</div></div>`:"";
+    const rd=(st==="已核准"||st==="逾期"||st==="待核准")&&r.reportDate?`<span class="it-rd">報 ${r.reportDate.slice(5).replace("-","/")}</span>`:"";
+    const open=OPEN.has(String(r.id))?" open":"";
+    return `<div class="item${open}" data-st="${st}" data-id="${r.id}">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="${open?"true":"false"}" onclick="toggleItem('${r.id}',this)" onkeydown="kbdClick(event)">
+        <span class="tag ${STATUS_TAG[st]}">${stLabel(st)}</span>
+        ${(st==="已報告"||st==="待評分")&&r.reportDate
+          ?`<span class="it-date rep">📅 報告 ${fmtDate(r.reportDate)}</span>`
+          :`<span class="it-date${r.date?"":" none"}">📅 ${r.date?fmtDate(r.date):"日期未定"}</span>`}
+        <span class="it-title">${r.name}</span>
+        <span class="it-dept">${r.dept}</span>
+        ${rd}
+        <svg class="chev" viewBox="0 0 16 16" fill="none"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="item-body">
+        <div class="ib-meta">${meta}</div>
+        <div class="ib-row"><span class="k">承辦</span><div>${r.dept} <span class="muted">主管 ${DEPT_HEAD[r.dept]||"—"}</span>${r.note?`<span class="muted">　備註｜${r.note}</span>`:""}</div></div>
+        <div class="ib-row"><span class="k">參加</span><div>${people}</div></div>
+        ${rep}
+        ${act?`<div class="ib-actions">${act}</div>`:""}
+      </div>
+    </div>`;
+  }).join("")}</div>`;
+  const btn=document.getElementById("btnToggleAll");
+  if(btn){const allOpen=rows.length&&rows.every(r=>OPEN.has(String(r.id)));btn.textContent=allOpen?"收合全部":"展開全部";}
+}
+function deptOf(name){const s=STAFF.find(x=>x.name===name||x.name.slice(-2)===name||x.name.slice(1)===name);return s?s.dept:"";}
+function fmtDate(s){if(!s)return "未定";const d=new Date(s+"T00:00:00");if(isNaN(d))return s;const w="日一二三四五六"[d.getDay()];return `${s.replace(/-/g,"/")}（${w}）`;}
+function fullName(n){if(!n)return n;const s=STAFF.find(x=>x.name===n||x.name.slice(-2)===n||x.name.slice(1)===n);return s?s.name:n;}
+
+/* ===== 操作 ===== */
+function openEdit(id){
+  editId=id;const r=id?DATA.find(x=>x.id===id):null;
+  document.getElementById("editTitle").textContent=r?"編輯事件":"收文建檔";
+  document.getElementById("f_recv").value=r?r.recv:todayLocal();
+  document.getElementById("f_no").value=r?r.no:"";
+  document.getElementById("f_name").value=r?r.name:"";
+  document.getElementById("f_org").value=r?r.org:"";
+  document.getElementById("f_date").value=r?r.date:"";
+  document.getElementById("f_dept").value=r?r.dept:DEPTS[0];
+  document.getElementById("f_type").value=r?r.type:"會議";
+  document.getElementById("f_note").value=r?r.note:"";
+  document.getElementById("f_repwrap").style.display=r?"":"none";
+  document.getElementById("f_occ").value=r?(r.occ||""):"";
+  document.getElementById("f_repdate").value=r?(r.reportDate||""):"";
+  peopleChecklist("f_people",r?r.people:[]);
+  openModal("maskEdit");
+}
+document.getElementById("btnSave").onclick=async()=>{
+  const name=document.getElementById("f_name").value.trim();
+  const recv=document.getElementById("f_recv").value;
+  if(!name||!recv){alert("請填寫「收文日期」與「會議名稱」");return;}
+  const obj={recv,no:document.getElementById("f_no").value.trim(),name,
+    org:document.getElementById("f_org").value.trim(),date:document.getElementById("f_date").value,
+    dept:document.getElementById("f_dept").value,type:document.getElementById("f_type").value,
+    people:getChecked("f_people"),note:document.getElementById("f_note").value.trim()};
+  if(editId){
+    const r=DATA.find(x=>x.id===editId);
+    obj.id=editId;
+    obj.occ=document.getElementById("f_occ").value;
+    obj.reportDate=document.getElementById("f_repdate").value;
+    obj.reporters=r.reporters;obj.reported=r.reported;
+    if(obj.occ&&obj.occ!=="免報告"&&!obj.reportDate&&r.approved){alert("此事件已核准，請填預計報告日（或將場合改為免報告）。");return;}
+    await apiPost(Object.assign({action:"update"},obj));
+  }else{
+    await apiPost(Object.assign({action:"add"},obj));
+  }
+  closeModal("maskEdit");toast("已儲存");apiList();
+};
+async function delRow(id){
+  const r=DATA.find(x=>x.id===id);
+  if(!confirm(`確定刪除「${r.name}」這筆紀錄？此動作無法復原。`))return;
+  await apiPost({action:"delete",id});toast("已刪除");apiList();
+}
+function toggleAssignDetail(){
+  const occ=document.getElementById("a_occ").value;
+  document.getElementById("a_detail").style.display=(occ==="免報告")?"none":"";
+}
+function openAssign(id){
+  assignId=id;const r=DATA.find(x=>x.id===id);
+  document.getElementById("assignSub").textContent=`${r.name}（承辦：${r.dept}　主管：${DEPT_HEAD[r.dept]}）`;
+  document.getElementById("a_occ").value=r.occ||"免報告";
+  document.getElementById("a_date").value=r.reportDate||"";
+  const box=document.getElementById("a_people");
+  const pool=r.people.length?r.people:STAFF.map(s=>s.name);
+  box.innerHTML=`<div class="dept-h">${r.people.length?"參加人員":"全體名冊"}</div>`+
+    pool.map(n=>`<label><input type="checkbox" value="${n}" ${r.reporters.includes(n)?"checked":""}> ${n}</label>`).join("");
+  toggleAssignDetail();
+  openModal("maskAssign");
+}
+document.getElementById("a_occ").onchange=toggleAssignDetail;
+document.getElementById("btnAssignSave").onclick=async()=>{
+  const occ=document.getElementById("a_occ").value;
+  const reporters=[...document.querySelectorAll("#a_people input:checked")].map(i=>i.value);
+  const reportDate=document.getElementById("a_date").value;
+  if(!occ){alert("請選擇報告場合");return;}
+  if(occ!=="免報告"){
+    if(!reporters.length){alert("請至少勾選一位報告人");return;}
+    if(!reportDate){alert("請選擇預計報告日——沒有日期的報告無法排入行事曆，也無法判斷逾期。");return;}
+  }
+  closeModal("maskAssign");toast("儲存中…");
+  await apiPost({action:"assign",id:assignId,occ,
+    reporters:occ==="免報告"?[]:reporters,reportDate:occ==="免報告"?"":reportDate,
+    approved:occ==="免報告"?true:false});
+  toast("已送出，等候總經理核准");apiList();
+};
+let REPORT_ID=null,REPORT_MODE="mark";
+function markReported(id){
+  REPORT_ID=id;REPORT_MODE="mark";
+  document.getElementById("rp_title").textContent="報告完成";
+  document.getElementById("rp_desc").textContent="標記已報告，並可留下表現等第（加分用，可不評）。";
+  document.getElementById("rp_grade").value="";
+  document.getElementById("rp_comment").value="";
+  openModal("maskReport");
+}
+function openRegrade(id){
+  const r=DATA.find(x=>x.id===id);
+  REPORT_ID=id;REPORT_MODE="re";
+  document.getElementById("rp_title").textContent=r.grade?"調整等第":"報告評分";
+  document.getElementById("rp_desc").textContent=r.grade?`「${r.name}」目前：${gText(r.grade)}。調整後將覆蓋原評等。`:`為「${r.name}」的報告表現給予等第（加分用）。`;
+  document.getElementById("rp_grade").value=r.grade||"";
+  document.getElementById("rp_comment").value=r.gcomment||"";
+  openModal("maskReport");
+}
+document.getElementById("btnReportSave").onclick=async()=>{
+  const grade=document.getElementById("rp_grade").value;
+  const comment=document.getElementById("rp_comment").value.trim();
+  const regrade=REPORT_MODE==="re";
+  closeModal("maskReport");
+  await apiPost({action:"reported",id:REPORT_ID,grade,comment,regrade});
+  toast(grade==="免評"?"已結案（不評等）":regrade?(grade?`等第已調整為「${grade}」`:"已退回待評分"):(grade?`已標記完成（等第：${grade}）`:"已標記報告完成，待總經理評分"));apiList();
+};
+function openStats(){STATS_KEY="";STATS_MODE="sum";renderStats("");openModal("maskStats");}
+let STATS_KEY="",STATS_FD="",STATS_MODE="sum";
+function canGradeStats(){return ROLE==="boss"||(ROLE==="admin"&&adminUnlocked);}
+function ungradedItems(fd){
+  return DATA.filter(r=>r.reported&&r.occ&&r.occ!=="免報告"&&!r.grade&&(!fd||(r.reporters||[]).some(n=>(deptOf(n)||"—")===fd)));
+}
+function renderStats(fd){
+  STATS_FD=fd;STATS_KEY="";STATS_MODE="sum";
+  const map={};
+  DATA.filter(r=>r.reported&&r.occ&&r.occ!=="免報告").forEach(r=>{
+    (r.reporters||[]).forEach(n=>{
+      const dept=deptOf(n)||"—";
+      if(fd&&dept!==fd)return;
+      const k=fullName(n);
+      map[k]=map[k]||{dept,n:0,"優":0,"良":0,"佳":0,"免":0,"未":0};
+      map[k].n++;
+      const g=r.grade||"";
+      if(g==="優"||g==="良"||g==="佳")map[k][g]++;else if(g==="免評")map[k]["免"]++;else map[k]["未"]++;
+    });
+  });
+  const rows=Object.entries(map).sort((a,b)=>b[1].n-a[1].n);
+  const box=document.getElementById("statsList");
+  const sel=`<div style="display:flex;gap:10px;align-items:center;padding:2px 4px 10px;flex-wrap:wrap"><select style="width:170px;padding:8px 10px;font-size:16.5px" onchange="renderStats(this.value)"><option value="">全部部門</option>${DEPTS.map(d=>`<option${d===fd?" selected":""}>${d}</option>`).join("")}</select></div>`;
+  const ug=ungradedItems(fd);
+  const banner=(canGradeStats()&&ug.length)
+    ?`<div style="display:flex;align-items:center;gap:12px;background:var(--amber-soft);border:1px solid #ecd9ad;border-radius:10px;padding:11px 16px;margin:0 4px 12px"><span style="font-size:17px;font-weight:800;color:#7d5510">📌 尚有 ${ug.length} 場報告未評分</span><button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="statsUngraded()">立即評分</button></div>`
+    :((!canGradeStats()&&ug.length)?`<div style="padding:4px 8px 10px;font-size:15px;color:var(--ink2)">尚有 ${ug.length} 場未評分（由總經理／管理部評定）</div>`:"");
+  if(!rows.length){box.innerHTML=sel+banner+`<div style="text-align:center;padding:24px;color:var(--ink2)">${fd?`「${fd}」還沒有完成的報告紀錄`:"還沒有完成的報告紀錄"}</div>`;return;}
+  box.innerHTML=sel+banner+`<div class="st-head" style="display:flex;font-weight:900;font-size:15.5px;color:var(--ink2);letter-spacing:.08em;padding:8px 10px;border-bottom:2px solid var(--line)"><span style="flex:1">姓名</span><span style="width:96px">部門</span><span style="width:60px;text-align:center">次數</span><span style="width:52px;text-align:center">優</span><span style="width:52px;text-align:center">良</span><span style="width:52px;text-align:center">佳</span><span style="width:60px;text-align:center">不評</span><span style="width:60px;text-align:center">未評</span><span style="width:70px"></span></div>`+
+  rows.map(([k,v])=>`<div class="st-row" role="button" tabindex="0" aria-label="${k} 的報告明細" onclick="statsPerson('${k}')" onkeydown="kbdClick(event)"><span class="c-name" style="flex:1;font-weight:800">${k}</span><span class="c-dept" style="width:96px;font-size:16px;color:var(--ink2)">${v.dept}</span><span class="c-brk"></span><span class="c-num" data-l="次數" style="width:60px;text-align:center;font-weight:900;font-size:20px;font-variant-numeric:tabular-nums">${v.n}</span><span class="c-num" data-l="優" style="width:52px;text-align:center;font-size:18px;font-weight:700;color:var(--flame-deep)">${v["優"]||"·"}</span><span class="c-num" data-l="良" style="width:52px;text-align:center;font-size:18px;font-weight:700;color:var(--green)">${v["良"]||"·"}</span><span class="c-num" data-l="佳" style="width:52px;text-align:center;font-size:18px;font-weight:700;color:var(--amber)">${v["佳"]||"·"}</span><span class="c-num" data-l="不評" style="width:60px;text-align:center;font-size:17px;color:var(--ink2)">${v["免"]||"·"}</span><span class="c-num" data-l="未評" style="width:60px;text-align:center">${v["未"]?`<span style="background:var(--red-soft);color:var(--red);font-weight:800;font-size:16px;padding:2px 10px;border-radius:10px">${v["未"]}</span>`:`<span style="color:var(--faint)">·</span>`}</span><span class="c-more" style="width:70px;text-align:right;color:var(--flame);font-size:15.5px;font-weight:700">明細 ›</span></div>`).join("");
+}
+function gradeRow_(r,can,showWho){
+  const who=showWho?`<span class="gr-who" style="flex-shrink:0;background:#f1f4f8;border:1px solid #e2e8ef;border-radius:6px;padding:2px 9px;font-size:15.5px;font-weight:700">${(r.reporters||[]).map(fullName).join("、")}</span>`:"";
+  /* v10.4：選等第不再自動儲存，要按「儲存」才寫入雲端 */
+  const gsel=can
+    ?`<span class="gr-act"><select id="qg_${r.id}" data-orig="${r.grade||""}" aria-label="${r.name} 的等第" onchange="qgDirty('${r.id}')" onclick="event.stopPropagation()" style="width:118px;padding:7px 9px;font-size:16.5px"><option value=""${!r.grade?" selected":""}>未評等</option><option${r.grade==="優"?" selected":""}>優</option><option${r.grade==="良"?" selected":""}>良</option><option${r.grade==="佳"?" selected":""}>佳</option><option value="免評"${r.grade==="免評"?" selected":""}>不評等</option></select><button class="btn btn-primary btn-sm qg-save" id="qgb_${r.id}" onclick="event.stopPropagation();qgSave('${r.id}')">儲存</button></span>`
+    :(r.grade?`<span class="tag tag-assigned" style="padding:3px 12px;font-size:16px">${gText(r.grade)}</span>`:`<span class="muted">未評</span>`);
+  return `<div class="gr-row">
+    <span class="gr-date" style="width:92px;flex-shrink:0;font-variant-numeric:tabular-nums;color:var(--flame-deep);font-weight:700">${r.reportDate?r.reportDate.replace(/-/g,"/"):"—"}</span>
+    ${who}
+    <span class="gr-name" style="flex:1;min-width:0">${r.name}<span class="muted" style="font-size:15px">　${r.occ}${r.gcomment?`　💬 ${r.gcomment}`:""}</span></span>
+    ${gsel}
+  </div>`;
+}
+function qgDirty(id){
+  const sel=document.getElementById("qg_"+id),b=document.getElementById("qgb_"+id);
+  if(sel&&b)b.classList.toggle("show",sel.value!==sel.dataset.orig);
+}
+function qgSave(id){
+  const sel=document.getElementById("qg_"+id);if(!sel)return;
+  if(sel.value===sel.dataset.orig)return;
+  quickGrade(id,sel.value);
+}
+function statsUngraded(){
+  STATS_MODE="ug";STATS_KEY="";
+  const items=ungradedItems(STATS_FD).sort((a,b)=>String(a.reportDate||"").localeCompare(String(b.reportDate||"")));
+  const can=canGradeStats();
+  const box=document.getElementById("statsList");
+  if(!items.length){renderStats(STATS_FD);return;}
+  box.innerHTML=`<div style="display:flex;align-items:center;gap:8px 10px;padding:2px 4px 12px;flex-wrap:wrap">
+    <button class="btn btn-ghost btn-sm" onclick="renderStats(STATS_FD)">← 返回統計</button>
+    <b style="font-size:19px;white-space:nowrap">待評分報告</b><span style="color:var(--ink2);font-size:16px">共 ${items.length} 場——選好等第後按「儲存」</span></div>`+
+  items.map(r=>gradeRow_(r,can,true)).join("");
+}
+function statsPerson(k){
+  STATS_MODE="person";STATS_KEY=k;
+  const items=DATA.filter(r=>r.reported&&r.occ&&r.occ!=="免報告"&&(r.reporters||[]).some(n=>fullName(n)===k))
+    .sort((a,b)=>String(b.reportDate||"").localeCompare(String(a.reportDate||"")));
+  const can=canGradeStats();
+  const box=document.getElementById("statsList");
+  box.innerHTML=`<div style="display:flex;align-items:center;gap:8px 10px;padding:2px 4px 12px;flex-wrap:wrap">
+    <button class="btn btn-ghost btn-sm" onclick="renderStats(STATS_FD)">← 返回統計</button>
+    <b style="font-size:19px;white-space:nowrap">${k}</b><span style="color:var(--ink2);font-size:16px">共 ${items.length} 場報告${can?"——選好等第後按「儲存」":"（唯讀，評分由總經理／管理部評定）"}</span></div>`+
+  items.map(r=>gradeRow_(r,can,false)).join("");
+}
+async function quickGrade(id,g){
+  const r=DATA.find(x=>x.id===id);
+  await apiPost({action:"reported",id,grade:g,comment:r.gcomment||"",regrade:true});
+  toast(g?`已評「${gText(g)}」`:"已改為未評等");
+  await apiList();
+  if(STATS_MODE==="ug")statsUngraded();
+  else if(STATS_KEY)statsPerson(STATS_KEY);
+  else renderStats(STATS_FD);
+}
+async function unreport(id){
+  const r=DATA.find(x=>x.id===id);
+  if(!confirm(`確定把「${r.name}」退回「待報告」？會取消已報告標記，狀態回到「已核准待報告」。`))return;
+  toast("退回中…");
+  await apiPost({action:"update",id,recv:r.recv,no:r.no,name:r.name,org:r.org,date:r.date,dept:r.dept,type:r.type,people:r.people,note:r.note,occ:r.occ,reporters:r.reporters,reportDate:r.reportDate,reported:""});
+  toast("已退回待報告");apiList();
+}
+
+/* ===== 總經理核准 ===== */
+async function bossNoReport(id){
+  const r=DATA.find(x=>x.id===id);
+  if(!confirm(`確定將「${r.name}」改為「免報告」？\n將取消原指派的報告（含行事曆事件），直接存查結案。`))return;
+  toast("處理中…");
+  await apiPost({action:"assign",id,occ:"免報告",reporters:[],reportDate:"",approved:true});
+  toast("已改為免報告，存查結案");apiList();
+}
+async function approveDirect(id){
+  await apiPost({action:"approve",id});toast("已同意核准");apiList();
+}
+function openApprove(id){
+  assignId=id;const r=DATA.find(x=>x.id===id);
+  document.getElementById("apvSub").textContent=`${r.name}（主管排定：${r.reportDate||"未填"}）`;
+  document.getElementById("apv_date").value=r.reportDate||"";
+  openModal("maskApprove");
+}
+document.getElementById("btnApproveSave").onclick=async()=>{
+  const newDate=document.getElementById("apv_date").value;
+  closeModal("maskApprove");toast("核准中…");
+  await apiPost({action:"approve",id:assignId,reportDate:newDate});
+  toast("已核准");apiList();
+};
+
+/* ===== CSV ===== */
+document.getElementById("btnExport").onclick=()=>{
+  const head=["狀態","收文日期","文號","名稱","類別","主辦單位","會議日期","承辦部門","部門主管","參加人員","報告場合","報告人","預計報告日","備註"];
+  const lines=DATA.map(r=>[statusOf(r),r.recv,r.no,r.name,r.type,r.org,r.date,r.dept,DEPT_HEAD[r.dept]||"",r.people.join("、"),r.occ||"",r.reporters.join("、"),r.reportDate||"",r.note||""]
+    .map(v=>`"${(v||"").toString().replace(/"/g,'""')}"`).join(","));
+  const csv="﻿"+[head.join(","),...lines].join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="會議追蹤_"+todayLocal()+".csv";a.click();
+};
+
+/* ===== 拆分部門 ===== */
+async function splitDept(id){
+  const r=DATA.find(x=>x.id===id);
+  const groups={};
+  r.people.forEach(n=>{const d=deptOf(n)||r.dept;(groups[d]=groups[d]||[]).push(n);});
+  const depts=Object.keys(groups);
+  if(depts.length<2){alert("這筆參加人員都同一個部門，不需拆分。");return;}
+  if(!confirm(`「${r.name}」將依參加人員拆成 ${depts.length} 筆（${depts.join("、")}），每個部門各一筆獨立追蹤。\n\n原本這筆會被刪除，確定？`))return;
+  toast("拆分中…");
+  const rows=depts.map(d=>({recv:r.recv,no:r.no,name:r.name,type:r.type,org:r.org,
+    date:r.date,dept:d,people:groups[d],note:(r.note?r.note+" ":"")+"（拆分自跨部門）"}));
+  await apiPost({action:"addBatch",rows});
+  await apiPost({action:"delete",id});
+  toast(`已拆成 ${depts.length} 筆`);apiList();
+}
+
+/* ===== modal ===== */
+function openModal(id){document.getElementById(id).classList.add("show");}
+function closeModal(id){document.getElementById(id).classList.remove("show");}
+
+/* ===== 綁定 ===== */
+document.getElementById("btnNew").onclick=()=>{if(!GAS){alert("請先連線後端");return;}openEdit(null);};
+document.getElementById("btnReload").onclick=apiList;
+document.getElementById("btnImport").onclick=()=>{
+  if(!GAS){alert("請先連線後端");return;}
+  openImport();
+};
+async function openLog(){
+  const box=document.getElementById("logList");
+  box.innerHTML=`<div style="text-align:center;padding:24px;color:var(--ink2)">讀取中…</div>`;
+  openModal("maskLog");
+  try{
+    const r=await fetch(GAS+"?action=logs");
+    const j=await r.json();
+    const logs=j.logs||[];
+    if(!logs.length){box.innerHTML=`<div style="text-align:center;padding:24px;color:var(--ink2)">還沒有任何紀錄（部署 v8 後的操作才會記錄）</div>`;return;}
+    const norm=s=>String(s).split("/").map(x=>+x).join("/");   // 去前導零以便比對
+    const today=norm(new Date().toLocaleDateString("zh-TW",{timeZone:"Asia/Taipei"}));
+    let lastDate="",out="";
+    logs.forEach(L=>{
+      const raw=String(L.t);
+      let d,tm;
+      if(/^\d{4}\/\d{1,2}\/\d{1,2} /.test(raw)){         // 新格式 2026/07/24 08:57:18
+        const parts=raw.split(" ");d=parts[0];tm=(parts[1]||"").slice(0,5);
+      }else{                                               // 試算表把時間轉成日期物件 → 英文長字串，這裡轉回台灣時間
+        const dt=new Date(raw);
+        if(!isNaN(dt)){
+          const p=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(dt);
+          const g=t=>(p.find(x=>x.type===t)||{}).value||"";
+          d=`${g("year")}/${g("month")}/${g("day")}`;tm=`${g("hour")}:${g("minute")}`;
+        }else{d="earlier";tm=raw;}
+      }
+      const gkey=d==="earlier"?"earlier":norm(d);
+      if(gkey!==lastDate){
+        lastDate=gkey;
+        if(d==="earlier"){out+=`<div class="dept-h">較早（舊格式）</div>`;}
+        else{
+          const isToday=(gkey===today);
+          out+=`<div class="dept-h" style="${isToday?"color:var(--flame);":""}">${isToday?"📍 今日 "+d:d}</div>`;
+        }
+      }
+      out+=`<div style="display:flex;gap:10px;align-items:baseline;padding:7px 8px;font-size:16.5px;border-bottom:1px solid #f0f3f6">
+        <span style="color:var(--flame-deep);font-weight:700;font-variant-numeric:tabular-nums;flex-shrink:0;width:52px">${tm}</span>
+        <span class="chip" style="flex-shrink:0">${L.role||"系統"}</span>
+        <b style="flex-shrink:0">${L.act}</b>
+        <span style="color:var(--ink2)">${L.detail||""}</span>
+      </div>`;
+    });
+    box.innerHTML=out;
+  }catch(e){
+    box.innerHTML=`<div style="text-align:center;padding:24px;color:var(--red)">讀取失敗，請確認後端已更新至 v8 並重新整理。</div>`;
+  }
+}
+async function openImport(){
+  const box=document.getElementById("impList");
+  box.innerHTML=`<div style="text-align:center;padding:24px;color:var(--ink2)">讀取行事曆中…</div>`;
+  openModal("maskImport");impCount();
+  try{
+    const res=await fetch(GAS+"?action=calEvents");
+    const j=await res.json();
+    IMP_EVENTS=j.events||[];
+    const exist=new Set(DATA.map(r=>r.name+"|"+r.date));
+    const todo=IMP_EVENTS.map((r,i)=>({r,i})).filter(x=>!exist.has(x.r.name+"|"+x.r.date));
+    const doneN=IMP_EVENTS.length-todo.length;
+    if(!todo.length){
+      box.innerHTML=`<div style="text-align:center;padding:24px;color:var(--ink2)">近期行事曆行程都已納入系統（略過 ${doneN} 筆）✅</div>`;impCount();return;
+    }
+    box.innerHTML=todo.map(x=>{
+      const r=x.r,md=r.date.slice(5).replace("-","/");
+      const opts=`<option value="">選部門</option>`+DEPTS.map(d=>`<option>${d}</option>`).join("");
+      return `<label style="align-items:center;gap:8px"><input type="checkbox" class="impCk" value="${x.i}" checked onchange="impCount()"> <span style="flex:1;min-width:0">${md}｜<span class="chip" style="padding:1px 7px;font-size:15px">${r.cal}</span> ${r.name}</span><select class="impDept" data-i="${x.i}" style="width:104px;flex-shrink:0;padding:4px 6px;font-size:15px">${opts}</select></label>`;
+    }).join("")+(doneN?`<div style="padding:8px 6px 2px;font-size:15px;color:var(--faint)">另有 ${doneN} 筆已在系統中，不再顯示。</div>`:"");
+    impCount();
+  }catch(e){
+    box.innerHTML=`<div style="text-align:center;padding:24px;color:var(--red)">行事曆讀取失敗，請確認後端已更新至 v9。</div>`;impCount();
+  }
+}
+function impCount(){
+  const n=document.querySelectorAll(".impCk:checked").length;
+  const total=document.querySelectorAll(".impCk").length;
+  document.getElementById("btnImpSave").textContent=`匯入選取（${n}）`;
+  document.getElementById("btnImpAll").textContent=(n===total&&total>0)?"全不選":"全選";
+}
+function impToggleAll(){
+  const cks=[...document.querySelectorAll(".impCk")];
+  const allOn=cks.length&&cks.every(c=>c.checked);
+  cks.forEach(c=>c.checked=!allOn);
+  impCount();
+}
+document.getElementById("btnImpSave").onclick=async()=>{
+  const cks=[...document.querySelectorAll(".impCk:checked")];
+  if(!cks.length){alert("請至少勾選一筆要匯入的行程");return;}
+  const deptOfIdx=i=>{const s=document.querySelector(`.impDept[data-i="${i}"]`);return s?s.value:"";};
+  const missing=cks.filter(c=>!deptOfIdx(c.value));
+  if(missing.length){alert(`還有 ${missing.length} 筆沒選承辦部門，請先選好再匯入。`);return;}
+  const today=todayLocal();
+  const rows=cks.map(c=>{
+    const r=IMP_EVENTS[+c.value];
+    return {recv:today,no:"",name:r.name,type:r.cal==="外部訓練"?"教育訓練":"會議",org:"",
+      date:r.date,dept:deptOfIdx(c.value),people:[],note:"行事曆匯入"};
+  });
+  closeModal("maskImport");toast("匯入中…");
+  await apiPost({action:"addBatch",rows});
+  toast(`已匯入 ${rows.length} 筆`);apiList();
+};
+document.getElementById("search").oninput=render;
+document.getElementById("fDept").onchange=render;
+document.getElementById("btnSaveUrl").onclick=()=>{
+  GAS=document.getElementById("gasUrl").value.trim();
+  localStorage.setItem(URLKEY,GAS);toast("已儲存後端網址");apiList();
+};
+function applyRoleUI(){
+  const adminTools=ROLE==="admin"&&adminUnlocked;
+  document.getElementById("btnNew").style.display=adminTools?"":"none";
+  document.getElementById("btnImport").style.display=adminTools?"":"none";
+  document.getElementById("btnLog").style.display=adminTools?"":"none";
+  // 報告統計：三種角色皆可檢視（主管看部門考評、總經理看全公司）
+}
+document.querySelectorAll("#roleSwitch button").forEach(b=>{
+  b.onclick=()=>{
+    const role=b.dataset.role;
+    if(role==="admin"&&!adminUnlocked){
+      const pw=prompt("請輸入管理部密碼：");
+      if(pw!==ADMIN_PW){if(pw!==null)alert("密碼錯誤");return;}
+      adminUnlocked=true;
+    }
+    document.querySelectorAll("#roleSwitch button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");ROLE=role;
+    // 角色收件匣：切角色時自動跳到該角色的待辦分類（仍可從左側切換）
+    FSTAT=role==="boss"?"@todo":role==="manager"?"待指派":"";
+    AUTOX=shouldAutoX();
+    applyRoleUI();render();
+  };
+});
+
+/* ===== v10.4：版本更新提示（開頁、每 10 分鐘、切回畫面時檢查） ===== */
+function escH(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+let VER_SHOWN="";
+async function checkVer(){
+  if(location.protocol==="file:")return;
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),8000);
+  try{
+    const r=await fetch(location.pathname+"?vchk="+Date.now(),{cache:"no-store",signal:ctrl.signal});
+    if(!r.ok)return;
+    const txt=await r.text();
+    const m=txt.match(/const WEB_VER="([^"]+)"/);
+    if(!m||m[1]===WEB_VER||m[1]===VER_SHOWN)return;
+    const w=(txt.match(/const WHATS_NEW="([^"]*)"/)||[])[1]||"";
+    VER_SHOWN=m[1];
+    const bar=document.getElementById("verBar");
+    bar.innerHTML=`🔔 有新版本 v${escH(m[1])}（你現在是 v${WEB_VER}）${w?`<span class="vb-new">本次更新：${escH(w)}</span>`:""}<button class="btn btn-primary btn-sm" onclick="reloadNew()">🔄 立即更新</button>`;
+    bar.hidden=false;
+  }catch(e){}finally{clearTimeout(timer);}
+}
+function reloadNew(){
+  if(BUSY>0){alert("正在儲存到雲端，請等「處理中」消失後再更新。");return;}
+  location.replace(location.pathname+"?v="+Date.now());
+}
+document.getElementById("verTag").textContent="v"+WEB_VER;
+document.getElementById("verFoot").textContent="v"+WEB_VER;
+checkVer();
+setInterval(checkVer,10*60*1000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVer();});
+
+initSelects();
+// 後端網址已內建，隱藏設定列；預設「總經理」唯讀開場
+document.getElementById("cfgbar").style.display="none";
+document.querySelectorAll("#roleSwitch button").forEach(x=>x.classList.remove("active"));
+document.querySelector('#roleSwitch button[data-role="boss"]').classList.add("active");
+ROLE="boss";FSTAT="@todo";AUTOX=true;applyRoleUI();
+if(GAS){apiList();pingSheet();}
+</script>
+</body>
+</html>
