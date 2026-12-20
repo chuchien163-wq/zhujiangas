@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>竹建網頁樣式目錄</title>
+<title>竹建網頁樣式目錄 v2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Iansui&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@500;600;900&family=Chiron+GoRound+TC:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 /* 竹建 8 套樣式（只改變數，元件共用 base.css）。用法：<html data-theme="s1"> */
 :root,[data-theme="s1"]{ /* S1 企業穩重藍 */
@@ -41,6 +43,7 @@
 
 /* 竹建共用元件（配合 themes.css）。不靠外部檔案，公司網路擋 CDN 也能用 */
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:var(--fs);line-height:1.6}
 a{color:var(--primary)}
@@ -94,42 +97,183 @@ th{background:var(--surface2)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.side,.topbar .no-print,.vbar,.toast{display:none!important}.app{display:block;height:auto}.main{overflow:visible}body{background:#fff;color:#000}.card{box-shadow:none;break-inside:avoid}}
 
-.mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.mini{background:var(--bg);color:var(--text);font-family:var(--font);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;text-align:left;padding:0;font-size:16px}
-.mini .h{background:var(--side);color:var(--on-side);padding:8px 12px;font-weight:700}
-.mini .b{padding:10px 12px}
-.mini .chip{display:inline-block;background:var(--primary);color:var(--on-primary);border-radius:var(--radius);padding:4px 10px;margin-right:6px;font-weight:700}
 .num{font-size:2.2em;font-weight:800;color:var(--primary)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* ===== 2.0 新增：9～20 號，不只換顏色，字體、邊框、材質、排版都不同 ===== */
+[data-theme="s9"]{ /* S9 學習網・訓練場黃藍 */
+  --bg:#dde3e5;--surface:#fff;--surface2:#eef2f3;--text:#102c63;--muted:#3d4f74;--line:#b7c2ca;--primary:#102c63;--on-primary:#fff;--accent:#c4202b;--ok:#17633c;--warn:#8a4b00;--bad:#b3192a;
+  --side:#f5b400;--on-side:#102c63;--radius:4px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:none}
+[data-theme="s10"]{ /* S10 學習網・闖關地圖 */
+  --bg:#fff6c9;--surface:#fff;--surface2:#fff6c9;--text:#1b2440;--muted:#4b5568;--line:#1b2440;--primary:#1f5fd0;--on-primary:#fff;--accent:#b3173b;--ok:#0c6239;--warn:#8a3a00;--bad:#b3173b;
+  --side:#fff;--on-side:#1b2440;--radius:16px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:5px 6px 0 #1b2440}
+[data-theme="s11"]{ /* S11 設計案・黏土晨報 */
+  --bg:#ffe3d3;--surface:#fffaf6;--surface2:#fff3ea;--text:#4b2e39;--muted:#7d5a64;--line:#e9c4b3;--primary:#8fd6c4;--on-primary:#123f36;--accent:#a03a55;--ok:#1c6b58;--warn:#8a4b00;--bad:#a81c3a;
+  --side:#ffe3d3;--on-side:#4b2e39;--radius:30px;--font:Huninn,"Microsoft JhengHei","PingFang TC",sans-serif;--fs:17px;
+  --clay:inset 0 -10px 14px #f0d3c3,inset 0 6px 10px #fff,0 12px 22px #d49a8055;--pill:inset 0 -4px 6px #f3cdb9,0 5px 10px #e8b39a88;--shadow:var(--clay)}
+[data-theme="s12"]{ /* S12 便當格 */
+  --bg:#e9ecee;--surface:#fff;--surface2:#f2f4f5;--text:#15191c;--muted:#535d64;--line:#dfe4e7;--primary:#15191c;--on-primary:#fff;--accent:#0b6b4f;--ok:#0b6b4f;--warn:#8a5200;--bad:#b3261e;
+  --side:#e9ecee;--on-side:#15191c;--radius:26px;--font:"Chiron GoRound TC","Microsoft JhengHei","PingFang TC",sans-serif;--fs:17px;--shadow:none}
+[data-theme="s13"]{ /* S13 毛玻璃 */
+  --bg:#cfe6ea;--surface:rgba(255,255,255,.62);--surface2:rgba(255,255,255,.6);--text:#10303a;--muted:#34545e;--line:rgba(255,255,255,.95);--primary:#0c5a6b;--on-primary:#fff;--accent:#a8451a;--ok:#0d5c3c;--warn:#7a4300;--bad:#a01c2a;
+  --side:rgba(255,255,255,.5);--on-side:#10303a;--radius:22px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:0 10px 30px rgba(16,60,74,.16),inset 0 1px 0 #fff}
+[data-theme="s14"]{ /* S14 工程藍圖 */
+  --bg:#0f3d6e;--surface:#0c345f;--surface2:#134779;--text:#eef6ff;--muted:#bcd6f0;--line:#8fb8de;--primary:#ffd24a;--on-primary:#0b2c50;--accent:#ffd24a;--ok:#8ff0b4;--warn:#ffd24a;--bad:#ffb3ab;
+  --side:#0b2c50;--on-side:#eef6ff;--radius:0px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:none}
+[data-theme="s15"]{ /* S15 雜誌編輯 */
+  --bg:#fff;--surface:#fff;--surface2:#f4f3f0;--text:#141414;--muted:#55524c;--line:#141414;--primary:#b8001f;--on-primary:#fff;--accent:#b8001f;--ok:#1f5d35;--warn:#7d4a00;--bad:#b8001f;
+  --side:#fff;--on-side:#141414;--radius:0px;--font:"Noto Serif TC","PMingLiU","新細明體",serif;--fs:18px;--shadow:none}
+[data-theme="s16"]{ /* S16 手帳紙感 */
+  --bg:#e7d9bd;--surface:#fffdf4;--surface2:#f8f0da;--text:#3a2f25;--muted:#655443;--line:#cdb993;--primary:#35604f;--on-primary:#fff;--accent:#a8432a;--ok:#35604f;--warn:#85500a;--bad:#a3331f;
+  --side:#f6ecd2;--on-side:#3a2f25;--radius:3px;--font:"LXGW WenKai TC","DFKai-SB","標楷體",serif;--fs:19px;--shadow:2px 4px 9px rgba(90,64,30,.28)}
+[data-theme="s17"]{ /* S17 工安警示 */
+  --bg:#f3f2ec;--surface:#fff;--surface2:#fff3bf;--text:#111;--muted:#3d3d3d;--line:#111;--primary:#ffcb05;--on-primary:#111;--accent:#c8102e;--ok:#0a5c2b;--warn:#7a4600;--bad:#b80f28;
+  --side:#111;--on-side:#ffcb05;--radius:2px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:19px;--shadow:none}
+[data-theme="s18"]{ /* S18 黑金典藏 */
+  --bg:#15120d;--surface:#1e1912;--surface2:#2a2318;--text:#f6ecd6;--muted:#cfbd94;--line:#6f5a2e;--primary:#d9b35f;--on-primary:#1a1408;--accent:#f0d48c;--ok:#9fd8a8;--warn:#f2c46b;--bad:#ffaaa0;
+  --side:#0e0c08;--on-side:#f0d48c;--radius:0px;--font:"Noto Serif TC","PMingLiU","新細明體",serif;--fs:17px;--shadow:none}
+[data-theme="s19"]{ /* S19 復古電腦 */
+  --bg:#0a7373;--surface:#c9cccf;--surface2:#fff;--text:#000;--muted:#2f2f2f;--line:#7b7f83;--primary:#c9cccf;--on-primary:#000;--accent:#00007a;--ok:#004d1a;--warn:#5c3500;--bad:#8a0000;
+  --side:#c9cccf;--on-side:#000;--radius:0px;--font:"Microsoft JhengHei","PingFang TC",Tahoma,sans-serif;--fs:16px;--shadow:none;
+  --up:inset -1px -1px 0 #000,inset 1px 1px 0 #fff,inset -2px -2px 0 #7b7f83,inset 2px 2px 0 #e6e8ea;--down:inset -1px -1px 0 #fff,inset 1px 1px 0 #7b7f83,inset -2px -2px 0 #e6e8ea,inset 2px 2px 0 #000}
+[data-theme="s20"]{ /* S20 黑板教學 */
+  --bg:#21463a;--surface:#264f42;--surface2:#2e5b4c;--text:#f8f6ea;--muted:#d3e0d2;--line:#b9cfbf;--primary:#ffe37a;--on-primary:#2b2a14;--accent:#ffb3a1;--ok:#b7f0a8;--warn:#ffe37a;--bad:#ffc0b3;
+  --side:#1a382f;--on-side:#f8f6ea;--radius:8px;--font:Iansui,"DFKai-SB","標楷體","Microsoft JhengHei",sans-serif;--fs:20px;--shadow:none}
+
+/* 共用：大標區、進度條（每套長得不一樣） */
+.skin{background-color:var(--bg)}
+.hero{position:relative;padding:22px 24px;margin:0 0 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.hero .ht{font-size:2em;font-weight:800;line-height:1.25;margin:0}.hero .hp{margin:4px 0 12px;color:var(--muted)}
+.prog{height:16px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}.prog i{display:block;height:100%;width:65%;background:var(--primary)}
+.sideg{font-size:.82em;font-weight:700;margin:14px 12px 4px;opacity:.85}
+
+/* 9 訓練場黃藍：超大粗字、細線分隔、沒有陰影 */
+[data-theme="s9"] .hero{background:linear-gradient(160deg,#1a3c7d,#0a1b40);border:0;color:#fff;padding:34px 28px}
+[data-theme="s9"] .hero .ht{font-size:3.4em;font-weight:900;line-height:1.08;letter-spacing:-.02em}[data-theme="s9"] .hero .hp{color:#fff;font-weight:700}
+[data-theme="s9"] .hero::after{content:"";position:absolute;right:-30px;top:26px;width:44%;height:64%;border:16px solid #f5b400;border-right:0;border-bottom:0;border-radius:34px 0 0 0;opacity:.95}
+[data-theme="s9"] .hero>*{position:relative;z-index:1}[data-theme="s9"] .hero .btn{background:#f5b400;border-color:#f5b400;color:#102c63}
+[data-theme="s9"] .card>summary{font-size:1.25em;font-weight:900}[data-theme="s9"] .tile{background:none;border-top:6px solid #102c63;border-radius:0;padding:8px 0}[data-theme="s9"] .tile b{font-size:2.6em;font-weight:900;line-height:1.1}
+[data-theme="s9"] .prog{border-radius:0;height:12px}[data-theme="s9"] .prog i{background:#f5b400}
+/* 10 闖關地圖：粗黑框、硬陰影、地圖 */
+[data-theme="s10"] .hero,[data-theme="s10"] .card,[data-theme="s10"] .tile{border:3px solid #1b2440;border-radius:20px;box-shadow:5px 6px 0 #1b2440}
+[data-theme="s10"] .hero{background:#a9e1ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 160' preserveAspectRatio='xMaxYMid meet'%3E%3Cellipse cx='300' cy='150' rx='190' ry='60' fill='%239be08a' stroke='%231b2440' stroke-width='3'/%3E%3Cpath d='M170 138C220 96 250 150 290 112S330 60 372 52' fill='none' stroke='%231b2440' stroke-width='15' stroke-linecap='round'/%3E%3Cpath d='M170 138C220 96 250 150 290 112S330 60 372 52' fill='none' stroke='%23fff' stroke-width='9' stroke-dasharray='13 9'/%3E%3Cg stroke='%231b2440' stroke-width='3'%3E%3Ccircle cx='214' cy='118' r='13' fill='%233b8bff'/%3E%3Ccircle cx='290' cy='112' r='13' fill='%23ff9a2e'/%3E%3Cpath d='M372 52V14l26 10-26 10' fill='%23e0264f'/%3E%3C/g%3E%3C/svg%3E") right bottom/auto 100% no-repeat}
+[data-theme="s10"] .hero .ht{font-weight:900}[data-theme="s10"] .hero .hp{color:#1b2440}
+[data-theme="s10"] .btn{border:3px solid #1b2440;box-shadow:3px 4px 0 #1b2440}[data-theme="s10"] .btn.ghost{background:#fff;color:#1b2440}[data-theme="s10"] .btn:active{transform:translate(3px,4px);box-shadow:none}
+[data-theme="s10"] .tiles{gap:16px}[data-theme="s10"] .tile{background:#bfdfff}[data-theme="s10"] .tile:nth-child(2){background:#b9f0cf}[data-theme="s10"] .tile:nth-child(3){background:#ffd9a8}
+[data-theme="s10"] .prog{height:20px;border:3px solid #1b2440}[data-theme="s10"] .prog i{background:linear-gradient(90deg,#9be22d,#ffd233,#ff7a1a)}
+[data-theme="s10"] .side{border-right:3px solid #1b2440}[data-theme="s10"] .side button[aria-current="page"]{background:#1f5fd0;color:#fff;box-shadow:2px 3px 0 #1b2440}
+[data-theme="s10"] input,[data-theme="s10"] select,[data-theme="s10"] table{border:3px solid #1b2440}
+/* 11 黏土晨報：置中報頭、捏出來的厚度 */
+[data-theme="s11"] .hero{border:0;border-radius:40px;background:#ff9f94;color:#3d1420;box-shadow:inset 0 -16px 22px #e2705f,inset 0 9px 14px #ffd3cc,0 18px 30px #d4806a77;text-align:center}
+[data-theme="s11"] .hero .ht{font-weight:400;font-size:2.5em;text-shadow:0 2px 0 #ffd3cc}[data-theme="s11"] .hero .hp{color:#3d1420}
+[data-theme="s11"] .card{border:0;border-radius:34px}[data-theme="s11"] .card>summary{font-weight:400;font-size:1.25em}
+[data-theme="s11"] .btn{border:0;font-weight:400;border-radius:99px;box-shadow:inset 0 -5px 8px #5fb5a0,0 5px 9px #d49a8055}[data-theme="s11"] .btn.ghost,[data-theme="s11"] .hero .btn{background:#fff8f3;color:#4b2e39;box-shadow:var(--pill)}[data-theme="s11"] .btn.danger{background:#ffb1a6;color:#3d1420;box-shadow:inset 0 -5px 8px #e8776a}
+[data-theme="s11"] .tile{border-radius:28px;background:#c9c3f3;box-shadow:inset 0 -10px 14px #0000001a,inset 0 7px 10px #ffffff90,0 12px 20px #d49a8055}[data-theme="s11"] .tile:nth-child(2){background:#c4e8dc}[data-theme="s11"] .tile:nth-child(3){background:#ffd97a}[data-theme="s11"] .tile b{font-weight:400}
+[data-theme="s11"] .side{border:0}[data-theme="s11"] .side button{border-radius:99px;margin-bottom:6px;background:#fff8f3;box-shadow:var(--pill)}[data-theme="s11"] .side button[aria-current="page"]{background:#ff8f7a;color:#3d1420;font-weight:400}
+[data-theme="s11"] .prog{border:0;box-shadow:inset 0 3px 5px #e8b39a}[data-theme="s11"] .prog i{border-radius:99px}[data-theme="s11"] .badge{font-weight:400}
+/* 12 便當格：大小不一的格子 */
+[data-theme="s12"] .hero,[data-theme="s12"] .card{border:0}[data-theme="s12"] .hero{background:#15191c;color:#fff;border-radius:32px}[data-theme="s12"] .hero .hp{color:#c9d1d6}[data-theme="s12"] .hero .btn{background:#c8f169;border-color:#c8f169;color:#15191c}
+[data-theme="s12"] .tiles{grid-template-columns:2fr 1fr;grid-auto-rows:1fr}[data-theme="s12"] .tile{border-radius:26px;padding:16px 20px;background:#cfe7f7}[data-theme="s12"] .tile:first-child{grid-row:span 2;background:#c8f169;display:flex;flex-direction:column;justify-content:space-between}[data-theme="s12"] .tile:first-child b{font-size:3.6em;line-height:1}[data-theme="s12"] .tile:nth-child(3){background:#ffd7c2}
+[data-theme="s12"] .btn{border-radius:99px}[data-theme="s12"] .side{border:0}[data-theme="s12"] .side button[aria-current="page"]{background:#fff}[data-theme="s12"] .prog{border:0;height:22px}
+/* 13 毛玻璃：半透明、透出背景 */
+.skin[data-theme="s13"],[data-theme="s13"] .skin{background:radial-gradient(circle at 12% 18%,#8fd3dc 0,transparent 38%),radial-gradient(circle at 88% 12%,#ffd2a8 0,transparent 40%),radial-gradient(circle at 70% 88%,#a9d8b4 0,transparent 42%),radial-gradient(circle at 20% 92%,#f5b7a4 0,transparent 34%),#dcebee}
+[data-theme="s13"] .hero,[data-theme="s13"] .card,[data-theme="s13"] .side{-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+[data-theme="s13"] .btn{border-radius:99px}[data-theme="s13"] .btn.ghost{background:rgba(255,255,255,.6);border-color:#fff}[data-theme="s13"] .tile{border:1px solid #fff}[data-theme="s13"] .side button[aria-current="page"]{background:rgba(255,255,255,.85)}[data-theme="s13"] input,[data-theme="s13"] select{background:rgba(255,255,255,.8);border-color:#8fb3bb}[data-theme="s13"] th,[data-theme="s13"] td{border-color:#8fb3bb88}
+/* 14 工程藍圖：方格紙、標註線、圖框 */
+.skin[data-theme="s14"],[data-theme="s14"] .skin{background:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px) 0 0/100px 100px,linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px) 0 0/100px 100px,linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/20px 20px,#0f3d6e}
+[data-theme="s14"] .hero{background:none;border:2px solid #eef6ff;outline:1px solid #8fb8de;outline-offset:-8px;padding:26px 30px}
+[data-theme="s14"] .hero::after{content:"圖號 A-01　比例 1:100";position:absolute;right:7px;bottom:7px;border:1px solid #8fb8de;padding:2px 10px;font-size:.8em;color:#bcd6f0;background:#0c345f}
+[data-theme="s14"] .card{border-style:dashed}[data-theme="s14"] .tile{background:none;border:1px solid #8fb8de;position:relative}[data-theme="s14"] .tile b{font-family:Consolas,"Courier New",monospace;border-bottom:1px solid #ffd24a;display:inline-block;padding:0 12px}[data-theme="s14"] .tile{display:flex;flex-direction:column;align-items:flex-start}
+[data-theme="s14"] .btn.danger{color:#0b2c50}[data-theme="s14"] .prog{border-radius:0;height:18px}[data-theme="s14"] .prog i{background:repeating-linear-gradient(115deg,#ffd24a 0 6px,transparent 6px 11px)}
+/* 15 雜誌編輯：明體大標、只有線沒有框 */
+[data-theme="s15"] .hero{border:0;border-top:8px solid #141414;padding:14px 0 20px}[data-theme="s15"] .hero .ht{font-size:3.2em;font-weight:900;line-height:1.12;letter-spacing:-.01em}[data-theme="s15"] .hero .hp{font-size:1.1em}
+[data-theme="s15"] .card{border:0;border-top:1px solid #141414}[data-theme="s15"] .card>summary{padding:12px 0;font-size:1.3em;font-weight:900}[data-theme="s15"] .card .body{padding:0 0 18px}
+[data-theme="s15"] .tiles{gap:0}[data-theme="s15"] .tile{background:none;padding:4px 18px;border-left:1px solid #141414}[data-theme="s15"] .tile:first-child{border:0;padding-left:0}[data-theme="s15"] .tile b{font-size:3.2em;line-height:1.05;font-weight:900;color:#b8001f}
+[data-theme="s15"] .side button{border-radius:0;border-bottom:1px solid #d8d5ce}[data-theme="s15"] .side button[aria-current="page"]{background:none;color:#b8001f}[data-theme="s15"] .prog{height:4px;border:0;background:#d8d5ce}
+/* 16 手帳紙感：膠帶、橫線、螢光筆 */
+.skin[data-theme="s16"],[data-theme="s16"] .skin{background:radial-gradient(#b79f75 1.1px,transparent 1.4px) 0 0/20px 20px,#e7d9bd}
+[data-theme="s16"] .hero,[data-theme="s16"] .card{position:relative;overflow:visible;border:0;margin-top:22px;background:repeating-linear-gradient(transparent 0 31px,#dfe6ea 31px 32px),#fffdf4}
+[data-theme="s16"] .hero{transform:rotate(-.6deg)}[data-theme="s16"] .hero::before,[data-theme="s16"] .card::before{content:"";position:absolute;top:-12px;left:34px;width:92px;height:24px;background:#9cc9b8cc;transform:rotate(-3deg);clip-path:polygon(3% 0,97% 0,100% 25%,97% 50%,100% 75%,97% 100%,3% 100%,0 75%,3% 50%,0 25%)}[data-theme="s16"] .card:nth-of-type(even)::before{left:auto;right:40px;background:#f1b9a4cc;transform:rotate(4deg)}
+[data-theme="s16"] .hero .ht{display:inline;font-weight:700;background:linear-gradient(transparent 58%,#ffe27a 58% 92%,transparent 92%)}
+[data-theme="s16"] .tile{background:#fff1a8;box-shadow:2px 3px 6px rgba(90,64,30,.25);border-radius:2px;transform:rotate(-1.4deg)}[data-theme="s16"] .tile:nth-child(2){background:#cfe8dc;transform:rotate(1deg)}[data-theme="s16"] .tile:nth-child(3){background:#f8d3c5;transform:rotate(-.5deg)}
+[data-theme="s16"] .btn{border-radius:20px 6px 18px 8px}[data-theme="s16"] .prog{border-radius:9px;border:2px solid #655443}[data-theme="s16"] .prog i{background:repeating-linear-gradient(120deg,#35604f 0 5px,#5f8f7c 5px 8px)}
+/* 17 工安警示：斜紋、路牌粗框 */
+[data-theme="s17"] .hero{border:4px solid #111;background:#ffcb05;padding:36px 24px 22px}[data-theme="s17"] .hero::before{content:"";position:absolute;inset:0 0 auto 0;height:18px;background:repeating-linear-gradient(-45deg,#111 0 16px,#ffcb05 16px 32px)}[data-theme="s17"] .hero .ht{font-weight:900;font-size:2.3em}[data-theme="s17"] .hero .hp{color:#111;font-weight:700}[data-theme="s17"] .hero .btn{background:#111;color:#ffcb05;border-color:#111}
+[data-theme="s17"] .card{border:3px solid #111}[data-theme="s17"] .card>summary{background:#111;color:#ffcb05}[data-theme="s17"] .card .body{padding-top:14px}[data-theme="s17"] .btn{border:3px solid #111}[data-theme="s17"] .btn.ghost{background:#fff;color:#111}[data-theme="s17"] .btn.danger{color:#fff}
+[data-theme="s17"] .tile{border:3px solid #111;background:#fff}[data-theme="s17"] .tile b{font-weight:900}[data-theme="s17"] .tile:nth-child(3){background:#b80f28;color:#fff}[data-theme="s17"] .side button[aria-current="page"]{background:#ffcb05;color:#111}
+[data-theme="s17"] .prog{border:3px solid #111;border-radius:0;height:22px}[data-theme="s17"] .prog i{background:repeating-linear-gradient(-45deg,#111 0 10px,#ffcb05 10px 20px)}[data-theme="s17"] .alert{border-left-width:14px;border-color:#c8102e}
+/* 18 黑金典藏：細金框、明體、置中 */
+[data-theme="s18"] .hero{text-align:center;border:1px solid #d9b35f;outline:1px solid #6f5a2e;outline-offset:-9px;padding:36px 26px 30px;background:radial-gradient(circle at 50% 0,#3a2f1a,#1e1912 70%)}[data-theme="s18"] .hero .ht{font-weight:600;letter-spacing:.16em;color:#f0d48c;font-size:2.1em}[data-theme="s18"] .hero .hp{letter-spacing:.06em}
+[data-theme="s18"] .card>summary{font-weight:600;color:#f0d48c}[data-theme="s18"] .tile{background:none;border:1px solid #6f5a2e;text-align:center}[data-theme="s18"] .tile b{font-weight:500;color:#f0d48c;font-size:2.2em}[data-theme="s18"] .btn{font-weight:600}[data-theme="s18"] .btn.danger{color:#1a1408}[data-theme="s18"] .prog{height:6px}[data-theme="s18"] .side button[aria-current="page"]{border-left:3px solid #d9b35f}
+/* 19 復古電腦：視窗標題列、凸起按鈕 */
+[data-theme="s19"] .hero,[data-theme="s19"] .card,[data-theme="s19"] .side{border:0;box-shadow:var(--up)}[data-theme="s19"] .hero{padding:44px 18px 18px}[data-theme="s19"] .hero::before{content:"竹建系統.exe　　　　";position:absolute;left:4px;right:4px;top:4px;height:28px;line-height:28px;padding-left:10px;background:linear-gradient(90deg,#00007a,#1668a8);color:#fff;font-weight:700;font-size:15px}[data-theme="s19"] .hero::after{content:"✕";position:absolute;right:8px;top:8px;width:22px;height:20px;line-height:20px;text-align:center;background:#c9cccf;box-shadow:var(--up);font-weight:900;font-size:13px}
+[data-theme="s19"] .hero .ht{font-size:1.6em}[data-theme="s19"] .card{padding:4px}[data-theme="s19"] .card>summary{background:linear-gradient(90deg,#00007a,#1668a8);color:#fff;padding:4px 10px;min-height:44px}[data-theme="s19"] .card .body{padding:14px 12px}
+[data-theme="s19"] .btn,[data-theme="s19"] .btn.ghost{border:0;background:#c9cccf;color:#000;box-shadow:var(--up);font-weight:400}[data-theme="s19"] .btn:active{box-shadow:var(--down)}[data-theme="s19"] .btn.danger{color:#8a0000;font-weight:700}[data-theme="s19"] .tile,[data-theme="s19"] input,[data-theme="s19"] select{border:0;background:#fff;box-shadow:var(--down);padding:10px 14px}[data-theme="s19"] .tile b{font-family:"Courier New",monospace}
+[data-theme="s19"] .side button[aria-current="page"]{background:#00007a;color:#fff}[data-theme="s19"] .prog{border:0;border-radius:0;height:24px;padding:4px;background:#fff;box-shadow:var(--down)}[data-theme="s19"] .prog i{background:repeating-linear-gradient(90deg,#00007a 0 12px,#fff 12px 15px)}[data-theme="s19"] .where{color:#fff}[data-theme="s19"] .card .where{color:#2f2f2f}
+/* 20 黑板教學：木框、粉筆線 */
+.skin[data-theme="s20"],[data-theme="s20"] .skin{background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.09),transparent 55%),radial-gradient(ellipse at 80% 75%,rgba(255,255,255,.07),transparent 50%),#21463a}
+[data-theme="s20"] .hero{background:none;border:12px solid #a8713c;border-radius:6px;box-shadow:inset 0 0 0 2px #6d4521,inset 0 0 26px rgba(0,0,0,.35)}[data-theme="s20"] .hero .ht{font-weight:400;font-size:2.4em;color:#ffe37a}[data-theme="s20"] .hero::after{content:"";position:absolute;left:24px;right:24px;bottom:10px;height:3px;border-radius:9px;background:repeating-linear-gradient(90deg,#f8f6ea 0 30px,#f8f6ea88 30px 34px)}
+[data-theme="s20"] .card{border:2px dashed #b9cfbf;background:none}[data-theme="s20"] .card>summary{font-weight:400;font-size:1.15em;color:#ffe37a}[data-theme="s20"] .tile{background:none;border:2px solid #f8f6ea;border-radius:60px 50px 56px 48px/50px 58px 46px 60px;text-align:center}[data-theme="s20"] .tile b{font-weight:400}[data-theme="s20"] .btn{font-weight:400}[data-theme="s20"] .btn.danger{color:#2b2a14}[data-theme="s20"] .prog{border:2px solid #f8f6ea;background:none}
+
+/* 總覽小畫面：每張都用同一組元件縮小，才能公平比較 */
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px 20px}
+.mini{display:flex;flex-direction:column;background:none;border:0;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit;border-radius:14px}
+.mini .scr{height:270px;overflow:hidden;border-radius:12px;border:1px solid #9fb0c4;color:var(--text);font-family:var(--font);font-size:12px;line-height:1.5;padding:0;display:flex;pointer-events:none}
+.mini:hover .scr{outline:3px solid #1d4e89;outline-offset:2px}
+.mini .ms{flex:0 0 52px;background:var(--side);border-right:1px solid var(--line);padding:10px 6px}.mini .ms i{display:block;height:7px;border-radius:4px;background:var(--on-side);opacity:.45;margin-bottom:9px}.mini .ms i:first-child{opacity:1;height:10px}
+.mini .mm{flex:1;min-width:0;padding:10px}.mini .hero{padding:12px 14px;margin-bottom:10px}.mini .hero .ht{font-size:20px}.mini .hero .hp{margin:2px 0 6px;font-size:12px}.mini .tiles{grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}.mini .tile{padding:6px 9px}.mini .tile b{font-size:20px;line-height:1.2}
+.mini .btn{min-height:0;padding:3px 11px;border-width:1.5px;font-size:12px}.mini .badge{font-size:11px;padding:1px 8px}.mini .row{gap:6px}.mini .prog{height:10px;margin-top:10px}
+.mini[data-theme="s9"] .hero,.mini [data-theme="s9"] .hero{padding:14px}.mini [data-theme="s9"] .hero .ht{font-size:27px}.mini [data-theme="s9"] .hero::after{border-width:9px;right:-14px;top:14px;border-radius:18px 0 0 0}.mini [data-theme="s9"] .tile{padding:4px 0;border-top-width:4px}.mini [data-theme="s9"] .tile b{font-size:26px}
+.mini [data-theme="s10"] .hero,.mini [data-theme="s10"] .tile{border-width:2px;border-radius:12px;box-shadow:2px 3px 0 #1b2440}.mini [data-theme="s10"] .btn{border-width:2px;box-shadow:2px 2px 0 #1b2440}.mini [data-theme="s10"] .prog{border-width:2px;height:12px}
+.mini [data-theme="s11"] .hero{border-radius:24px;box-shadow:inset 0 -8px 12px #e2705f,inset 0 5px 8px #ffd3cc,0 8px 14px #d4806a77}.mini [data-theme="s11"] .tile{border-radius:16px;box-shadow:inset 0 -5px 8px #0000001a,inset 0 4px 6px #ffffff90,0 5px 9px #d49a8055}.mini [data-theme="s11"] .ms i{background:#fff8f3;opacity:1;height:13px;border-radius:9px;box-shadow:var(--pill)}.mini [data-theme="s11"] .ms i:first-child{background:#ff8f7a}
+.mini [data-theme="s12"] .hero{border-radius:18px}.mini [data-theme="s12"] .tiles{grid-template-columns:2fr 1fr}.mini [data-theme="s12"] .tile{border-radius:14px;padding:5px 10px}.mini [data-theme="s12"] .tile:first-child b{font-size:38px}.mini [data-theme="s12"] .tile b{font-size:17px}
+.mini [data-theme="s14"] .hero{padding:14px 16px;outline-offset:-5px}.mini [data-theme="s14"] .hero::after{font-size:9px;padding:0 5px;right:4px;bottom:4px}.mini [data-theme="s14"] .tile b{padding:0 6px}
+.mini [data-theme="s15"] .hero{padding:8px 0 6px;border-top-width:5px}.mini [data-theme="s15"] .hero .ht{font-size:28px}.mini [data-theme="s15"] .tile{padding:0 8px}.mini [data-theme="s15"] .tile b{font-size:27px}.mini [data-theme="s15"] .prog{height:3px}
+.mini [data-theme="s16"] .hero{margin-top:10px;background:repeating-linear-gradient(transparent 0 17px,#dfe6ea 17px 18px),#fffdf4}.mini [data-theme="s16"] .hero::before{width:54px;height:15px;top:-8px;left:20px}
+.mini [data-theme="s17"] .hero{border-width:3px;padding:20px 12px 9px}.mini [data-theme="s17"] .hero::before{height:11px;background:repeating-linear-gradient(-45deg,#111 0 8px,#ffcb05 8px 16px)}.mini [data-theme="s17"] .tile,.mini [data-theme="s17"] .btn{border-width:2px}.mini [data-theme="s17"] .prog{border-width:2px;height:13px}
+.mini [data-theme="s18"] .hero{padding:16px 12px 14px;outline-offset:-5px}.mini [data-theme="s18"] .hero .ht{font-size:19px}.mini [data-theme="s18"] .prog{height:5px}
+.mini [data-theme="s19"] .hero{padding:29px 10px 9px}.mini [data-theme="s19"] .hero::before{height:18px;line-height:18px;font-size:11px;padding-left:6px}.mini [data-theme="s19"] .hero::after{width:15px;height:14px;line-height:14px;font-size:9px;top:6px;right:7px}.mini [data-theme="s19"] .prog{height:16px;padding:3px}
+.mini [data-theme="s20"] .hero{border-width:7px;padding:8px 12px 14px}.mini [data-theme="s20"] .hero .ht{font-size:23px}.mini [data-theme="s20"] .hero::after{left:12px;right:12px;bottom:6px;height:2px}.mini [data-theme="s20"] .tile{border-width:1.5px;padding:5px 4px}
+.mini [data-theme="s4"] .btn{border-radius:4px}.mini [data-theme="s8"] .hero{border-width:1.5px}
+.cap{padding:10px 4px 0}.cap b{font-size:18px}.cap .tag{display:inline-block;margin-left:8px;padding:1px 10px;border-radius:99px;font-size:15px;font-weight:700;background:#14213d;color:#fff}.cap .tag.new{background:#c8102e}.cap div{color:#4a5872;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.chips button{font:inherit;min-height:44px;padding:6px 16px;border-radius:99px;border:2px solid #1d4e89;background:#fff;color:#1d4e89;font-weight:700;cursor:pointer}.chips button[aria-pressed="true"]{background:#1d4e89;color:#fff}
+.ver{font-size:.75em;font-weight:700;border:1px solid currentColor;border-radius:99px;padding:1px 9px;margin-left:6px;vertical-align:middle}
+#real{text-decoration:none}
+@media (max-width:760px){.hero .ht{font-size:1.7em}[data-theme="s9"] .hero .ht,[data-theme="s15"] .hero .ht{font-size:2.3em}[data-theme="s10"] .hero{background-size:auto 60%;padding-bottom:96px}[data-theme="s14"] .hero{padding-bottom:50px}.mini [data-theme="s10"] .hero{background-size:auto 100%;padding-bottom:12px}.mini [data-theme="s14"] .hero{padding-bottom:14px}}
+[data-theme="s19"] .badge{background:#fff}[data-theme="s15"] .mini .tile:first-child,.mini [data-theme="s15"] .tile:first-child{padding-left:0}
+[data-theme="s11"] .num{color:#a03a55}[data-theme="s17"] .num{color:#b80f28}[data-theme="s19"] .num{color:#00007a}
+@media (max-width:760px){#detail .hero::after{max-width:100%}[data-theme="s9"] #detail .hero{padding-bottom:84px}[data-theme="s9"] #detail .hero::after{top:auto;bottom:-16px;height:74px;width:46%}}
 </style>
 </head>
 <body>
 <div class="vbar" id="vbar" role="status"></div>
-<div class="app">
+<div class="app skin">
   <nav class="side" id="side" aria-label="樣式選單">
-    <h1>🎨 樣式目錄</h1>
-    <button data-t="all" aria-current="page">📚 8 套總覽</button>
-    <button data-t="s1">1. 企業穩重藍</button><button data-t="s2">2. 清爽白</button><button data-t="s3">3. 深色儀表板</button><button data-t="s4">4. 大字易讀</button><button data-t="s5">5. 溫暖福委橘</button><button data-t="s6">6. 工務工程灰</button><button data-t="s7">7. 手機打卡</button><button data-t="s8">8. 列印報表</button>
+    <h1>🎨 樣式目錄<span class="ver">v2.0</span></h1>
+    <button data-t="all" aria-current="page">📚 20 種總覽</button><div class="sideg">我們做過的</div><button data-t="s9">9. 訓練場黃藍</button><button data-t="s10">10. 闖關地圖</button><button data-t="s11">11. 黏土晨報</button><div class="sideg">新找的</div><button data-t="s12">12. 便當格</button><button data-t="s13">13. 毛玻璃</button><button data-t="s14">14. 工程藍圖</button><button data-t="s15">15. 雜誌編輯</button><button data-t="s16">16. 手帳紙感</button><button data-t="s17">17. 工安警示</button><button data-t="s18">18. 黑金典藏</button><button data-t="s19">19. 復古電腦</button><button data-t="s20">20. 黑板教學</button><div class="sideg">原本的 8 種</div><button data-t="s1">1. 企業穩重藍</button><button data-t="s2">2. 清爽白</button><button data-t="s3">3. 深色儀表板</button><button data-t="s4">4. 大字易讀</button><button data-t="s5">5. 溫暖福委橘</button><button data-t="s6">6. 工務工程灰</button><button data-t="s7">7. 手機打卡</button><button data-t="s8">8. 列印報表</button>
   </nav>
   <main class="main" id="main">
     <div class="topbar">
       <div><button class="btn ghost menu-toggle" id="menuBtn" aria-controls="side" aria-expanded="false">☰ 選單</button>
-      <span class="where" id="where">你在：8 套總覽</span></div>
+      <span class="where" id="where">你在：20 種總覽</span></div>
       <div class="no-print"><button class="btn ghost" id="tourBtn">🎓 新手教學</button></div>
     </div>
     <section id="overview">
       <details class="card" open><summary>怎麼用這一頁</summary><div class="body">
-        看下面 8 張小卡，挑一套喜歡的，點進去看完整畫面。決定後，跟 Claude 說「<b>用第 X 號樣式</b>」就好。
+        每張小圖都是同樣的內容，只換樣式。<b>點進去</b>看完整畫面，喜歡就跟 Claude 說「<b>用第 X 號樣式</b>」。
       </div></details>
+      <div class="chips" id="chips" role="group" aria-label="篩選樣式"></div>
       <div class="mini-grid" id="minis"></div>
     </section>
     <section id="detail" hidden>
+      <div class="hero"><p class="ht">今天要處理的事</p><p class="hp">竹建瓦斯範例系統，看大標和按鈕的感覺</p><button class="btn" type="button">開始處理</button></div>
       <details class="card" open><summary id="dTitle">樣式</summary><div class="body">
         <div class="row"><span class="num" id="dNum">1</span><div><div id="dFeel"></div><div class="where" id="dUse"></div><div class="where" id="dNot"></div></div></div>
         <p><button class="btn" id="copyBtn">📋 複製「用第 X 號樣式」</button></p>
+        <div class="row"><button class="btn ghost" id="prevBtn">← 上一種</button><button class="btn ghost" id="nextBtn">下一種 →</button><button class="btn ghost" id="backBtn">📚 回總覽</button><a class="btn ghost" id="real" target="_blank" rel="noopener" hidden></a></div>
       </div></details>
       <details class="card" open><summary>數字卡片</summary><div class="body">
         <div class="tiles"><div class="tile">本月案件<b>28</b></div><div class="tile">已完工<b>21</b></div><div class="tile">待處理<b>7</b></div></div>
+        <p style="margin:16px 0 6px">本月進度 65%</p><div class="prog" role="img" aria-label="進度 65%"><i></i></div>
       </div></details>
       <details class="card" open><summary>按鈕與標籤</summary><div class="body">
         <div class="row"><button class="btn">儲存</button><button class="btn ghost">取消</button><button class="btn danger">刪除</button>
@@ -153,28 +297,38 @@ th{background:var(--surface2)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
-const APP_VERSION = "1.0";
-const WHATS_NEW = "第一版：8 套樣式";
-const LS_KEY = "styleGallery_v1";
-const S = [["s1", "企業穩重藍", "正式、可信賴", "合約、會議追蹤、對外報告、管理系統", "活動、福利類（太嚴肅）"], ["s2", "清爽白", "乾淨、輕鬆", "學習網、說明頁、查詢工具、筆記", "資料很多的儀表板（層次不夠）"], ["s3", "深色儀表板", "專注、科技感", "監控畫面、數據儀表板、整壓站、長時間盯螢幕", "要列印的頁面、年長同仁"], ["s4", "大字易讀", "看得清楚、好按", "給年長同仁、現場人員、公告、健康系統", "資訊密度高的管理後台"], ["s5", "溫暖福委橘", "親切、有活動感", "員工旅遊、尾牙、點餐、禮品、問卷", "正式報告、法規文件"], ["s6", "工務工程灰", "實用、工程感", "工務、管線、物料、CAD 輔助、維修履歷", "福利、活動類"], ["s7", "手機打卡", "大按鈕、單手操作", "簽到、打卡、現場巡檢、抄表、手機填報", "桌機管理後台"], ["s8", "列印報表", "黑白、正式公文感", "要印出來的報表、簽核單、會議紀錄", "在螢幕上長時間操作"]];
+const APP_VERSION = "2.0";
+const WHATS_NEW = "樣式從 8 種變 20 種：加入學習網、設計案的樣式，再加 9 種新的；小卡改成真的小畫面";
+const LS_KEY = "styleGallery_v2";
+const S = [["s1", "企業穩重藍", "正式、可信賴", "合約、會議追蹤、對外報告、管理系統", "活動、福利類（太嚴肅）"], ["s2", "清爽白", "乾淨、輕鬆", "說明頁、查詢工具、筆記", "資料很多的儀表板（層次不夠）"], ["s3", "深色儀表板", "專注、科技感", "監控畫面、數據儀表板、整壓站、長時間盯螢幕", "要列印的頁面、年長同仁"], ["s4", "大字易讀", "看得清楚、好按", "給年長同仁、現場人員、公告、健康系統", "資訊密度高的管理後台"], ["s5", "溫暖福委橘", "親切、有活動感", "員工旅遊、尾牙、點餐、禮品、問卷", "正式報告、法規文件"], ["s6", "工務工程灰", "實用、工程感", "工務、管線、物料、CAD 輔助、維修履歷", "福利、活動類"], ["s7", "手機打卡", "大按鈕、單手操作", "簽到、打卡、現場巡檢、抄表、手機填報", "桌機管理後台"], ["s8", "列印報表", "黑白、正式公文感", "要印出來的報表、簽核單、會議紀錄", "在螢幕上長時間操作"], ["s9", "訓練場黃藍", "超大粗字、有氣勢（學習網首頁）", "網站首頁、訓練宣導、活動主視覺", "每天填資料的後台（字太大，放不多）"], ["s10", "闖關地圖", "粗黑框、像玩遊戲（學習網目錄）", "教育訓練、測驗、集點任務、新手教學", "正式報告、給主管機關看的頁面"], ["s11", "黏土晨報", "軟軟厚厚、像早報（設計案系統）", "每日待辦、案件追蹤、團隊內部系統", "一頁要塞很多資料的大表格"], ["s12", "便當格", "大小格子拼起來，重點一眼看到", "首頁總覽、系統總目錄、成果展示", "很長的文字說明、法規"], ["s13", "毛玻璃", "半透明、輕盈、像手機系統", "形象頁、個人健康、展示用首頁", "老電腦（會比較慢）、要列印的頁面"], ["s14", "工程藍圖", "方格紙、圖框、標註線", "工務設計、看圖教學、管線與整壓站介紹", "福利活動、要列印的頁面（底色深）"], ["s15", "雜誌編輯", "明體大標、只用線條、留白多", "公司介紹、電子報、年度回顧、長文章", "要一直按按鈕的操作系統"], ["s16", "手帳紙感", "紙膠帶、便利貼、手寫感", "員工旅遊行程、回憶錄、上課筆記", "正式報告、大量數據"], ["s17", "工安警示", "黃黑斜紋、粗框、很醒目", "工安宣導、搶修演習、施工公告、危險提醒", "每天長時間看的系統（太刺激）"], ["s18", "黑金典藏", "深色細金框、隆重", "尾牙、頒獎、週年慶、貴賓邀請", "日常作業系統、要列印的頁面"], ["s19", "復古電腦", "90 年代視窗、懷舊有趣", "尾牙遊戲、抽獎、趣味測驗", "正式場合、給客戶看的頁面"], ["s20", "黑板教學", "木框黑板、粉筆字", "上課教材、考前重點、口試練習", "數據儀表板、要列印的頁面"]];
+const REAL = {s9:["學習網首頁","index.html"], s10:["學習網（登入後的目錄）","index.html"], s11:["設計案管理系統","design_cases.html"]};
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200); }
 const minis = document.getElementById("minis");
-S.forEach(([k, n, feel, use], i) => {
-  const b = document.createElement("button"); b.className = "mini"; b.setAttribute("data-theme", k);
-  b.innerHTML = "<div class='h'>" + (i + 1) + ". " + n + "</div><div class='b'><div><span class='chip'>按鈕</span><span class='badge ok'>完成</span></div><div style='margin-top:6px'>" + feel + "</div><div style='color:var(--muted);font-size:.9em'>適合：" + use + "</div></div>";
-  b.onclick = () => show(k); minis.appendChild(b);
-});
+const CATS = [["全部", () => true], ["我們做過的", i => i > 8 && i < 12], ["新找的", i => i > 11], ["正式、對外", i => [1, 8, 12, 15].includes(i)], ["工務、現場", i => [4, 6, 7, 11, 14, 17].includes(i)], ["訓練、教學", i => [2, 9, 10, 16, 20].includes(i)], ["活動、尾牙", i => [5, 16, 18, 19].includes(i)]];
+const ORDER = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 1, 2, 3, 4, 5, 6, 7, 8];
+const chips = document.getElementById("chips");
+function draw(c) {
+  [...chips.children].forEach((b, j) => b.setAttribute("aria-pressed", j === c)); minis.textContent = "";
+  ORDER.filter(CATS[c][1]).forEach(no => {
+    const [k, n, feel, use] = S[no - 1], b = document.createElement("button"); b.className = "mini"; b.type = "button"; b.setAttribute("aria-label", no + " 號 " + n + "，點開看完整畫面");
+    b.innerHTML = "<div class='scr skin' data-theme='" + k + "' aria-hidden='true'><div class='ms'><i></i><i></i><i></i><i></i></div><div class='mm'><div class='hero'><p class='ht'>今天的事</p><p class='hp'>還有 7 件要追</p><span class='btn'>開始處理</span></div><div class='tiles'><div class='tile'>案件<b>28</b></div><div class='tile'>完工<b>21</b></div><div class='tile'>待辦<b>7</b></div></div><div class='row'><span class='btn'>儲存</span><span class='btn ghost'>取消</span><span class='badge ok'>完成</span></div><div class='prog'><i></i></div></div></div>"
+      + "<div class='cap'><b>" + no + ". " + n + "</b>" + (no > 11 ? "<span class='tag new'>新</span>" : no > 8 ? "<span class='tag'>我們做過</span>" : "") + "<div>" + feel + "</div><div>適合：" + use + "</div></div>";
+    b.onclick = () => show(k); minis.appendChild(b);
+  });
+}
+CATS.forEach(([t], j) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => draw(j); chips.appendChild(b); });
+draw(0);
 function show(k) {
   document.querySelectorAll(".side button").forEach(b => b.dataset.t === k ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   document.getElementById("side").classList.remove("open");
   if (k === "all") {
     document.documentElement.setAttribute("data-theme", "s1");
     document.getElementById("overview").hidden = false; document.getElementById("detail").hidden = true;
-    document.getElementById("where").textContent = "你在：8 套總覽"; return;
+    document.getElementById("where").textContent = "你在：20 種總覽"; return;
   }
   const i = S.findIndex(s => s[0] === k), [, n, feel, use, not] = S[i];
   document.documentElement.setAttribute("data-theme", k);
@@ -190,13 +344,16 @@ function show(k) {
     const txt = "用第 " + (i + 1) + " 號樣式（" + n + "）";
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("已複製：" + txt)).catch(() => toast("請手動複製：" + txt));
   };
+  const step = d => show(S[(i + d + S.length) % S.length][0]);
+  document.getElementById("prevBtn").onclick = () => step(-1); document.getElementById("nextBtn").onclick = () => step(1); document.getElementById("backBtn").onclick = () => show("all");
+  const r = document.getElementById("real"); r.hidden = !REAL[k]; if (REAL[k]) { r.textContent = "🔗 看真的：" + REAL[k][0]; r.href = REAL[k][1]; }
   document.getElementById("main").scrollTop = 0;
 }
 document.querySelectorAll(".side button").forEach(b => b.addEventListener("click", () => show(b.dataset.t)));
 document.getElementById("menuBtn").addEventListener("click", e => {
   const s = document.getElementById("side"); s.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", s.classList.contains("open"));
 });
-const TOUR = [["#side", "左邊選單：先看「8 套總覽」，或直接點某一號。"], ["#minis", "點任一張小卡，就會看到那一套的完整畫面。"], ["#tourBtn", "忘記怎麼用，隨時按這裡重看。"]];
+const TOUR = [["#side", "左邊選單：先看「20 種總覽」，或直接點某一號。"], ["#minis", "點任一張小圖，就會看到那一種的完整畫面。"], ["#tourBtn", "忘記怎麼用，隨時按這裡重看。"]];
 function tour(i = 0, steps) {
   steps = steps || TOUR.filter(s => { const e = document.querySelector(s[0]); return e && e.offsetParent; });
   document.querySelectorAll(".tourTip").forEach(n => n.remove());
@@ -217,7 +374,7 @@ function checkVersion() {
     .then(r => r.text()).then(h => {
       const m = h.match(/APP_VERSION\s*=\s*"([^"]+)"/), n = h.match(/WHATS_NEW\s*=\s*"([^"]*)"/);
       if (m && m[1] !== APP_VERSION) { const bar = document.getElementById("vbar");
-        bar.innerHTML = "有新版本 v" + m[1] + "（你現在是 v" + APP_VERSION + "）" + (n ? "：" + n[1] : "") + " <button class='btn ghost' onclick='location.reload(true)'>🔄 立即更新</button>"; bar.classList.add("show"); }
+        bar.innerHTML = "有新版本 v" + m[1] + "（你現在是 v" + APP_VERSION + "）" + (n ? "：" + n[1] : "") + " <button class='btn ghost' onclick='location.reload()'>🔄 立即更新</button><button class='btn ghost' onclick='this.parentNode.classList.remove(\"show\")'>稍後</button>"; bar.classList.add("show"); }
     }).catch(() => {}).finally(() => clearTimeout(dog));
 }
 checkVersion(); setInterval(checkVersion, 600000);
