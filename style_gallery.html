@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>竹建網頁樣式目錄 v2.0</title>
+<title>竹建網頁樣式目錄 v2.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Iansui&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@500;600;900&family=Chiron+GoRound+TC:wght@400;700;800&display=swap" rel="stylesheet">
+
 <style>
 /* 竹建 8 套樣式（只改變數，元件共用 base.css）。用法：<html data-theme="s1"> */
 :root,[data-theme="s1"]{ /* S1 企業穩重藍 */
@@ -242,14 +242,36 @@ th{background:var(--surface2)}
 [data-theme="s19"] .badge{background:#fff}[data-theme="s15"] .mini .tile:first-child,.mini [data-theme="s15"] .tile:first-child{padding-left:0}
 [data-theme="s11"] .num{color:#a03a55}[data-theme="s17"] .num{color:#b80f28}[data-theme="s19"] .num{color:#00007a}
 @media (max-width:760px){#detail .hero::after{max-width:100%}[data-theme="s9"] #detail .hero{padding-bottom:84px}[data-theme="s9"] #detail .hero::after{top:auto;bottom:-16px;height:74px;width:46%}}
+/* ===== 2.1 字體：樣式和字體分開選。--head 管大標、卡片標題、數字；內文另外用好讀的字 ===== */
+:root{--head:"Noto Sans TC";--hw:800}
+[data-theme="s1"]{--head:"Noto Sans TC";--hw:900}[data-theme="s2"]{--head:"Chiron GoRound TC";--hw:700}[data-theme="s3"]{--head:"WDXL Lubrifont TC";--hw:400}[data-theme="s4"]{--head:"Noto Sans TC";--hw:900}
+[data-theme="s5"]{--head:"Huninn";--hw:400}[data-theme="s6"]{--head:"Chocolate Classical Sans";--hw:400}[data-theme="s7"]{--head:"Chiron GoRound TC";--hw:900}[data-theme="s8"]{--head:"DFKai-SB","BiauKai","標楷體";--hw:700}
+[data-theme="s9"]{--head:"Noto Sans TC";--hw:900}[data-theme="s10"]{--head:"LXGW Marker Gothic";--hw:400}[data-theme="s11"]{--head:"Huninn";--hw:400}[data-theme="s12"]{--head:"Chiron GoRound TC";--hw:900}
+[data-theme="s13"]{--head:"LXGW WenKai TC";--hw:700}[data-theme="s14"]{--head:"WDXL Lubrifont TC";--hw:400}[data-theme="s15"]{--head:"Noto Serif TC";--hw:900}[data-theme="s16"]{--head:"Iansui";--hw:400}
+[data-theme="s17"]{--head:"Dela Gothic One";--hw:400}[data-theme="s18"]{--head:"UoqMunThenKhung";--hw:400}[data-theme="s19"]{--head:"DotGothic16";--hw:400}[data-theme="s20"]{--head:"Yuji Syuku";--hw:400}
+[data-theme] .hero .ht,[data-theme] .card>summary,[data-theme] .tile b,[data-theme] .side h1,[data-theme] .num{font-family:var(--userHead,var(--head)),"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;font-weight:var(--userHw,var(--hw));font-synthesis:none}
+[data-theme="s14"] .tile b{font-family:var(--userHead,var(--head)),Consolas,monospace}
+[data-theme="s3"] .hero .ht,[data-theme="s14"] .hero .ht{font-size:2.5em;letter-spacing:.03em}.mini [data-theme="s3"] .hero .ht,.mini [data-theme="s14"] .hero .ht{font-size:26px}
+[data-theme="s17"] .hero .ht{font-size:2em}.mini [data-theme="s17"] .hero .ht{font-size:19px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.fcard{display:flex;flex-direction:column;background:#fff;color:#14213d;border:1px solid #cdd7e4;border-radius:12px;padding:16px 18px;min-width:0}
+.fcard .s{font-size:38px;line-height:1.3;margin:0 0 10px;overflow-wrap:anywhere;font-synthesis:none;min-height:50px}.fcard .i{font-size:16px;color:#4a5872}.fcard .i b{color:#14213d;font-size:18px}.fcard .btn{margin-top:12px;align-self:flex-start}
+.miss{font-size:15px;color:#8a1c00;font-weight:700;margin-top:6px}
+.fpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}
+.fpick button{min-height:72px;padding:8px 10px;border:2px solid #9fb0c4;border-radius:10px;background:#fff;color:#14213d;cursor:pointer;text-align:left;font-size:15px;font-family:"Microsoft JhengHei","PingFang TC",sans-serif;line-height:1.3}
+.fpick button span{display:block;font-size:25px;font-synthesis:none;white-space:nowrap;overflow:hidden}.fpick button[aria-pressed="true"]{border-color:#c8102e;box-shadow:0 0 0 2px #c8102e}
+@media (max-width:760px){.fgrid{grid-template-columns:1fr}.fcard .s{font-size:32px}.fpick{grid-template-columns:1fr 1fr}}
+
+#dMiss{color:inherit}#dMiss:not(:empty)::before{content:"⚠ "}
 </style>
 </head>
 <body>
 <div class="vbar" id="vbar" role="status"></div>
 <div class="app skin">
   <nav class="side" id="side" aria-label="樣式選單">
-    <h1>🎨 樣式目錄<span class="ver">v2.0</span></h1>
-    <button data-t="all" aria-current="page">📚 20 種總覽</button><div class="sideg">我們做過的</div><button data-t="s9">9. 訓練場黃藍</button><button data-t="s10">10. 闖關地圖</button><button data-t="s11">11. 黏土晨報</button><div class="sideg">新找的</div><button data-t="s12">12. 便當格</button><button data-t="s13">13. 毛玻璃</button><button data-t="s14">14. 工程藍圖</button><button data-t="s15">15. 雜誌編輯</button><button data-t="s16">16. 手帳紙感</button><button data-t="s17">17. 工安警示</button><button data-t="s18">18. 黑金典藏</button><button data-t="s19">19. 復古電腦</button><button data-t="s20">20. 黑板教學</button><div class="sideg">原本的 8 種</div><button data-t="s1">1. 企業穩重藍</button><button data-t="s2">2. 清爽白</button><button data-t="s3">3. 深色儀表板</button><button data-t="s4">4. 大字易讀</button><button data-t="s5">5. 溫暖福委橘</button><button data-t="s6">6. 工務工程灰</button><button data-t="s7">7. 手機打卡</button><button data-t="s8">8. 列印報表</button>
+    <h1>🎨 樣式目錄<span class="ver">v2.1</span></h1>
+    <button data-t="all" aria-current="page">📚 20 種樣式總覽</button>
+    <button data-t="fonts">🔤 18 種字體</button><div class="sideg">我們做過的</div><button data-t="s9">9. 訓練場黃藍</button><button data-t="s10">10. 闖關地圖</button><button data-t="s11">11. 黏土晨報</button><div class="sideg">新找的</div><button data-t="s12">12. 便當格</button><button data-t="s13">13. 毛玻璃</button><button data-t="s14">14. 工程藍圖</button><button data-t="s15">15. 雜誌編輯</button><button data-t="s16">16. 手帳紙感</button><button data-t="s17">17. 工安警示</button><button data-t="s18">18. 黑金典藏</button><button data-t="s19">19. 復古電腦</button><button data-t="s20">20. 黑板教學</button><div class="sideg">原本的 8 種</div><button data-t="s1">1. 企業穩重藍</button><button data-t="s2">2. 清爽白</button><button data-t="s3">3. 深色儀表板</button><button data-t="s4">4. 大字易讀</button><button data-t="s5">5. 溫暖福委橘</button><button data-t="s6">6. 工務工程灰</button><button data-t="s7">7. 手機打卡</button><button data-t="s8">8. 列印報表</button>
   </nav>
   <main class="main" id="main">
     <div class="topbar">
@@ -259,17 +281,29 @@ th{background:var(--surface2)}
     </div>
     <section id="overview">
       <details class="card" open><summary>怎麼用這一頁</summary><div class="body">
-        每張小圖都是同樣的內容，只換樣式。<b>點進去</b>看完整畫面，喜歡就跟 Claude 說「<b>用第 X 號樣式</b>」。
+        每張小圖都是同樣的內容，只換樣式。<b>點進去</b>看完整畫面，可以再換字體。喜歡就跟 Claude 說「<b>用第 X 號樣式＋F 幾號字體</b>」。<br>字體要連網路才看得到；沒載到會先用微軟正黑體。
       </div></details>
       <div class="chips" id="chips" role="group" aria-label="篩選樣式"></div>
       <div class="mini-grid" id="minis"></div>
     </section>
+    <section id="fontpage" hidden>
+      <details class="card" open><summary>打你自己的標題試試看</summary><div class="body">
+        <label for="fText">標題文字</label><input id="fText" maxlength="24" placeholder="今天要處理的事">
+        <p style="margin:10px 0 0">下面每一種都會換成你打的字。<b>F1～F18 是繁體字體</b>，字比較齊（F10～F15 要先安裝在電腦，網頁用不到，所以沒列）；<b>F19～F24 是日本字體</b>，造型特別，但少數字沒有，會提醒你缺哪幾個，<b>只適合放大標題</b>。</p>
+      </div></details>
+      <div class="fgrid" id="fgrid"></div>
+    </section>
     <section id="detail" hidden>
-      <div class="hero"><p class="ht">今天要處理的事</p><p class="hp">竹建瓦斯範例系統，看大標和按鈕的感覺</p><button class="btn" type="button">開始處理</button></div>
+      <div class="hero"><p class="ht" id="heroT">今天要處理的事</p><p class="hp">竹建瓦斯範例系統，看大標和按鈕的感覺</p><button class="btn" type="button">開始處理</button></div>
       <details class="card" open><summary id="dTitle">樣式</summary><div class="body">
         <div class="row"><span class="num" id="dNum">1</span><div><div id="dFeel"></div><div class="where" id="dUse"></div><div class="where" id="dNot"></div></div></div>
         <p><button class="btn" id="copyBtn">📋 複製「用第 X 號樣式」</button></p>
         <div class="row"><button class="btn ghost" id="prevBtn">← 上一種</button><button class="btn ghost" id="nextBtn">下一種 →</button><button class="btn ghost" id="backBtn">📚 回總覽</button><a class="btn ghost" id="real" target="_blank" rel="noopener" hidden></a></div>
+      </div></details>
+      <details class="card" open><summary>換字體看看</summary><div class="body">
+        <label for="dText">換成你的標題</label><input id="dText" maxlength="24" placeholder="今天要處理的事">
+        <div class="miss" id="dMiss" role="status"></div>
+        <div class="fpick" id="fpick" role="group" aria-label="選字體"></div>
       </div></details>
       <details class="card" open><summary>數字卡片</summary><div class="body">
         <div class="tiles"><div class="tile">本月案件<b>28</b></div><div class="tile">已完工<b>21</b></div><div class="tile">待處理<b>7</b></div></div>
@@ -297,8 +331,8 @@ th{background:var(--surface2)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
-const APP_VERSION = "2.0";
-const WHATS_NEW = "樣式從 8 種變 20 種：加入學習網、設計案的樣式，再加 9 種新的；小卡改成真的小畫面";
+const APP_VERSION = "2.1";
+const WHATS_NEW = "新增 18 種字體，可以跟 20 種樣式自由搭配；還能打自己的標題試看，缺字會提醒";
 const LS_KEY = "styleGallery_v2";
 const S = [["s1", "企業穩重藍", "正式、可信賴", "合約、會議追蹤、對外報告、管理系統", "活動、福利類（太嚴肅）"], ["s2", "清爽白", "乾淨、輕鬆", "說明頁、查詢工具、筆記", "資料很多的儀表板（層次不夠）"], ["s3", "深色儀表板", "專注、科技感", "監控畫面、數據儀表板、整壓站、長時間盯螢幕", "要列印的頁面、年長同仁"], ["s4", "大字易讀", "看得清楚、好按", "給年長同仁、現場人員、公告、健康系統", "資訊密度高的管理後台"], ["s5", "溫暖福委橘", "親切、有活動感", "員工旅遊、尾牙、點餐、禮品、問卷", "正式報告、法規文件"], ["s6", "工務工程灰", "實用、工程感", "工務、管線、物料、CAD 輔助、維修履歷", "福利、活動類"], ["s7", "手機打卡", "大按鈕、單手操作", "簽到、打卡、現場巡檢、抄表、手機填報", "桌機管理後台"], ["s8", "列印報表", "黑白、正式公文感", "要印出來的報表、簽核單、會議紀錄", "在螢幕上長時間操作"], ["s9", "訓練場黃藍", "超大粗字、有氣勢（學習網首頁）", "網站首頁、訓練宣導、活動主視覺", "每天填資料的後台（字太大，放不多）"], ["s10", "闖關地圖", "粗黑框、像玩遊戲（學習網目錄）", "教育訓練、測驗、集點任務、新手教學", "正式報告、給主管機關看的頁面"], ["s11", "黏土晨報", "軟軟厚厚、像早報（設計案系統）", "每日待辦、案件追蹤、團隊內部系統", "一頁要塞很多資料的大表格"], ["s12", "便當格", "大小格子拼起來，重點一眼看到", "首頁總覽、系統總目錄、成果展示", "很長的文字說明、法規"], ["s13", "毛玻璃", "半透明、輕盈、像手機系統", "形象頁、個人健康、展示用首頁", "老電腦（會比較慢）、要列印的頁面"], ["s14", "工程藍圖", "方格紙、圖框、標註線", "工務設計、看圖教學、管線與整壓站介紹", "福利活動、要列印的頁面（底色深）"], ["s15", "雜誌編輯", "明體大標、只用線條、留白多", "公司介紹、電子報、年度回顧、長文章", "要一直按按鈕的操作系統"], ["s16", "手帳紙感", "紙膠帶、便利貼、手寫感", "員工旅遊行程、回憶錄、上課筆記", "正式報告、大量數據"], ["s17", "工安警示", "黃黑斜紋、粗框、很醒目", "工安宣導、搶修演習、施工公告、危險提醒", "每天長時間看的系統（太刺激）"], ["s18", "黑金典藏", "深色細金框、隆重", "尾牙、頒獎、週年慶、貴賓邀請", "日常作業系統、要列印的頁面"], ["s19", "復古電腦", "90 年代視窗、懷舊有趣", "尾牙遊戲、抽獎、趣味測驗", "正式場合、給客戶看的頁面"], ["s20", "黑板教學", "木框黑板、粉筆字", "上課教材、考前重點、口試練習", "數據儀表板、要列印的頁面"]];
 const REAL = {s9:["學習網首頁","index.html"], s10:["學習網（登入後的目錄）","index.html"], s11:["設計案管理系統","design_cases.html"]};
@@ -322,13 +356,69 @@ function draw(c) {
 }
 CATS.forEach(([t], j) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => draw(j); chips.appendChild(b); });
 draw(0);
+const FONTS = [["F1", "思源黑體", "Noto Sans TC", 900, "中性、現代，最安全", "內文、表格、正式系統", "tc"], ["F2", "粉圓", "Huninn", 400, "圓滾滾、親切", "福委、員工旅遊、宣導", "tc"], ["F3", "霞鶩文楷", "LXGW WenKai TC", 700, "手寫楷書、溫暖", "教材、卡片、感謝函", "tc"], ["F4", "芫荽", "Iansui", 400, "像老師的硬筆字", "教學圖卡、筆記、黑板", "tc"], ["F5", "霞鶩漫黑", "LXGW Marker Gothic", 400, "麥克筆、活潑", "海報標題、闖關遊戲", "tc"], ["F6", "昭源環方", "Chiron GoRound TC", 800, "現代圓角、不幼稚", "系統介面、健康衛教", "tc"], ["F7", "思源宋體", "Noto Serif TC", 900, "明體、正式典雅", "公司介紹、簡報封面、年報", "tc"], ["F8", "仙人掌明體", "Cactus Classical Serif", 400, "細緻、書卷氣", "歷史回顧、文化、邀請函", "tc"], ["F9", "巧克力黑體", "Chocolate Classical Sans", 400, "老印刷廠的黑體", "復古海報、報紙風", "tc"], ["F16", "工業窄體", "WDXL Lubrifont TC", 400, "又窄又粗，像機具銘牌", "工務、儀表板、藍圖、警示", "tc"], ["F17", "木刻古籍", "UoqMunThenKhung", 400, "粗獷木刻、有歷史感", "尾牙、典禮、黑金主視覺", "tc"], ["F18", "注音粉圓", "Bpmf Huninn", 400, "每個字旁邊都有注音", "趣味活動、親子、猜謎", "tc"], ["F19", "超粗大黑", "Dela Gothic One", 400, "超級粗、最搶眼", "工安警示、活動大標", "jp"], ["F20", "電玩像素", "DotGothic16", 400, "一格一格的點陣字", "復古遊戲、抽獎、尾牙", "jp"], ["F21", "立體空心", "Rampart One", 400, "空心加厚度，像招牌", "活動大標、闖關", "jp"], ["F22", "漫畫力道", "Reggae One", 400, "有稜有角、熱血", "競賽、演習、宣傳", "jp"], ["F23", "胖毛筆", "Potta One", 400, "圓胖毛筆、可愛有力", "過年、春酒、員旅", "jp"], ["F24", "毛筆書法", "Yuji Syuku", 400, "真的毛筆字", "春聯、典禮、感謝狀、黑板", "jp"]];
+const DEF = {s1:"F1",s2:"F6",s3:"F16",s4:"F1",s5:"F2",s6:"F9",s7:"F6",s8:"",s9:"F1",s10:"F5",s11:"F2",s12:"F6",s13:"F3",s14:"F16",s15:"F7",s16:"F4",s17:"F19",s18:"F17",s19:"F20",s20:"F24"};
+const SAMPLE = "今天要處理的事";
+let curFont = "", curText = "", curStyle = "";
+const fam = f => "'" + f[2] + "','Microsoft JhengHei','PingFang TC',sans-serif";
+// 找出這個字體沒有的字：後面接兩種差很多的備用字各畫一次，畫出來不一樣（或跟純備用字一樣）就是缺字。回傳 null 代表字體沒載到
+const cv = document.createElement("canvas"); cv.width = cv.height = 48; const cx = cv.getContext("2d", {willReadFrequently: true});
+const ink = (font, ch) => { cx.clearRect(0, 0, 48, 48); cx.font = font; cx.textBaseline = "alphabetic"; cx.fillText(ch, 4, 38); return cx.getImageData(0, 0, 48, 48).data.join(); };
+const FB1 = "'Microsoft JhengHei','PingFang TC',sans-serif", FB2 = "'DFKai-SB','PMingLiU','Songti TC',serif";
+async function missing(f, text) {
+  const cs = [...new Set([...text].filter(c => c.trim()))], w = f[3] + " 36px ", n = "'" + f[2] + "',";
+  if (![...document.fonts].some(x => x.family.replace(/['"]/g, "") === f[2])) return null;
+  try { await document.fonts.load(w + "'" + f[2] + "'", text); } catch (e) { return null; }
+  return cs.filter(c => { const p = ink(w + n + FB1, c), q = ink(w + n + FB2, c); return p !== q || p === ink(w + FB1, c); });
+}
+async function showMiss(el, f, text) {
+  const key = f[0] + text; el.dataset.k = key; el.textContent = "";
+  const m = await missing(f, text); if (el.dataset.k !== key) return;
+  el.textContent = m === null ? "字體還沒載到，先用微軟正黑體（要連網路）" : m.length ? "這款沒有：" + m.join("、") + "，會自動換成別的字體" : "";
+}
+function drawFonts() {
+  const t = curText || SAMPLE, g = document.getElementById("fgrid"); g.textContent = "";
+  FONTS.forEach(f => {
+    const c = document.createElement("div"); c.className = "fcard";
+    const p = document.createElement("p"); p.className = "s"; p.textContent = t; p.style.fontFamily = fam(f); p.style.fontWeight = f[3];
+    const i = document.createElement("div"); i.className = "i"; i.innerHTML = "<b>" + f[0] + " " + f[1] + "</b>" + (f[6] === "jp" ? "（日本字體）" : "") + "<br>" + f[4] + "<br>適合：" + f[5];
+    const m = document.createElement("div"); m.className = "miss"; showMiss(m, f, t);
+    const b = document.createElement("button"); b.className = "btn ghost"; b.type = "button"; b.textContent = "套到樣式看看"; b.onclick = () => { const st = curStyle || "s12"; show(st); pickFont(f[0]); };
+    c.append(p, i, m, b); g.appendChild(c);
+  });
+}
+const fp = document.getElementById("fpick");
+function drawPick() {
+  const t = (curText || SAMPLE).slice(0, 5); fp.textContent = "";
+  FONTS.forEach(f => { const b = document.createElement("button"); b.type = "button"; b.dataset.f = f[0]; b.setAttribute("aria-pressed", f[0] === curFont);
+    const sp = document.createElement("span"); sp.textContent = t; sp.style.fontFamily = fam(f); sp.style.fontWeight = f[3]; b.append(sp, f[0] + " " + f[1] + (DEF[curStyle] === f[0] ? "（建議）" : "")); b.onclick = () => pickFont(f[0]); fp.appendChild(b); });
+}
+function pickFont(id) {
+  curFont = id; const r = document.documentElement.style, f = FONTS.find(x => x[0] === id);
+  if (f) { r.setProperty("--userHead", "'" + f[2] + "'"); r.setProperty("--userHw", f[3]); } else { r.removeProperty("--userHead"); r.removeProperty("--userHw"); }
+  fp.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === id));
+  if (f) showMiss(document.getElementById("dMiss"), f, curText || SAMPLE); else document.getElementById("dMiss").textContent = "";
+  if (curStyle) setCopy();
+}
+function setCopy() {
+  const no = S.findIndex(x => x[0] === curStyle) + 1, f = FONTS.find(x => x[0] === curFont), txt = "用第 " + no + " 號樣式（" + S[no - 1][1] + "）" + (f ? "＋" + f[0] + " 字體（" + f[1] + "）" : ""), b = document.getElementById("copyBtn");
+  b.textContent = "📋 複製「第 " + no + " 號" + (f ? "＋" + f[0] : "") + "」";
+  b.onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("已複製：" + txt)).catch(() => toast("請手動複製：" + txt)); };
+}
+let rf; const refresh = () => { clearTimeout(rf); rf = setTimeout(() => { if (!document.getElementById("fontpage").hidden) drawFonts(); else if (curFont) { const f = FONTS.find(x => x[0] === curFont); showMiss(document.getElementById("dMiss"), f, curText || SAMPLE); } }, 300); };
+["family=Noto+Sans+TC:wght@400;700;900", "family=Huninn", "family=LXGW+WenKai+TC:wght@400;700", "family=Iansui", "family=LXGW+Marker+Gothic", "family=Chiron+GoRound+TC:wght@400;700;800;900", "family=Noto+Serif+TC:wght@500;700;900", "family=Cactus+Classical+Serif", "family=Chocolate+Classical+Sans", "family=WDXL+Lubrifont+TC", "family=UoqMunThenKhung", "family=Bpmf+Huninn", "family=Dela+Gothic+One", "family=DotGothic16", "family=Rampart+One", "family=Reggae+One", "family=Potta+One", "family=Yuji+Syuku"].forEach(u => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?" + u + "&display=swap"; l.onload = refresh; document.head.appendChild(l); });
+let tm; ["fText", "dText"].forEach(id => document.getElementById(id).addEventListener("input", e => {
+  curText = e.target.value.trim(); ["fText", "dText"].forEach(o => { if (o !== id) document.getElementById(o).value = e.target.value; });
+  document.getElementById("heroT").textContent = curText || SAMPLE; clearTimeout(tm); tm = setTimeout(() => { id === "fText" ? drawFonts() : (drawPick(), pickFont(curFont)); }, 250);
+}));
 function show(k) {
+  document.getElementById("fontpage").hidden = k !== "fonts";
   document.querySelectorAll(".side button").forEach(b => b.dataset.t === k ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   document.getElementById("side").classList.remove("open");
-  if (k === "all") {
-    document.documentElement.setAttribute("data-theme", "s1");
-    document.getElementById("overview").hidden = false; document.getElementById("detail").hidden = true;
-    document.getElementById("where").textContent = "你在：20 種總覽"; return;
+  if (k === "all" || k === "fonts") {
+    pickFont(""); document.documentElement.setAttribute("data-theme", "s1");
+    document.getElementById("overview").hidden = k === "fonts"; document.getElementById("detail").hidden = true;
+    document.getElementById("where").textContent = k === "fonts" ? "你在：18 種字體" : "你在：20 種總覽"; if (k === "fonts") drawFonts(); document.getElementById("main").scrollTop = 0; return;
   }
   const i = S.findIndex(s => s[0] === k), [, n, feel, use, not] = S[i];
   document.documentElement.setAttribute("data-theme", k);
@@ -339,11 +429,7 @@ function show(k) {
   document.getElementById("dFeel").textContent = "感覺：" + feel;
   document.getElementById("dUse").textContent = "適合：" + use;
   document.getElementById("dNot").textContent = "不適合：" + not;
-  document.getElementById("copyBtn").textContent = "📋 複製「用第 " + (i + 1) + " 號樣式」";
-  document.getElementById("copyBtn").onclick = () => {
-    const txt = "用第 " + (i + 1) + " 號樣式（" + n + "）";
-    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("已複製：" + txt)).catch(() => toast("請手動複製：" + txt));
-  };
+  curStyle = k; drawPick(); pickFont(DEF[k]);
   const step = d => show(S[(i + d + S.length) % S.length][0]);
   document.getElementById("prevBtn").onclick = () => step(-1); document.getElementById("nextBtn").onclick = () => step(1); document.getElementById("backBtn").onclick = () => show("all");
   const r = document.getElementById("real"); r.hidden = !REAL[k]; if (REAL[k]) { r.textContent = "🔗 看真的：" + REAL[k][0]; r.href = REAL[k][1]; }
@@ -353,7 +439,7 @@ document.querySelectorAll(".side button").forEach(b => b.addEventListener("click
 document.getElementById("menuBtn").addEventListener("click", e => {
   const s = document.getElementById("side"); s.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", s.classList.contains("open"));
 });
-const TOUR = [["#side", "左邊選單：先看「20 種總覽」，或直接點某一號。"], ["#minis", "點任一張小圖，就會看到那一種的完整畫面。"], ["#tourBtn", "忘記怎麼用，隨時按這裡重看。"]];
+const TOUR = [["#side", "左邊選單：先看「20 種總覽」，或直接點某一號。"], ["#minis", "點任一張小圖，就會看到那一種的完整畫面。"], ["#side button[data-t=fonts]", "字體可以另外選，18 種都能打自己的標題試看。"], ["#tourBtn", "忘記怎麼用，隨時按這裡重看。"]];
 function tour(i = 0, steps) {
   steps = steps || TOUR.filter(s => { const e = document.querySelector(s[0]); return e && e.offsetParent; });
   document.querySelectorAll(".tourTip").forEach(n => n.remove());
