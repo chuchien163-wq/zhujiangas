@@ -10,7 +10,7 @@
 <link rel="manifest" href="voice_meet.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="voice_meet_icon192.png">
 <link rel="apple-touch-icon" href="voice_meet_icon192.png">
-<title>竹建會議快記 v2.3</title>
+<title>竹建會議快記 v3.0</title>
 <style>
 /* ==== 竹建 8 套樣式（themes.css 完整內嵌，不外連外部套件）==== */
 :root,[data-theme="s1"]{
@@ -139,6 +139,10 @@ th{background:var(--surface2)}
 .quick-preview h3{margin:0 0 8px;color:var(--primary);font-size:1.1em}
 .quick-preview ul{margin:4px 0 10px;padding-left:22px}
 .save-path-box{margin-top:10px;padding:12px 14px;border-radius:12px;background:#fff8db;border:2px solid #d97706;color:#5c3400;font-size:.92em;line-height:1.55}
+.progress-box{width:100%;max-width:620px;background:var(--surface2);border:2px solid var(--primary);border-radius:var(--radius);padding:16px;margin:8px 0;text-align:left}
+.prog-bar-bg{height:14px;border-radius:999px;background:#d1e5d6;overflow:hidden;margin:10px 0}
+.prog-bar-fill{height:100%;background:var(--primary);width:0%;transition:width .35s}
+.conn-pill{cursor:pointer}
 .row-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
 .row-left{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
@@ -180,7 +184,7 @@ th{background:var(--surface2)}
     <button data-page="record" aria-current="page">🎙 一鍵錄音</button>
     <button data-page="result">📄 結果與編修</button>
     <button data-page="history">📚 歷次會議</button>
-    <button data-page="settings">⚙ 名詞庫與偏好</button>
+    <button data-page="settings">⚙ 連線與設定</button>
     <button data-page="help">❓ 使用說明</button>
   </nav>
 
@@ -189,10 +193,11 @@ th{background:var(--surface2)}
       <div class="row-left">
         <button class="btn ghost menu-toggle" id="menuBtn" aria-controls="side" aria-expanded="false">☰ 選單</button>
         <span class="where" id="where">你在：一鍵錄音</span>
-        <span class="ver-pill" id="verBadge">v2.3</span>
+        <span class="ver-pill" id="verBadge">v3.0</span>
       </div>
       <div class="row-left no-print">
-        <span class="badge ok" id="speechSupportBadge">免金鑰即時轉字</span>
+        <button type="button" class="badge warn conn-pill" id="gasStatusBadge" onclick="go('settings')">尚未綁定一鍵後端</button>
+        <span class="badge ok" id="speechSupportBadge" hidden>免金鑰即時轉字</span>
         <button type="button" class="btn ghost" id="tourBtn">🎓 新手教學</button>
       </div>
     </div>
@@ -286,13 +291,34 @@ th{background:var(--surface2)}
               <div style="font-weight:700" id="audioReadyInfo">錄音已自動保存進本機（關掉網頁也不會不見）</div>
               <audio id="audioPlayer" controls></audio>
               <div class="row-left" style="margin-top:8px">
-                <button type="button" class="btn gemini" id="oneClickGeminiAudioBtn">🚀 一鍵下載音檔＋複製指令＋開 Gemini</button>
-                <button type="button" class="btn accent" id="shareAudioBtn">📤 手機直接分享（音檔＋指令）</button>
-                <a class="btn ghost" id="downloadAudioBtn" download="meeting_audio.webm">💾 只下載錄音檔</a>
+                <button type="button" class="btn" id="gasAutoGenBtn">⚡ 一鍵自動生成會議紀錄與簡報</button>
+                <button type="button" class="btn gemini" id="oneClickGeminiAudioBtn">🚀 下載並開 Gemini（備用）</button>
+                <button type="button" class="btn accent" id="shareAudioBtn">📤 手機分享</button>
+                <a class="btn ghost" id="downloadAudioBtn" download="meeting_audio.webm">💾 只下載音檔</a>
               </div>
               <div class="save-path-box" id="savePathBox" hidden></div>
             </div>
+
+            <div class="progress-box" id="gasProgressBox" hidden role="status" aria-live="polite">
+              <div style="font-weight:700" id="gasProgressTitle">正在送給專屬後端自動整理會議…</div>
+              <div class="prog-bar-bg"><div class="prog-bar-fill" id="gasProgressFill"></div></div>
+              <div class="muted" id="gasProgressSub">步驟 1／3：準備音檔</div>
+              <div style="margin-top:10px">
+                <button type="button" class="btn danger" id="cancelGasGenBtn">取消本次整理</button>
+              </div>
+            </div>
           </div>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary>📂 匯入既有錄音檔（直接一鍵轉成紀錄與簡報）</summary>
+        <div class="body">
+          <div class="row-left">
+            <button type="button" class="btn ghost" id="importAudioFileBtn">📂 選擇手機裡的錄音檔（m4a／mp3／wav／webm）</button>
+            <input type="file" id="importAudioFileInput" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac,.mp4" hidden>
+          </div>
+          <p class="muted" style="margin:6px 0 0">若先用手機內建錄音機錄完，選進來按「⚡ 一鍵自動生成」一樣 15 秒出 Word 和簡報。</p>
         </div>
       </details>
 
@@ -528,8 +554,27 @@ th{background:var(--surface2)}
       </details>
     </section>
 
-    <!-- ===== 頁面 4：名詞庫與偏好 ===== -->
+    <!-- ===== 頁面 4：連線與設定 ===== -->
     <section data-view="settings" hidden>
+      <details class="card" open>
+        <summary>⚡ 一鍵自動模式：綁定你的 GAS 小後端（設定一次，永久一鍵完成）</summary>
+        <div class="body">
+          <div class="alert ok">
+            把你的專屬 Google 試算表後端網址（<code>/exec</code> 結尾）與個人暗號填在下面按「綁定」，只會記在這台手機上；之後每次開會只要按「錄音 → 結束」，就會自動出精準會議紀錄與簡報（支援中文、英文、台語），不用下載音檔、不用貼指令！
+          </div>
+          <label for="gasUrlInput">你的 GAS 網頁應用程式網址（必須是 /exec 結尾）</label>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/....../exec">
+          <label for="gasPasscodeInput">個人暗號（你在試算表「設定」分頁 B3 填的那組字）</label>
+          <input type="password" id="gasPasscodeInput" autocomplete="off" placeholder="例如：1630">
+          <div class="row-left" style="margin-top:10px">
+            <button type="button" class="btn" id="bindGasBtn">✅ 綁定並測試連線</button>
+            <button type="button" class="btn ghost" id="togglePassVisBtn">👁 顯示／隱藏暗號</button>
+            <button type="button" class="btn danger" id="unbindGasBtn">🗑 解除本機綁定</button>
+          </div>
+          <div id="gasBindResult" class="muted" style="margin-top:8px"></div>
+        </div>
+      </details>
+
       <details class="card" open>
         <summary>👤 基本偏好（只存在你自己的裝置）</summary>
         <div class="body">
@@ -581,7 +626,7 @@ th{background:var(--surface2)}
             <li>開完會按紅色「⏹ 結束並整理」：原始錄音檔自動永久保存在手機裡，同時系統自動把逐字稿排好「會議紀錄（Word）」與「竹建股東會風格簡報（PPT）」。</li>
             <li>在畫面上微調錯字後，直接按按鈕下載 `.docx` 或 `.pptx`；如果會議很長想再精修，也可點「📋 複製逐字稿給 AI 精修」貼去你平常在用的 Gemini 或 Claude 聊天室。</li>
           </ol>
-          <p class="muted">目前版本：<strong id="helpVerText">v2.3</strong>｜更新內容：<span id="helpWhatsNew"></span></p>
+          <p class="muted">目前版本：<strong id="helpVerText">v3.0</strong>｜更新內容：<span id="helpWhatsNew"></span></p>
         </div>
       </details>
     </section>
@@ -605,12 +650,14 @@ th{background:var(--surface2)}
 </dialog>
 
 <script>
+const API_URL = "";
 "use strict";
 
 /* ==== 系統常數與版本資訊 ==== */
-const APP_VERSION = "2.3";
-const WHATS_NEW = "預設改為純高音質錄音（不漏字、中英台全收），新增一鍵合併「下載音檔＋複製指令＋開 Gemini」與明確標示手機下載位置、安卓原生分享音檔";
+const APP_VERSION = "3.0";
+const WHATS_NEW = "真正一鍵搞定版：串接個人試算表 GAS 小後端，錄完按結束直接自動產出中英台語精準會議紀錄與竹建簡報，免下載音檔、免複製貼上";
 const LS_PREFIX = "voice_meet_v2";
+const KEY_GAS = LS_PREFIX + "_gas_conn";
 const KEY_SETTINGS = LS_PREFIX + "_settings";
 const KEY_HISTORY = LS_PREFIX + "_history";
 const KEY_REPLACE = LS_PREFIX + "_replace";
@@ -780,7 +827,7 @@ const PAGE_NAMES = {
   record: "一鍵錄音",
   result: "結果與編修",
   history: "歷次會議",
-  settings: "名詞庫與偏好",
+  settings: "連線與設定",
   help: "使用說明"
 };
 
@@ -899,6 +946,286 @@ document.getElementById("tourBtn").addEventListener("click", () => {
   setTimeout(() => startTour(0), 120);
 });
 
+/* ==== GAS 小後端連線管理（一次綁定，永久記住）==== */
+function getGasConn() {
+  const saved = store.get(KEY_GAS, {});
+  const url = String((saved && saved.url) || API_URL || "").trim();
+  const passcode = String((saved && saved.passcode) || "").trim();
+  return { url: url, passcode: passcode };
+}
+
+function isGasReady() {
+  const c = getGasConn();
+  return !!(c.url && c.passcode);
+}
+
+function updateGasStatusBadge() {
+  const b = document.getElementById("gasStatusBadge");
+  if (!b) return;
+  if (isGasReady()) {
+    b.textContent = "⚡ 一鍵自動已就緒";
+    b.className = "badge ok conn-pill";
+  } else {
+    b.textContent = "點此綁定一鍵後端";
+    b.className = "badge warn conn-pill";
+  }
+}
+
+async function postToGas(url, payload, timeoutMs) {
+  const ctrl = new AbortController();
+  const dog = setTimeout(() => ctrl.abort(), timeoutMs || 75000);
+  gasActiveAbort = ctrl;
+  try {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+    const txt = await resp.text();
+    let data;
+    try {
+      data = JSON.parse(txt);
+    } catch (e) {
+      throw new Error("後端回傳的不是資料格式（常見原因：GAS 部署「誰可以存取」沒選「任何人」，或貼成 /library 網址）。");
+    }
+    if (!data.ok) throw new Error(data.error || "後端處理失敗");
+    return data;
+  } catch (err) {
+    if (err.name === "AbortError") throw new Error("連線逾時或已取消，請確認網路暢通後再按一次「⚡ 一鍵自動生成」。");
+    throw err;
+  } finally {
+    clearTimeout(dog);
+    gasActiveAbort = null;
+  }
+}
+
+let gasActiveAbort = null;
+
+function setGasProgress(show, pct, title, sub) {
+  const box = document.getElementById("gasProgressBox");
+  box.hidden = !show;
+  if (!show) return;
+  document.getElementById("gasProgressFill").style.width = pct + "%";
+  if (title) document.getElementById("gasProgressTitle").textContent = title;
+  if (sub) document.getElementById("gasProgressSub").textContent = sub;
+}
+
+document.getElementById("cancelGasGenBtn").addEventListener("click", () => {
+  if (gasActiveAbort) gasActiveAbort.abort();
+  setGasProgress(false);
+  toast("已取消本次自動整理");
+});
+
+document.getElementById("bindGasBtn").addEventListener("click", async () => {
+  const url = document.getElementById("gasUrlInput").value.trim();
+  const passcode = document.getElementById("gasPasscodeInput").value.trim();
+  const resEl = document.getElementById("gasBindResult");
+  if (!url || !url.startsWith("https://")) {
+    alertBlock("請貼上完整的 https:// 開頭 GAS 網址。");
+    return;
+  }
+  if (url.includes("/library")) {
+    alertBlock("你貼到 /library 程式庫網址了！請複製結尾是 /exec 的「網頁應用程式」網址。");
+    return;
+  }
+  if (!url.endsWith("/exec")) {
+    alertBlock("網址結尾必須是 /exec（部署類型請選「網頁應用程式」）。");
+    return;
+  }
+  if (!passcode) {
+    alertBlock("請輸入你在試算表「設定」分頁 B3 設的個人暗號（預設 1630）。");
+    return;
+  }
+  resEl.textContent = "正在驗證後端與暗號…";
+  try {
+    const out = await postToGas(url, { action: "verify", passcode: passcode }, 20000);
+    store.set(KEY_GAS, { url: url, passcode: passcode });
+    updateGasStatusBadge();
+    resEl.innerHTML = "<span class='badge ok'>✔ 綁定成功！（後端 v" + escapeHtml(out.version || "1.0") + "｜模型：" + escapeHtml(out.model || "") + "）</span>";
+    toast("綁定完成！以後開會按錄音 → 結束就會自動出成品");
+  } catch (err) {
+    resEl.innerHTML = "<span class='badge bad'>✘ 綁定失敗：" + escapeHtml(err.message) + "</span>";
+    alertBlock("綁定失敗：\n" + err.message);
+  }
+});
+
+document.getElementById("togglePassVisBtn").addEventListener("click", () => {
+  const inp = document.getElementById("gasPasscodeInput");
+  inp.type = inp.type === "password" ? "text" : "password";
+});
+
+document.getElementById("unbindGasBtn").addEventListener("click", () => {
+  if (!confirm("確定要解除這台手機的 GAS 後端綁定嗎？")) return;
+  localStorage.removeItem(KEY_GAS);
+  document.getElementById("gasUrlInput").value = "";
+  document.getElementById("gasPasscodeInput").value = "";
+  document.getElementById("gasBindResult").textContent = "";
+  updateGasStatusBadge();
+  toast("已解除綁定");
+});
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onloadend = () => {
+      const s = String(r.result || "");
+      const idx = s.indexOf(",");
+      resolve(idx >= 0 ? s.slice(idx + 1) : s);
+    };
+    r.onerror = () => reject(new Error("讀取音檔失敗"));
+    r.readAsDataURL(blob);
+  });
+}
+
+function normalizeAiJsonRecord(parsed, meta) {
+  const m = (parsed && parsed.minutes) || {};
+  const sl = (parsed && parsed.slides) || {};
+  const today = meta.dateRoc || getTodayRoc();
+  return {
+    id: meta.id || ("meet_" + Date.now()),
+    createdAt: meta.createdAt || new Date().toISOString(),
+    isInternal: meta.isInternal !== undefined ? !!meta.isInternal : true,
+    outputMode: meta.outputMode || "both",
+    marks: Array.isArray(meta.marks) ? meta.marks : [],
+    minutes: {
+      title: String(m.title || meta.title || "會議紀錄_" + today),
+      dateRoc: String(m.dateRoc || today),
+      timeRange: String(m.timeRange || meta.duration || "待確認"),
+      location: String(m.location || "待確認"),
+      chair: String(m.chair || "待確認"),
+      recorder: String(m.recorder || meta.recorder || "待確認"),
+      attendees: String(m.attendees || "待確認"),
+      summary: Array.isArray(m.summary) && m.summary.length ? m.summary.map(String) : ["待補充摘要"],
+      decisions: Array.isArray(m.decisions) && m.decisions.length ? m.decisions.map(String) : ["待確認決議事項"],
+      actionItems: Array.isArray(m.actionItems) ? m.actionItems.map(a => ({
+        task: String((a && a.task) || ""),
+        owner: String((a && a.owner) || "待確認"),
+        dueDate: String((a && a.dueDate) || "待確認"),
+        note: String((a && a.note) || "")
+      })).filter(a => a.task) : [],
+      detailedNotes: String(m.detailedNotes || "")
+    },
+    slides: {
+      coverTitle: String(sl.coverTitle || m.title || meta.title || "會議重點簡報"),
+      presenter: String(sl.presenter || meta.recorder || "管理部／工務部"),
+      openingHook: String(sl.openingHook || "先看整體架構，再抓決議與待辦分工"),
+      openingQuestions: Array.isArray(sl.openingQuestions) && sl.openingQuestions.length
+        ? sl.openingQuestions.map(String).slice(0, 3)
+        : ["這次會議解決了什麼問題？", "最重要的決議是什麼？", "接下來誰在什麼時候完成？"],
+      chapters: Array.isArray(sl.chapters) && sl.chapters.length ? sl.chapters.map((c, idx) => ({
+        title: String((c && c.title) || ("第 " + (idx + 1) + " 章重點")),
+        subtopics: Array.isArray(c && c.subtopics) ? c.subtopics.map(String) : [],
+        points: Array.isArray(c && c.points) ? c.points.map(String) : [],
+        caution: String((c && c.caution) || ""),
+        bottomConclusion: String((c && c.bottomConclusion) || "請依決議事項追蹤落實。")
+      })) : [{
+        title: "會議核心重點",
+        subtopics: ["重點整理", "待辦追蹤"],
+        points: Array.isArray(m.summary) ? m.summary.map(String) : ["待補充重點"],
+        caution: "",
+        bottomConclusion: "請各單位依決議時程辦理。"
+      }],
+      conclusions: Array.isArray(sl.conclusions) && sl.conclusions.length
+        ? sl.conclusions.map(String).slice(0, 3)
+        : ["依會議決議分工推進。", "定期回報待辦進度。", "遇異常即時通報。"],
+      glossary: Array.isArray(sl.glossary) ? sl.glossary.map(g => ({
+        term: String((g && g.term) || ""),
+        explanation: String((g && g.explanation) || "")
+      })).filter(g => g.term) : []
+    }
+  };
+}
+
+async function runGasAutoGenerate(vaultItem) {
+  const item = vaultItem || recState.latestVaultItem;
+  if (!item || !item.blob) {
+    alertBlock("還沒有錄音檔喔！請先按大按鈕錄音，或從下方匯入音檔。");
+    return;
+  }
+  const conn = getGasConn();
+  if (!conn.url || !conn.passcode) {
+    alertBlock("還沒綁定你的 GAS 小後端喔！\n請點右下角「⚙ 設定」貼上一次 /exec 網址與暗號，以後就能真正一鍵自動生成。");
+    return;
+  }
+  if (!navigator.onLine) {
+    alertBlock("目前沒有網路，但錄音檔已經安全存進手機本機了！等有網路再按「⚡ 一鍵自動生成」即可。");
+    return;
+  }
+
+  document.getElementById("gasAutoGenBtn").disabled = true;
+  setGasProgress(true, 20, "正在自動整理這段會議錄音…", "步驟 1／3：準備音檔資料（錄音已先備份在手機本機）");
+  try {
+    const b64 = await blobToBase64(item.blob);
+    setGasProgress(true, 55, "已送交你的專屬後端聆聽中（支援中文／英文／台語）…", "步驟 2／3：約需 10～35 秒，請保持畫面開啟");
+    const meta = {
+      title: document.getElementById("meetTitleInput").value.trim() || item.title || "",
+      dateRoc: getTodayRoc(),
+      duration: item.duration || "",
+      recorder: getSettings().defaultRecorder || "白沛豫",
+      isInternal: document.getElementById("isInternalChk").checked,
+      outputMode: document.getElementById("outputModeSelect").value,
+      marks: recState.marks.slice()
+    };
+    const res = await postToGas(conn.url, {
+      action: "transcribe",
+      passcode: conn.passcode,
+      audioBase64: b64,
+      mimeType: item.mime || "audio/webm",
+      title: meta.title,
+      dateRoc: meta.dateRoc,
+      recorder: meta.recorder,
+      marks: meta.marks
+    }, 90000);
+
+    setGasProgress(true, 92, "整理完成！正在顯示成品並存進歷次會議…", "步驟 3／3：建立 Word 與竹建簡報");
+    const rec = normalizeAiJsonRecord(res.data, meta);
+    saveRecordToHistory(rec);
+    loadRecordIntoEditor(rec);
+    renderQuickPreview(rec);
+    setGasProgress(false);
+    toast("一次搞定！會議紀錄與簡報已直接顯示在下方");
+  } catch (err) {
+    setGasProgress(false);
+    alertBlock("自動整理失敗：\n" + err.message + "\n\n放心，你的原始錄音已經永久存進手機本機，隨時可以再按一次「⚡ 一鍵自動生成」。");
+  } finally {
+    document.getElementById("gasAutoGenBtn").disabled = false;
+  }
+}
+
+document.getElementById("gasAutoGenBtn").addEventListener("click", () => runGasAutoGenerate());
+
+document.getElementById("importAudioFileBtn").addEventListener("click", () => {
+  document.getElementById("importAudioFileInput").click();
+});
+document.getElementById("importAudioFileInput").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  const ext = (f.name.split(".").pop() || "m4a").toLowerCase();
+  const mime = f.type || (ext === "m4a" || ext === "mp4" ? "audio/mp4" : (ext === "mp3" ? "audio/mp3" : (ext === "wav" ? "audio/wav" : "audio/webm")));
+  const title = f.name.replace(/\.[^.]+$/, "");
+  const item = {
+    id: "aud_" + Date.now(),
+    title: title,
+    filename: makeAudioFilename(title, ext),
+    dateRoc: getTodayRoc(),
+    duration: "匯入檔",
+    mime: mime,
+    ext: ext,
+    size: f.size,
+    createdAt: new Date().toISOString(),
+    blob: f
+  };
+  try { await AudioVault.save(item); } catch (err) {}
+  showReadyAudio(item, "已匯入音檔");
+  if (isGasReady() && document.getElementById("autoBuildChk").checked) {
+    runGasAutoGenerate(item);
+  } else {
+    toast("音檔已載入，按「⚡ 一鍵自動生成」即可整理");
+  }
+});
+
 /* ==== 偏好與錯字自動校正管理 ==== */
 function getSettings() {
   return Object.assign({ defaultRecorder: "白沛豫" }, store.get(KEY_SETTINGS, {}));
@@ -924,6 +1251,9 @@ function applyAutoReplace(text) {
 }
 
 function renderSettings() {
+  const conn = getGasConn();
+  document.getElementById("gasUrlInput").value = conn.url || "";
+  document.getElementById("gasPasscodeInput").value = conn.passcode || "";
   document.getElementById("defaultRecorderInput").value = getSettings().defaultRecorder || "";
   const tbody = document.getElementById("replaceTableBody");
   tbody.innerHTML = "";
@@ -1441,8 +1771,13 @@ async function handleAudioRecordingStopped() {
   } catch (e) {
     showReadyAudio(vaultItem, "錄音完成（建議按下方下載備份）");
   }
-  setInterimStatus("✅ 純錄音已保存！可下載音檔丟給免費 Gemini APP 整理，再貼回來一鍵出 Word／PPT。", false);
-  toast("純錄音已自動保存在本機！");
+  if (isGasReady() && document.getElementById("autoBuildChk").checked && navigator.onLine) {
+    setInterimStatus("⚡ 錄音已存本機，正在自動送後端整理中…", false);
+    runGasAutoGenerate(vaultItem);
+  } else {
+    setInterimStatus("✅ 錄音已保存！綁定 GAS 後端後，錄完就會直接自動生成 Word 與簡報。", false);
+    toast("純錄音已自動保存在本機！");
+  }
 }
 
 function showReadyAudio(item, prefix) {
@@ -3268,6 +3603,7 @@ document.getElementById("dlPptxBtn").addEventListener("click", () => {
 });
 
 /* ==== 初始化 ==== */
+updateGasStatusBadge();
 setMode(recState.mode);
 restoreLatestAudio();
 if (!store.get(KEY_TOUR, 0)) {
