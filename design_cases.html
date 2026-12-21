@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v3.1｜竹建瓦斯</title>
+<title>設計案管理系統 v3.3｜竹建瓦斯</title>
 <style>
 /* 樣式：2 號清爽白（見下方清爽白區塊） */
 :root{
@@ -368,6 +368,21 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 .stree .sfin{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:38px;padding:6px 8px 6px 21px;border:0;background:none;font:inherit;color:var(--text);cursor:pointer;border-radius:8px;text-align:left}
 .side{padding-bottom:12px}
 @media(max-width:760px){.stree{font-size:16px}.stree a{min-height:42px}}
+
+/* --- 專案頁：在紀錄這一塊直接加一句 --- */
+.addm{background:var(--surface2);border-radius:12px;padding:12px 14px 14px;margin:0 0 10px}.addm label{margin:0 0 4px}.addm textarea{min-height:64px}
+.addm .am1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px}.addm .am1 label{margin:0}.addm .am1 input{width:auto;min-width:170px}
+.addm .btn{margin-top:10px}
+
+/* --- 會勘分次 --- */
+.rtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.rtabs button{font:inherit;min-height:52px;padding:6px 16px;border:2px solid #cfe0dd;border-radius:10px;background:#fff;color:var(--text);cursor:pointer;font-weight:700;text-align:left;line-height:1.3}
+.rtabs button small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
+.rtabs button[aria-selected=true]{background:var(--primary);border-color:var(--primary);color:#fff}.rtabs button[aria-selected=true] small{color:#d9f0ec}
+.rtabs .rnew{border-style:dashed;color:var(--primary)}
+.rlock{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#fff4cf;color:#5c4300;border-radius:10px;padding:10px 14px;margin:0 0 16px}
+.rday .am1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.rday .am1 input{width:auto;min-width:180px}
+.rsave{border-top:5px solid var(--primary)}
 </style>
 </head>
 <body class="at-home">
@@ -376,7 +391,7 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <div id="login" role="dialog" aria-labelledby="loginTitle">
   <form class="card" id="loginForm" autocomplete="on">
     <h2 id="loginTitle" style="margin-top:0">設計案管理系統</h2>
-    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v3.1</p>
+    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v3.3</p>
     <label for="acct">帳號</label><input id="acct" name="username" autocomplete="username" required>
     <label for="pw">密碼</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
     <div style="margin-top:16px"><button class="btn" id="loginBtn" type="submit">登入</button></div>
@@ -575,6 +590,7 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <dialog id="vdDlg" aria-labelledby="vdTitle"><div class="dh"><span id="vdTitle">錄影</span><button class="x" type="button" id="vdX" aria-label="關閉">✕</button></div>
   <div class="db"><p style="margin:0 0 8px" id="vdTip" role="status"></p><video id="vdCam" muted playsinline autoplay></video>
   <div style="display:flex;gap:16px;align-items:center;margin-top:10px"><button class="btn" type="button" id="vdGo">開始錄</button><span id="vdClock">0:00</span><span class="hint">最多 3 分鐘</span></div><ol id="vdSay"></ol></div></dialog>
+<dialog id="pvDlg" aria-labelledby="pvTitle"><div class="dh"><span id="pvTitle">照片</span><button class="x" type="button" data-pvx aria-label="關閉">✕</button></div><div class="db"><img id="pvImg" alt="會勘照片" style="display:block;max-width:100%;max-height:calc(100dvh - 160px);margin:auto;border-radius:8px"></div></dialog>
 <dialog id="vpDlg" aria-labelledby="vpTitle"><div class="dh"><span id="vpTitle">錄影</span><button class="x" type="button" id="vpX" aria-label="關閉">✕</button></div><div class="db"><video id="vpV" controls playsinline></video><p class="hint" id="vpTip"></p></div></dialog>
 
 <dialog class="block-alert" id="blockAlert"><p id="blockAlertMsg"></p><button class="btn" type="button" onclick="document.getElementById('blockAlert').close()">知道了</button></dialog>
@@ -583,8 +599,8 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "3.1";
-const WHATS_NEW = "換成 2 號清爽白樣式；用下拉選單改成「承攬商報價」會馬上問送哪一家；送財務的案子也能改關卡";
+const APP_VERSION = "3.3";
+const WHATS_NEW = "會勘分第 1 次、第 2 次…：每次有自己的日期、6 格照片、錄影、資料和存檔鈕；以前那幾次可以點照片放大看";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -1401,11 +1417,12 @@ $("#impBtn").onclick = async () => {
 /* ---------- 每個案子的專案頁（網址 #case-工號，可以存書籤、按上一頁回來） ---------- */
 let CASE = "", LOGS = null;
 /* ---------- 現場會勘：照片和尺寸先存在這支手機 ---------- */
-const SHOTS = ["照片1", "照片2", "照片3"];
+const SHOTS = ["照片1", "照片2", "照片3", "照片4", "照片5", "照片6"];   // 每次會勘 6 格
+const RK = (r, i) => (r > 1 ? r + "-" : "") + "照片" + i, rOf = k => { const m = /^(\d+)-/.exec(k); return m ? Number(m[1]) : 1; };
 const OLD_SHOTS = ["房子正面", "預留管、表位", "馬路到房子", "接管的位置", "水溝", "障礙物", "手繪草圖"];
 function svFix(v) {   // 舊版用名稱分格，改成照片1、照片2…，照片和標過的都留著；存雲端要的編號也在這裡補
   const at = k => { const i = OLD_SHOTS.indexOf(k); return i < 0 ? 99 : i; }, ks = Object.keys(v.shots), o = {};
-  if (!ks.every(k => /^照片\d+$/.test(k))) { ks.sort((a, b) => at(a) - at(b)).forEach((k, i) => { o["照片" + (i + 1)] = v.shots[k]; }); v.shots = o; v.moved = true; }
+  if (!ks.every(k => /^(\d+-)?照片\d+$/.test(k))) { ks.sort((a, b) => at(a) - at(b)).forEach((k, i) => { o["照片" + (i + 1)] = v.shots[k]; }); v.shots = o; v.moved = true; }
   Object.values(v.shots).forEach(x => { if (!x.uid) { x.uid = crypto.randomUUID(); x.ts = x.sts = 1; if (x.ok) { x.ok = false; x.recheck = true; } v.moved = true; } });
   if (!v.vids) v.vids = []; if (!v.gone) v.gone = []; if (!v.dirty) { v.dirty = {}; Object.keys(v.ans).forEach(k => { if (v.ans[k]) v.dirty[k] = 1; }); }
   return v;
@@ -1413,7 +1430,7 @@ function svFix(v) {   // 舊版用名稱分格，改成照片1、照片2…，�
 const ASKS = [["用戶種類", 1, ["民生", "工業"]], ["戶數", 1, "例：1（大樓寫總戶數）"], ["樓層", 1, "例：地上 3 層、地下 0 層"], ["接法", 1, ["從主管分歧", "從既有立管接", "既有表改裝"]], ["表位", 1, ["陽台", "集中", "其他"]], ["表內管做不做", 1, ["做", "不做"]], ["地址", 1, "門牌或地號"], ["用戶預留管位置", 0, "例：陽台右邊，離地 1.5 公尺"], ["器具清單", 0, "例：熱水器 16L×1、雙口爐×1"], ["主管資料", 0, "材質、管徑、在路的哪一側"], ["路寬", 0, "公尺"], ["路面", 0, ["柏油", "水泥", "人行道"]], ["有沒有水溝", 0, "例：有，寬 0.4M／沒有"], ["現場障礙", 0, "自來水、電信、樹、牆…"], ["會勘人員", 0, "姓名"]];
 let SV = svFix({ id: "", shots: {}, ans: {} });
 const SVC = {};   // 同一個案件只用同一份，存雲端和畫面才不會各改各的
-function shotKeys(v) { const ex = Object.keys(v.shots).filter(k => SHOTS.indexOf(k) < 0).sort((a, b) => a.slice(2) - b.slice(2)); return SHOTS.concat(ex); }
+function shotKeys(v, r) { r = r || SVR || 1; const base = SHOTS.map((_, i) => RK(r, i + 1)), no = k => Number(k.replace(/^\d+-/, "").slice(2)); return base.concat(Object.keys(v.shots).filter(k => rOf(k) === r && base.indexOf(k) < 0).sort((a, b) => no(a) - no(b))); }
 function svDirty(v) { return !!v.edit && (!v.dl || v.edit > v.dl); }
 const svDb = () => new Promise((ok, no) => { const q = indexedDB.open("designSurvey", 1); q.onupgradeneeded = () => q.result.createObjectStore("s", { keyPath: "id" }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
 async function svGet(id) { if (SVC[id]) return SVC[id]; const d = await svDb(); const v = await new Promise((ok, no) => { const q = d.transaction("s").objectStore("s").get(id); q.onsuccess = () => ok(q.result || { id, shots: {}, ans: {} }); q.onerror = () => no(q.error); }); svFix(v); if (SVC[id]) return SVC[id]; SVC[id] = v; if (v.moved) { delete v.moved; await svKeep(v); } return v; }
@@ -1453,7 +1470,7 @@ async function syncOne(v) {
       if (v.gone.length) { const g = v.gone.slice(); await ask({ gone: g }); v.gone = v.gone.filter(x => g.indexOf(x) < 0); }
       const a = {}; Object.keys(v.dirty).forEach(k => { a[k] = v.ans[k] || ""; });
       if (Object.keys(a).length) { await ask({ ans: a }); Object.keys(a).forEach(k => { if ((v.ans[k] || "") === a[k]) delete v.dirty[k]; }); }
-      for (const k of shotKeys(v)) {
+      for (const k of Object.keys(v.shots)) {
         const x = v.shots[k]; if (!x || !x.ok || x.ts === x.base) continue;
         const sent = { uid: x.uid, slot: k, ts: x.ts, sts: x.sts, base: x.base || 0, marks: x.marks.slice(), masks: x.masks || [] }, r = await ask({ shot: sent, img: x.sts !== x.bsts ? x.safe : "" });
         if (r.conflict) { if (!await svMerge(v, r.meta)) { later = true; break; } later = true; continue; }   // 別台先改過：合併好，等一下再送
@@ -1473,7 +1490,7 @@ async function svMerge(v, meta) {   // 把雲端的併進來；正在畫或正�
   Object.keys(v.shots).forEach(k => { const x = v.shots[k]; if (x.base && ids.indexOf(x.uid) < 0) { if (x.ok && x.ts === x.base) { delete v.shots[k]; ch = true; } else { x.uid = crypto.randomUUID(); x.base = x.bsts = 0; } } });   // 別台拿掉的：沒改過就跟著拿掉，改過就當新的照片留著
   for (const q of list) {
     const x = mine[q.uid], img = got[q.uid];
-    if (!x) { let k = q.slot; if (!/^照片\d+$/.test(k) || v.shots[k]) { let i = 1; while (v.shots["照片" + i]) i++; k = "照片" + i; } redo.push(v.shots[k] = svNew(img, { uid: q.uid, safe: img, ok: true, marks: q.marks, masks: q.masks, ts: q.ts, base: q.ts, sts: q.sts, bsts: q.sts })); ch = true; continue; }
+    if (!x) { let k = q.slot; if (!/^(\d+-)?照片\d+$/.test(k) || v.shots[k]) { const r = /^(\d+-)?照片\d+$/.test(k) ? rOf(k) : 1; let i = 1; while (v.shots[RK(r, i)]) i++; k = RK(r, i); } redo.push(v.shots[k] = svNew(img, { uid: q.uid, safe: img, ok: true, marks: q.marks, masks: q.masks, ts: q.ts, base: q.ts, sts: q.sts, bsts: q.sts })); ch = true; continue; }
     if (q.ts === x.base) continue; if (q.ts === x.ts) { x.base = q.ts; x.bsts = q.sts; continue; }   // 上次其實有存到，只是沒收到回覆
     ch = true;
     const clean = x.ts === x.base && x.ok, own = x.sts !== x.bsts;
@@ -1505,14 +1522,14 @@ function vdMerge(v, list) {   // 雲端清單為準；還沒傳完的留著
   return ch;
 }
 function vdHtml(v) {
-  return v.vids.map((x, i) => { const p = VDUP[x.uid] || {}; return "<div class='vd'><div><b>錄影 " + (i + 1) + "</b>　<span class='hint'>" + [x.sec ? vdTime(x.sec) : "", vdMB(x.size), x.by || ""].filter(Boolean).map(esc).join("・") + "</span><br>" +
+  return v.vids.filter(x => vRound(v, x) === (SVR || 1)).map((x, i) => { const p = VDUP[x.uid] || {}; return "<div class='vd'><div><b>錄影 " + (i + 1) + "</b>　<span class='hint'>" + [x.sec ? vdTime(x.sec) : "", vdMB(x.size), x.by || ""].filter(Boolean).map(esc).join("・") + "</span><br>" +
     (p.txt ? "<span class='badge warn'>" + p.txt + "</span><progress max='" + p.all + "' value='" + p.n + "' aria-label='進度'></progress>" : x.done ? "<span class='badge ok'>雲端已存</span>" : "<span class='badge bad'>只在這支裝置，還沒傳雲端</span>") + (p.err ? " <span class='hint'>" + esc(p.err) + "</span>" : "") + "</div><div class='pickrow'>" +
     (x.done || p.txt ? "" : "<button type='button' class='btn small' data-vup='" + x.uid + "'>傳到雲端</button>") + "<button type='button' class='btn small' data-vplay='" + x.uid + "'>播放</button><button type='button' class='btn ghost small' data-vdl='" + x.uid + "'>下載</button>" + (p.txt ? "" : "<button type='button' class='btn ghost small' data-vdel='" + x.uid + "'>拿掉</button>") + "</div></div>"; }).join("");
 }
 function vdShow(v) {
   if (v.id !== SV.id || !$("#vdBox")) return; const box = $("#vdBox"); box.innerHTML = vdHtml(v); const on = (k, f) => box.querySelectorAll("[data-" + k + "]").forEach(b => b.onclick = () => f(v, v.vids.find(x => x.uid === b.dataset[k])));
   on("vup", vdUp); on("vplay", vdPlay); on("vdel", vdDel);
-  on("vdl", async (v, x) => { try { const b = await vdGet(v, x), c = DATA.cases.find(q => q.id === v.id), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = ((c && c.工號) || "會勘").replace(/[\\\/:*?"<>|]/g, "_") + "_錄影" + (v.vids.indexOf(x) + 1) + "." + vdExt(x.mime); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } catch (e) {} });
+  on("vdl", async (v, x) => { try { const b = await vdGet(v, x), c = DATA.cases.find(q => q.id === v.id), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = ((c && c.工號) || "會勘").replace(/[\\\/:*?"<>|]/g, "_") + "_第" + vRound(v, x) + "次錄影" + (v.vids.filter(y => vRound(v, y) === vRound(v, x)).indexOf(x) + 1) + "." + vdExt(x.mime); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } catch (e) {} });
 }
 async function vdTry(f) { for (let i = 0; ; i++) { try { const d = await f(); if (!d.ok) { const e = new Error(d.msg); e.stop = !!d.auth; authFail(d); throw e; } return d; } catch (e) { if (i >= 2 || e.stop) throw e; await new Promise(ok => setTimeout(ok, 2000 * (i + 1))); } } }
 const b64 = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1] || ""); f.onerror = () => no(f.error); f.readAsDataURL(blob); });
@@ -1540,11 +1557,11 @@ async function vdGet(v, x) {   // 這支裝置有就直接用，沒有才從雲�
   } catch (e) { VDUP[x.uid] = { err: "下載失敗：" + e.message }; vdShow(v); throw e; }
 }
 async function vdPlay(v, x) {
-  let b; try { b = await vdGet(v, x); } catch (e) { return; } if (v.id !== SV.id || $("#svPage").hidden) return; const p = $("#vpV"); $("#vpTitle").textContent = "錄影 " + (v.vids.indexOf(x) + 1); $("#vpTip").textContent = ""; p.src = URL.createObjectURL(b);
+  let b; try { b = await vdGet(v, x); } catch (e) { return; } if (v.id !== SV.id || $("#svPage").hidden) return; const p = $("#vpV"); $("#vpTitle").textContent = "第 " + vRound(v, x) + " 次會勘的錄影"; $("#vpTip").textContent = ""; p.src = URL.createObjectURL(b);
   p.onerror = () => { if (p.src) $("#vpTip").textContent = "這個瀏覽器播不出來，請關掉後按「下載」，用電腦的播放程式開。"; }; $("#vpDlg").showModal(); p.play().catch(() => {});
 }
 function vpClose() { const p = $("#vpV"), u = p.src; p.onerror = null; p.pause(); p.removeAttribute("src"); p.load(); if (u) URL.revokeObjectURL(u); if ($("#vpDlg").open) $("#vpDlg").close(); }
-$("#vpX").onclick = vpClose; $("#vpDlg").addEventListener("cancel", e => { e.preventDefault(); vpClose(); });
+$("#vpX").onclick = vpClose; document.querySelectorAll("[data-pvx]").forEach(b => b.onclick = () => $("#pvDlg").close()); $("#vpDlg").addEventListener("cancel", e => { e.preventDefault(); vpClose(); });
 async function vdDel(v, x) {
   if (!confirm(x.done ? "拿掉這段錄影？雲端的會丟進垃圾桶，30 天內救得回來；大家都會看不到。" : "這段還沒傳雲端，拿掉就救不回來了。確定嗎？")) return;
   try { if (x.done) await vdTry(() => post({ action: "vdDel", token: TOKEN, id: v.id, uid: x.uid }, 60)); v.vids = v.vids.filter(y => y.uid !== x.uid); delete VDUP[x.uid]; await svKeep(v); await vdDrop(x.uid); } catch (e) { alertBlock("沒有拿掉：" + e.message); }
@@ -1553,7 +1570,7 @@ async function vdDel(v, x) {
 async function vdAdd(v, blob, sec, mime) {
   const x = { uid: crypto.randomUUID(), mime, size: blob.size, sec: Math.round(sec) || 0, parts: Math.ceil(blob.size / VD_PART), by: ME ? ME.name : "" };
   try { await vdKeep(x.uid, blob); } catch (e) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "會勘錄影." + vdExt(mime); document.body.appendChild(a); a.click(); a.remove(); return alertBlock("這支裝置空間不夠，網頁存不下錄影，已改成直接下載檔案，請到「下載」資料夾找。"); }
-  v.vids.push(x); await svKeep(v); vdShow(v);
+  v.vids.push(x); if (v === SV && SVR > 1) { v.ans[vKey(x)] = String(SVR); v.dirty[vKey(x)] = 1; svSync(v); } await svKeep(v); vdShow(v);
   const net = navigator.connection && navigator.connection.type; if (net === "wifi" || net === "ethernet") vdUp(v, x); else toast("錄影已存在這支裝置，有 Wi-Fi 再按「傳到雲端」");
 }
 async function vdPick(v, f) {
@@ -1589,31 +1606,68 @@ async function svAll() { try { const d = await svDb(), ids = await new Promise((
 window.addEventListener("online", svAll);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && SV.id && CASE === SV.id && TOKEN) svSync(SV); });
 const dimsOf = x => x.marks.filter(m => !m.t);
-function svCount(v) { return { all: Object.keys(v.shots).length, m: Object.values(v.shots).reduce((n, x) => n + dimsOf(x).length, 0), need: ASKS.filter(a => a[1]).length, ok: ASKS.filter(a => a[1] && v.ans[a[0]]).length }; }
-function svCard(c) { const n = svCount(SV.id === c.id ? SV : { shots: {}, ans: {} }); return "<section class='sv'><div><h2 class='sec'>現場會勘</h2><p>照片 " + n.all + " 張，錄影 " + (SV.id === c.id ? SV.vids.length : 0) + " 段，尺寸 " + n.m + " 條，必填 " + n.ok + "／" + n.need + "</p>" + "<p class='cloud' role='status'>" + (SV.id === c.id ? cloudHtml(SV) : "") + "</p></div><div class='acts'><button class='btn' type='button' id='svGo'>" + (n.all + n.ok + (SV.id === c.id ? SV.vids.length : 0) ? "繼續會勘" : "開始會勘") + "</button></div></section>"; }
+function svCount(v, r) { r = r || rN(v); const ks = Object.keys(v.shots).filter(k => rOf(k) === r); return { all: ks.length, m: ks.reduce((n, k) => n + dimsOf(v.shots[k]).length, 0), need: ASKS.filter(a => a[1]).length, ok: ASKS.filter(a => a[1] && v.ans[AK(r, a[0])]).length }; }
+function svCard(c) { const on = SV.id === c.id, v = on ? SV : { shots: {}, ans: {}, vids: [] }, N = rN(v), n = svCount(v, N), all = Object.keys(v.shots).length, vd = on ? SV.vids.length : 0, d = rDay(v, N, c), any = all + vd + n.ok;
+  return "<section class='sv'><div><h2 class='sec'>現場會勘" + (any ? "（共 " + N + " 次）" : "") + "</h2><p>" + (any ? "最近一次：第 " + N + " 次" + (d ? "　" + roc(d) : "") + "<br>照片 " + all + " 張，錄影 " + vd + " 段，尺寸 " + Object.values(v.shots).reduce((m, x) => m + dimsOf(x).length, 0) + " 條，第 " + N + " 次必填 " + n.ok + "／" + n.need : "還沒會勘") + "</p><p class='cloud' role='status'>" + (on ? cloudHtml(SV) : "") + "</p></div><div class='acts'><button class='btn' type='button' id='svGo'>" + (any ? "看會勘／繼續" : "開始會勘") + "</button></div></section>"; }
+/* ---------- 會勘分次：第 1 次、第 2 次…各有日期、照片 6 格、錄影、現場資料 ----------
+   不改後端：照片格子叫「照片1」（第 1 次，舊資料照舊）、「2-照片1」（第 2 次）；
+   現場資料第 1 次用原本的欄名，第 2 次起叫「2:戶數」；日期「_d2」；共幾次「_n」；錄影屬於第幾次「v:編號前 24 碼」 */
+let SVR = 0, SVRID = "", SVEDIT = 0, SVRN = 0;
+const AK = (r, k) => r > 1 ? r + ":" + k : k, vKey = x => "v:" + String(x.uid).slice(0, 24);
+const vRound = (v, x) => Number(v.ans[vKey(x)]) || 1;
+function rN(v) { let n = Math.max(1, Number(v.ans._n) || 0); Object.keys(v.shots).forEach(k => { n = Math.max(n, rOf(k)); }); (v.vids || []).forEach(x => { n = Math.max(n, vRound(v, x)); }); Object.keys(v.ans).forEach(k => { const m = /^(\d+):/.exec(k) || /^_d(\d+)$/.exec(k); if (m && v.ans[k]) n = Math.max(n, Number(m[1])); }); return n; }
+function rDay(v, r, c) { return v.ans["_d" + r] || (r === 1 && c ? normDate(c.會勘日期 || "") : "") || ""; }
+const rShots = (v, r) => Object.keys(v.shots).filter(k => rOf(k) === r);
+function svSet(k, val) { SV.ans[k] = val; SV.dirty[k] = 1; }
+function pvOpen(k) { const x = SV.shots[k]; if (!x) return; $("#pvTitle").textContent = "第 " + rOf(k) + " 次會勘・" + k.replace(/^\d+-/, ""); $("#pvImg").src = x.ok ? x.view || x.safe : x.img; $("#pvDlg").showModal(); }
 function renderSurvey() {
-  const c = DATA.cases.find(x => x.id === CASE), n = svCount(SV); $("#mastTitle").textContent = "現場會勘"; $("#where").textContent = "你在：" + (c.工程名稱 || c.工號) + " 的會勘";
+  const c = DATA.cases.find(x => x.id === CASE), N = rN(SV);
+  if (SVRID !== SV.id || !SVR || SVR > N || (SVR === SVRN && N > SVRN)) { SVRID = SV.id; SVR = N; SVEDIT = 0; } SVRN = N;   // 雲端多了一次（別台開的），原本在看最新的就跟著跳到最新
+  const r = SVR, last = r === N, can = last || SVEDIT === r, n = svCount(SV, r), A = k => SV.ans[AK(r, k)], day = rDay(SV, r, c);
+  $("#mastTitle").textContent = "現場會勘"; $("#where").textContent = "你在：" + (c.工程名稱 || c.工號) + " 的第 " + r + " 次會勘";
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  $("#svPage").innerHTML = "<button class='btn ghost' type='button' id='svBack'>← 回專案頁</button><div class='who1 g-wait'><div><h2>" + esc(c.工程名稱 || c.工號) + "</h2><p>" + esc(c.工號) + "</p></div><div class='dd'>必填<b>" + n.ok + "／" + n.need + "</b></div></div>" +
-    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>錄影</h2><p style='margin:0 0 12px'>一段最多 3 分鐘。錄完先存在這支裝置，再傳雲端。影片沒辦法自動遮，<b>鏡頭避開人臉、車牌、門牌</b>。</p><div class='pickrow' style='margin-bottom:12px'><button type='button' class='btn' id='vdNew'>錄影</button><label class='btn ghost' style='position:relative;margin:0'>放影片<input type='file' accept='video/*' id='vdFile' style='position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0'></label></div><div id='vdBox'></div><details style='padding-bottom:12px'><summary style='cursor:pointer'>要講什麼</summary><ol class='say'>" + svSay(c).map(x => "<li>" + esc(x) + "</li>").join("") + "</ol><p class='hint'>指到哪、講到哪，數字講兩次，捲尺拍進畫面。</p></details></section>" +
-    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>照片</h2><p style='margin:0 0 12px'>放上照片 → 遮臉、車牌、門牌 → 用筆標示。要改，點照片。</p><p class='cloud' role='status' style='margin:0 0 12px'>" + cloudHtml(SV) + "</p><div class='shots'>" + shotKeys(SV).map((k, i) => { const x = SV.shots[k]; return "<div class='shot'><button class='pic' type='button' data-mk='" + i + "' aria-label='" + esc(k) + "用筆標示'" + (x ? "" : " disabled") + ">" + (x ? "<img alt='" + esc(k) + "' data-k='" + i + "'>" : "還沒放照片") + "</button><div class='cap'>" + (x ? x.ok ? x.marks.length ? "<span class='badge ok'>已標示</span>" : "" : "<span class='badge bad'>" + (x.recheck ? "存雲端前再看一次遮蔽" : "還沒遮") + "</span>" : "") + "<div class='pickrow' style='width:100%'><label class='btn small'>" + (x ? "重拍" : "拍照") + "<input type='file' accept='image/*' capture='environment' data-shot='" + i + "'></label><label class='btn ghost small'>放照片<input type='file' accept='image/*' data-shot='" + i + "'></label>" + (x && x.ok ? "<button type='button' class='btn small' data-pen='" + i + "'>用筆標示</button>" : "") + (x ? "<button type='button' class='btn ghost small' data-ms='" + i + "'>" + (x.ok ? "改遮蔽" : "去遮") + "</button>" : "") + "</div></div></div>"; }).join("") + "</div><label class='btn ghost' style='position:relative;margin:4px 0 14px'>＋ 一次放好幾張<input type='file' accept='image/*' multiple id='svMore' style='position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0'></label></section>" +
-    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>現場資料</h2>" + ASKS.map(([k, must, o], i) => "<div class='ask" + (must ? " need" : "") + (must && SV.ans[k] ? " done" : "") + "'><h3 id='q" + i + "'>" + k + "</h3>" + (Array.isArray(o) ? "<div class='pickrow' role='group' aria-labelledby='q" + i + "'>" + o.map(v => "<button type='button' data-a='" + i + "' data-v='" + v + "' aria-pressed='" + (SV.ans[k] === v) + "'>" + v + "</button>").join("") + "</div>" : "<input data-t='" + i + "' aria-labelledby='q" + i + "' value='" + esc(SV.ans[k] || "") + "' placeholder='" + o + "'>") + "</div>").join("") + "</section>" +
-    "<section class='sv'><div><h2 class='sec'>下載給 Code</h2><p>" + (svDirty(SV) ? "<span class='badge bad'>還沒下載</span> " : SV.dl ? "<span class='badge ok'>已下載最新的</span> " : "") + (n.ok < n.need ? "還缺：" + ASKS.filter(a => a[1] && !SV.ans[a[0]]).map(a => a[0]).join("、") : "必填都齊了。") + "</p></div><button class='btn' type='button' id='svZip'>下載整包</button></section>";
-  cloudShow(SV); vdShow(SV); { const v = SV; $("#vdNew").onclick = () => vdOpen(v); $("#vdFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) vdPick(v, f); }; }
+  const tabs = "<div class='rtabs' role='tablist' aria-label='第幾次會勘'>" + Array.from({ length: N }, (_, i) => i + 1).map(i => "<button type='button' role='tab' data-rt='" + i + "' aria-selected='" + (i === r) + "'>第 " + i + " 次<small>" + (rDay(SV, i, c) ? roc(rDay(SV, i, c)) : "沒日期") + "・照片 " + rShots(SV, i).length + "</small></button>").join("") + "<button type='button' class='rnew' id='rNew'>＋ 第 " + (N + 1) + " 次會勘</button></div>";
+  const lock = can ? "" : "<p class='rlock'><span>這是以前的會勘，現在是<b>只看</b>：點照片可以放大。</span><button type='button' class='btn ghost small' id='rEdit'>要改這一次</button></p>";
+  const vids = SV.vids.filter(x => vRound(SV, x) === r);
+  $("#svPage").innerHTML = "<button class='btn ghost' type='button' id='svBack'>← 回專案頁</button><div class='who1 g-wait'><div><h2>" + esc(c.工程名稱 || c.工號) + "</h2><p>" + esc(c.工號) + "・共會勘 " + N + " 次</p></div><div class='dd'>第 " + r + " 次必填<b>" + n.ok + "／" + n.need + "</b></div></div>" + tabs + lock +
+    "<section class='clay rday' style='margin-bottom:22px'><h2 class='sec'>第 " + r + " 次會勘</h2><div class='am1'><label for='rDay' style='margin:0'>會勘日期</label><input type='date' id='rDay' value='" + esc(day) + "' max='" + todayTW() + "'" + (can ? "" : " disabled") + "><span class='hint'>" + (day ? "＝民國 " + roc(day) : "請選日期") + "</span></div>" + (can ? "<p class='hint' style='margin:8px 0 0'>照片、錄影、資料都會先存在這支裝置，再自動存雲端；做完按最下面的「存檔」確認。</p>" : "") + "</section>" +
+    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>錄影</h2>" + (can ? "<p style='margin:0 0 12px'>一段最多 3 分鐘。錄完先存在這支裝置，再傳雲端。影片沒辦法自動遮，<b>鏡頭避開人臉、車牌、門牌</b>。</p><div class='pickrow' style='margin-bottom:12px'><button type='button' class='btn' id='vdNew'>錄影</button><label class='btn ghost' style='position:relative;margin:0'>放影片<input type='file' accept='video/*' id='vdFile' style='position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0'></label></div>" : vids.length ? "" : "<p class='hint'>這一次沒有錄影。</p>") + "<div id='vdBox'></div>" + (can ? "<details style='padding-bottom:12px'><summary style='cursor:pointer'>要講什麼</summary><ol class='say'>" + svSay(c).map(x => "<li>" + esc(x) + "</li>").join("") + "</ol><p class='hint'>指到哪、講到哪，數字講兩次，捲尺拍進畫面。</p></details>" : "") + "</section>" +
+    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>照片（" + rShots(SV, r).length + "／" + shotKeys(SV, r).length + "）</h2>" + (can ? "<p style='margin:0 0 12px'>放上照片 → 遮臉、車牌、門牌 → 用筆標示。要改，點照片。</p>" : "") + "<p class='cloud' role='status' style='margin:0 0 12px'>" + cloudHtml(SV) + "</p><div class='shots'>" + shotKeys(SV, r).map((k, i) => { const x = SV.shots[k], nm = k.replace(/^\d+-/, "");
+      if (!can) return x ? "<div class='shot'><button class='pic' type='button' data-pv='" + i + "' aria-label='放大看" + esc(nm) + "'><img alt='" + esc(nm) + "' data-k='" + i + "'></button><div class='cap'><b>" + esc(nm) + "</b>" + (x.marks.length ? "<span class='badge ok'>已標示</span>" : "") + "</div></div>" : "";
+      return "<div class='shot'><button class='pic' type='button' data-mk='" + i + "' aria-label='" + esc(nm) + "用筆標示'" + (x ? "" : " disabled") + ">" + (x ? "<img alt='" + esc(nm) + "' data-k='" + i + "'>" : "還沒放照片") + "</button><div class='cap'><b>" + esc(nm) + "</b>" + (x ? x.ok ? x.marks.length ? "<span class='badge ok'>已標示</span>" : "" : "<span class='badge bad'>" + (x.recheck ? "存雲端前再看一次遮蔽" : "還沒遮") + "</span>" : "") + "<div class='pickrow' style='width:100%'><label class='btn small'>" + (x ? "重拍" : "拍照") + "<input type='file' accept='image/*' capture='environment' data-shot='" + i + "'></label><label class='btn ghost small'>放照片<input type='file' accept='image/*' data-shot='" + i + "'></label>" + (x ? "<button type='button' class='btn ghost small' data-pv='" + i + "'>放大</button>" : "") + (x && x.ok ? "<button type='button' class='btn small' data-pen='" + i + "'>用筆標示</button>" : "") + (x ? "<button type='button' class='btn ghost small' data-ms='" + i + "'>" + (x.ok ? "改遮蔽" : "去遮") + "</button>" : "") + "</div></div></div>"; }).join("") + "</div>" + (can ? "<label class='btn ghost' style='position:relative;margin:4px 0 14px'>＋ 一次放好幾張<input type='file' accept='image/*' multiple id='svMore' style='position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0'></label>" : rShots(SV, r).length ? "" : "<p class='hint'>這一次沒有照片。</p>") + "</section>" +
+    "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>現場資料</h2>" + (can && r > 1 && !ASKS.some(a => A(a[0])) ? "<p><button type='button' class='btn ghost small' id='rCopy'>帶入第 " + (r - 1) + " 次的資料，再改不一樣的</button></p>" : "") + ASKS.map(([k, must, o], i) => "<div class='ask" + (must ? " need" : "") + (must && A(k) ? " done" : "") + "'><h3 id='q" + i + "'>" + k + "</h3>" + (Array.isArray(o) ? "<div class='pickrow' role='group' aria-labelledby='q" + i + "'>" + o.map(v => "<button type='button' data-a='" + i + "' data-v='" + v + "' aria-pressed='" + (A(k) === v) + "'" + (can ? "" : " disabled") + ">" + v + "</button>").join("") + "</div>" : "<input data-t='" + i + "' aria-labelledby='q" + i + "' value='" + esc(A(k) || "") + "' placeholder='" + o + "'" + (can ? "" : " disabled") + ">") + "</div>").join("") + "</section>" +
+    (can ? "<section class='sv rsave'><div><h2 class='sec'>存檔</h2><p>按了會馬上存到雲端，" + (last ? "會勘日期也會寫進案件。" : "這一次的改動才會算數。") + "</p></div><button class='btn' type='button' id='rSave'>💾 存檔</button></section>" : "") +
+    "<section class='sv'><div><h2 class='sec'>下載第 " + r + " 次給 Code</h2><p>" + (svDirty(SV) ? "<span class='badge bad'>還沒下載</span> " : SV.dl ? "<span class='badge ok'>已下載最新的</span> " : "") + (n.ok < n.need ? "還缺：" + ASKS.filter(a => a[1] && !A(a[0])).map(a => a[0]).join("、") : "必填都齊了。") + "</p></div><button class='btn' type='button' id='svZip'>下載整包</button></section>";
+  const re = () => { const y = scrollY; renderSurvey(); scrollTo(0, y); };
+  cloudShow(SV); vdShow(SV); { const v = SV; if ($("#vdNew")) { $("#vdNew").onclick = () => vdOpen(v); $("#vdFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) vdPick(v, f); }; } }
   $("#svBack").onclick = () => { location.hash = caseHref(c); };
-  $("#svPage").querySelectorAll("[data-shot]").forEach(f => f.onchange = async () => { if (!f.files[0]) return; const k = shotKeys(SV)[f.dataset.shot], old = SV.shots[k];
+  $("#svPage").querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { SVR = Number(b.dataset.rt); SVEDIT = 0; renderSurvey(); scrollTo(0, 0); });
+  $("#rNew").onclick = async () => { if (!confirm("開第 " + (N + 1) + " 次會勘？\n以前的照片、錄影、資料都會留著，可以隨時點回去看。")) return; svSet("_n", String(N + 1)); svSet("_d" + (N + 1), todayTW()); await svPut(); SVR = N + 1; SVEDIT = 0; renderSurvey(); scrollTo(0, 0); };
+  if ($("#rEdit")) $("#rEdit").onclick = () => { SVEDIT = r; re(); };
+  if ($("#rCopy")) $("#rCopy").onclick = async () => { ASKS.forEach(([k]) => { const v = SV.ans[AK(r - 1, k)]; if (v) svSet(AK(r, k), v); }); await svPut(); re(); toast("已帶入第 " + (r - 1) + " 次的資料"); };
+  if (can) $("#rDay").onchange = async e => { const d = e.target.value; if (d && d > todayTW()) { e.target.value = day; return alertBlock("會勘日期不能是未來"); } svSet("_d" + r, d); await svPut(); re(); };
+  if ($("#rSave")) $("#rSave").onclick = async () => {
+    const b = $("#rSave"); b.disabled = true; b.textContent = "存檔中…"; await svPut(); await svSync(SV);
+    const cc = CLOUD[SV.id] || {}, d = rDay(SV, rN(SV), c), cur = DATA.cases.find(x => x.id === c.id); let ok = !cc.err;
+    if (last && d && cur && normDate(cur.會勘日期 || "") !== d) ok = !!(await saveRec({ id: cur.id, 會勘日期: d }, cur.版本)) && ok;
+    const w = rShots(SV, r).filter(k => !SV.shots[k].ok).length;
+    if (cc.err) alertBlock("雲端沒有存到（先留在這支裝置，有網路會自動補）：\n" + cc.err); else toast(w ? "已存。還有 " + w + " 張沒遮，遮好才會上雲端" : ok ? "已存 ✔ 換裝置也看得到" : "照片資料已存，案件的會勘日期沒有存到");
+    if (SVEDIT) SVEDIT = 0; if (!$("#svPage").hidden) re();
+  };
+  $("#svPage").querySelectorAll("[data-shot]").forEach(f => f.onchange = async () => { if (!f.files[0]) return; const k = shotKeys(SV, r)[f.dataset.shot], old = SV.shots[k];
     if (old && old.marks.length && !confirm("換照片後，這張原本標的 " + old.marks.length + " 個記號會不見。確定嗎？")) { f.value = ""; return; }
     try { SV.shots[k] = svNew(await shrink(f.files[0])); if (old && old.base) SV.gone.push(old.uid); } catch (e) { return alertBlock("這張照片讀不進來，請換一張 JPG 或重拍。"); }
-    await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); openMask(k); });
-  $("#svMore").onchange = async e => { for (const f of [...e.target.files]) { let i = 1; while (SV.shots["照片" + i]) i++; try { SV.shots["照片" + i] = svNew(await shrink(f)); } catch (er) { alertBlock("有照片讀不進來，請換成 JPG。"); } } await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); QUEUE = e.target.files.length > 1; nextMask(); };
-  $("#svPage").querySelectorAll("img[data-k]").forEach(m => { const x = SV.shots[shotKeys(SV)[m.dataset.k]]; m.src = x.ok ? x.view || x.safe : x.img; });
+    await svPut(); re(); openMask(k); });
+  if ($("#svMore")) $("#svMore").onchange = async e => { for (const f of [...e.target.files]) { let i = 1; while (SV.shots[RK(r, i)]) i++; try { SV.shots[RK(r, i)] = svNew(await shrink(f)); } catch (er) { alertBlock("有照片讀不進來，請換成 JPG。"); } } await svPut(); re(); QUEUE = e.target.files.length > 1; nextMask(); };
+  $("#svPage").querySelectorAll("img[data-k]").forEach(m => { const x = SV.shots[shotKeys(SV, r)[m.dataset.k]]; m.src = x.ok ? x.view || x.safe : x.img; });
   $("#svZip").onclick = () => svZip(c);
-  $("#svPage").querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { const k = shotKeys(SV)[b.dataset.mk]; SV.shots[k].ok ? openMark(k) : openMask(k); });
-  $("#svPage").querySelectorAll("[data-pen]").forEach(b => b.onclick = () => openMark(shotKeys(SV)[b.dataset.pen]));
-  $("#svPage").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => openMask(shotKeys(SV)[b.dataset.ms]));
-  faceNet().catch(() => {});
-  $("#svPage").querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { const k = ASKS[b.dataset.a][0]; SV.ans[k] = SV.ans[k] === b.dataset.v ? "" : b.dataset.v; SV.dirty[k] = 1; await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); });
-  $("#svPage").querySelectorAll("[data-t]").forEach(i => i.onchange = async () => { SV.ans[ASKS[i.dataset.t][0]] = i.value.trim(); SV.dirty[ASKS[i.dataset.t][0]] = 1; await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); });
+  $("#svPage").querySelectorAll("[data-pv]").forEach(b => b.onclick = () => pvOpen(shotKeys(SV, r)[b.dataset.pv]));
+  $("#svPage").querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { const k = shotKeys(SV, r)[b.dataset.mk]; SV.shots[k].ok ? openMark(k) : openMask(k); });
+  $("#svPage").querySelectorAll("[data-pen]").forEach(b => b.onclick = () => openMark(shotKeys(SV, r)[b.dataset.pen]));
+  $("#svPage").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => openMask(shotKeys(SV, r)[b.dataset.ms]));
+  if (can) faceNet().catch(() => {});
+  $("#svPage").querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { const k = AK(r, ASKS[b.dataset.a][0]); svSet(k, SV.ans[k] === b.dataset.v ? "" : b.dataset.v); await svPut(); re(); });
+  $("#svPage").querySelectorAll("[data-t]").forEach(i => i.onchange = async () => { svSet(AK(r, ASKS[i.dataset.t][0]), i.value.trim()); await svPut(); re(); });
 }
 async function shrink(file) { const b = await createImageBitmap(file, { imageOrientation: "from-image" }), k = Math.min(1, 1600 / Math.max(b.width, b.height)), v = document.createElement("canvas"); v.width = Math.round(b.width * k); v.height = Math.round(b.height * k); v.getContext("2d").drawImage(b, 0, 0, v.width, v.height); return v.toDataURL("image/jpeg", .85); }
 function svSay(c) { return ["這是" + (c.工程名稱 || "（案名）") + "，工號 " + (c.工號 || "（工號）").slice(-4) + "，幾樓、幾戶、什麼建築。", "表位在這裡。（鏡頭停 3 秒）離地幾公尺，再說一次。", "用戶預留管在這裡，什麼材質、多粗。", "從哪裡接過來，主管在路的哪一側，要不要過馬路，路寬幾公尺，再說一次。", "路面是柏油、水泥還是人行道。有沒有水溝，多寬。", "這邊有什麼障礙：自來水、電信、樹、牆。", "表內管做不做，客戶有什麼要求。"]; }
@@ -1645,19 +1699,19 @@ async function xlsx(sheets) {   // sheets：[名稱, 列, 欄寬, 合併]
 }
 const bytes = u => Uint8Array.from(atob(u.split(",")[1]), c => c.charCodeAt(0));
 async function svZip(c) {
-  const b = $("#svZip"), n = svCount(SV); if (!n.all && !n.ok) return toast("還沒有拍照也沒有填資料");
-  const raw = shotKeys(SV).filter(k => SV.shots[k] && !SV.shots[k].ok); if (raw.length) { alertBlock("還有照片沒檢查遮蔽，先不能下載：\n" + raw.join("、")); return; }
-  const lack = ASKS.filter(a => a[1] && !SV.ans[a[0]]).map(a => a[0]); if (lack.length && !confirm("必填還缺：" + lack.join("、") + "。\n還是可以先下載，Code 會停下來問這幾項。要下載嗎？")) return;
+  const b = $("#svZip"), n = svCount(SV, SVR || 1); if (!n.all && !n.ok) return toast("還沒有拍照也沒有填資料");
+  const R = SVR || 1, AN = {}; ASKS.forEach(([k]) => { AN[k] = SV.ans[AK(R, k)] || ""; }); const raw = shotKeys(SV).filter(k => SV.shots[k] && !SV.shots[k].ok); if (raw.length) { alertBlock("還有照片沒檢查遮蔽，先不能下載：\n" + raw.join("、")); return; }
+  const lack = ASKS.filter(a => a[1] && !AN[a[0]]).map(a => a[0]); if (lack.length && !confirm("必填還缺：" + lack.join("、") + "。\n還是可以先下載，Code 會停下來問這幾項。要下載嗎？")) return;
   b.disabled = true; b.textContent = "打包中…";
   try {
     const no = (c.工號 || "沒有工號").replace(/[\\\/:*?"<>|]/g, "_"), day = roc(todayTW()).replace(/\./g, ""), keys = shotKeys(SV).filter(k => SV.shots[k]), dims = [];
     const files = [], seq = k => "照片" + String(keys.indexOf(k) + 1).padStart(2, "0");
     keys.forEach(k => { const x = SV.shots[k]; files.push(["照片/" + seq(k) + ".jpg", bytes(x.safe)]); if (x.marks.length) files.push(["照片標示/" + seq(k) + "_標示.jpg", bytes(x.view)]); dimsOf(x).forEach(m => dims.push([seq(k), m.what || "（沒寫）", String(m.len), m.unit || "公尺"])); });
-    const A = Object.assign({}, SV.ans, { 工號: c.工號, 附件: "照片 " + keys.length + " 張、有標示 " + keys.filter(k => SV.shots[k].marks.length).length + " 張、尺寸 " + dims.length + " 條", "會勘人員／日期": (SV.ans.會勘人員 || "") + "　" + roc(todayTW()) });
+    const A = Object.assign({}, AN, { 工號: c.工號, 附件: "照片 " + keys.length + " 張、有標示 " + keys.filter(k => SV.shots[k].marks.length).length + " 張、尺寸 " + dims.length + " 條", "會勘人員／日期": (AN.會勘人員 || "") + "　第 " + R + " 次　" + roc(rDay(SV, R, c) || todayTW()) });
     const form = TPL.map((r, i) => i < 3 ? r : [r[0], A[r[0].replace("★", "")] || "", r[2], r[3]]);
     files.push([no + "_設計條件單.xlsx", await xlsx([["條件單", form, [24, 34, 34, 34], ["A1:D1", "A2:D2"]], ["尺寸", [["照片", "這是什麼", "長度", "單位"]].concat(dims), [34, 34, 16, 12]]])]);
     files.push(["給Code的說明.txt", "\ufeff" + ["目標：照這包會勘資料，設計「" + (c.工程名稱 || "") + "」（工號 " + no + "）的瓦斯配管。", "", "背景：", "- 先讀 F:\\CODE-CAD專用\\CLAUDE.md 和 gongwu-design-rules。", "- 條件單在「" + no + "_設計條件單.xlsx」，第 2 頁「尺寸」是現場捲尺量的長度。", "- 「照片標示」裡的線、箭頭、字是會勘人員在現場畫的，先看這個資料夾；「照片」是同一張、沒有畫的。看不懂的記號列出來問，不准猜。", "- 這個資料夾如果有影片，用「看影片」轉逐字稿。專有名詞：表位、主管、鞍座、PE管、被覆鋼管、套管、水溝、CLSM。", "- 案件紀錄：" + (String(c.備註 || "").replace(/\n/g, "；") || "無"), "", "現在還缺的必填：" + (lack.join("、") || "無"), "", "避坑：", "- 必填缺任何一格就停下來問，不准猜。影片有講到的可以先填，附幾分幾秒，等我核對。", "- 「尺寸」頁有單位欄（cm、米、公尺），用之前先看單位；米和公尺一樣。", "- 尺寸以「尺寸」頁為準；影片聽到的數字和它不一樣，列出來問，不自己選。", "- 照片上的灰色方塊是遮住的人臉、車牌、門牌，不是現場的東西。", "- 照片有遠近，不准從照片量長度。", "- 可施工檢查 14 項，用範本「設計條件單_工務設計_v1.xlsx」的第 2 頁。", "- 不登入設計系統、不上傳、不刪檔；圖和客戶資料只留在這台電腦。", "", "完成的樣子：先給我「條件單核對表＋路線說明」，我說 OK 再畫圖。", "", "怎麼檢查：每段管的長度都要寫出來自哪一條尺寸；對不上的列成問題。"].join("\r\n")]);
-    const blob = zip(files.map(([f, d]) => [no + "_會勘/" + f, d])), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = no + "_會勘_" + day + ".zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    const blob = zip(files.map(([f, d]) => [no + "_會勘/" + f, d])), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = no + "_第" + R + "次會勘_" + day + ".zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     await svPut(true); renderSurvey(); toast("已下載 " + (blob.size / 1048576).toFixed(1) + " MB，請確認檔案有在手機裡");
   } catch (e) { alertBlock("打包失敗，資料還在手機裡：" + e.message); b.disabled = false; b.textContent = "下載整包"; }
 }
@@ -1849,10 +1903,20 @@ function renderCase() {
     "<div class='who1 g-" + groupOf(c.狀態) + "'><div><h2>" + esc(c.工程名稱 || "（沒名稱）") + "</h2><p>" + esc([c.工號, kind(c.工號), c.案件規模].filter(Boolean).join("・")) + (closed ? "・已" + esc(c.狀態.replace(/^已/, "")) : "") + "</p></div>" +
     (closed || c.狀態 === FIN ? "<div class='dd'>" + (closed ? "結案" : "送財務") + "<b style='font-size:26px;line-height:1.8'>" + (roc(endDay(c)) || "—") + "</b></div>" : "") +
     "<div class='acts'><button class='btn ghost' type='button' id='cEd'>編輯資料</button></div></div>" + nowCard(c) + svCard(c) +
-    "<div class='duo'><div><section class='clay'><h2 class='sec'>聯絡和進度紀錄</h2><ul class='memo'>" + (memo.map(([x, , i]) => FIX_RE.test(x) ? "<li class='fx'>" + esc(x) + "</li>" : "<li class='ed' data-mi='" + i + "'><span>" + esc(x) + "</span><button type='button' class='btn ghost small pen' aria-label='改這一句'>改</button></li>").join("") || "<li>還沒有紀錄。按上面「記進度」寫第一筆。</li>") + "</ul></section><section class='clay'><h2 class='sec'>誰改過什麼</h2><ul class='memo'>" + (LOGS === null ? "<li>讀取中…</li>" : typeof LOGS === "string" ? "<li>讀不到：" + esc(LOGS) + "</li>" : logs.slice(0, 20).map(l => "<li>" + esc(l.改後 || l.動作) + "<div class='hint'>" + esc(l.時間) + "　" + esc(l.姓名) + "</div></li>").join("") || "<li>最近沒有人改過。</li>") + "</ul></section></div>" +
+    "<div class='duo'><div><section class='clay'><h2 class='sec'>聯絡和進度紀錄</h2>" + (closed ? "" : "<form class='addm' id='mAdd'><div class='am1'><label for='mDay'>哪一天</label><input type='date' id='mDay'><span class='hint' id='mRoc'></span></div><label for='mTxt'>做了什麼／結果</label><textarea id='mTxt' maxlength='500' placeholder='例：現場會勘，進行高度確認'></textarea><p id='mErr' role='alert' style='color:var(--bad);margin:4px 0 0'></p><button class='btn' type='submit' id='mSave'>存檔</button></form>") + "<ul class='memo'>" + (memo.map(([x, , i]) => FIX_RE.test(x) ? "<li class='fx'>" + esc(x) + "</li>" : "<li class='ed' data-mi='" + i + "'><span>" + esc(x) + "</span><button type='button' class='btn ghost small pen' aria-label='改這一句'>改</button></li>").join("") || "<li>還沒有紀錄，在上面寫第一筆。</li>") + "</ul></section><section class='clay'><h2 class='sec'>誰改過什麼</h2><ul class='memo'>" + (LOGS === null ? "<li>讀取中…</li>" : typeof LOGS === "string" ? "<li>讀不到：" + esc(LOGS) + "</li>" : logs.slice(0, 20).map(l => "<li>" + esc(l.改後 || l.動作) + "<div class='hint'>" + esc(l.時間) + "　" + esc(l.姓名) + "</div></li>").join("") || "<li>最近沒有人改過。</li>") + "</ul></section></div>" +
     "<div>" + pipeSec(c) + "<section class='clay'><h2 class='sec'>重要日期</h2>" + (days.length ? kv(days.map(([k, v]) => [k, roc(v) || v])) : "<p>還沒有日期，按上面「編輯資料」補。</p>") + "</section><section class='clay'><h2 class='sec'>收件資料（點一下就改）</h2><div class='docs'>" + DOCS.map(k => "<button type='button' data-doc='" + k + "' class='" + (c[k] === "有" ? "have" : "") + "' aria-pressed='" + (c[k] === "有") + "'>" + k + (c[k] === "有" ? "　有" : "　缺") + "</button>").join("") + "</div></section><section class='clay'><h2 class='sec'>基本資料</h2>" + kv(info) + "</section></div></div>";
   signBind($("#casePage"));
   $("#casePage").querySelectorAll(".memo li.ed").forEach(li => li.querySelector(".pen").onclick = () => memoEdit(c, li));
+  if ($("#mAdd")) {   // 在這一塊直接加一句：可以選日期（不一定是今天）
+    const day = $("#mDay"), rocT = () => { $("#mRoc").textContent = day.value ? "＝民國 " + roc(day.value) : ""; }; day.value = day.max = todayTW(); rocT(); day.oninput = rocT; $("#mTxt").oninput = () => { $("#mErr").textContent = ""; };
+    $("#mAdd").onsubmit = async e => {
+      e.preventDefault(); const txt = $("#mTxt").value.replace(/\s*\n\s*/g, " ").trim(), d = day.value;
+      const bad = !txt ? "請寫做了什麼" : !d || d > todayTW() ? "日期不能空白，也不能是未來" : ""; $("#mErr").textContent = bad; if (bad) return (txt ? day : $("#mTxt")).focus();
+      const cur = DATA.cases.find(x => x.id === c.id), b = $("#mSave"); b.disabled = true; b.textContent = "存檔中…";
+      const r = await saveRec({ id: c.id, 備註: roc(d).replace(/\./g, "/") + " " + txt + (cur.備註 ? "\n" + cur.備註 : "") }, cur.版本);
+      if (r) loadCaseLog(); else { b.disabled = false; b.textContent = "存檔"; }
+    };
+  }
   if ($("#cSt")) $("#cSt").onchange = async e => { const v = e.target.value; if (!confirm("把「" + (c.工程名稱 || c.工號) + "」改成「" + (v || "未設定") + "」嗎？")) { e.target.value = c.狀態; return; } e.target.disabled = true; const d0 = lastDay(c), sl = d => roc(d).replace(/\./g, "/"), rec = { id: c.id, 狀態: v }; if (c.狀態 === FIN && v !== FIN && c.送財務日) rec.送財務日 = ""; if (d0 && v && d0 !== todayTW()) rec.備註 = sl(todayTW()) + " 更正關卡，從 " + sl(d0) + " 起算" + (c.備註 ? "\n" + c.備註 : ""); if (await saveRec(rec, c.版本)) loadCaseLog(); else renderCase(); };
   if ($("#svGo")) $("#svGo").onclick = () => { location.hash = "#survey-" + encodeURIComponent(c.工號 || c.id); };
   $("#cBack").onclick = () => go(BACK); $("#cEd").onclick = () => openEdit(c.id); if ($("#cCt")) $("#cCt").onclick = () => openCt(c.id);
