@@ -373,12 +373,42 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
 /* v6.1 件數點開 */
 .lknum{border:0;background:none;font:inherit;font-weight:700;color:var(--brand);text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-width:44px;min-height:36px;padding:2px 8px;border-radius:8px;text-align:right} .lknum:hover,.lknum:focus-visible{background:#dfeaf7}
 .lkmiss{font-size:14px;color:#9a4b00;font-weight:500;padding-right:8px} .lkday td{background:#eef3f9} .lkblank td{background:#fffbe6;color:#5c4300}
+
+/* v6.4 目錄：首頁＋分組選單（照健康系統） */
+nav .ntop{border:1px solid var(--brand);background:var(--brand-soft);font-weight:700;margin-bottom:6px}
+nav .ntop small{display:block;font-weight:400;font-size:14px;color:var(--sub)}
+nav .ntop.on small{color:#dfe8f5}
+.ngt{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16.5px;margin:12px 4px 6px;padding:4px 2px 8px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.ngrp.shut button{display:none}.ngrp.shut .car{transform:rotate(-90deg)}
+.car{transition:transform .15s}
+#menuBtn{display:none}
+#navMask{display:none}
+.hm h2{margin:0 0 12px}
+.hmt{display:flex;gap:8px;margin-bottom:12px}
+.hg{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.hgh{display:flex;align-items:center;gap:8px;padding:12px 18px;font-weight:700;font-size:18px;border-left:6px solid var(--c);background:var(--s);cursor:pointer;user-select:none}
+.hgh .d{font-weight:400;color:var(--sub);font-size:15px}
+.hg.shut .hgc{display:none}.hg.shut .car{transform:rotate(-90deg)}
+.hgc{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;padding:14px}
+.hcd{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.hcd:hover{border-color:var(--brand2);background:var(--brand-soft)}
+.hcd .i{font-size:22px}.hcd b{display:block;font-size:17px}.hcd small{color:var(--sub);font-size:14.5px}.hcd .ar{margin-left:auto;color:var(--brand2);font-size:24px}
+@media (max-width:760px){
+  #menuBtn{display:inline-flex}
+  nav#nav{display:none}
+  body.navOpen nav#nav{display:block;position:fixed;top:0;left:0;bottom:0;width:84%;max-width:330px;z-index:60;overflow-y:auto;border-right:1px solid var(--line);padding:12px 10px;box-shadow:4px 0 22px rgba(0,0,0,.25)}
+  body.navOpen nav#nav button{width:100%;padding:12px 14px;margin-bottom:4px;font-size:17px}
+  body.navOpen #navMask{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:59}
+  .hgc{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.car{transition:none}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v6.3</span>
+    <button class="hbtn" id="menuBtn" onclick="navOpen()" aria-label="打開選單">☰ 項目</button>
+    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v6.4</span>
     <div class="period">
       <span>統計期間</span>
       <select id="pY"></select><span>年</span>
@@ -392,21 +422,27 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
   <div id="verBar" class="verbar" style="display:none"></div>
   <div class="main">
     <nav id="nav">
+      <button data-p="home" class="ntop"><span class="ico">🏠</span><span>首頁<small>目錄</small></span></button>
+      <div class="ngrp" data-g="num"><div class="ngt" onclick="navGrp('num')">📊 看數字<span class="car">▾</span></div>
       <button data-p="dash"><span class="ico">📊</span>總覽</button>
+      <button data-p="report"><span class="ico">📄</span>產生報告</button></div>
+      <div class="ngrp" data-g="eng"><div class="ngt" onclick="navGrp('eng')">🔨 工程<span class="car">▾</span></div>
       <button data-p="prog"><span class="ico">📋</span>工程進度</button>
-      <button data-p="rep"><span class="ico">🔁</span>汰換彙總</button>
       <button data-p="track"><span class="ico">📌</span>施工追蹤</button>
-      <button data-p="leak"><span class="ico">🔎</span>探漏搶修</button>
+      <button data-p="rep"><span class="ico">🔁</span>汰換彙總</button></div>
+      <div class="ngrp" data-g="rsc"><div class="ngt" onclick="navGrp('rsc')">🚨 搶修・查漏<span class="car">▾</span></div>
       <button data-p="tk"><span class="ico">🚨</span>轉單處理</button>
-      <button data-p="report"><span class="ico">📄</span>產生報告</button>
+      <button data-p="leak"><span class="ico">🔎</span>探漏搶修</button></div>
+      <div class="ngrp" data-g="adm"><div class="ngt" onclick="navGrp('adm')">⚙️ 管理<span class="car">▾</span></div>
       <button data-p="log"><span class="ico">🕘</span>修改紀錄</button>
-      <button data-p="set"><span class="ico">⚙️</span>參數設定</button>
+      <button data-p="set"><span class="ico">⚙️</span>參數設定</button></div>
       <div class="foot" id="navFoot">尚未載入</div>
     </nav>
     <section id="content"></section>
   </div>
 </div>
 
+<div id="navMask" onclick="navClose()"></div>
 <div class="mask" id="mask"><div class="modal" id="modal"></div></div>
 <div class="mask" id="mask2" style="z-index:60"><div class="modal small" id="modal2"></div></div>
 <div id="topbar"></div>
@@ -418,9 +454,9 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
 "use strict";
 /* ====== 設定：部署 GAS 後把 /exec 網址貼在這裡 ====== */
 // 網頁版本：每次改網頁都要一起改（舊版提醒靠它比對 GitHub 上的最新檔）
-var WEB_VER = "6.3";
+var WEB_VER = "6.4";
 // 本次更新內容（每次改版都要改，舊版提醒會顯示）
-var WHATS_NEW = "可以加到手機主畫面當 APP 用（圖示：竹建管線）：iPhone 用 Safari 按「分享 → 加入主畫面」，Android 用 Chrome 按「⋮ → 安裝應用程式」；施工照片「清空雲端暫存」先暫停，等 MIS 照片改放公司伺服器資料夾、別台電腦看得到再開放";
+var WHATS_NEW = "新增「🏠 首頁（目錄）」，跟健康系統一樣：打開先到目錄，分成看數字、工程、搶修・查漏、管理四組，點卡片就到那一頁；左邊選單也分組、可以收合；手機改成左上「☰ 項目」打開選單";
 var API_URL = "https://script.google.com/macros/s/AKfycbzH46DNlo1DatqaOw0vYq-Pl6eeCtc5tJgZuu4ftqthOh6f-QoyoqUSgLVgp0whLDDS/exec";
 var PHOTO_API = "https://script.google.com/macros/s/AKfycbz_VuCYW_ecpZSaintirmuM_uhk8PtHX14ZLNJ0Wy_m_wwZtoN6TRQM0UeLwNucU5Pv/exec"; // 施工照片 GAS（chuchien.work）的 /exec 網址
 var LS_API = "pipeline_api_v1", LS_UI = "pipeline_ui_v1", SS_PW = "pipeline_me_v1"; // v5.0 個人帳號：存 {id,name,pw}
@@ -434,7 +470,7 @@ var RM_TYPES = ["2\" PVC管", "3\" PVC管", "4\" PVC管", "2\" 鋼管", "3\" 鋼
 
 var DB = { cases: [], pipes: [], leaks: [], params: {}, logs: [] };
 var PB = {};
-var UI = { page: "dash", y: 0, m1: 1, m2: 12, st: "進行中", cls: "全部", q: "", sortK: "", sortD: 1 };
+var UI = { page: "home", y: 0, m1: 1, m2: 12, st: "進行中", cls: "全部", q: "", sortK: "", sortD: 1 };
 var PW = "", ME_ID = "", ME_NAME = "", ME_ROLE = "";
 function saveMe(id, name, pw, role) { ME_ID = id || ""; ME_NAME = name || ""; PW = pw || ""; if (role !== undefined) ME_ROLE = role || ""; if (!PW) ME_ROLE = ""; lsSet(SS_PW, PW ? JSON.stringify({ id: ME_ID, name: ME_NAME, pw: PW, role: ME_ROLE }) : ""); }
 function clearMe() { saveMe("", "", "", ""); }
@@ -663,13 +699,40 @@ function statsFor(y, m1, m2, withMod) {
 /* ---------- 版面 ---------- */
 function render() {
   $$("#nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === (UI.page === "drill" ? "dash" : UI.page)); });
-  var fn = { dash: renderDash, drill: renderDrill, prog: renderProg, track: renderTrack, rep: renderRep, leak: renderLeak, tk: renderTk, report: renderReport, log: renderLog, set: renderSet }[UI.page] || renderDash;
+  var fn = { home: renderHome, dash: renderDash, drill: renderDrill, prog: renderProg, track: renderTrack, rep: renderRep, leak: renderLeak, tk: renderTk, report: renderReport, log: renderLog, set: renderSet }[UI.page] || renderDash;
   fn(); saveUI();
 }
 function clsBadge(c) { return c === "汰換" ? '<span class="badge b-rep">汰換</span>' : c === "改裝" ? '<span class="badge b-mod" title="工程編號第7碼R，不列入董監事統計">改裝</span>' : '<span class="badge b-new">新設</span>'; }
 function stBadge(s) {
   var m = { "已竣工": "b-ok", "完工待驗收": "b-warn", "施工中": "b-bad" };
   return '<span class="badge ' + (m[s] || "b-st") + '">' + esc(s || "未設定") + "</span>";
+}
+
+
+/* ===== v6.4 首頁（目錄）＋分組選單：照健康系統 ===== */
+var HOME_GRPS = [
+  { g: "num", t: "📊 看數字", d: "本期統計、開會用的報告", c: "#1d4e89", s: "#e3edf9", items: [["dash", "📊", "總覽", "本期施設長度、進行中工程"], ["report", "📄", "產生報告", "董監事會、主管會議"]] },
+  { g: "eng", t: "🔨 工程", d: "案件、施工、汰換", c: "#1e8a4c", s: "#dff3e7", items: [["prog", "📋", "工程進度", "每件工程的狀態、工程日誌、照片"], ["track", "📌", "施工追蹤", "許可費、整壓器、掛表…未完成"], ["rep", "🔁", "汰換彙總", "汰換管線統計"]] },
+  { g: "rsc", t: "🚨 搶修・查漏", d: "轉單、探漏紀錄", c: "#d96b0b", s: "#fdebd9", items: [["tk", "🚨", "轉單處理", "搶修、查漏轉單"], ["leak", "🔎", "探漏搶修", "每天探漏紀錄、件數"]] },
+  { g: "adm", t: "⚙️ 管理", d: "管理者用", c: "#7a3fc6", s: "#efe5fb", items: [["log", "🕘", "修改紀錄", "誰在什麼時候改了什麼"], ["set", "⚙️", "參數設定", "維護者、下拉選單、參數"]] }
+];
+var LS_NAVG = "pipeline_navgrp_v1", LS_HOMEG = "pipeline_homegrp_v1";
+function lsObj(k) { try { return JSON.parse(lsGet(k) || "{}") || {}; } catch (e) { return {}; } }
+function navGrpLoad() { var o = lsObj(LS_NAVG); $$("#nav .ngrp").forEach(function (x) { x.classList.toggle("shut", !!o[x.dataset.g]); }); }
+function navGrp(g) { var o = lsObj(LS_NAVG); o[g] = !o[g]; lsSet(LS_NAVG, JSON.stringify(o)); navGrpLoad(); }
+function navOpen() { document.body.classList.add("navOpen"); }
+function navClose() { document.body.classList.remove("navOpen"); }
+function homeGo(p) { guardLeave(function () { UI.page = p; if (!apiUrl()) { renderSetup(); return; } render(); $("#content").scrollTop = 0; }); }
+function homeGrp(g) { var o = lsObj(LS_HOMEG); o[g] = !o[g]; lsSet(LS_HOMEG, JSON.stringify(o)); renderHome(); }
+function homeAll(shut) { var o = {}; HOME_GRPS.forEach(function (x) { o[x.g] = shut; }); lsSet(LS_HOMEG, JSON.stringify(o)); renderHome(); }
+function renderHome() {
+  var o = lsObj(LS_HOMEG);
+  var h = '<div class="hm"><h2 class="pg">🏠 工程管線管理系統</h2><div class="hmt"><button class="btn sm" onclick="homeAll(false)">▾ 全部展開</button><button class="btn sm" onclick="homeAll(true)">▸ 全部收起</button></div>';
+  HOME_GRPS.forEach(function (x) {
+    h += '<div class="hg' + (o[x.g] ? " shut" : "") + '" style="--c:' + x.c + ';--s:' + x.s + '"><div class="hgh" role="button" tabindex="0" onclick="homeGrp(\'' + x.g + '\')" onkeydown="if(event.key===\'Enter\')homeGrp(\'' + x.g + '\')">' + x.t + '<span class="d">' + x.d + '</span><span class="car">▾</span></div><div class="hgc">' +
+      x.items.map(function (it) { return '<button class="hcd" onclick="homeGo(\'' + it[0] + '\')"><span class="i">' + it[1] + '</span><span><b>' + it[2] + '</b><small>' + it[3] + '</small></span><span class="ar">›</span></button>'; }).join("") + "</div></div>";
+  });
+  $("#content").innerHTML = h + "</div>";
 }
 
 /* ===== 搜尋框：支援注音／倉頡等輸入法（選字完成才搜尋），並稍等 0.3 秒再重畫 ===== */
@@ -3073,6 +3136,7 @@ function exportRepXlsx() {
 var TOUR_KEY = "pipeline_tour_v1";
 var TOUR = [
   { t: "👋 歡迎使用工程管線管理系統", d: "這套系統取代原本的工程進度表、汰換彙總、施工追蹤表，也能一鍵產生董監事會和主管會議的報告。<br>花 2 分鐘跟著看一遍，隨時可以按「跳過」。" },
+  { p: "home", s: ".hm", t: "🏠 首頁（目錄）", d: "每次打開先到這裡。分成<b>看數字、工程、搶修・查漏、管理</b>四組，點卡片就到那一頁；左邊選單（手機按左上「☰ 項目」）每一頁都一樣，最上面的「🏠 首頁」隨時回來。" },
   { p: "dash", s: ".period", t: "📅 統計期間", d: "選年度和月份。總覽的長度、董監事會報告、探漏紀錄都依這個期間計算（以<b>完工日</b>為準）。" },
   { p: "dash", s: "#btnReload", t: "🔄 更新", d: "同事剛改過資料、或你覺得畫面不是最新的，按這裡重新讀取雲端資料。" },
   { p: "dash", s: "#btnLock", t: "🔓 你的名字", d: "要登入才看得到資料。這台裝置會記住，下次打開不用再登入。<br>在別人的電腦或手機用完，<b>點這裡登出</b>，畫面上的資料會一起清掉。" },
@@ -3101,7 +3165,7 @@ var tourI = 0;
 function startTour() { guardLeave(function () { tourI = 0; $("#tourMask").style.display = "block"; showTour(); }); }
 function endTour() {
   ["tourMask", "tourHole", "tourTip"].forEach(function (id) { $("#" + id).style.display = "none"; });
-  lsSet(TOUR_KEY, "done"); UI.page = "dash"; render(); $("#content").scrollTop = 0;
+  lsSet(TOUR_KEY, "done"); UI.page = "home"; render(); $("#content").scrollTop = 0;
 }
 function showTour() {
   var st = TOUR[tourI];
@@ -3437,11 +3501,13 @@ window.addEventListener("beforeunload", function (e) { if (phMine().length) { e.
 /* ---------- 啟動 ---------- */
 (function init() {
   try { var u = JSON.parse(lsGet(LS_UI) || "{}"); Object.keys(u).forEach(function (k) { if (u[k] !== undefined && u[k] !== null) UI[k] = u[k]; }); } catch (e) {}
+  UI.page = "home"; // v6.4：每次打開先到首頁目錄
+  navGrpLoad();
   if (!UI.y) { UI.y = rocYearNow(); UI.m1 = 1; UI.m2 = new Date().getMonth() + 1; }
   try { var me = JSON.parse(lsGet(SS_PW) || "null"); if (me && me.id && me.pw) saveMe(me.id, me.name, me.pw, me.role || ""); } catch (e) {}
   try { localStorage.removeItem("pipeline_pw_v1"); } catch (e) {}
   updLock();
-  $$("#nav button").forEach(function (b) { b.addEventListener("click", function () { guardLeave(function () { UI.page = b.dataset.p; if (!apiUrl()) { renderSetup(); return; } render(); $("#content").scrollTop = 0; }); }); });
+  $$("#nav button").forEach(function (b) { b.addEventListener("click", function () { guardLeave(function () { navClose(); UI.page = b.dataset.p; if (!apiUrl()) { renderSetup(); return; } render(); $("#content").scrollTop = 0; }); }); });
   window.addEventListener("beforeunload", function (e) { if (pendCount() || caseDirty()) { e.preventDefault(); e.returnValue = ""; } });
   ["pY", "pM1", "pM2"].forEach(function (id) {
     $("#" + id).addEventListener("change", function () {
