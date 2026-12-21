@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v3.3｜竹建瓦斯</title>
+<title>設計案管理系統 v3.4｜竹建瓦斯</title>
 <style>
 /* 樣式：2 號清爽白（見下方清爽白區塊） */
 :root{
@@ -391,7 +391,7 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <div id="login" role="dialog" aria-labelledby="loginTitle">
   <form class="card" id="loginForm" autocomplete="on">
     <h2 id="loginTitle" style="margin-top:0">設計案管理系統</h2>
-    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v3.3</p>
+    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v3.4</p>
     <label for="acct">帳號</label><input id="acct" name="username" autocomplete="username" required>
     <label for="pw">密碼</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
     <div style="margin-top:16px"><button class="btn" id="loginBtn" type="submit">登入</button></div>
@@ -599,8 +599,8 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "3.3";
-const WHATS_NEW = "會勘分第 1 次、第 2 次…：每次有自己的日期、6 格照片、錄影、資料和存檔鈕；以前那幾次可以點照片放大看";
+const APP_VERSION = "3.4";
+const WHATS_NEW = "以前的會勘也可以直接補照片、修改，不用先按「要改」；每張照片都有「放大」";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -1623,11 +1623,12 @@ function pvOpen(k) { const x = SV.shots[k]; if (!x) return; $("#pvTitle").textCo
 function renderSurvey() {
   const c = DATA.cases.find(x => x.id === CASE), N = rN(SV);
   if (SVRID !== SV.id || !SVR || SVR > N || (SVR === SVRN && N > SVRN)) { SVRID = SV.id; SVR = N; SVEDIT = 0; } SVRN = N;   // 雲端多了一次（別台開的），原本在看最新的就跟著跳到最新
-  const r = SVR, last = r === N, can = last || SVEDIT === r, n = svCount(SV, r), A = k => SV.ans[AK(r, k)], day = rDay(SV, r, c);
+  const r = SVR, last = r === N, can = true,   // 每一次都可以事後補照片、修改（YU 115.12.21）
+    n = svCount(SV, r), A = k => SV.ans[AK(r, k)], day = rDay(SV, r, c);
   $("#mastTitle").textContent = "現場會勘"; $("#where").textContent = "你在：" + (c.工程名稱 || c.工號) + " 的第 " + r + " 次會勘";
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   const tabs = "<div class='rtabs' role='tablist' aria-label='第幾次會勘'>" + Array.from({ length: N }, (_, i) => i + 1).map(i => "<button type='button' role='tab' data-rt='" + i + "' aria-selected='" + (i === r) + "'>第 " + i + " 次<small>" + (rDay(SV, i, c) ? roc(rDay(SV, i, c)) : "沒日期") + "・照片 " + rShots(SV, i).length + "</small></button>").join("") + "<button type='button' class='rnew' id='rNew'>＋ 第 " + (N + 1) + " 次會勘</button></div>";
-  const lock = can ? "" : "<p class='rlock'><span>這是以前的會勘，現在是<b>只看</b>：點照片可以放大。</span><button type='button' class='btn ghost small' id='rEdit'>要改這一次</button></p>";
+  const lock = last ? "" : "<p class='rlock'><span>這是以前的第 " + r + " 次會勘，一樣可以補照片、修改，改完按最下面「存檔」。</span></p>";
   const vids = SV.vids.filter(x => vRound(SV, x) === r);
   $("#svPage").innerHTML = "<button class='btn ghost' type='button' id='svBack'>← 回專案頁</button><div class='who1 g-wait'><div><h2>" + esc(c.工程名稱 || c.工號) + "</h2><p>" + esc(c.工號) + "・共會勘 " + N + " 次</p></div><div class='dd'>第 " + r + " 次必填<b>" + n.ok + "／" + n.need + "</b></div></div>" + tabs + lock +
     "<section class='clay rday' style='margin-bottom:22px'><h2 class='sec'>第 " + r + " 次會勘</h2><div class='am1'><label for='rDay' style='margin:0'>會勘日期</label><input type='date' id='rDay' value='" + esc(day) + "' max='" + todayTW() + "'" + (can ? "" : " disabled") + "><span class='hint'>" + (day ? "＝民國 " + roc(day) : "請選日期") + "</span></div>" + (can ? "<p class='hint' style='margin:8px 0 0'>照片、錄影、資料都會先存在這支裝置，再自動存雲端；做完按最下面的「存檔」確認。</p>" : "") + "</section>" +
@@ -1636,7 +1637,7 @@ function renderSurvey() {
       if (!can) return x ? "<div class='shot'><button class='pic' type='button' data-pv='" + i + "' aria-label='放大看" + esc(nm) + "'><img alt='" + esc(nm) + "' data-k='" + i + "'></button><div class='cap'><b>" + esc(nm) + "</b>" + (x.marks.length ? "<span class='badge ok'>已標示</span>" : "") + "</div></div>" : "";
       return "<div class='shot'><button class='pic' type='button' data-mk='" + i + "' aria-label='" + esc(nm) + "用筆標示'" + (x ? "" : " disabled") + ">" + (x ? "<img alt='" + esc(nm) + "' data-k='" + i + "'>" : "還沒放照片") + "</button><div class='cap'><b>" + esc(nm) + "</b>" + (x ? x.ok ? x.marks.length ? "<span class='badge ok'>已標示</span>" : "" : "<span class='badge bad'>" + (x.recheck ? "存雲端前再看一次遮蔽" : "還沒遮") + "</span>" : "") + "<div class='pickrow' style='width:100%'><label class='btn small'>" + (x ? "重拍" : "拍照") + "<input type='file' accept='image/*' capture='environment' data-shot='" + i + "'></label><label class='btn ghost small'>放照片<input type='file' accept='image/*' data-shot='" + i + "'></label>" + (x ? "<button type='button' class='btn ghost small' data-pv='" + i + "'>放大</button>" : "") + (x && x.ok ? "<button type='button' class='btn small' data-pen='" + i + "'>用筆標示</button>" : "") + (x ? "<button type='button' class='btn ghost small' data-ms='" + i + "'>" + (x.ok ? "改遮蔽" : "去遮") + "</button>" : "") + "</div></div></div>"; }).join("") + "</div>" + (can ? "<label class='btn ghost' style='position:relative;margin:4px 0 14px'>＋ 一次放好幾張<input type='file' accept='image/*' multiple id='svMore' style='position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0'></label>" : rShots(SV, r).length ? "" : "<p class='hint'>這一次沒有照片。</p>") + "</section>" +
     "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>現場資料</h2>" + (can && r > 1 && !ASKS.some(a => A(a[0])) ? "<p><button type='button' class='btn ghost small' id='rCopy'>帶入第 " + (r - 1) + " 次的資料，再改不一樣的</button></p>" : "") + ASKS.map(([k, must, o], i) => "<div class='ask" + (must ? " need" : "") + (must && A(k) ? " done" : "") + "'><h3 id='q" + i + "'>" + k + "</h3>" + (Array.isArray(o) ? "<div class='pickrow' role='group' aria-labelledby='q" + i + "'>" + o.map(v => "<button type='button' data-a='" + i + "' data-v='" + v + "' aria-pressed='" + (A(k) === v) + "'" + (can ? "" : " disabled") + ">" + v + "</button>").join("") + "</div>" : "<input data-t='" + i + "' aria-labelledby='q" + i + "' value='" + esc(A(k) || "") + "' placeholder='" + o + "'" + (can ? "" : " disabled") + ">") + "</div>").join("") + "</section>" +
-    (can ? "<section class='sv rsave'><div><h2 class='sec'>存檔</h2><p>按了會馬上存到雲端，" + (last ? "會勘日期也會寫進案件。" : "這一次的改動才會算數。") + "</p></div><button class='btn' type='button' id='rSave'>💾 存檔</button></section>" : "") +
+    (can ? "<section class='sv rsave'><div><h2 class='sec'>存檔</h2><p>按了會馬上存到雲端" + (last ? "，會勘日期也會寫進案件。" : "。") + "</p></div><button class='btn' type='button' id='rSave'>💾 存檔</button></section>" : "") +
     "<section class='sv'><div><h2 class='sec'>下載第 " + r + " 次給 Code</h2><p>" + (svDirty(SV) ? "<span class='badge bad'>還沒下載</span> " : SV.dl ? "<span class='badge ok'>已下載最新的</span> " : "") + (n.ok < n.need ? "還缺：" + ASKS.filter(a => a[1] && !A(a[0])).map(a => a[0]).join("、") : "必填都齊了。") + "</p></div><button class='btn' type='button' id='svZip'>下載整包</button></section>";
   const re = () => { const y = scrollY; renderSurvey(); scrollTo(0, y); };
   cloudShow(SV); vdShow(SV); { const v = SV; if ($("#vdNew")) { $("#vdNew").onclick = () => vdOpen(v); $("#vdFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) vdPick(v, f); }; } }
