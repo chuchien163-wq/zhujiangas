@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v3.6｜竹建瓦斯</title>
+<title>設計案管理系統 v3.7｜竹建瓦斯</title>
 <style>
 /* 樣式：2 號清爽白（見下方清爽白區塊） */
 :root{
@@ -396,6 +396,16 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 .rtabs .rpre{font-weight:400;font-size:15px}
 .prr{display:flex;gap:8px;align-items:center;margin:0 0 8px}.prr input{width:auto;min-width:190px}
 .in-survey .app{grid-template-columns:minmax(0,1fr)}.in-survey .mast,.in-survey .main{grid-column:1}   /* 會勘頁不放左邊選單，不要留空白 */
+
+.rfix{background:#fff4cf;border:2px solid #e3c35a;border-radius:12px;padding:14px 18px;margin:0 0 16px;color:#4a3700}.rfix p{margin:0 0 6px}.rfix p:first-child{font-size:20px}.rfix .btn{margin:6px 12px 0 0}
+
+/* --- 左邊目錄：一層，關卡粗字、案件細字有圓點 --- */
+.stree details>summary{font-weight:700}
+.stree .sl1{margin:0 0 6px 15px;border-left:2px solid #c2d6d1}
+.stree .sl1 a{padding-left:14px;font-size:15px;color:#33484a;position:relative}
+.stree .sl1 a::before{content:"";position:absolute;left:-5px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#9fbcb6}
+.stree .sl1 a[aria-current=page]::before{background:var(--primary)}
+.stree .sfin{font-weight:700;padding-left:23px}.stree .sfin b{margin-left:auto}
 </style>
 </head>
 <body class="at-home">
@@ -404,7 +414,7 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <div id="login" role="dialog" aria-labelledby="loginTitle">
   <form class="card" id="loginForm" autocomplete="on">
     <h2 id="loginTitle" style="margin-top:0">設計案管理系統</h2>
-    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v3.6</p>
+    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v3.7</p>
     <label for="acct">帳號</label><input id="acct" name="username" autocomplete="username" required>
     <label for="pw">密碼</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
     <div style="margin-top:16px"><button class="btn" id="loginBtn" type="submit">登入</button></div>
@@ -603,8 +613,8 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <dialog id="vdDlg" aria-labelledby="vdTitle"><div class="dh"><span id="vdTitle">錄影</span><button class="x" type="button" id="vdX" aria-label="關閉">✕</button></div>
   <div class="db"><p style="margin:0 0 8px" id="vdTip" role="status"></p><video id="vdCam" muted playsinline autoplay></video>
   <div style="display:flex;gap:16px;align-items:center;margin-top:10px"><button class="btn" type="button" id="vdGo">開始錄</button><span id="vdClock">0:00</span><span class="hint">最多 3 分鐘</span></div><ol id="vdSay"></ol></div></dialog>
-<dialog id="prDlg" aria-labelledby="prTitle"><div class="dh"><span id="prTitle">補系統上線前的會勘</span><button class="x" type="button" data-prclose aria-label="關閉">✕</button></div>
-  <form class="db" id="prForm"><p style="margin:0 0 10px">系統上線前的會勘沒有照片，只記日期。補上後，現在的第 1 次會往後排，照片、錄影都不會不見。</p><div id="prRows"></div><button type="button" class="btn ghost small" id="prAdd" style="margin-top:6px">＋ 多一次</button><p id="prErr" role="alert" style="color:var(--bad);margin:6px 0 0"></p>
+<dialog id="prDlg" aria-labelledby="prTitle"><div class="dh"><span id="prTitle">前面還有沒拍照的會勘</span><button class="x" type="button" data-prclose aria-label="關閉">✕</button></div>
+  <form class="db" id="prForm"><p style="margin:0 0 10px">系統上線前去過、沒拍照的會勘，填日期就好。例：填 2 個日期，現在的第 1 次就會變成第 3 次，照片不會不見。</p><div id="prRows"></div><button type="button" class="btn ghost small" id="prAdd" style="margin-top:6px">＋ 多一次</button><p id="prErr" role="alert" style="color:var(--bad);margin:6px 0 0"></p>
     <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" type="submit">補上</button><button class="btn ghost" type="button" data-prclose>取消</button></div></form></dialog>
 <dialog id="pvDlg" aria-labelledby="pvTitle"><div class="dh"><span id="pvTitle">照片</span><button class="x" type="button" data-pvx aria-label="關閉">✕</button></div><div class="db"><img id="pvImg" alt="會勘照片" style="display:block;max-width:100%;max-height:calc(100dvh - 160px);margin:auto;border-radius:8px"></div></dialog>
 <dialog id="vpDlg" aria-labelledby="vpTitle"><div class="dh"><span id="vpTitle">錄影</span><button class="x" type="button" id="vpX" aria-label="關閉">✕</button></div><div class="db"><video id="vpV" controls playsinline></video><p class="hint" id="vpTip"></p></div></dialog>
@@ -615,8 +625,8 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "3.6";
-const WHATS_NEW = "系統上線前的會勘可以補上（沒有照片，只記日期），備註寫了會勘日期會提醒你補；多開的空白會勘可以拿掉";
+const APP_VERSION = "3.7";
+const WHATS_NEW = "左邊目錄改成一層：每個關卡一行（設計中、現場會勘…），點開就是案件；會勘頁的提醒改白話「這次應該是第 3 次會勘」";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -1025,15 +1035,13 @@ function renderHomeTree(act) {
 }
 /* 左邊選單也有目錄：每一關有哪些案子，點名字直接進專案頁 */
 const SOPEN = new Set(store.get(LS_KEY + "_sopen", []));
-function renderSideTree(act) {
+function renderSideTree(act) {   // 一層就好：每一個關卡一行（YU 115.12.21：兩層太亂）
   const box = $("#sideTree"); if (!box) return;
-  const gs = GROUPS.filter(g => !g.closed && g.k !== "fin").map(g => [g.k, g.n, act.filter(c => groupOf(c.狀態) === g.k)]).concat([["_none", "狀態還沒選", act.filter(c => !c.狀態)]]).filter(x => x[2].length);
+  const order = (DATA.status || []).filter(st => st !== FIN && !isClosed(st)), gs = order.map(st => [st, act.filter(c => c.狀態 === st)]).concat([["狀態還沒選", act.filter(c => !c.狀態)]]).concat([...new Set(act.map(c => c.狀態).filter(st => st && order.indexOf(st) < 0))].map(st => [st, act.filter(c => c.狀態 === st)])).filter(x => x[1].length);
   const item = c => { const t = track(c); return "<a href='" + caseHref(c) + "' data-sid='" + esc(c.id) + "'" + (CASE === c.id && !$("#casePage").hidden ? " aria-current='page'" : "") + "><span>" + esc(c.工程名稱 || c.工號) + "</span>" + (t.k === "late" ? "<i class='lt'>" + t.days + "天</i>" : "") + "</a>"; };
-  box.innerHTML = gs.map(([k, n, a]) => { const sub = g => g.s && g.s.length > 1 ? g.s.map(st => [st, a.filter(c => c.狀態 === st)]).filter(x => x[1].length) : [];
-      const g = GROUPS.find(x => x.k === k) || {}, ss = sub(g), open = SOPEN.has(k) || a.some(c => c.id === CASE && !$("#casePage").hidden);
-      return "<details data-k='" + esc(k) + "'" + (open ? " open" : "") + "><summary><span>" + esc(n) + "</span><b>" + a.length + "</b></summary>" +
-        (ss.length > 1 ? ss.map(([st, v]) => "<div class='ss'>" + esc(st) + "</div>" + v.map(item).join("")).join("") : a.map(item).join("")) + "</details>"; }).join("") +
-    "<button type='button' class='sfin' data-sgo='fin'>送財務<b>" + DATA.cases.filter(c => c.狀態 === FIN).length + "</b></button>";
+  box.innerHTML = gs.map(([st, a]) => { const open = SOPEN.has(st) || a.some(c => c.id === CASE && !$("#casePage").hidden);
+      return "<details data-k='" + esc(st) + "'" + (open ? " open" : "") + "><summary><span>" + esc(st) + "</span><b>" + a.length + "</b></summary><div class='sl1'>" + a.map(item).join("") + "</div></details>"; }).join("") +
+    "<button type='button' class='sfin' data-sgo='fin'><span>送財務</span><b>" + DATA.cases.filter(c => c.狀態 === FIN).length + "</b></button>";
   box.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => { d.open ? SOPEN.add(d.dataset.k) : SOPEN.delete(d.dataset.k); store.set(LS_KEY + "_sopen", [...SOPEN]); }));
   box.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { $("#side").classList.remove("open"); }));
   box.querySelector("[data-sgo]").onclick = () => { $("#fStatus").value = "g:fin"; $("#fQuote").value = ""; $("#q").value = ""; go("list"); renderList(); };
@@ -1651,7 +1659,7 @@ async function svShift(dates) {   // 前面插入 k 次（沒照片），原本�
   dates.forEach((d, i) => { nw["_d" + (i + 1)] = d; });
   for (let r = 1; r <= N + k; r++) [...ASKS.map(([q]) => AK(r, q)), "_d" + r].forEach(K => { if ((old[K] || "") !== (nw[K] || "")) svSet(K, nw[K] || ""); });
   v.vids.forEach(x => svSet(vKey(x), String(vRound(Object.assign({}, v, { ans: old }), x) + k)));
-  svSet("_n", String(N + k)); await svPut(); SVR = rN(v); SVRN = SVR; renderSurvey(); scrollTo(0, 0); toast("已補上前面 " + k + " 次，原本的第 1 次變成第 " + (k + 1) + " 次");
+  svSet("_n", String(N + k)); await svPut(); SVR = rN(v); SVRN = SVR; renderSurvey(); scrollTo(0, 0); toast("好了，現在的照片是第 " + (k + 1) + " 次會勘");
 }
 function prOpen(c) {
   const sug = preRounds(SV, c), rows = sug.length ? sug : [""], box = $("#prRows");
@@ -1669,11 +1677,11 @@ function renderSurvey() {
     n = svCount(SV, r), A = k => SV.ans[AK(r, k)], day = rDay(SV, r, c);
   $("#mastTitle").textContent = "現場會勘"; $("#where").textContent = "你在：" + (c.工程名稱 || c.工號) + " 的第 " + r + " 次會勘";
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  const tabs = "<div class='rtabs' role='tablist' aria-label='第幾次會勘'>" + Array.from({ length: N }, (_, i) => i + 1).map(i => "<button type='button' role='tab' data-rt='" + i + "' aria-selected='" + (i === r) + "'>第 " + i + " 次<small>" + (rDay(SV, i, c) ? roc(rDay(SV, i, c)) : "沒日期") + "・照片 " + rShots(SV, i).length + "</small></button>").join("") + "<button type='button' class='rnew' id='rNew'>＋ 第 " + (N + 1) + " 次會勘</button><button type='button' class='rnew rpre' id='rPre'>＋ 補系統上線前的會勘</button></div>";
+  const tabs = "<div class='rtabs' role='tablist' aria-label='第幾次會勘'>" + Array.from({ length: N }, (_, i) => i + 1).map(i => "<button type='button' role='tab' data-rt='" + i + "' aria-selected='" + (i === r) + "'>第 " + i + " 次<small>" + (rDay(SV, i, c) ? roc(rDay(SV, i, c)) : "沒日期") + "・照片 " + rShots(SV, i).length + "</small></button>").join("") + "<button type='button' class='rnew' id='rNew'>＋ 第 " + (N + 1) + " 次會勘</button><button type='button' class='rnew rpre' id='rPre'>前面還有沒拍照的會勘？</button></div>";
   const pre = preRounds(SV, c), empty = !rShots(SV, r).length && !SV.vids.some(x => vRound(SV, x) === r) && !ASKS.some(a => SV.ans[AK(r, a[0])]);
-  const lock = (pre.length ? "<p class='rlock'><span>備註寫了 <b>" + pre.map(d => roc(d)).join("、") + "</b> 也有會勘（系統上線前，沒有照片），要補成第 1" + (pre.length > 1 ? "～" + pre.length : "") + " 次嗎？現在的第 1 次會變成第 " + (pre.length + 1) + " 次。</span><button type='button' class='btn small' id='prFix'>補上</button></p>" : "") +
-    (last ? "" : "<p class='rlock'><span>這是以前的第 " + r + " 次會勘，一樣可以補照片、修改，改完按最下面「存檔」。</span></p>") +
-    (!rShots(SV, r).length && day ? "<p class='hint' style='margin:-6px 0 14px'>第 " + r + " 次沒有照片" + (empty && last && N > 1 ? "。　<button type='button' class='btn ghost small' id='rDel'>這一次是多開的，拿掉</button>" : "") + "</p>" : "");
+  const lock = (pre.length ? "<div class='rfix'><p><b>這次應該是第 " + (pre.length + 1) + " 次會勘</b></p><p>備註寫了系統上線前還有 " + pre.length + " 次會勘：" + pre.map((d, i) => "第 " + (i + 1) + " 次 " + roc(d)).join("、") + "（那時候沒拍照）。</p><button type='button' class='btn' id='prFix'>改成第 " + (pre.length + 1) + " 次</button><span class='hint'>照片不會不見，只是換到第 " + (pre.length + 1) + " 次。</span></div>" : "") +
+    (last || pre.length ? "" : "<p class='rlock'><span>這是以前的第 " + r + " 次會勘，一樣可以補照片、修改，改完按最下面「存檔」。</span></p>") +
+    (!rShots(SV, r).length && day ? "<p class='hint' style='margin:-6px 0 14px'>第 " + r + " 次沒有照片" + (empty && last && N > 1 ? "。不小心多開的話：<button type='button' class='btn ghost small' id='rDel'>拿掉第 " + r + " 次</button>" : "") + "</p>" : "");
   const vids = SV.vids.filter(x => vRound(SV, x) === r);
   $("#svPage").innerHTML = "<button class='btn ghost' type='button' id='svBack'>← 回專案頁</button><div class='who1 g-wait'><div><h2>" + esc(c.工程名稱 || c.工號) + "</h2><p>" + esc(c.工號) + "・共會勘 " + N + " 次</p></div><div class='dd'>第 " + r + " 次必填<b>" + n.ok + "／" + n.need + "</b></div></div>" + tabs + lock +
     "<section class='clay rday' style='margin-bottom:22px'><h2 class='sec'>第 " + r + " 次會勘</h2><div class='am1'><label for='rDay' style='margin:0'>會勘日期</label><input type='date' id='rDay' value='" + esc(day) + "' max='" + todayTW() + "'" + (can ? "" : " disabled") + "><span class='hint'>" + (day ? "＝民國 " + roc(day) : "請選日期") + "</span></div>" + (can ? "<p class='hint' style='margin:8px 0 0'>照片、錄影、資料都會先存在這支裝置，再自動存雲端；做完按最下面的「存檔」確認。</p>" : "") + "</section>" +
@@ -1690,7 +1698,7 @@ function renderSurvey() {
   $("#svPage").querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { SVR = Number(b.dataset.rt); SVEDIT = 0; renderSurvey(); scrollTo(0, 0); });
   $("#rNew").onclick = async () => { if (!confirm("開第 " + (N + 1) + " 次會勘？\n以前的照片、錄影、資料都會留著，可以隨時點回去看。")) return; svSet("_n", String(N + 1)); svSet("_d" + (N + 1), todayTW()); await svPut(); SVR = N + 1; SVEDIT = 0; renderSurvey(); scrollTo(0, 0); };
   if ($("#rEdit")) $("#rEdit").onclick = () => { SVEDIT = r; re(); };
-  $("#rPre").onclick = () => prOpen(c); if ($("#prFix")) $("#prFix").onclick = () => { if (confirm("補上 " + pre.map(d => roc(d)).join("、") + " 這 " + pre.length + " 次會勘（沒有照片）？\n現在的第 1 次會變成第 " + (pre.length + 1) + " 次，照片不會不見。")) svShift(pre); };
+  $("#rPre").onclick = () => prOpen(c); if ($("#prFix")) $("#prFix").onclick = () => { if (confirm("把現在這次改成第 " + (pre.length + 1) + " 次會勘？\n\n" + pre.map((d, i) => "第 " + (i + 1) + " 次：" + roc(d) + "（沒照片）").join("\n") + "\n第 " + (pre.length + 1) + " 次：現在的照片和資料")) svShift(pre); };
   if ($("#rDel")) $("#rDel").onclick = async () => { if (!confirm("拿掉第 " + r + " 次會勘？這一次沒有照片、錄影、資料。")) return; svSet("_d" + r, ""); svSet("_n", String(r - 1)); await svPut(); SVR = r - 1; SVRN = 0; renderSurvey(); };
   if ($("#rCopy")) $("#rCopy").onclick = async () => { ASKS.forEach(([k]) => { const v = SV.ans[AK(r - 1, k)]; if (v) svSet(AK(r, k), v); }); await svPut(); re(); toast("已帶入第 " + (r - 1) + " 次的資料"); };
   if (can) $("#rDay").onchange = async e => { const d = e.target.value; if (d && d > todayTW()) { e.target.value = day; return alertBlock("會勘日期不能是未來"); } svSet("_d" + r, d); await svPut(); re(); };
