@@ -10,7 +10,7 @@
 <link rel="manifest" href="voice_meet.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="voice_meet_icon192.png">
 <link rel="apple-touch-icon" href="voice_meet_icon192.png">
-<title>竹建會議快記 v2.1</title>
+<title>竹建會議快記 v2.2</title>
 <style>
 /* ==== 竹建 8 套樣式（themes.css 完整內嵌，不外連外部套件）==== */
 :root,[data-theme="s1"]{
@@ -128,6 +128,16 @@ th{background:var(--surface2)}
 .mode-btn{min-height:52px;padding:8px 10px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.92em;font-weight:700;cursor:pointer;line-height:1.3}
 .mode-btn.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .mode-hint{font-size:.88em;color:var(--muted);max-width:540px}
+.lang-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;max-width:560px}
+.lang-btn{min-height:42px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.88em;font-weight:700;cursor:pointer}
+.lang-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.claude{background:#6d28d9;border-color:#6d28d9;color:#fff}
+.btn.gpt{background:#0f766e;border-color:#0f766e;color:#fff}
+.btn.gemini{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.ai-bridge{width:100%;max-width:620px;text-align:left;background:var(--surface2);border:2px solid var(--line);border-radius:16px;padding:14px;margin-top:8px}
+.quick-preview{width:100%;max-width:620px;text-align:left;background:var(--surface);border:3px solid var(--primary);border-radius:16px;padding:16px;margin-top:10px}
+.quick-preview h3{margin:0 0 8px;color:var(--primary);font-size:1.1em}
+.quick-preview ul{margin:4px 0 10px;padding-left:22px}
 .row-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
 .row-left{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
@@ -178,7 +188,7 @@ th{background:var(--surface2)}
       <div class="row-left">
         <button class="btn ghost menu-toggle" id="menuBtn" aria-controls="side" aria-expanded="false">☰ 選單</button>
         <span class="where" id="where">你在：一鍵錄音</span>
-        <span class="ver-pill" id="verBadge">v2.1</span>
+        <span class="ver-pill" id="verBadge">v2.2</span>
       </div>
       <div class="row-left no-print">
         <span class="badge ok" id="speechSupportBadge">免金鑰即時轉字</span>
@@ -194,9 +204,14 @@ th{background:var(--surface2)}
           <div class="rec-stage">
             <div class="mode-switch" role="tablist" aria-label="收音模式切換">
               <button type="button" class="mode-btn active" id="modeSpeechBtn" role="tab" aria-selected="true">🎙 講話即時轉文字<br><span style="font-size:.82em;font-weight:400">開口直接變文字</span></button>
-              <button type="button" class="mode-btn" id="modeAudioBtn" role="tab" aria-selected="false">🔴 純高音質錄音<br><span style="font-size:.82em;font-weight:400">長會議存音檔</span></button>
+              <button type="button" class="mode-btn" id="modeAudioBtn" role="tab" aria-selected="false">🔴 純高音質錄音<br><span style="font-size:.82em;font-weight:400">長會議／台語用</span></button>
             </div>
-            <div class="mode-hint" id="modeHint">目前是「講話即時轉文字」：只開語音辨識，不跟錄音搶麥克風，手機放近一點講話就會馬上出字。</div>
+            <div class="lang-bar" role="group" aria-label="收音語言選擇">
+              <button type="button" class="lang-btn active" data-lang="zh-TW" aria-pressed="true">🇹🇼 中文（台灣）</button>
+              <button type="button" class="lang-btn" data-lang="en-US" aria-pressed="false">🇺🇸 英文</button>
+              <button type="button" class="lang-btn" data-lang="nan-TW" aria-pressed="false">🗣 台語／中台混講</button>
+            </div>
+            <div class="mode-hint" id="modeHint">目前是「講話即時轉文字（中文）」：只開語音辨識，不跟錄音搶麥克風，手機放近一點講話就會馬上出字。</div>
 
             <button type="button" class="rec-btn" id="mainRecBtn" aria-label="開始或停止收音">
               <span class="ico" id="recBtnIco">🎙</span>
@@ -228,13 +243,42 @@ th{background:var(--surface2)}
 
             <div class="live-box">
               <label for="liveTranscript">📝 即時逐字稿（錄音會邊講邊出現，也可直接打字或貼上文字）</label>
-              <textarea id="liveTranscript" rows="6" placeholder="按下綠色大按鈕開始說話，文字會自動出現在這裡；也能直接貼上任何會議筆記後按下方生成。"></textarea>
+              <textarea id="liveTranscript" rows="6" placeholder="按下綠色大按鈕開始說話，文字會自動出現在這裡；也能直接貼上任何會議筆記後按下方整理。"></textarea>
               <div class="interim-line" id="interimLine">等待收音中…</div>
               <div class="row-left" style="margin-top:10px">
-                <button type="button" class="btn" id="buildFromTextBtn">✨ 一鍵生成會議紀錄與簡報</button>
-                <button type="button" class="btn ghost" id="copyPromptBtn">📋 複製給 Gemini／Claude 精修</button>
+                <button type="button" class="btn" id="buildFromTextBtn">✨ 直接整理成紀錄與簡報</button>
                 <button type="button" class="btn ghost" id="clearTranscriptBtn">🧹 清空文字</button>
               </div>
+            </div>
+
+            <div class="ai-bridge">
+              <div style="font-weight:700;margin-bottom:6px">🚀 步驟 ① 丟給你的付費 AI 精修（支援中文／英文／台語還原）</div>
+              <div class="muted" style="margin-bottom:8px">按一顆鈕自動複製逐字稿＋多語精修指令，並直接開網頁，進去按「貼上」送出就好（完全免金鑰）：</div>
+              <div class="row-left" style="margin-bottom:14px">
+                <button type="button" class="btn claude" id="sendClaudeBtn">🟣 複製並開 Claude</button>
+                <button type="button" class="btn gpt" id="sendGptBtn">🟢 複製並開 ChatGPT</button>
+                <button type="button" class="btn gemini" id="sendGeminiBtn">🔵 複製並開 Gemini</button>
+                <button type="button" class="btn ghost" id="copyPromptBtn">📋 只複製指令</button>
+              </div>
+
+              <label for="aiPasteBox" style="margin-top:4px">📥 步驟 ② 把 Claude／ChatGPT／Gemini 精修完的內容貼在這裡，畫面直接顯示</label>
+              <textarea id="aiPasteBox" rows="6" placeholder="把 AI 回覆的會議紀錄整段複製貼在這裡，按下方綠色按鈕馬上顯示成品並下載 Word 與簡報…"></textarea>
+              <div class="row-left" style="margin-top:8px">
+                <button type="button" class="btn" id="applyAiPasteBtn">✨ 馬上顯示在畫面並可下載 Word／PPT</button>
+                <button type="button" class="btn ghost" id="readClipBtn">📋 一鍵從剪貼簿貼上</button>
+                <button type="button" class="btn ghost" id="clearAiPasteBtn">🧹 清空這格</button>
+              </div>
+            </div>
+
+            <div class="quick-preview" id="quickPreviewCard" hidden>
+              <h3 id="qpTitle">整理完成</h3>
+              <div class="muted" id="qpMeta" style="margin-bottom:10px"></div>
+              <div class="row-left" style="margin-bottom:12px">
+                <button type="button" class="btn" id="qpDocxBtn">📄 下載 Word（.docx）</button>
+                <button type="button" class="btn accent" id="qpPptxBtn">📊 下載簡報（.pptx）</button>
+                <button type="button" class="btn ghost" id="qpEditBtn">✏ 進入細部編修</button>
+              </div>
+              <div id="qpBody"></div>
             </div>
 
             <div class="audio-box" id="audioReadyBox" hidden>
@@ -535,7 +579,7 @@ th{background:var(--surface2)}
             <li>開完會按紅色「⏹ 結束並整理」：原始錄音檔自動永久保存在手機裡，同時系統自動把逐字稿排好「會議紀錄（Word）」與「竹建股東會風格簡報（PPT）」。</li>
             <li>在畫面上微調錯字後，直接按按鈕下載 `.docx` 或 `.pptx`；如果會議很長想再精修，也可點「📋 複製逐字稿給 AI 精修」貼去你平常在用的 Gemini 或 Claude 聊天室。</li>
           </ol>
-          <p class="muted">目前版本：<strong id="helpVerText">v2.1</strong>｜更新內容：<span id="helpWhatsNew"></span></p>
+          <p class="muted">目前版本：<strong id="helpVerText">v2.2</strong>｜更新內容：<span id="helpWhatsNew"></span></p>
         </div>
       </details>
     </section>
@@ -562,8 +606,8 @@ th{background:var(--surface2)}
 "use strict";
 
 /* ==== 系統常數與版本資訊 ==== */
-const APP_VERSION = "2.1";
-const WHATS_NEW = "修正安卓沒轉字問題：拆開「講話即時轉文字」與「純高音質錄音」避免互搶麥克風、修正安卓重複字並顯示真實收音狀態";
+const APP_VERSION = "2.2";
+const WHATS_NEW = "新增語言切換（中文／英文／台語建議模式）、直達 Claude／ChatGPT／Gemini 精修鈕，以及正下方貼回結果立即顯示與下載 Word／PPT";
 const LS_PREFIX = "voice_meet_v2";
 const KEY_SETTINGS = LS_PREFIX + "_settings";
 const KEY_HISTORY = LS_PREFIX + "_history";
@@ -944,6 +988,7 @@ const IS_ANDROID = /Android/i.test(navigator.userAgent || "");
 
 const recState = {
   mode: SpeechRecClass ? "speech" : "audio", // "speech" 或 "audio"，互斥不重疊
+  lang: "zh-TW", // "zh-TW" | "en-US" | "nan-TW"
   isRecording: false,
   isPaused: false,
   mediaRecorder: null,
@@ -973,6 +1018,20 @@ function setInterimStatus(msg, isError) {
   el.classList.toggle("err", !!isError);
 }
 
+function refreshModeHint() {
+  const isSp = recState.mode === "speech";
+  const langLabel = recState.lang === "en-US" ? "英文" : (recState.lang === "nan-TW" ? "台語／中台混講" : "中文");
+  let txt = "";
+  if (recState.lang === "nan-TW") {
+    txt = "目前是「台語／中台混講」：手機瀏覽器即時轉字尚不支援純台語，建議用「純高音質錄音」存下音檔後，按下方「🔵 複製並開 Gemini」上傳音檔最準！";
+  } else if (isSp) {
+    txt = "目前是「講話即時轉文字（" + langLabel + "）」：只開語音辨識，不跟錄音搶麥克風，手機放近一點講話就會馬上出字。";
+  } else {
+    txt = "目前是「純高音質錄音（" + langLabel + "）」：只錄聲音永久存手機，適合長會議或多人會議室。";
+  }
+  document.getElementById("modeHint").textContent = txt;
+}
+
 function setMode(newMode) {
   if (recState.isRecording) {
     stopRecording();
@@ -988,14 +1047,33 @@ function setMode(newMode) {
   document.getElementById("modeSpeechBtn").setAttribute("aria-selected", String(isSp));
   document.getElementById("modeAudioBtn").setAttribute("aria-selected", String(!isSp));
   document.getElementById("waveWrap").hidden = isSp;
-  document.getElementById("modeHint").textContent = isSp
-    ? "目前是「講話即時轉文字」：只開語音辨識，不跟錄音搶麥克風，手機放近一點講話就會馬上出字。"
-    : "目前是「純高音質錄音」：只錄聲音永久存手機，不開語音辨識，適合長會議或多人會議室。";
+  refreshModeHint();
   updateRecUI();
+}
+
+function setLang(newLang) {
+  if (recState.isRecording) stopRecording();
+  recState.lang = newLang;
+  document.querySelectorAll(".lang-btn").forEach(b => {
+    const active = b.dataset.lang === newLang;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", String(active));
+  });
+  if (newLang === "nan-TW") {
+    // 瀏覽器 Web Speech API 官方不支援 nan-TW，自動導向最準確的純錄音模式
+    setMode("audio");
+    toast("台語模式已自動切換為「純高音質錄音」，錄完丟 Gemini 聽最準");
+  } else {
+    refreshModeHint();
+    toast("已切換收音語言：" + (newLang === "en-US" ? "英文" : "中文（台灣）"));
+  }
 }
 
 document.getElementById("modeSpeechBtn").addEventListener("click", () => setMode("speech"));
 document.getElementById("modeAudioBtn").addEventListener("click", () => setMode("audio"));
+document.querySelectorAll(".lang-btn").forEach(b => {
+  b.addEventListener("click", () => setLang(b.dataset.lang));
+});
 
 async function acquireWakeLock() {
   if (!("wakeLock" in navigator)) return;
@@ -1097,7 +1175,7 @@ function launchSpeechInstance() {
   if (!SpeechRecClass || !recState.isRecording || recState.isPaused || recState.mode !== "speech") return;
   try {
     const rec = new SpeechRecClass();
-    rec.lang = "zh-TW";
+    rec.lang = recState.lang === "en-US" ? "en-US" : "zh-TW";
     // 安卓 Chrome 開 continuous=true 會重複字或卡死，改用單句自動續接最穩
     rec.continuous = !IS_ANDROID;
     rec.interimResults = true;
@@ -1636,45 +1714,290 @@ function buildAndOpenFromTranscript() {
 
 document.getElementById("buildFromTextBtn").addEventListener("click", buildAndOpenFromTranscript);
 
-async function copyForExternalAI(rawText, marks) {
+function buildRefinePrompt(rawText, marks) {
   const txt = String(rawText || "").trim();
-  if (!txt) {
-    alertBlock("目前沒有逐字稿文字可以複製喔！");
-    return;
-  }
   const mkTxt = (marks && marks.length)
     ? "\n\n【開會中標記的重點】\n" + marks.map(m => "- [" + m.time + "] " + m.note).join("\n")
     : "";
-  const prompt = [
-    "請幫我把下面這段會議逐字稿整理成正式的台灣繁體中文會議紀錄（含：重點摘要、決議事項、待辦追蹤表【工作／負責人／期限】）與簡報大綱（3～5 章、每章底部一句結論），沒提到的資訊標註「待確認」：",
+  const isAudioOnly = !txt;
+  const header = isAudioOnly
+    ? "請聽完我附上的這段會議錄音（內容可能包含台灣中文、英文與台語／國台混講），依前後文還原成通順正確的台灣繁體中文（英文專有名詞可附中文說明）。"
+    : "請把下面這段會議逐字稿（可能包含台灣中文、英文、台語發音誤聽或同音錯字，如把「替換掉」聽成「打屁換掉」），依前後文還原成通順正確的台灣繁體中文。";
+  return [
+    header,
+    "公司常用詞參考：竹建瓦斯、總經理、管理部、工務部、業務部、財務部、專案室、資訊室、整壓站、PE管、CLSM、遮斷閥、表內管、表外管、陰極防蝕、微電腦瓦斯表。",
+    "沒聽到的資訊一律寫「待確認」，不要猜測。",
     "",
-    txt,
+    "請嚴格照以下標題格式回覆，方便我貼回小工具一鍵轉成 Word 與簡報：",
+    "【會議名稱】",
+    "（一行標題）",
+    "【重點摘要】",
+    "- 摘要1",
+    "- 摘要2",
+    "【決議事項】",
+    "- 決議1",
+    "- 決議2",
+    "【待辦事項】",
+    "| 工作內容 | 負責單位／人 | 預計完成日 | 備註 |",
+    "|---|---|---|---|",
+    "| 具體工作 | 單位或人員 | 日期或待確認 | 備註 |",
+    "【簡報章節】",
+    "### 第1章：章節標題",
+    "- 重點1",
+    "- 重點2",
+    "結論：這章最該記住的一句話",
+    "【名詞解釋】",
+    "- 名詞：白話一句解釋",
+    isAudioOnly ? "" : ("\n---\n【原始逐字稿】\n" + txt),
     mkTxt
-  ].join("\n");
+  ].filter(Boolean).join("\n");
+}
+
+async function copyForExternalAI(rawText, marks, targetName, targetUrl) {
+  const prompt = buildRefinePrompt(rawText, marks);
+  let copied = false;
   try {
     await navigator.clipboard.writeText(prompt);
-    toast("已複製整理指令＋逐字稿！直接貼給 Gemini 或 Claude 即可");
-  } catch (e) {
+    copied = true;
+  } catch (e) {}
+
+  if (targetUrl) {
+    window.open(targetUrl, "_blank", "noopener");
+    toast(copied
+      ? ("已複製指令！已開 " + targetName + "，進去對話框「貼上」送出即可")
+      : ("已開啟 " + targetName + "，若沒自動複製請手動複製逐字稿"));
+  } else if (copied) {
+    toast("已複製多語精修指令＋逐字稿！可直接貼給 Claude／ChatGPT／Gemini");
+  } else {
     alertBlock("瀏覽器無法自動複製，請手動全選逐字稿框裡的文字複製。");
   }
 }
 
 document.getElementById("copyPromptBtn").addEventListener("click", () => {
-  copyForExternalAI(document.getElementById("liveTranscript").value, recState.marks);
+  copyForExternalAI(document.getElementById("liveTranscript").value, recState.marks, "", "");
+});
+document.getElementById("sendClaudeBtn").addEventListener("click", () => {
+  copyForExternalAI(document.getElementById("liveTranscript").value, recState.marks, "Claude", "https://claude.ai/new");
+});
+document.getElementById("sendGptBtn").addEventListener("click", () => {
+  copyForExternalAI(document.getElementById("liveTranscript").value, recState.marks, "ChatGPT", "https://chatgpt.com/");
+});
+document.getElementById("sendGeminiBtn").addEventListener("click", () => {
+  copyForExternalAI(document.getElementById("liveTranscript").value, recState.marks, "Gemini", "https://gemini.google.com/app");
 });
 
-document.getElementById("copyAudioPromptBtn").addEventListener("click", async () => {
-  const mkTxt = recState.marks.length
-    ? "\n\n【開會中標記的重點時間】\n" + recState.marks.map(m => "- [" + m.time + "] " + m.note).join("\n")
-    : "";
-  const prompt = "請聽完我附上的這段會議錄音，幫我整理成台灣繁體中文的正式會議紀錄（含：重點摘要、決議事項、待辦清單【工作／負責單位／期限】）與 3～5 章簡報大綱，沒聽清楚的人名或日期標註「待確認」。" + mkTxt;
+document.getElementById("copyAudioPromptBtn").addEventListener("click", () => {
+  copyForExternalAI("", recState.marks, "Gemini", "https://gemini.google.com/app");
+});
+
+/* ==== 解析貼回來的 Claude／ChatGPT／Gemini 精修結果，直接顯示並轉 Word／PPT ==== */
+function stripMd(s) {
+  return String(s || "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^(?:[-*•]+\s*|\d+[.、)]\s+)/, "")
+    .trim();
+}
+
+function parseAiRefinedText(rawText, meta) {
+  const txt = String(rawText || "").replace(/\r\n/g, "\n").trim();
+  const lines = txt.split("\n");
+  const sections = { title: [], summary: [], decisions: [], actions: [], slides: [], glossary: [] };
+  let cur = "";
+
+  lines.forEach(raw => {
+    const line = raw.trim();
+    if (!line) return;
+    const head = line.replace(/^[#*\s【\[]+|[】\]*：\s:]+$/g, "");
+    if (/^(?:會議名稱|會議標題|標題)$/.test(head)) { cur = "title"; return; }
+    if (/^(?:壹[、.]?)?(?:會議)?(?:重點)?摘要/.test(head)) { cur = "summary"; return; }
+    if (/^(?:貳[、.]?|參[、.]?)?(?:會議)?決議(?:事項)?/.test(head)) { cur = "decisions"; return; }
+    if (/^(?:貳[、.]?|參[、.]?|肆[、.]?)?(?:待辦|行動|追蹤)(?:事項|清單|追蹤表)?/.test(head)) { cur = "actions"; return; }
+    if (/^(?:簡報|投影片)(?:章節|大綱|架構)?/.test(head)) { cur = "slides"; return; }
+    if (/^(?:伍[、.]?)?(?:專業)?名詞(?:解釋|總表|說明)/.test(head)) { cur = "glossary"; return; }
+
+    // 單行「【會議名稱】XXX」格式也支援
+    const inlineTitle = line.match(/^(?:【會議名稱】|會議名稱[：:])\s*(.+)$/);
+    if (inlineTitle) { sections.title.push(stripMd(inlineTitle[1])); return; }
+
+    if (cur) sections[cur].push(line);
+  });
+
+  const hasStructured = sections.summary.length || sections.decisions.length || sections.actions.length || sections.slides.length;
+  if (!hasStructured) {
+    // 沒照標題格式也照樣智慧解析，絕不壞掉
+    return analyzeTranscriptToRecord(txt, meta);
+  }
+
+  const today = meta.dateRoc || getTodayRoc();
+  const title = stripMd(sections.title[0] || meta.title || "會議紀錄_" + today);
+  const summary = sections.summary.map(stripMd).filter(Boolean);
+  const decisions = sections.decisions.map(stripMd).filter(Boolean);
+
+  // 解析待辦表（支援 Markdown 表格與條列）
+  const actionItems = [];
+  sections.actions.forEach(l => {
+    if (/^\|[\s:-]+\|/.test(l)) return;
+    if (l.includes("|")) {
+      const cols = l.split("|").map(c => c.replace(/\*\*/g, "").trim()).filter((c, i, arr) => !(i === 0 && c === "") && !(i === arr.length - 1 && c === ""));
+      if (!cols.length || /^(?:項次|工作內容|任務|項目)$/.test(cols[0])) return;
+      const offset = /^\d+$/.test(cols[0]) ? 1 : 0;
+      const task = cols[offset] || "";
+      if (task) {
+        actionItems.push({
+          task: task,
+          owner: cols[offset + 1] || "待確認",
+          dueDate: cols[offset + 2] || "待確認",
+          note: cols[offset + 3] || ""
+        });
+      }
+    } else {
+      const cleaned = stripMd(l);
+      if (cleaned) {
+        actionItems.push({ task: cleaned, owner: detectOwner(cleaned), dueDate: detectDueDate(cleaned), note: "" });
+      }
+    }
+  });
+
+  // 解析簡報章節
+  const chapters = [];
+  let curCh = null;
+  sections.slides.forEach(l => {
+    const chM = l.match(/^(?:###\s*|第\s*\d+\s*章[：:\s]*)(.+)$/);
+    if (chM) {
+      if (curCh) chapters.push(curCh);
+      const t = chM[1].replace(/^第\s*\d+\s*章[：:\s]*/, "").replace(/\*\*/g, "").trim();
+      curCh = { title: t || ("第 " + (chapters.length + 1) + " 章"), subtopics: [], points: [], caution: "", bottomConclusion: "" };
+      return;
+    }
+    if (!curCh) curCh = { title: "會議重點", subtopics: [], points: [], caution: "", bottomConclusion: "" };
+    const conM = l.match(/^(?:底部)?結論[：:]\s*(.+)$/);
+    const cauM = l.match(/^(?:⚠\s*)?注意[：:]\s*(.+)$/);
+    if (conM) {
+      curCh.bottomConclusion = stripMd(conM[1]);
+    } else if (cauM) {
+      curCh.caution = stripMd(cauM[1]);
+    } else {
+      const pt = stripMd(l);
+      if (pt) curCh.points.push(pt);
+    }
+  });
+  if (curCh) chapters.push(curCh);
+  chapters.forEach(ch => {
+    if (!ch.subtopics.length) ch.subtopics = ch.points.slice(0, 3).map(p => p.slice(0, 10));
+    if (!ch.bottomConclusion) ch.bottomConclusion = (ch.points[ch.points.length - 1] || ch.title).slice(0, 32);
+  });
+
+  // 解析名詞解釋
+  const glossary = [];
+  sections.glossary.forEach(l => {
+    const cleaned = stripMd(l);
+    const m = cleaned.match(/^([^：:]+)[：:]\s*(.+)$/);
+    if (m) glossary.push({ term: m[1].trim(), explanation: m[2].trim() });
+  });
+  if (!glossary.length) {
+    BUILTIN_GLOSSARY.forEach(g => { if (txt.includes(g.term)) glossary.push(g); });
+  }
+
+  const finalChapters = chapters.length ? chapters : analyzeTranscriptToRecord(txt, meta).slides.chapters;
+  const qList = finalChapters.slice(0, 3).map(c => "「" + c.title + "」的重點與進度是什麼？");
+  while (qList.length < 3) qList.push("接下來由誰在什麼時候完成？");
+  const cList = (decisions.length ? decisions : summary).slice(0, 3).map(s => s.slice(0, 34));
+  while (cList.length < 3) cList.push("依會議決議分工落實追蹤。");
+
+  return {
+    id: meta.id || ("meet_" + Date.now()),
+    createdAt: meta.createdAt || new Date().toISOString(),
+    isInternal: meta.isInternal !== undefined ? !!meta.isInternal : true,
+    outputMode: meta.outputMode || "both",
+    marks: Array.isArray(meta.marks) ? meta.marks : [],
+    minutes: {
+      title: title,
+      dateRoc: today,
+      timeRange: "待確認",
+      location: "待確認",
+      chair: txt.includes("總經理") ? "總經理" : "待確認",
+      recorder: meta.recorder || getSettings().defaultRecorder || "待確認",
+      attendees: "待確認",
+      summary: summary.length ? summary : ["待補充摘要"],
+      decisions: decisions.length ? decisions : ["待確認決議事項"],
+      actionItems: actionItems,
+      detailedNotes: txt
+    },
+    slides: {
+      coverTitle: title,
+      presenter: meta.recorder || getSettings().defaultRecorder || "管理部／工務部",
+      openingHook: "先看整體架構，再抓決議與待辦分工",
+      openingQuestions: qList,
+      chapters: finalChapters,
+      conclusions: cList,
+      glossary: glossary
+    }
+  };
+}
+
+function renderQuickPreview(rec) {
+  const card = document.getElementById("quickPreviewCard");
+  card.hidden = false;
+  document.getElementById("qpTitle").textContent = "✅ " + rec.minutes.title;
+  document.getElementById("qpMeta").textContent =
+    "日期：" + rec.minutes.dateRoc + "｜摘要 " + rec.minutes.summary.length + " 點｜決議 " + rec.minutes.decisions.length +
+    " 項｜待辦 " + rec.minutes.actionItems.length + " 項｜簡報預估 " + estimateSlideCount(rec) + " 頁";
+
+  const parts = [];
+  parts.push("<strong>壹、重點摘要</strong><ul>" + rec.minutes.summary.map(s => "<li>" + escapeHtml(s) + "</li>").join("") + "</ul>");
+  parts.push("<strong>貳、決議事項</strong><ul>" + rec.minutes.decisions.map(s => "<li>" + escapeHtml(s) + "</li>").join("") + "</ul>");
+  if (rec.minutes.actionItems.length) {
+    parts.push("<strong>參、待辦追蹤</strong><table class='cards'><thead><tr><th>工作內容</th><th>負責</th><th>期限</th></tr></thead><tbody>" +
+      rec.minutes.actionItems.map(a =>
+        "<tr><td data-label='工作內容'>" + escapeHtml(a.task) + "</td><td data-label='負責'>" + escapeHtml(a.owner) + "</td><td data-label='期限'>" + escapeHtml(a.dueDate) + "</td></tr>"
+      ).join("") + "</tbody></table>");
+  }
+  parts.push("<div style='margin-top:10px'><strong>📊 簡報章節：</strong>" +
+    rec.slides.chapters.map((c, i) => (i + 1) + ". " + escapeHtml(c.title)).join("　｜　") + "</div>");
+  document.getElementById("qpBody").innerHTML = parts.join("");
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.getElementById("applyAiPasteBtn").addEventListener("click", () => {
+  const raw = document.getElementById("aiPasteBox").value.trim();
+  if (!raw) {
+    alertBlock("請先把 Claude、ChatGPT 或 Gemini 精修完的內容複製貼到上面框裡，再按這個按鈕。");
+    return;
+  }
+  const rec = parseAiRefinedText(raw, {
+    title: document.getElementById("meetTitleInput").value.trim(),
+    dateRoc: getTodayRoc(),
+    recorder: getSettings().defaultRecorder || "白沛豫",
+    isInternal: document.getElementById("isInternalChk").checked,
+    outputMode: document.getElementById("outputModeSelect").value,
+    marks: recState.marks.slice()
+  });
+  saveRecordToHistory(rec);
+  loadRecordIntoEditor(rec);
+  renderQuickPreview(rec);
+  toast("已整理並顯示在下方！可直接下載 Word 或簡報");
+});
+
+document.getElementById("readClipBtn").addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(prompt);
-    toast("已複製指令！去免費 Gemini APP 上傳剛下載的錄音檔再貼上即可");
+    const txt = await navigator.clipboard.readText();
+    if (!txt) { toast("剪貼簿目前是空的"); return; }
+    document.getElementById("aiPasteBox").value = txt;
+    toast("已自動貼上剪貼簿內容，按綠色按鈕就能顯示成品！");
   } catch (e) {
-    alertBlock("瀏覽器無法自動複製，請手動複製。");
+    alertBlock("這支瀏覽器需要你手動長按輸入框選「貼上」喔！");
   }
 });
+
+document.getElementById("clearAiPasteBtn").addEventListener("click", () => {
+  document.getElementById("aiPasteBox").value = "";
+  document.getElementById("quickPreviewCard").hidden = true;
+});
+
+document.getElementById("qpDocxBtn").addEventListener("click", () => document.getElementById("dlDocxBtn").click());
+document.getElementById("qpPptxBtn").addEventListener("click", () => document.getElementById("dlPptxBtn").click());
+document.getElementById("qpEditBtn").addEventListener("click", () => go("result"));
 
 /* ==== 示範會議 ==== */
 function createDemoRecord() {
