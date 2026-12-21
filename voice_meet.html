@@ -10,7 +10,7 @@
 <link rel="manifest" href="voice_meet.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="voice_meet_icon192.png">
 <link rel="apple-touch-icon" href="voice_meet_icon192.png">
-<title>竹建會議快記 v2.0</title>
+<title>竹建會議快記 v2.1</title>
 <style>
 /* ==== 竹建 8 套樣式（themes.css 完整內嵌，不外連外部套件）==== */
 :root,[data-theme="s1"]{
@@ -122,7 +122,12 @@ th{background:var(--surface2)}
 .wave-wrap{width:100%;max-width:520px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:8px}
 #waveCanvas{width:100%;height:52px;display:block}
 .live-box{width:100%;max-width:620px;text-align:left}
-.interim-line{min-height:28px;color:var(--muted);font-style:italic;font-size:.9em;margin-top:4px;padding:4px 8px;background:var(--surface2);border-radius:10px}
+.interim-line{min-height:32px;color:var(--muted);font-size:.92em;margin-top:6px;padding:8px 12px;background:var(--surface2);border-radius:10px;border-left:4px solid var(--primary)}
+.interim-line.err{background:#fdecec;color:#6e1410;border-left-color:var(--bad);font-weight:700}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:560px;margin-bottom:4px}
+.mode-btn{min-height:52px;padding:8px 10px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.92em;font-weight:700;cursor:pointer;line-height:1.3}
+.mode-btn.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.mode-hint{font-size:.88em;color:var(--muted);max-width:540px}
 .row-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
 .row-left{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
@@ -173,7 +178,7 @@ th{background:var(--surface2)}
       <div class="row-left">
         <button class="btn ghost menu-toggle" id="menuBtn" aria-controls="side" aria-expanded="false">☰ 選單</button>
         <span class="where" id="where">你在：一鍵錄音</span>
-        <span class="ver-pill" id="verBadge">v2.0</span>
+        <span class="ver-pill" id="verBadge">v2.1</span>
       </div>
       <div class="row-left no-print">
         <span class="badge ok" id="speechSupportBadge">免金鑰即時轉字</span>
@@ -184,12 +189,18 @@ th{background:var(--surface2)}
     <!-- ===== 頁面 1：一鍵錄音 ===== -->
     <section data-view="record">
       <details class="card" open>
-        <summary>🎙 開會錄音＋即時轉文字（免金鑰，按一下就開始）</summary>
+        <summary>🎙 開會語音工具（免金鑰，分開收音不互搶）</summary>
         <div class="body">
           <div class="rec-stage">
-            <button type="button" class="rec-btn" id="mainRecBtn" aria-label="開始或停止錄音">
+            <div class="mode-switch" role="tablist" aria-label="收音模式切換">
+              <button type="button" class="mode-btn active" id="modeSpeechBtn" role="tab" aria-selected="true">🎙 講話即時轉文字<br><span style="font-size:.82em;font-weight:400">開口直接變文字</span></button>
+              <button type="button" class="mode-btn" id="modeAudioBtn" role="tab" aria-selected="false">🔴 純高音質錄音<br><span style="font-size:.82em;font-weight:400">長會議存音檔</span></button>
+            </div>
+            <div class="mode-hint" id="modeHint">目前是「講話即時轉文字」：只開語音辨識，不跟錄音搶麥克風，手機放近一點講話就會馬上出字。</div>
+
+            <button type="button" class="rec-btn" id="mainRecBtn" aria-label="開始或停止收音">
               <span class="ico" id="recBtnIco">🎙</span>
-              <span id="recBtnText">按一下開始錄音</span>
+              <span id="recBtnText">按一下開始轉文字</span>
             </button>
 
             <div class="rec-timer" id="recTimer" aria-live="off">00:00</div>
@@ -198,7 +209,7 @@ th{background:var(--surface2)}
               <span class="badge ok" id="wakeBadge" hidden>🔆 防休眠開啟</span>
             </div>
 
-            <div class="wave-wrap" aria-hidden="true">
+            <div class="wave-wrap" id="waveWrap" aria-hidden="true" hidden>
               <canvas id="waveCanvas" width="520" height="52"></canvas>
             </div>
 
@@ -231,7 +242,9 @@ th{background:var(--surface2)}
               <audio id="audioPlayer" controls></audio>
               <div class="row-left" style="margin-top:6px">
                 <a class="btn ghost" id="downloadAudioBtn" download="meeting_audio.webm">💾 下載原始錄音檔</a>
+                <button type="button" class="btn ghost" id="copyAudioPromptBtn">📋 複製給 Gemini APP 整理指令</button>
               </div>
+              <p class="muted" style="margin:6px 0 0">長會議小技巧：下載錄音檔後丟進手機免費的 Gemini APP，貼上這段指令就能 10 秒轉出精準紀錄。</p>
             </div>
           </div>
         </div>
@@ -522,7 +535,7 @@ th{background:var(--surface2)}
             <li>開完會按紅色「⏹ 結束並整理」：原始錄音檔自動永久保存在手機裡，同時系統自動把逐字稿排好「會議紀錄（Word）」與「竹建股東會風格簡報（PPT）」。</li>
             <li>在畫面上微調錯字後，直接按按鈕下載 `.docx` 或 `.pptx`；如果會議很長想再精修，也可點「📋 複製逐字稿給 AI 精修」貼去你平常在用的 Gemini 或 Claude 聊天室。</li>
           </ol>
-          <p class="muted">目前版本：<strong id="helpVerText">v2.0</strong>｜更新內容：<span id="helpWhatsNew"></span></p>
+          <p class="muted">目前版本：<strong id="helpVerText">v2.1</strong>｜更新內容：<span id="helpWhatsNew"></span></p>
         </div>
       </details>
     </section>
@@ -549,8 +562,8 @@ th{background:var(--surface2)}
 "use strict";
 
 /* ==== 系統常數與版本資訊 ==== */
-const APP_VERSION = "2.0";
-const WHATS_NEW = "免金鑰大升級：一鍵同步錄音與即時轉文字、錄音永久自動存本機不怕不見、免設定直接產出 Word 與竹建簡報";
+const APP_VERSION = "2.1";
+const WHATS_NEW = "修正安卓沒轉字問題：拆開「講話即時轉文字」與「純高音質錄音」避免互搶麥克風、修正安卓重複字並顯示真實收音狀態";
 const LS_PREFIX = "voice_meet_v2";
 const KEY_SETTINGS = LS_PREFIX + "_settings";
 const KEY_HISTORY = LS_PREFIX + "_history";
@@ -914,20 +927,23 @@ document.getElementById("resetReplaceBtn").addEventListener("click", () => {
   toast("已還原預設校正表");
 });
 
-/* ==== 同步錄音＋即時語音辨識引擎 ==== */
+/* ==== 分離式收音引擎：模式一「純即時轉文字」／模式二「純高音質錄音」（絕不互搶麥克風）==== */
 const SpeechRecClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const IS_ANDROID = /Android/i.test(navigator.userAgent || "");
+
 (function checkSpeechSupport() {
   const b = document.getElementById("speechSupportBadge");
   if (SpeechRecClass) {
     b.textContent = "免金鑰即時轉字";
     b.className = "badge ok";
   } else {
-    b.textContent = "此瀏覽器僅錄音";
+    b.textContent = "僅支援純錄音";
     b.className = "badge warn";
   }
 })();
 
 const recState = {
+  mode: SpeechRecClass ? "speech" : "audio", // "speech" 或 "audio"，互斥不重疊
   isRecording: false,
   isPaused: false,
   mediaRecorder: null,
@@ -944,8 +960,42 @@ const recState = {
   marks: [],
   readyMime: "audio/webm",
   readyExt: "webm",
-  readyUrl: null
+  readyUrl: null,
+  gotAudioStart: false,
+  audioWatchdog: null,
+  lastFinalText: "",
+  lastFinalTime: 0
 };
+
+function setInterimStatus(msg, isError) {
+  const el = document.getElementById("interimLine");
+  el.textContent = msg;
+  el.classList.toggle("err", !!isError);
+}
+
+function setMode(newMode) {
+  if (recState.isRecording) {
+    stopRecording();
+  }
+  if (newMode === "speech" && !SpeechRecClass) {
+    alertBlock("這支瀏覽器不支援網頁語音轉文字（建議用手機 Chrome 開啟）；已為你切到「純高音質錄音」模式。");
+    newMode = "audio";
+  }
+  recState.mode = newMode;
+  const isSp = newMode === "speech";
+  document.getElementById("modeSpeechBtn").classList.toggle("active", isSp);
+  document.getElementById("modeAudioBtn").classList.toggle("active", !isSp);
+  document.getElementById("modeSpeechBtn").setAttribute("aria-selected", String(isSp));
+  document.getElementById("modeAudioBtn").setAttribute("aria-selected", String(!isSp));
+  document.getElementById("waveWrap").hidden = isSp;
+  document.getElementById("modeHint").textContent = isSp
+    ? "目前是「講話即時轉文字」：只開語音辨識，不跟錄音搶麥克風，手機放近一點講話就會馬上出字。"
+    : "目前是「純高音質錄音」：只錄聲音永久存手機，不開語音辨識，適合長會議或多人會議室。";
+  updateRecUI();
+}
+
+document.getElementById("modeSpeechBtn").addEventListener("click", () => setMode("speech"));
+document.getElementById("modeAudioBtn").addEventListener("click", () => setMode("audio"));
 
 async function acquireWakeLock() {
   if (!("wakeLock" in navigator)) return;
@@ -1005,7 +1055,7 @@ function startWaveLoop() {
   const ctx = cv.getContext("2d");
   const data = new Uint8Array(recState.analyser.frequencyBinCount);
   function loop() {
-    if (!recState.isRecording) return;
+    if (!recState.isRecording || recState.mode !== "audio") return;
     recState.rafId = requestAnimationFrame(loop);
     ctx.clearRect(0, 0, cv.width, cv.height);
     if (recState.isPaused) {
@@ -1028,70 +1078,138 @@ function startWaveLoop() {
   loop();
 }
 
-function startSpeechRecognition() {
-  if (!SpeechRecClass) {
-    document.getElementById("interimLine").textContent = "這支瀏覽器不支援自動轉文字，但會正常錄下聲音保存。";
-    return;
-  }
+function appendTranscriptUtterance(rawPiece) {
+  const cleaned = applyAutoReplace(String(rawPiece || "").trim());
+  if (!cleaned) return;
+  const now = Date.now();
+  // 防安卓瀏覽器短時間重複送出同一句
+  if (cleaned === recState.lastFinalText && (now - recState.lastFinalTime) < 2500) return;
+  recState.lastFinalText = cleaned;
+  recState.lastFinalTime = now;
+
+  const ta = document.getElementById("liveTranscript");
+  const stamp = "[" + formatDuration(getCurrentSeconds()) + "] ";
+  ta.value = (ta.value ? ta.value + "\n" : "") + stamp + cleaned;
+  ta.scrollTop = ta.scrollHeight;
+}
+
+function launchSpeechInstance() {
+  if (!SpeechRecClass || !recState.isRecording || recState.isPaused || recState.mode !== "speech") return;
   try {
     const rec = new SpeechRecClass();
     rec.lang = "zh-TW";
-    rec.continuous = true;
+    // 安卓 Chrome 開 continuous=true 會重複字或卡死，改用單句自動續接最穩
+    rec.continuous = !IS_ANDROID;
     rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onaudiostart = () => {
+      recState.gotAudioStart = true;
+      clearTimeout(recState.audioWatchdog);
+      setInterimStatus("🟢 麥克風已收到聲音，請說話…", false);
+    };
+    rec.onspeechstart = () => {
+      setInterimStatus("🗣 正在聽你說話，即時轉字中…", false);
+    };
     rec.onresult = ev => {
       let interim = "";
-      let addedFinal = "";
+      let finalBuf = "";
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        const txt = ev.results[i][0].transcript;
-        if (ev.results[i].isFinal) {
-          addedFinal += txt;
-        } else {
-          interim += txt;
-        }
+        const res = ev.results[i];
+        const txt = res[0] ? res[0].transcript : "";
+        if (res.isFinal) finalBuf += txt;
+        else interim += txt;
       }
-      if (addedFinal.trim()) {
-        const cleaned = applyAutoReplace(addedFinal.trim());
-        const ta = document.getElementById("liveTranscript");
-        const stamp = "[" + formatDuration(getCurrentSeconds()) + "] ";
-        ta.value = (ta.value ? ta.value + "\n" : "") + stamp + cleaned;
-        ta.scrollTop = ta.scrollHeight;
-      }
-      document.getElementById("interimLine").textContent = interim ? ("正在辨識：" + interim) : "收音辨識中…";
+      if (finalBuf.trim()) appendTranscriptUtterance(finalBuf);
+      if (interim.trim()) setInterimStatus("辨識中：" + interim, false);
+      else if (finalBuf.trim()) setInterimStatus("🟢 已寫入逐字稿，請繼續說話…", false);
     };
     rec.onerror = ev => {
-      if (ev.error === "not-allowed") {
-        document.getElementById("interimLine").textContent = "語音辨識權限被擋，請檢查瀏覽器麥克風權限。";
+      const code = ev.error || "unknown";
+      if (code === "no-speech") {
+        setInterimStatus("🟡 剛剛幾秒沒聽到講話聲，自動繼續等收音中…", false);
+        return;
       }
+      if (code === "aborted") return;
+      let msg = "✘ 語音辨識發生錯誤（" + code + "）";
+      if (code === "not-allowed" || code === "service-not-allowed") {
+        msg = "✘ 麥克風權限被拒，請點網址列左邊圖示允許麥克風（若在 LINE 裡開啟請改用 Chrome）。";
+        stopRecording();
+      } else if (code === "audio-capture") {
+        msg = "✘ 麥克風正被其他 APP 占用或無法收音，請關閉其他錄音程式再試。";
+        stopRecording();
+      } else if (code === "network") {
+        msg = "✘ 瀏覽器即時轉文字需要網路，請確認網路暢通；沒網路可改用「純高音質錄音」。";
+      }
+      setInterimStatus(msg, true);
     };
     rec.onend = () => {
-      // 安卓 Chrome 停頓幾秒會自動斷開，錄音期間自動無縫重啟
-      if (recState.isRecording && !recState.isPaused) {
+      if (recState.isRecording && !recState.isPaused && recState.mode === "speech") {
         setTimeout(() => {
-          if (recState.isRecording && !recState.isPaused) {
-            try { rec.start(); } catch (e) {}
+          if (recState.isRecording && !recState.isPaused && recState.mode === "speech") {
+            launchSpeechInstance();
           }
-        }, 250);
+        }, 180);
       }
     };
+
     recState.recognition = rec;
     rec.start();
-    document.getElementById("interimLine").textContent = "已開始即時轉文字，請正常說話…";
   } catch (e) {
-    document.getElementById("interimLine").textContent = "即時轉文字啟動略過，錄音仍正常進行中。";
+    setInterimStatus("✘ 無法啟動語音辨識：" + e.message, true);
   }
 }
 
 function stopSpeechRecognition() {
+  clearTimeout(recState.audioWatchdog);
   if (recState.recognition) {
-    try { recState.recognition.onend = null; recState.recognition.stop(); } catch (e) {}
+    try {
+      recState.recognition.onend = null;
+      recState.recognition.stop();
+    } catch (e) {}
     recState.recognition = null;
   }
-  document.getElementById("interimLine").textContent = "收音已停止。";
 }
 
-async function startRecording() {
+function startSpeechMode() {
+  if (!SpeechRecClass) {
+    alertBlock("這支瀏覽器不支援網頁即時轉文字，請改用手機 Chrome 或切換到「純高音質錄音」。");
+    return;
+  }
+  recState.marks = [];
+  recState.elapsedBeforePause = 0;
+  recState.startTime = Date.now();
+  recState.isRecording = true;
+  recState.isPaused = false;
+  recState.gotAudioStart = false;
+  recState.lastFinalText = "";
+  recState.lastFinalTime = 0;
+
+  acquireWakeLock();
+  setInterimStatus("正在啟動麥克風語音辨識，請稍候 1 秒…", false);
+  launchSpeechInstance();
+
+  clearTimeout(recState.audioWatchdog);
+  recState.audioWatchdog = setTimeout(() => {
+    if (recState.isRecording && recState.mode === "speech" && !recState.gotAudioStart) {
+      setInterimStatus("⚠ 超過 8 秒沒收到麥克風訊號：請確認是用 Chrome 開啟（不要用 LINE 內建瀏覽器），或改切換「純高音質錄音」。", true);
+    }
+  }, 8000);
+
+  document.getElementById("recControls").hidden = false;
+  document.getElementById("markInputWrap").hidden = false;
+  renderMarks();
+  updateRecUI();
+
+  recState.timerId = setInterval(() => {
+    document.getElementById("recTimer").textContent = formatDuration(getCurrentSeconds());
+  }, 250);
+  toast("已開始即時轉文字，請直接講話");
+}
+
+async function startAudioMode() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alertBlock("這支瀏覽器無法開啟麥克風。\n請用手機 Chrome 或電腦瀏覽器開啟線上網址，或直接把文字貼在下方「即時逐字稿」框裡一鍵整理。");
+    alertBlock("這支瀏覽器無法開啟麥克風。\n請用手機 Chrome 或電腦瀏覽器開啟線上網址。");
     return;
   }
   try {
@@ -1118,7 +1236,7 @@ async function startRecording() {
     mr.ondataavailable = ev => {
       if (ev.data && ev.data.size > 0) recState.chunks.push(ev.data);
     };
-    mr.onstop = handleRecordingStopped;
+    mr.onstop = handleAudioRecordingStopped;
     mr.start(1000);
 
     try {
@@ -1132,8 +1250,7 @@ async function startRecording() {
     } catch (e) {}
 
     acquireWakeLock();
-    startSpeechRecognition();
-
+    setInterimStatus("🔴 純錄音中（聲音會完整永久存在本機，不會跟轉字搶麥克風）。", false);
     document.getElementById("recControls").hidden = false;
     document.getElementById("markInputWrap").hidden = false;
     renderMarks();
@@ -1142,7 +1259,7 @@ async function startRecording() {
     recState.timerId = setInterval(() => {
       document.getElementById("recTimer").textContent = formatDuration(getCurrentSeconds());
     }, 250);
-    toast("已開始錄音與即時轉文字");
+    toast("已開始純高音質錄音");
   } catch (err) {
     let reason = "無法啟動麥克風：" + err.message;
     if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
@@ -1152,26 +1269,37 @@ async function startRecording() {
   }
 }
 
+function startRecording() {
+  if (recState.mode === "speech") startSpeechMode();
+  else startAudioMode();
+}
+
 function togglePauseRecording() {
-  if (!recState.isRecording || !recState.mediaRecorder) return;
+  if (!recState.isRecording) return;
   if (!recState.isPaused) {
-    if (recState.mediaRecorder.state === "recording") recState.mediaRecorder.pause();
+    if (recState.mode === "audio" && recState.mediaRecorder && recState.mediaRecorder.state === "recording") {
+      recState.mediaRecorder.pause();
+    }
+    if (recState.mode === "speech") stopSpeechRecognition();
     recState.elapsedBeforePause += (Date.now() - recState.startTime) / 1000;
     recState.isPaused = true;
-    stopSpeechRecognition();
-    toast("已暫停錄音");
+    setInterimStatus("⏸ 已暫停收音。", false);
+    toast("已暫停");
   } else {
-    if (recState.mediaRecorder.state === "paused") recState.mediaRecorder.resume();
+    if (recState.mode === "audio" && recState.mediaRecorder && recState.mediaRecorder.state === "paused") {
+      recState.mediaRecorder.resume();
+    }
     recState.startTime = Date.now();
     recState.isPaused = false;
-    startSpeechRecognition();
-    toast("繼續錄音與轉文字");
+    if (recState.mode === "speech") launchSpeechInstance();
+    toast("繼續收音");
   }
   updateRecUI();
 }
 
 function stopRecording() {
   if (!recState.isRecording) return;
+  const wasMode = recState.mode;
   recState.elapsedBeforePause = getCurrentSeconds();
   recState.isRecording = false;
   recState.isPaused = false;
@@ -1179,27 +1307,33 @@ function stopRecording() {
   cancelAnimationFrame(recState.rafId);
   releaseWakeLock();
   stopSpeechRecognition();
-  if (recState.mediaRecorder && recState.mediaRecorder.state !== "inactive") {
-    recState.mediaRecorder.stop();
+
+  if (wasMode === "audio") {
+    if (recState.mediaRecorder && recState.mediaRecorder.state !== "inactive") {
+      recState.mediaRecorder.stop();
+    }
+    if (recState.stream) {
+      recState.stream.getTracks().forEach(t => t.stop());
+      recState.stream = null;
+    }
+    if (recState.audioCtx) {
+      recState.audioCtx.close().catch(() => {});
+      recState.audioCtx = null;
+    }
+    drawIdleWave();
+  } else {
+    setInterimStatus("已結束收音。", false);
+    if (document.getElementById("autoBuildChk").checked && document.getElementById("liveTranscript").value.trim()) {
+      buildAndOpenFromTranscript();
+    }
   }
-  if (recState.stream) {
-    recState.stream.getTracks().forEach(t => t.stop());
-    recState.stream = null;
-  }
-  if (recState.audioCtx) {
-    recState.audioCtx.close().catch(() => {});
-    recState.audioCtx = null;
-  }
-  drawIdleWave();
   updateRecUI();
 }
 
-async function handleRecordingStopped() {
+async function handleAudioRecordingStopped() {
   const blob = new Blob(recState.chunks, { type: recState.readyMime });
   const title = document.getElementById("meetTitleInput").value.trim() || ("會議錄音_" + getTodayRoc());
   const dur = formatDuration(recState.elapsedBeforePause);
-
-  // 自動寫進本機 IndexedDB，關網頁也不會消失！
   const vaultItem = {
     id: "aud_" + Date.now(),
     title: title,
@@ -1213,16 +1347,12 @@ async function handleRecordingStopped() {
   };
   try {
     await AudioVault.save(vaultItem);
-    showReadyAudio(vaultItem, "錄音已自動永久存進本機（關掉網頁也不會不見）");
+    showReadyAudio(vaultItem, "錄音已永久存進本機（關掉網頁也不會不見）");
   } catch (e) {
     showReadyAudio(vaultItem, "錄音完成（建議按下方下載備份）");
   }
-
-  if (document.getElementById("autoBuildChk").checked && document.getElementById("liveTranscript").value.trim()) {
-    buildAndOpenFromTranscript();
-  } else {
-    toast("錄音已自動保存進本機！");
-  }
+  setInterimStatus("✅ 純錄音已保存！可下載音檔丟給免費 Gemini APP 整理，再貼回來一鍵出 Word／PPT。", false);
+  toast("純錄音已自動保存在本機！");
 }
 
 function showReadyAudio(item, prefix) {
@@ -1253,11 +1383,12 @@ function updateRecUI() {
   const txt = document.getElementById("recBtnText");
   const badge = document.getElementById("recStateBadge");
   const pauseBtn = document.getElementById("pauseBtn");
+  const isSp = recState.mode === "speech";
 
   btn.classList.remove("recording", "paused");
   if (!recState.isRecording) {
-    ico.textContent = "🎙";
-    txt.textContent = "按一下開始錄音";
+    ico.textContent = isSp ? "🎙" : "🔴";
+    txt.textContent = isSp ? "按一下開始轉文字" : "按一下開始純錄音";
     badge.textContent = "準備就緒";
     badge.className = "badge ok";
     document.getElementById("recControls").hidden = true;
@@ -1266,14 +1397,14 @@ function updateRecUI() {
     btn.classList.add("paused");
     ico.textContent = "⏹";
     txt.textContent = "已暫停（按此結束）";
-    badge.textContent = "錄音暫停中";
+    badge.textContent = "已暫停";
     badge.className = "badge warn";
-    pauseBtn.textContent = "▶ 繼續錄音";
+    pauseBtn.textContent = "▶ 繼續";
   } else {
     btn.classList.add("recording");
     ico.textContent = "⏹";
-    txt.textContent = "錄音中（按此結束）";
-    badge.textContent = "● 正在錄音轉字";
+    txt.textContent = isSp ? "辨識中（按此結束）" : "錄音中（按此結束）";
+    badge.textContent = isSp ? "● 正在即時轉字" : "● 正在純錄音";
     badge.className = "badge bad";
     pauseBtn.textContent = "⏸ 暫停";
   }
@@ -1530,6 +1661,19 @@ async function copyForExternalAI(rawText, marks) {
 
 document.getElementById("copyPromptBtn").addEventListener("click", () => {
   copyForExternalAI(document.getElementById("liveTranscript").value, recState.marks);
+});
+
+document.getElementById("copyAudioPromptBtn").addEventListener("click", async () => {
+  const mkTxt = recState.marks.length
+    ? "\n\n【開會中標記的重點時間】\n" + recState.marks.map(m => "- [" + m.time + "] " + m.note).join("\n")
+    : "";
+  const prompt = "請聽完我附上的這段會議錄音，幫我整理成台灣繁體中文的正式會議紀錄（含：重點摘要、決議事項、待辦清單【工作／負責單位／期限】）與 3～5 章簡報大綱，沒聽清楚的人名或日期標註「待確認」。" + mkTxt;
+  try {
+    await navigator.clipboard.writeText(prompt);
+    toast("已複製指令！去免費 Gemini APP 上傳剛下載的錄音檔再貼上即可");
+  } catch (e) {
+    alertBlock("瀏覽器無法自動複製，請手動複製。");
+  }
 });
 
 /* ==== 示範會議 ==== */
@@ -2716,6 +2860,7 @@ document.getElementById("dlPptxBtn").addEventListener("click", () => {
 });
 
 /* ==== 初始化 ==== */
+setMode(recState.mode);
 restoreLatestAudio();
 if (!store.get(KEY_TOUR, 0)) {
   setTimeout(() => startTour(0), 600);
