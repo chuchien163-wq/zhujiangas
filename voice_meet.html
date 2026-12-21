@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="s7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f7a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="會議快記">
+<link rel="manifest" href="voice_meet.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="voice_meet_icon192.png">
+<link rel="apple-touch-icon" href="voice_meet_icon192.png">
+<title>竹建會議快記 v1.0</title>
+<style>
+/* ==== 竹建 8 套樣式（themes.css 完整內嵌，不外連 CDN）==== */
+:root,[data-theme="s1"]{
+  --bg:#f3f6fa;--surface:#ffffff;--surface2:#e8eef6;--text:#14213d;--muted:#4a5872;--line:#cdd7e4;
+  --primary:#1d4e89;--on-primary:#ffffff;--accent:#c8102e;--ok:#1b7a3e;--warn:#9a5b00;--bad:#b3261e;
+  --side:#14213d;--on-side:#e9eef6;--radius:10px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:0 2px 8px rgba(20,33,61,.08)}
+[data-theme="s2"]{
+  --bg:#fbfcfc;--surface:#ffffff;--surface2:#eef6f5;--text:#1c2b2b;--muted:#4d6262;--line:#d6e4e2;
+  --primary:#0f766e;--on-primary:#ffffff;--accent:#b45309;--ok:#15803d;--warn:#a16207;--bad:#b91c1c;
+  --side:#ffffff;--on-side:#1c2b2b;--radius:14px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:0 1px 3px rgba(0,0,0,.06)}
+[data-theme="s3"]{
+  --bg:#0f1720;--surface:#18222e;--surface2:#223040;--text:#e6edf3;--muted:#a3b3c2;--line:#2e3d4f;
+  --primary:#4fb3ff;--on-primary:#06121d;--accent:#ffb454;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;
+  --side:#0b1218;--on-side:#d5dee7;--radius:10px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:0 2px 10px rgba(0,0,0,.4)}
+[data-theme="s4"]{
+  --bg:#ffffff;--surface:#ffffff;--surface2:#f1f1f1;--text:#000000;--muted:#2b2b2b;--line:#6b6b6b;
+  --primary:#003a8c;--on-primary:#ffffff;--accent:#8a1c00;--ok:#0a5c1f;--warn:#6b4500;--bad:#9b0000;
+  --side:#003a8c;--on-side:#ffffff;--radius:6px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:21px;--shadow:none}
+[data-theme="s5"]{
+  --bg:#fff8f1;--surface:#ffffff;--surface2:#ffeedd;--text:#3b2314;--muted:#6e4e3a;--line:#f0d6bf;
+  --primary:#c2410c;--on-primary:#ffffff;--accent:#be185d;--ok:#3f7d20;--warn:#a15c00;--bad:#b42318;
+  --side:#7c2d12;--on-side:#fff1e6;--radius:18px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:0 3px 12px rgba(124,45,18,.10)}
+[data-theme="s6"]{
+  --bg:#eceff1;--surface:#ffffff;--surface2:#e2e6e9;--text:#1f2a30;--muted:#4b5a63;--line:#c3cbd1;
+  --primary:#37474f;--on-primary:#ffffff;--accent:#f2b705;--ok:#2e7d32;--warn:#8a6100;--bad:#c62828;
+  --side:#263238;--on-side:#eceff1;--radius:4px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:17px;--shadow:0 1px 2px rgba(0,0,0,.12)}
+[data-theme="s7"]{
+  --bg:#f2f8f3;--surface:#ffffff;--surface2:#e1f0e4;--text:#14301c;--muted:#40604a;--line:#c9e0ce;
+  --primary:#1f7a3a;--on-primary:#ffffff;--accent:#1d4ed8;--ok:#1f7a3a;--warn:#946200;--bad:#b42318;
+  --side:#14301c;--on-side:#e9f5ec;--radius:20px;--font:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;--fs:19px;--shadow:0 2px 8px rgba(20,48,28,.10)}
+[data-theme="s8"]{
+  --bg:#ffffff;--surface:#ffffff;--surface2:#f2f2f2;--text:#000000;--muted:#333333;--line:#000000;
+  --primary:#000000;--on-primary:#ffffff;--accent:#000000;--ok:#000000;--warn:#000000;--bad:#000000;
+  --side:#ffffff;--on-side:#000000;--radius:0;--font:"DFKai-SB","BiauKai","標楷體","Microsoft JhengHei",serif;--fs:16px;--shadow:none}
+
+/* ==== 竹建共用元件（base.css 完整內嵌）==== */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:var(--fs);line-height:1.6}
+a{color:var(--primary)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{display:flex;height:100vh;overflow:hidden}
+.side{width:240px;flex:0 0 240px;background:var(--side);color:var(--on-side);overflow-y:auto;padding:16px 10px;border-right:1px solid var(--line)}
+.side h1{font-size:1.15em;margin:4px 8px 14px}
+.side button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:10px 12px;border-radius:var(--radius);cursor:pointer;min-height:44px;margin-bottom:4px}
+.side button:hover,.side button[aria-current="page"]{background:color-mix(in srgb,var(--on-side) 14%,transparent);font-weight:700}
+.main{flex:1;overflow-y:auto;padding:20px 24px}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between;margin-bottom:16px}
+.where{font-size:.9em;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin:0 0 16px}
+.card>summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary::after{content:"▾";transition:transform .2s}
+.card:not([open])>summary::after{transform:rotate(-90deg)}
+.card .body{padding:0 18px 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 18px;border-radius:var(--radius);border:2px solid var(--primary);background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--primary)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.82em;font-weight:700;border:1px solid currentColor}
+.badge.ok{color:var(--ok)}.badge.warn{color:var(--warn)}.badge.bad{color:var(--bad)}
+.alert{padding:12px 16px;border-radius:var(--radius);border-left:6px solid var(--warn);background:var(--surface2);margin:10px 0}
+.alert.bad{border-left-color:var(--bad);background:#fdecec;color:#6e1410}
+.alert.ok{border-left-color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tile{background:var(--surface2);border-radius:var(--radius);padding:12px 14px}
+.tile b{display:block;font-size:1.5em;font-variant-numeric:tabular-nums}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;min-height:44px;border:2px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--text)}
+textarea{min-height:92px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:max(15px,.88em)}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surface2)}
+.toast{position:fixed;right:20px;bottom:84px;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:var(--radius);opacity:0;transition:opacity .3s;pointer-events:none;z-index:120;max-width:90vw}
+.toast.show{opacity:1}
+.block-alert{border:3px solid var(--bad);border-radius:var(--radius);padding:20px 24px;max-width:440px;width:92vw;background:var(--surface);color:var(--text);font-size:1rem}
+.block-alert::backdrop{background:rgba(0,0,0,.45)}
+.block-alert p{margin:0 0 16px;white-space:pre-line}
+.vbar{display:none;background:var(--primary);color:var(--on-primary);padding:10px 16px;font-weight:700;text-align:center}
+.vbar.show{display:block}
+.vbar .btn{background:var(--on-primary);color:var(--primary);border-color:var(--on-primary);min-height:36px;padding:4px 12px;margin-left:8px}
+.menu-toggle{display:none}
+@media (max-width:760px){
+  .app{flex-direction:column}
+  .side{width:100%;flex:none;max-height:none;display:none}
+  .side.open{display:block}
+  .menu-toggle{display:inline-flex}
+  .main{padding:14px 14px 92px}
+  table.cards thead{display:none}
+  table.cards tr{display:block;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;background:var(--surface)}
+  table.cards td{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border:0;border-bottom:1px dashed var(--line);word-break:break-word}
+  table.cards td::before{content:attr(data-label);font-weight:700;color:var(--muted);flex:0 0 auto;max-width:42%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.side,.topbar .no-print,.vbar,.toast,.bottom-nav,.no-print{display:none!important}.app{display:block;height:auto}.main{overflow:visible;padding:0}body{background:#fff;color:#000}.card{box-shadow:none;break-inside:avoid}}
+
+/* ==== 本系統專屬樣式（S7 手機打卡大按鈕強化）==== */
+.ver-pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--surface2);color:var(--primary);font-weight:700;font-size:.82em;border:1px solid var(--line);margin-left:6px}
+.offline-bar{display:none;background:#fef3c7;color:#78350f;border-bottom:2px solid #d97706;padding:8px 16px;font-weight:700;text-align:center}
+.offline-bar.show{display:block}
+.rec-stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 10px 10px;gap:14px}
+.rec-btn{width:168px;height:168px;border-radius:50%;border:6px solid #cfe8d5;background:linear-gradient(145deg,#259146,#17632e);color:#fff;font-family:inherit;font-size:1.05em;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 26px rgba(31,122,58,.28);transition:transform .15s,box-shadow .15s}
+.rec-btn:active{transform:scale(.96)}
+.rec-btn.recording{background:linear-gradient(145deg,#d93025,#a51c14);border-color:#fbd5d5;box-shadow:0 0 0 10px rgba(217,48,37,.18);animation:recPulse 1.6s infinite}
+.rec-btn.paused{background:linear-gradient(145deg,#c97a00,#945b00);border-color:#fde68a;animation:none}
+.rec-btn .ico{font-size:2.4em;line-height:1}
+@keyframes recPulse{0%{box-shadow:0 0 0 0 rgba(217,48,37,.38)}70%{box-shadow:0 0 0 18px rgba(217,48,37,0)}100%{box-shadow:0 0 0 0 rgba(217,48,37,0)}}
+.rec-timer{font-size:2.1em;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px;color:var(--text)}
+.wave-wrap{width:100%;max-width:460px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:8px}
+#waveCanvas{width:100%;height:56px;display:block}
+.row-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.row-left{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.check-line{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:700;cursor:pointer}
+.check-line input[type="checkbox"]{width:24px;height:24px;min-height:24px;flex:0 0 24px;accent-color:var(--primary)}
+.mark-list{width:100%;max-width:540px;text-align:left;margin-top:6px}
+.mark-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--surface2);border-radius:12px;margin-bottom:6px;font-size:.9em}
+.mark-time{font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.close-x{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--text);font-size:1.1em;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.progress-box{background:var(--surface2);border:2px solid var(--primary);border-radius:var(--radius);padding:16px;margin:12px 0}
+.prog-bar-bg{height:14px;border-radius:999px;background:#d1e5d6;overflow:hidden;margin:10px 0}
+.prog-bar-fill{height:100%;background:var(--primary);width:0%;transition:width .35s}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tab-btn{min-height:44px;padding:8px 16px;border-radius:var(--radius);border:2px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.tab-btn.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.slide-card{border:2px solid #0B3371;border-radius:14px;background:#ffffff;color:#14213d;margin-bottom:14px;overflow:hidden}
+.slide-card.cover{background:#0B3371;color:#ffffff}
+.slide-head{background:#CED6E3;color:#0B3371;padding:10px 14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.slide-card.cover .slide-head{background:#15438a;color:#ffffff}
+.slide-body{padding:14px}
+.slide-foot{background:#F0F4FA;color:#0B3371;padding:10px 14px;border-top:1px solid #CED6E3;font-weight:700;font-size:.92em}
+.caution-tag{display:inline-block;background:#FF0000;color:#ffffff;padding:2px 10px;border-radius:6px;font-size:.82em;font-weight:700}
+.tag-chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin:4px;font-size:.88em}
+.tag-chip button{border:0;background:none;color:var(--bad);font-weight:700;cursor:pointer;font-size:1em;min-width:28px;min-height:28px}
+.drop-zone{border:3px dashed var(--primary);border-radius:var(--radius);padding:18px;text-align:center;background:var(--surface2);cursor:pointer}
+.drop-zone.dragover{background:#cde8d4}
+.bottom-nav{display:none}
+@media (max-width:760px){
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:2px solid var(--line);z-index:90;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+  .bottom-nav button{flex:1;min-height:54px;border:0;background:none;color:var(--muted);font:inherit;font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;cursor:pointer}
+  .bottom-nav button[aria-current="page"]{color:var(--primary);background:var(--surface2)}
+}
+.muted{color:var(--muted);font-size:.9em}
+.edit-table{table-layout:fixed}
+.edit-table input{min-height:40px;padding:6px 8px;font-size:15px}
+.tourTip{position:fixed;z-index:110;max-width:320px;width:90vw;padding:16px;border:3px solid var(--primary);background:var(--surface);color:var(--text);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.audio-box{width:100%;max-width:460px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.audio-box audio{width:100%;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="vbar" id="vbar" role="status"></div>
+<div class="offline-bar" id="offlineBar" role="alert">⚠ 目前沒有網路連線：錄音仍可在本機保存，連上網路後再按「生成紀錄與簡報」。</div>
+
+<div class="app">
+  <nav class="side" id="side" aria-label="主選單">
+    <h1>🎙 竹建會議快記</h1>
+    <button data-page="record" aria-current="page">🎙 一鍵錄音</button>
+    <button data-page="result">📄 結果與編修</button>
+    <button data-page="history">📚 歷次會議</button>
+    <button data-page="settings">⚙ 金鑰與名詞庫</button>
+    <button data-page="help">❓ 使用說明</button>
+  </nav>
+
+  <main class="main" id="main">
+    <div class="topbar">
+      <div class="row-left">
+        <button class="btn ghost menu-toggle" id="menuBtn" aria-controls="side" aria-expanded="false">☰ 選單</button>
+        <span class="where" id="where">你在：一鍵錄音</span>
+        <span class="ver-pill" id="verBadge">v1.0</span>
+      </div>
+      <div class="row-left no-print">
+        <span class="badge warn" id="keyStatusBadge">尚未設定金鑰</span>
+        <button class="btn ghost" id="tourBtn">🎓 新手教學</button>
+      </div>
+    </div>
+
+    <!-- ===== 頁面 1：一鍵錄音 ===== -->
+    <section data-view="record">
+      <details class="card" open>
+        <summary>🎙 開會錄音（按一下就開始）</summary>
+        <div class="body">
+          <div class="rec-stage">
+            <button type="button" class="rec-btn" id="mainRecBtn" aria-label="開始或停止錄音">
+              <span class="ico" id="recBtnIco">🎙</span>
+              <span id="recBtnText">按一下開始錄音</span>
+            </button>
+
+            <div class="rec-timer" id="recTimer" aria-live="off">00:00</div>
+            <div class="row-actions">
+              <span class="badge ok" id="recStateBadge">準備就緒</span>
+              <span class="badge ok" id="wakeBadge" hidden>🔆 防休眠開啟</span>
+            </div>
+
+            <div class="wave-wrap" aria-hidden="true">
+              <canvas id="waveCanvas" width="460" height="56"></canvas>
+            </div>
+
+            <div class="row-actions" id="recControls" hidden>
+              <button type="button" class="btn ghost" id="pauseBtn">⏸ 暫停</button>
+              <button type="button" class="btn accent" id="markBtn">⭐ 標記重點</button>
+              <button type="button" class="btn danger" id="stopBtn">⏹ 結束錄音</button>
+            </div>
+
+            <div id="markInputWrap" style="width:100%;max-width:460px" hidden>
+              <label for="markNoteInput">重點備註（選填，不填直接按標記重點也可以）</label>
+              <input type="text" id="markNoteInput" placeholder="例如：總經理裁示 12 月底前完成">
+            </div>
+
+            <div class="mark-list" id="markList" hidden></div>
+
+            <div class="audio-box" id="audioReadyBox" hidden>
+              <div style="font-weight:700" id="audioReadyInfo">已錄製完成</div>
+              <audio id="audioPlayer" controls></audio>
+              <div class="row-actions" style="margin-top:8px">
+                <button type="button" class="btn" id="generateBtn">✨ 一鍵生成紀錄與簡報</button>
+                <a class="btn ghost" id="downloadAudioBtn" download="meeting_audio.webm">💾 下載原始錄音檔</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-box" id="progressBox" hidden role="status" aria-live="polite">
+            <div style="font-weight:700" id="progressTitle">正在交給 AI 整理會議內容…</div>
+            <div class="prog-bar-bg"><div class="prog-bar-fill" id="progressFill"></div></div>
+            <div class="muted" id="progressSub">步驟 1／4：準備音檔</div>
+            <div style="margin-top:10px">
+              <button type="button" class="btn danger" id="cancelGenBtn">取消生成</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="card" open>
+        <summary>📝 會議基本設定（空白也能直接錄）</summary>
+        <div class="body">
+          <div class="grid-2">
+            <div>
+              <label for="meetTitleInput">會議名稱（選填）</label>
+              <input type="text" id="meetTitleInput" placeholder="例如：115年12月工務部週會">
+            </div>
+            <div>
+              <label for="outputModeSelect">要產出什麼</label>
+              <select id="outputModeSelect">
+                <option value="both">會議紀錄（Word）＋簡報（PPT）全部產出</option>
+                <option value="minutes">只產出會議紀錄（Word）</option>
+                <option value="slides">只產出簡報（PPT）</option>
+              </select>
+            </div>
+          </div>
+          <label class="check-line">
+            <input type="checkbox" id="isInternalChk" checked>
+            <span>這是竹建公司內部會議（簡報套用公司封面、ISO9001:2015 與網址）</span>
+          </label>
+          <label class="check-line">
+            <input type="checkbox" id="autoGenChk" checked>
+            <span>按結束錄音後，自動開始生成（已填金鑰才自動跑）</span>
+          </label>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary>📂 匯入既有錄音檔（手機內建錄音機也能轉）</summary>
+        <div class="body">
+          <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="選擇或拖放錄音檔">
+            <div style="font-weight:700">點這裡選取錄音檔，或直接拖進來</div>
+            <div class="muted">支援 m4a、mp3、wav、webm、ogg（超過 14MB 自動走大檔安全上傳）</div>
+            <input type="file" id="audioFileInput" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac,.mp4" hidden>
+          </div>
+          <div class="row-left" style="margin-top:12px">
+            <button type="button" class="btn ghost" id="demoLoadBtn">🧪 免金鑰載入示範會議（試看成品與下載）</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ===== 頁面 2：結果與編修 ===== -->
+    <section data-view="result" hidden>
+      <div class="card" id="emptyResultCard">
+        <div class="body" style="padding-top:16px">
+          <p>目前還沒有開啟的會議紀錄。你可以先到「一鍵錄音」開始錄音，或點下方先看示範成品。</p>
+          <div class="row-left">
+            <button type="button" class="btn" onclick="go('record')">🎙 去錄音</button>
+            <button type="button" class="btn ghost" id="demoLoadBtn2">🧪 載入示範會議</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultWorkspace" hidden>
+        <details class="card" open>
+          <summary>⬇ 成品下載與快速操作</summary>
+          <div class="body">
+            <div class="tiles" style="margin-bottom:14px">
+              <div class="tile"><span class="muted">會議日期</span><b id="statDate">—</b></div>
+              <div class="tile"><span class="muted">決議事項</span><b id="statDecisions">0</b></div>
+              <div class="tile"><span class="muted">待辦追蹤</span><b id="statActions">0</b></div>
+              <div class="tile"><span class="muted">簡報頁數（估算）</span><b id="statSlides">0</b></div>
+            </div>
+            <div class="row-left no-print">
+              <button type="button" class="btn" id="dlDocxBtn">📄 下載會議紀錄（Word .docx）</button>
+              <button type="button" class="btn accent" id="dlPptxBtn">📊 下載簡報檔（PPT .pptx）</button>
+              <button type="button" class="btn ghost" id="copyTextBtn">📋 複製純文字（貼 LINE／信件）</button>
+              <button type="button" class="btn ghost" onclick="window.print()">🖨 列印</button>
+              <button type="button" class="btn ghost" id="saveEditsBtn">💾 儲存目前修改</button>
+            </div>
+            <p class="muted" style="margin:8px 0 0">下方任何文字改完都會自動套用到下載的 Word 與 PPT 檔案裡。</p>
+          </div>
+        </details>
+
+        <div class="tabs no-print" role="tablist">
+          <button type="button" class="tab-btn active" id="tabMinutesBtn" role="tab" aria-selected="true">📄 會議紀錄預覽與編修</button>
+          <button type="button" class="tab-btn" id="tabSlidesBtn" role="tab" aria-selected="false">📊 簡報大綱預覽與編修</button>
+        </div>
+
+        <!-- 子頁：會議紀錄 -->
+        <div id="panelMinutes">
+          <details class="card" open>
+            <summary>📌 會議基本資料</summary>
+            <div class="body">
+              <div class="grid-2">
+                <div><label for="edTitle">會議名稱</label><input id="edTitle" type="text"></div>
+                <div><label for="edDate">民國日期</label><input id="edDate" type="text" placeholder="115.12.21"></div>
+                <div><label for="edTime">會議時間</label><input id="edTime" type="text" placeholder="14:00－15:00"></div>
+                <div><label for="edLocation">地點／單位</label><input id="edLocation" type="text"></div>
+                <div><label for="edChair">主持人</label><input id="edChair" type="text"></div>
+                <div><label for="edRecorder">紀錄人</label><input id="edRecorder" type="text"></div>
+              </div>
+              <label for="edAttendees">出席人員（沒聽清楚的地方會標註待確認）</label>
+              <input id="edAttendees" type="text">
+              <label class="check-line">
+                <input type="checkbox" id="edIsInternal">
+                <span>套用竹建公司內部格式（Word 抬頭、PPT 封面與 ISO9001:2015 頁首）</span>
+              </label>
+            </div>
+          </details>
+
+          <details class="card" open>
+            <summary>壹、會議重點摘要與決議事項</summary>
+            <div class="body">
+              <label for="edSummary">會議重點摘要（一行一點）</label>
+              <textarea id="edSummary" rows="5"></textarea>
+              <label for="edDecisions">決議事項（一行一項）</label>
+              <textarea id="edDecisions" rows="5"></textarea>
+            </div>
+          </details>
+
+          <details class="card" open>
+            <summary>貳、待辦事項追蹤表</summary>
+            <div class="body">
+              <table class="cards edit-table">
+                <colgroup>
+                  <col style="width:36%">
+                  <col style="width:18%">
+                  <col style="width:18%">
+                  <col style="width:20%">
+                  <col style="width:8%">
+                </colgroup>
+                <thead>
+                  <tr><th>工作內容</th><th>負責單位／人</th><th>預計完成日</th><th>備註</th><th class="no-print">刪</th></tr>
+                </thead>
+                <tbody id="edActionsBody"></tbody>
+              </table>
+              <div style="margin-top:10px" class="no-print">
+                <button type="button" class="btn ghost" id="addActionRowBtn">＋ 新增一筆待辦</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="card">
+            <summary>參、詳細會議整理紀要與重點時間標記</summary>
+            <div class="body">
+              <div id="edMarksView" class="alert" hidden></div>
+              <label for="edDetailedNotes">完整整理紀要</label>
+              <textarea id="edDetailedNotes" rows="8"></textarea>
+            </div>
+          </details>
+        </div>
+
+        <!-- 子頁：簡報大綱 -->
+        <div id="panelSlides" hidden>
+          <details class="card" open>
+            <summary>🎯 簡報封面與開場設定（套竹建股東會簡報規則）</summary>
+            <div class="body">
+              <div class="grid-2">
+                <div><label for="slCoverTitle">封面報告名稱</label><input id="slCoverTitle" type="text"></div>
+                <div><label for="slPresenter">報告人／單位</label><input id="slPresenter" type="text"></div>
+              </div>
+              <label for="slHook">開場一句轉折金句</label>
+              <input id="slHook" type="text" placeholder="例如：管線巡檢不是多花錢，是避免事故最好的保險">
+              <label for="slQuestions">開場 3 個關鍵問號（一行一個，結論頁會一一呼應）</label>
+              <textarea id="slQuestions" rows="3"></textarea>
+              <label for="slConclusions">結論章 3 個重點收尾（一行一個）</label>
+              <textarea id="slConclusions" rows="3"></textarea>
+            </div>
+          </details>
+
+          <details class="card" open>
+            <summary>🌳 各章內容頁預覽與編輯（每張皆含進度條與底部一句結論）</summary>
+            <div class="body">
+              <div id="slideChaptersContainer"></div>
+              <button type="button" class="btn ghost no-print" id="addChapterBtn">＋ 新增一章簡報</button>
+            </div>
+          </details>
+
+          <details class="card">
+            <summary>📖 專有名詞總表（自動附在結論頁之後）</summary>
+            <div class="body">
+              <table class="cards edit-table">
+                <colgroup>
+                  <col style="width:28%">
+                  <col style="width:62%">
+                  <col style="width:10%">
+                </colgroup>
+                <thead><tr><th>名詞</th><th>白話一句解釋</th><th class="no-print">刪</th></tr></thead>
+                <tbody id="edGlossaryBody"></tbody>
+              </table>
+              <div style="margin-top:10px" class="no-print">
+                <button type="button" class="btn ghost" id="addGlossaryRowBtn">＋ 新增一筆名詞</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 頁面 3：歷次會議 ===== -->
+    <section data-view="history" hidden>
+      <details class="card" open>
+        <summary>📚 本機歷次會議紀錄（只存在這台裝置）</summary>
+        <div class="body">
+          <div class="grid-2" style="margin-bottom:12px">
+            <div>
+              <label for="histSearch">搜尋會議名稱、摘要或待辦</label>
+              <input type="search" id="histSearch" placeholder="輸入關鍵字搜尋">
+            </div>
+            <div>
+              <label for="histFilter">類型篩選</label>
+              <select id="histFilter">
+                <option value="all">全部會議</option>
+                <option value="internal">公司內部會議</option>
+                <option value="external">外部／其他會議</option>
+              </select>
+            </div>
+          </div>
+
+          <table class="cards">
+            <thead>
+              <tr><th>日期</th><th>會議名稱</th><th>類型</th><th>決議／待辦</th><th>操作</th></tr>
+            </thead>
+            <tbody id="histTableBody"></tbody>
+          </table>
+
+          <div class="row-left" style="margin-top:14px">
+            <button type="button" class="btn ghost" id="exportBackupBtn">💾 匯出全部紀錄備份（JSON）</button>
+            <button type="button" class="btn ghost" id="importBackupBtn">📂 匯入備份檔（JSON）</button>
+            <input type="file" id="importBackupInput" accept=".json,application/json" hidden>
+            <span class="muted" id="storageUsageText"></span>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ===== 頁面 4：金鑰與名詞庫 ===== -->
+    <section data-view="settings" hidden>
+      <details class="card" open>
+        <summary>🔑 Google Gemini AI 金鑰設定（只存在你自己的裝置）</summary>
+        <div class="body">
+          <div class="alert">
+            這組金鑰只保存在你這台手機或電腦的瀏覽器裡，不會上傳到公司網頁或任何第三方伺服器。<br>
+            提醒：Google 免費額度的金鑰，音檔可能會被 Google 用於模型改善；若是高度機密或含員工個資的會議，請改用付費金鑰，或錄音時避開個資。
+          </div>
+          <label for="apiKeyInput">Google AI 金鑰（以 AIza 開頭）</label>
+          <input type="password" id="apiKeyInput" autocomplete="off" placeholder="貼上你的 Gemini API Key">
+          <div class="row-left" style="margin-top:10px">
+            <button type="button" class="btn" id="saveKeyBtn">💾 儲存金鑰</button>
+            <button type="button" class="btn ghost" id="testKeyBtn">✅ 測試金鑰是否可用</button>
+            <button type="button" class="btn ghost" id="toggleKeyVisBtn">👁 顯示／隱藏</button>
+            <button type="button" class="btn danger" id="clearKeyBtn">🗑 清除本機金鑰</button>
+          </div>
+          <div id="keyTestResult" class="muted" style="margin-top:8px"></div>
+
+          <label for="modelSelect" style="margin-top:16px">使用的 AI 模型</label>
+          <select id="modelSelect">
+            <option value="gemini-3.8-flash">gemini-3.8-flash（預設推薦，最新穩定＋支援免費額度）</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash（穩定備用）</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（最快速省額度）</option>
+            <option value="custom">自行輸入模型代碼</option>
+          </select>
+          <div id="customModelWrap" hidden>
+            <label for="customModelInput">自訂模型代碼</label>
+            <input type="text" id="customModelInput" placeholder="例如：gemini-3.8-flash">
+          </div>
+          <label for="defaultRecorderInput">預設紀錄人名稱（可填你的名字或職稱）</label>
+          <input type="text" id="defaultRecorderInput" placeholder="例如：白沛豫">
+        </div>
+      </details>
+
+      <details class="card" open>
+        <summary>📖 公司專有名詞防聽錯清單（讓 AI 聽懂瓦斯業用語）</summary>
+        <div class="body">
+          <p class="muted">每次生成都會把下列詞彙交給 AI 參考，大幅減少錯字。</p>
+          <div class="row-left" style="margin-bottom:10px">
+            <input type="text" id="newTermInput" placeholder="輸入新名詞，例如：尖筆山、中油通霄站" style="flex:1;min-width:200px">
+            <button type="button" class="btn" id="addTermBtn">＋ 加入</button>
+            <button type="button" class="btn ghost" id="resetTermsBtn">↺ 還原竹建預設詞彙</button>
+          </div>
+          <div id="termsWrap"></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ===== 頁面 5：使用說明 ===== -->
+    <section data-view="help" hidden>
+      <details class="card" open>
+        <summary>📱 怎麼加到手機主畫面（變得跟 APP 一樣）</summary>
+        <div class="body">
+          <p><strong>iPhone（Safari 瀏覽器）：</strong>開啟網址 → 點下方中間「分享（方形向上箭頭）」→ 往下滑點「加入主畫面」→ 右上角點「新增」。</p>
+          <p><strong>Android（Chrome 瀏覽器）：</strong>開啟網址 → 點右上角「⋮」→ 點「加到主畫面」或「安裝應用程式」→ 確認新增。</p>
+          <p class="muted">注意：手機瀏覽器規定必須透過 HTTPS 安全網址（例如上傳到 zhujiangas 後的網址）才能開啟麥克風錄音。</p>
+        </div>
+      </details>
+
+      <details class="card" open>
+        <summary>🔑 怎麼申請免費 Google AI 金鑰（設定一次就好）</summary>
+        <div class="body">
+          <ol>
+            <li>用 Google 帳號打開 Google AI Studio：<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">https://aistudio.google.com/apikey</a></li>
+            <li>點畫面上的「Create API key（建立金鑰）」→ 選預設專案建立。</li>
+            <li>複製產出的 `AIza...` 字串。</li>
+            <li>回到本工具的「⚙ 金鑰與名詞庫」→ 貼上並按「💾 儲存金鑰」→ 按「✅ 測試金鑰是否可用」，看到綠色打勾就完成。</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="card" open>
+        <summary>✅ 本系統已啟用的 11 項功能與版本紀錄</summary>
+        <div class="body">
+          <ol>
+            <li>基礎體驗：S7 手機大按鈕風格、新手教學（可跳過與重看）、版本自動檢查提示、手機卡片排版無橫捲。</li>
+            <li>防呆與穩定：白話錯誤說明、轉檔階段進度條＋180 秒逾時防呆、斷線偵測提示。</li>
+            <li>隱私與備份：金鑰與紀錄只存本機裝置，支援 JSON 整批備份與匯入。</li>
+            <li>一鍵大錄音鈕：支援暫停／繼續、即時音量波形、螢幕防休眠鎖定與原始音檔下載備份。</li>
+            <li>自動產出會議紀錄 Word 檔（`.docx`）與一鍵複製純文字。</li>
+            <li>自動產出簡報檔（`.pptx`）：套用竹建股東會簡報 6 色規範、藍底封面、樹狀架構、進度條、每表最多 5 列、底部結論與白底黑字「謝謝指導」末頁。</li>
+            <li>支援匯入既有錄音檔（`.m4a`／`.mp3`／`.wav` 等），大於 14MB 自動走安全大檔上傳。</li>
+            <li>錄音中「⭐ 標記重點」記下時間點與短備註，AI 優先納入決議與簡報。</li>
+            <li>生成後直接在畫面預覽與修改文字、增刪待辦與簡報章節，改完馬上重新下載最新檔案。</li>
+            <li>本機歷次會議清單，支援關鍵字搜尋、類型篩選與刪除二次確認。</li>
+            <li>內建竹建公司與瓦斯業專有名詞防聽錯清單，可自由增減。</li>
+          </ol>
+          <p class="muted">目前版本：<strong id="helpVerText">v1.0</strong>｜更新內容：<span id="helpWhatsNew"></span></p>
+        </div>
+      </details>
+    </section>
+  </main>
+</div>
+
+<!-- 手機底部快捷列（像 APP 一樣單手切換）-->
+<nav class="bottom-nav no-print" aria-label="手機快捷選單">
+  <button type="button" data-page="record" aria-current="page"><span>🎙</span><span>錄音</span></button>
+  <button type="button" data-page="result"><span>📄</span><span>成品</span></button>
+  <button type="button" data-page="history"><span>📚</span><span>紀錄</span></button>
+  <button type="button" data-page="settings"><span>⚙</span><span>設定</span></button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="block-alert" id="blockAlert">
+  <p id="blockAlertMsg"></p>
+  <div class="row-actions">
+    <button class="btn" type="button" id="blockAlertOkBtn">知道了</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+
+/* ==== 系統常數與版本資訊 ==== */
+const APP_VERSION = "1.0";
+const WHATS_NEW = "第一版：一鍵錄音、標記重點、防聽錯詞彙、AI 自動產出 Word 會議紀錄與竹建風格 PPT 簡報";
+const LS_PREFIX = "voice_meet_v1";
+const KEY_API = LS_PREFIX + "_apikey";
+const KEY_SETTINGS = LS_PREFIX + "_settings";
+const KEY_HISTORY = LS_PREFIX + "_history";
+const KEY_TERMS = LS_PREFIX + "_terms";
+const KEY_TOUR = LS_PREFIX + "_tour";
+
+const DEFAULT_TERMS = [
+  "竹建瓦斯", "總經理", "總經理室", "管理部", "工務部", "業務部", "財務部", "專案室", "資訊室",
+  "整壓站", "PE管", "鍍鋅鋼管", "陰極防蝕", "表內管", "表外管", "微電腦瓦斯表", "遮斷閥",
+  "苗栗縣竹南鎮", "頭份", "ISO9001:2015", "漏氣檢測", "CLSM"
+];
+
+const store = {
+  get(k, d) {
+    try {
+      const v = localStorage.getItem(k);
+      return v === null ? d : JSON.parse(v);
+    } catch (e) {
+      return d;
+    }
+  },
+  set(k, v) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+      return true;
+    } catch (e) {
+      alertBlock("本機儲存空間已滿或瀏覽器封鎖了本機存放，請先到「歷次會議」匯出備份並清理舊紀錄。");
+      return false;
+    }
+  }
+};
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._tid);
+  toast._tid = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function alertBlock(msg) {
+  document.getElementById("blockAlertMsg").textContent = msg;
+  const dlg = document.getElementById("blockAlert");
+  if (typeof dlg.showModal === "function") {
+    if (!dlg.open) dlg.showModal();
+  } else {
+    alert(msg);
+  }
+}
+document.getElementById("blockAlertOkBtn").addEventListener("click", () => {
+  document.getElementById("blockAlert").close();
+});
+
+/* ==== 日期工具（民國年）==== */
+function getTodayRoc() {
+  const d = new Date();
+  const y = d.getFullYear() - 1911;
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return y + "." + m + "." + day;
+}
+
+function formatDuration(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const hh = Math.floor(s / 3600);
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  return hh > 0 ? String(hh).padStart(2, "0") + ":" + mm + ":" + ss : mm + ":" + ss;
+}
+
+function safeFileName(str) {
+  return String(str || "會議資料").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 48);
+}
+
+/* ==== 頁面導覽與「你在哪」==== */
+const PAGE_NAMES = {
+  record: "一鍵錄音",
+  result: "結果與編修",
+  history: "歷次會議",
+  settings: "金鑰與名詞庫",
+  help: "使用說明"
+};
+
+function go(p) {
+  document.querySelectorAll("[data-view]").forEach(s => { s.hidden = s.dataset.view !== p; });
+  document.querySelectorAll("[data-page]").forEach(b => {
+    if (b.dataset.page === p) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  document.getElementById("where").textContent = "你在：" + (PAGE_NAMES[p] || p);
+  document.getElementById("side").classList.remove("open");
+  document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
+  if (p === "history") renderHistory();
+  if (p === "settings") renderSettings();
+  document.getElementById("main").scrollTop = 0;
+}
+
+document.querySelectorAll("[data-page]").forEach(b => {
+  b.addEventListener("click", () => go(b.dataset.page));
+});
+
+document.getElementById("menuBtn").addEventListener("click", e => {
+  const s = document.getElementById("side");
+  s.classList.toggle("open");
+  e.currentTarget.setAttribute("aria-expanded", String(s.classList.contains("open")));
+});
+
+/* ==== 斷線偵測 ==== */
+function syncOnlineStatus() {
+  document.getElementById("offlineBar").classList.toggle("show", !navigator.onLine);
+}
+window.addEventListener("online", syncOnlineStatus);
+window.addEventListener("offline", syncOnlineStatus);
+syncOnlineStatus();
+
+/* ==== 版本檢查（開頁、每 10 分鐘、手機切回，8 秒看門狗）==== */
+document.getElementById("verBadge").textContent = "v" + APP_VERSION;
+document.getElementById("helpVerText").textContent = "v" + APP_VERSION;
+document.getElementById("helpWhatsNew").textContent = WHATS_NEW;
+
+function checkVersion() {
+  if (!location.protocol.startsWith("http")) return;
+  const ctrl = new AbortController();
+  const dog = setTimeout(() => ctrl.abort(), 8000);
+  fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store", signal: ctrl.signal })
+    .then(r => r.text())
+    .then(html => {
+      const m = html.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+      const n = html.match(/WHATS_NEW\s*=\s*"([^"]*)"/);
+      if (m && m[1] !== APP_VERSION) {
+        const bar = document.getElementById("vbar");
+        bar.innerHTML = "有新版本 v" + escapeHtml(m[1]) + "（你現在是 v" + escapeHtml(APP_VERSION) + "）" +
+          (n ? "：" + escapeHtml(n[1]) : "") +
+          " <button class='btn ghost' type='button' onclick='location.reload()'>🔄 立即更新</button>";
+        bar.classList.add("show");
+      }
+    })
+    .catch(() => {})
+    .finally(() => clearTimeout(dog));
+}
+checkVersion();
+setInterval(checkVersion, 600000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    checkVersion();
+    if (recState.isRecording && !recState.isPaused) acquireWakeLock();
+  }
+});
+
+/* ==== 新手教學（第一次自動跑，可跳過、可重看）==== */
+const TOUR_STEPS = [
+  ["#mainRecBtn", "進會議室按這顆大按鈕就開始錄音，講完再按一次結束。"],
+  ["#keyStatusBadge", "第一次使用請先到「設定」貼一次 Google AI 免費金鑰，就能自動生出 Word 與 PPT。"],
+  ["#where", "這裡隨時告訴你現在在哪一頁，不會迷路。"],
+  ["#tourBtn", "忘記怎麼用，隨時點這裡重看教學。"]
+];
+
+function startTour(i, steps) {
+  if (i === undefined) i = 0;
+  steps = steps || TOUR_STEPS.filter(s => {
+    const e = document.querySelector(s[0]);
+    return e && e.offsetParent !== null;
+  });
+  document.querySelectorAll(".tourTip").forEach(n => n.remove());
+  if (i >= steps.length) {
+    store.set(KEY_TOUR, 1);
+    return;
+  }
+  const sel = steps[i][0], txt = steps[i][1];
+  const el = document.querySelector(sel);
+  const r = el.getBoundingClientRect();
+  const tip = document.createElement("div");
+  tip.className = "tourTip";
+  tip.setAttribute("role", "dialog");
+  const left = Math.max(10, Math.min(r.left, window.innerWidth - 332));
+  const top = Math.max(10, Math.min(r.bottom + 10, window.innerHeight - 190));
+  tip.style.left = left + "px";
+  tip.style.top = top + "px";
+  tip.innerHTML =
+    "<div style='font-weight:700;margin-bottom:6px'>新手教學 " + (i + 1) + "／" + steps.length + "</div>" +
+    "<div>" + escapeHtml(txt) + "</div>" +
+    "<div class='row-left' style='margin-top:12px'>" +
+    "<button type='button' class='btn' id='tourNextBtn'>" + (i + 1 === steps.length ? "開始使用" : "下一步") + "</button>" +
+    "<button type='button' class='btn ghost' id='tourSkipBtn'>跳過</button></div>";
+  document.body.appendChild(tip);
+  tip.querySelector("#tourNextBtn").onclick = () => startTour(i + 1, steps);
+  tip.querySelector("#tourSkipBtn").onclick = () => startTour(steps.length, steps);
+  tip.querySelector("#tourNextBtn").focus();
+}
+
+document.getElementById("tourBtn").addEventListener("click", () => {
+  go("record");
+  setTimeout(() => startTour(0), 120);
+});
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/* ==== 金鑰、設定與防聽錯詞彙管理 ==== */
+function getSettings() {
+  return Object.assign({
+    model: "gemini-3.8-flash",
+    customModel: "",
+    defaultRecorder: "白沛豫"
+  }, store.get(KEY_SETTINGS, {}));
+}
+
+function getActiveModel() {
+  const s = getSettings();
+  if (s.model === "custom" && s.customModel.trim()) return s.customModel.trim();
+  return s.model || "gemini-3.8-flash";
+}
+
+function getApiKey() {
+  return String(store.get(KEY_API, "") || "").trim();
+}
+
+function getTerms() {
+  const saved = store.get(KEY_TERMS, null);
+  return Array.isArray(saved) ? saved : DEFAULT_TERMS.slice();
+}
+
+function updateKeyBadge() {
+  const badge = document.getElementById("keyStatusBadge");
+  if (getApiKey()) {
+    badge.textContent = "金鑰已就緒";
+    badge.className = "badge ok";
+  } else {
+    badge.textContent = "尚未設定金鑰";
+    badge.className = "badge warn";
+  }
+}
+
+function renderSettings() {
+  const key = getApiKey();
+  const s = getSettings();
+  document.getElementById("apiKeyInput").value = key;
+  document.getElementById("modelSelect").value = s.model || "gemini-3.8-flash";
+  document.getElementById("customModelWrap").hidden = s.model !== "custom";
+  document.getElementById("customModelInput").value = s.customModel || "";
+  document.getElementById("defaultRecorderInput").value = s.defaultRecorder || "";
+  renderTerms();
+  updateKeyBadge();
+}
+
+function renderTerms() {
+  const terms = getTerms();
+  const wrap = document.getElementById("termsWrap");
+  wrap.innerHTML = "";
+  terms.forEach((t, idx) => {
+    const chip = document.createElement("span");
+    chip.className = "tag-chip";
+    chip.innerHTML = "<span>" + escapeHtml(t) + "</span>";
+    const del = document.createElement("button");
+    del.type = "button";
+    del.setAttribute("aria-label", "刪除名詞 " + t);
+    del.textContent = "✕";
+    del.onclick = () => {
+      const list = getTerms();
+      list.splice(idx, 1);
+      store.set(KEY_TERMS, list);
+      renderTerms();
+      toast("已移除名詞");
+    };
+    chip.appendChild(del);
+    wrap.appendChild(chip);
+  });
+}
+
+document.getElementById("saveKeyBtn").addEventListener("click", () => {
+  const k = document.getElementById("apiKeyInput").value.trim();
+  if (!k) {
+    alertBlock("請先貼上 Google AI 金鑰再按儲存。");
+    return;
+  }
+  store.set(KEY_API, k);
+  saveGeneralSettings();
+  updateKeyBadge();
+  toast("金鑰已安全儲存在本機裝置");
+});
+
+document.getElementById("toggleKeyVisBtn").addEventListener("click", () => {
+  const inp = document.getElementById("apiKeyInput");
+  inp.type = inp.type === "password" ? "text" : "password";
+});
+
+document.getElementById("clearKeyBtn").addEventListener("click", () => {
+  if (!confirm("確定要清除這台裝置上儲存的 Google AI 金鑰嗎？")) return;
+  localStorage.removeItem(KEY_API);
+  document.getElementById("apiKeyInput").value = "";
+  updateKeyBadge();
+  toast("已清除本機金鑰");
+});
+
+function saveGeneralSettings() {
+  store.set(KEY_SETTINGS, {
+    model: document.getElementById("modelSelect").value,
+    customModel: document.getElementById("customModelInput").value.trim(),
+    defaultRecorder: document.getElementById("defaultRecorderInput").value.trim()
+  });
+}
+
+document.getElementById("modelSelect").addEventListener("change", () => {
+  document.getElementById("customModelWrap").hidden = document.getElementById("modelSelect").value !== "custom";
+  saveGeneralSettings();
+  toast("已更新模型設定");
+});
+document.getElementById("customModelInput").addEventListener("change", saveGeneralSettings);
+document.getElementById("defaultRecorderInput").addEventListener("change", saveGeneralSettings);
+
+document.getElementById("addTermBtn").addEventListener("click", () => {
+  const inp = document.getElementById("newTermInput");
+  const val = inp.value.trim();
+  if (!val) return;
+  const list = getTerms();
+  if (!list.includes(val)) {
+    list.push(val);
+    store.set(KEY_TERMS, list);
+    renderTerms();
+    toast("已加入防聽錯清單：" + val);
+  }
+  inp.value = "";
+});
+
+document.getElementById("resetTermsBtn").addEventListener("click", () => {
+  if (!confirm("確定還原為竹建預設詞彙清單嗎？")) return;
+  store.set(KEY_TERMS, DEFAULT_TERMS.slice());
+  renderTerms();
+  toast("已還原預設詞彙");
+});
+
+document.getElementById("testKeyBtn").addEventListener("click", async () => {
+  const k = document.getElementById("apiKeyInput").value.trim() || getApiKey();
+  const resEl = document.getElementById("keyTestResult");
+  if (!k) {
+    alertBlock("請先貼上 Google AI 金鑰再測試。");
+    return;
+  }
+  store.set(KEY_API, k);
+  saveGeneralSettings();
+  updateKeyBadge();
+  resEl.textContent = "測試連線中，請稍候…";
+  const model = getActiveModel();
+  try {
+    const out = await callGeminiTextOnly(k, model, "請只回覆「OK」兩個字。");
+    resEl.innerHTML = "<span class='badge ok'>✔ 金鑰正常可用（模型：" + escapeHtml(model) + "，回應：" + escapeHtml(out.slice(0, 20)) + "）</span>";
+    toast("金鑰測試成功！");
+  } catch (err) {
+    resEl.innerHTML = "<span class='badge bad'>✘ 測試失敗：" + escapeHtml(err.message) + "</span>";
+    alertBlock("金鑰測試失敗：\n" + err.message);
+  }
+});
+
+/* ==== 錄音引擎（含音量波形、防休眠、重點時間標記）==== */
+const recState = {
+  isRecording: false,
+  isPaused: false,
+  mediaRecorder: null,
+  stream: null,
+  audioCtx: null,
+  analyser: null,
+  rafId: null,
+  chunks: [],
+  startTime: 0,
+  elapsedBeforePause: 0,
+  timerId: null,
+  wakeLock: null,
+  marks: [],
+  readyBlob: null,
+  readyMime: "audio/webm",
+  readyExt: "webm",
+  readyUrl: null
+};
+
+async function acquireWakeLock() {
+  if (!("wakeLock" in navigator)) return;
+  try {
+    recState.wakeLock = await navigator.wakeLock.request("screen");
+    document.getElementById("wakeBadge").hidden = false;
+    recState.wakeLock.addEventListener("release", () => {
+      document.getElementById("wakeBadge").hidden = true;
+    });
+  } catch (e) {
+    document.getElementById("wakeBadge").hidden = true;
+  }
+}
+
+function releaseWakeLock() {
+  if (recState.wakeLock) {
+    recState.wakeLock.release().catch(() => {});
+    recState.wakeLock = null;
+  }
+  document.getElementById("wakeBadge").hidden = true;
+}
+
+function getCurrentSeconds() {
+  if (!recState.isRecording) return recState.elapsedBeforePause;
+  if (recState.isPaused) return recState.elapsedBeforePause;
+  return recState.elapsedBeforePause + (Date.now() - recState.startTime) / 1000;
+}
+
+function pickSupportedMime() {
+  const candidates = [
+    { mime: "audio/webm;codecs=opus", ext: "webm" },
+    { mime: "audio/webm", ext: "webm" },
+    { mime: "audio/mp4", ext: "m4a" },
+    { mime: "audio/ogg;codecs=opus", ext: "ogg" }
+  ];
+  if (typeof MediaRecorder === "undefined") return { mime: "", ext: "webm" };
+  for (let i = 0; i < candidates.length; i++) {
+    if (MediaRecorder.isTypeSupported(candidates[i].mime)) return candidates[i];
+  }
+  return { mime: "", ext: "webm" };
+}
+
+function drawIdleWave() {
+  const cv = document.getElementById("waveCanvas");
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = "#95b89d";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(10, cv.height / 2);
+  ctx.lineTo(cv.width - 10, cv.height / 2);
+  ctx.stroke();
+}
+drawIdleWave();
+
+function startWaveLoop() {
+  const cv = document.getElementById("waveCanvas");
+  const ctx = cv.getContext("2d");
+  const data = new Uint8Array(recState.analyser.frequencyBinCount);
+  function loop() {
+    if (!recState.isRecording) return;
+    recState.rafId = requestAnimationFrame(loop);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (recState.isPaused) {
+      drawIdleWave();
+      return;
+    }
+    recState.analyser.getByteFrequencyData(data);
+    const bars = 32;
+    const step = Math.max(1, Math.floor(data.length / bars));
+    const bw = (cv.width - 20) / bars;
+    ctx.fillStyle = "#1f7a3a";
+    for (let i = 0; i < bars; i++) {
+      const val = data[i * step] / 255;
+      const h = Math.max(6, val * (cv.height - 10));
+      const x = 10 + i * bw + 2;
+      const y = (cv.height - h) / 2;
+      ctx.fillRect(x, y, Math.max(4, bw - 5), h);
+    }
+  }
+  loop();
+}
+
+async function startRecording() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alertBlock("這支瀏覽器無法開啟麥克風。\n\n請確認：\n1. 是用 HTTPS 網址開啟（不要用本機直接點開 HTML）。\n2. 改用 Chrome、Edge 或 iPhone Safari 開啟。\n3. 也可以先用手機內建錄音機錄完，再用下方「匯入既有錄音檔」。");
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+    const picked = pickSupportedMime();
+    const opts = { audioBitsPerSecond: 32000 };
+    if (picked.mime) opts.mimeType = picked.mime;
+    let mr;
+    try {
+      mr = new MediaRecorder(stream, opts);
+    } catch (e) {
+      mr = new MediaRecorder(stream);
+    }
+
+    recState.stream = stream;
+    recState.mediaRecorder = mr;
+    recState.chunks = [];
+    recState.marks = [];
+    recState.elapsedBeforePause = 0;
+    recState.startTime = Date.now();
+    recState.isRecording = true;
+    recState.isPaused = false;
+    recState.readyMime = (mr.mimeType || picked.mime || "audio/webm").split(";")[0];
+    recState.readyExt = recState.readyMime.includes("mp4") ? "m4a" : (recState.readyMime.includes("ogg") ? "ogg" : "webm");
+
+    mr.ondataavailable = ev => {
+      if (ev.data && ev.data.size > 0) recState.chunks.push(ev.data);
+    };
+    mr.onstop = handleRecordingStopped;
+    mr.start(1000);
+
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      recState.audioCtx = new AC();
+      const src = recState.audioCtx.createMediaStreamSource(stream);
+      recState.analyser = recState.audioCtx.createAnalyser();
+      recState.analyser.fftSize = 128;
+      src.connect(recState.analyser);
+      startWaveLoop();
+    } catch (e) {}
+
+    acquireWakeLock();
+    document.getElementById("audioReadyBox").hidden = true;
+    document.getElementById("recControls").hidden = false;
+    document.getElementById("markInputWrap").hidden = false;
+    renderMarks();
+    updateRecUI();
+
+    recState.timerId = setInterval(() => {
+      document.getElementById("recTimer").textContent = formatDuration(getCurrentSeconds());
+    }, 250);
+    toast("已開始錄音");
+  } catch (err) {
+    let reason = "無法啟動麥克風：" + err.message;
+    if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+      reason = "麥克風權限被拒絕了。\n請點瀏覽器網址列左邊的鎖頭／設定圖示，將「麥克風」改為「允許」後重新整理。";
+    } else if (err.name === "NotFoundError") {
+      reason = "找不到麥克風裝置，請確認手機或電腦有連接麥克風。";
+    }
+    alertBlock(reason);
+  }
+}
+
+function togglePauseRecording() {
+  if (!recState.isRecording || !recState.mediaRecorder) return;
+  if (!recState.isPaused) {
+    if (recState.mediaRecorder.state === "recording") recState.mediaRecorder.pause();
+    recState.elapsedBeforePause += (Date.now() - recState.startTime) / 1000;
+    recState.isPaused = true;
+    toast("已暫停錄音");
+  } else {
+    if (recState.mediaRecorder.state === "paused") recState.mediaRecorder.resume();
+    recState.startTime = Date.now();
+    recState.isPaused = false;
+    toast("繼續錄音");
+  }
+  updateRecUI();
+}
+
+function stopRecording() {
+  if (!recState.isRecording) return;
+  recState.elapsedBeforePause = getCurrentSeconds();
+  recState.isRecording = false;
+  recState.isPaused = false;
+  clearInterval(recState.timerId);
+  cancelAnimationFrame(recState.rafId);
+  releaseWakeLock();
+  if (recState.mediaRecorder && recState.mediaRecorder.state !== "inactive") {
+    recState.mediaRecorder.stop();
+  }
+  if (recState.stream) {
+    recState.stream.getTracks().forEach(t => t.stop());
+    recState.stream = null;
+  }
+  if (recState.audioCtx) {
+    recState.audioCtx.close().catch(() => {});
+    recState.audioCtx = null;
+  }
+  drawIdleWave();
+  updateRecUI();
+}
+
+function handleRecordingStopped() {
+  const blob = new Blob(recState.chunks, { type: recState.readyMime });
+  setReadyAudio(blob, recState.readyMime, recState.readyExt, "錄音完成（長度 " + formatDuration(recState.elapsedBeforePause) + "）");
+  const autoGen = document.getElementById("autoGenChk").checked;
+  if (autoGen && getApiKey() && navigator.onLine) {
+    runAIGeneration();
+  } else if (autoGen && !getApiKey()) {
+    toast("錄音已保存！先到「設定」貼上金鑰就能自動生成");
+  }
+}
+
+function setReadyAudio(blob, mime, ext, label) {
+  if (recState.readyUrl) URL.revokeObjectURL(recState.readyUrl);
+  recState.readyBlob = blob;
+  recState.readyMime = mime || "audio/webm";
+  recState.readyExt = ext || "webm";
+  recState.readyUrl = URL.createObjectURL(blob);
+
+  const mb = (blob.size / (1024 * 1024)).toFixed(2);
+  document.getElementById("audioReadyInfo").textContent = label + "｜檔案大小：" + mb + " MB";
+  document.getElementById("audioPlayer").src = recState.readyUrl;
+  const dl = document.getElementById("downloadAudioBtn");
+  dl.href = recState.readyUrl;
+  dl.download = safeFileName(document.getElementById("meetTitleInput").value || ("會議錄音_" + getTodayRoc())) + "." + recState.readyExt;
+  document.getElementById("audioReadyBox").hidden = false;
+}
+
+function updateRecUI() {
+  const btn = document.getElementById("mainRecBtn");
+  const ico = document.getElementById("recBtnIco");
+  const txt = document.getElementById("recBtnText");
+  const badge = document.getElementById("recStateBadge");
+  const pauseBtn = document.getElementById("pauseBtn");
+
+  btn.classList.remove("recording", "paused");
+  if (!recState.isRecording) {
+    ico.textContent = "🎙";
+    txt.textContent = "按一下開始錄音";
+    badge.textContent = "準備就緒";
+    badge.className = "badge ok";
+    document.getElementById("recControls").hidden = true;
+    document.getElementById("markInputWrap").hidden = true;
+  } else if (recState.isPaused) {
+    btn.classList.add("paused");
+    ico.textContent = "⏹";
+    txt.textContent = "已暫停（按此結束）";
+    badge.textContent = "錄音暫停中";
+    badge.className = "badge warn";
+    pauseBtn.textContent = "▶ 繼續錄音";
+  } else {
+    btn.classList.add("recording");
+    ico.textContent = "⏹";
+    txt.textContent = "錄音中（按此結束）";
+    badge.textContent = "● 正在錄音";
+    badge.className = "badge bad";
+    pauseBtn.textContent = "⏸ 暫停";
+  }
+}
+
+function renderMarks() {
+  const box = document.getElementById("markList");
+  if (!recState.marks.length) {
+    box.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+  box.hidden = false;
+  box.innerHTML = "<div style='font-weight:700;margin-bottom:6px'>⭐ 已標記的重點（共 " + recState.marks.length + " 筆）</div>";
+  recState.marks.forEach((m, idx) => {
+    const row = document.createElement("div");
+    row.className = "mark-item";
+    row.innerHTML = "<span><span class='mark-time'>" + escapeHtml(m.time) + "</span>　" + escapeHtml(m.note || "重要段落") + "</span>";
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "close-x";
+    del.setAttribute("aria-label", "刪除這筆重點標記");
+    del.textContent = "✕";
+    del.onclick = () => {
+      recState.marks.splice(idx, 1);
+      renderMarks();
+    };
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+document.getElementById("mainRecBtn").addEventListener("click", () => {
+  if (!recState.isRecording) startRecording();
+  else stopRecording();
+});
+document.getElementById("pauseBtn").addEventListener("click", togglePauseRecording);
+document.getElementById("stopBtn").addEventListener("click", stopRecording);
+document.getElementById("markBtn").addEventListener("click", () => {
+  const noteInp = document.getElementById("markNoteInput");
+  const t = formatDuration(getCurrentSeconds());
+  recState.marks.push({ time: t, note: noteInp.value.trim() || "重點討論" });
+  noteInp.value = "";
+  renderMarks();
+  toast("已標記重點：" + t);
+});
+
+/* ==== 匯入既有音檔 ==== */
+const dropZone = document.getElementById("dropZone");
+const audioFileInput = document.getElementById("audioFileInput");
+
+dropZone.addEventListener("click", () => audioFileInput.click());
+dropZone.addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    audioFileInput.click();
+  }
+});
+dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("dragover"); });
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+dropZone.addEventListener("drop", e => {
+  e.preventDefault();
+  dropZone.classList.remove("dragover");
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) handleImportedAudio(e.dataTransfer.files[0]);
+});
+audioFileInput.addEventListener("change", () => {
+  if (audioFileInput.files && audioFileInput.files[0]) handleImportedAudio(audioFileInput.files[0]);
+  audioFileInput.value = "";
+});
+
+function guessAudioMime(file) {
+  if (file.type && file.type.startsWith("audio/")) return file.type.split(";")[0];
+  const n = file.name.toLowerCase();
+  if (n.endsWith(".m4a") || n.endsWith(".mp4")) return "audio/mp4";
+  if (n.endsWith(".mp3")) return "audio/mp3";
+  if (n.endsWith(".wav")) return "audio/wav";
+  if (n.endsWith(".ogg")) return "audio/ogg";
+  if (n.endsWith(".flac")) return "audio/flac";
+  if (n.endsWith(".aac")) return "audio/aac";
+  return "audio/webm";
+}
+
+function handleImportedAudio(file) {
+  const mime = guessAudioMime(file);
+  const ext = (file.name.split(".").pop() || "m4a").toLowerCase();
+  recState.marks = [];
+  renderMarks();
+  setReadyAudio(file, mime, ext, "已匯入音檔：" + file.name);
+  if (!document.getElementById("meetTitleInput").value.trim()) {
+    document.getElementById("meetTitleInput").value = file.name.replace(/\.[^.]+$/, "");
+  }
+  toast("音檔已載入，按「一鍵生成」即可整理");
+  document.getElementById("audioReadyBox").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ==== Gemini API 串接（支援小檔 inline 與大檔 Files API＋自動容錯）==== */
+let activeAbortCtrl = null;
+
+function setProgress(show, pct, title, sub) {
+  const box = document.getElementById("progressBox");
+  box.hidden = !show;
+  if (!show) return;
+  document.getElementById("progressFill").style.width = pct + "%";
+  if (title) document.getElementById("progressTitle").textContent = title;
+  if (sub) document.getElementById("progressSub").textContent = sub;
+}
+
+document.getElementById("cancelGenBtn").addEventListener("click", () => {
+  if (activeAbortCtrl) activeAbortCtrl.abort();
+  setProgress(false);
+  toast("已取消本次生成");
+});
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const s = String(reader.result || "");
+      const idx = s.indexOf(",");
+      resolve(idx >= 0 ? s.slice(idx + 1) : s);
+    };
+    reader.onerror = () => reject(new Error("讀取音檔失敗"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function extractTextFromApiResponse(data) {
+  if (!data) return "";
+  if (typeof data.output_text === "string" && data.output_text.trim()) return data.output_text;
+  if (Array.isArray(data.outputs)) {
+    for (let i = data.outputs.length - 1; i >= 0; i--) {
+      const o = data.outputs[i];
+      if (o && typeof o.text === "string" && o.text.trim()) return o.text;
+      if (o && Array.isArray(o.content)) {
+        const joined = o.content.map(c => c.text || "").join("").trim();
+        if (joined) return joined;
+      }
+    }
+  }
+  if (Array.isArray(data.candidates) && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)) {
+    return data.candidates[0].content.parts.map(p => p.text || "").join("").trim();
+  }
+  return "";
+}
+
+function translateApiError(status, bodyText) {
+  const low = String(bodyText || "").toLowerCase();
+  if (status === 400 && (low.includes("api key") || low.includes("invalid"))) {
+    return "Google AI 金鑰格式不正確或已失效，請到「⚙ 金鑰與名詞庫」重新貼上並按測試。";
+  }
+  if (status === 403) {
+    return "金鑰沒有權限使用這個模型，請確認金鑰是否有效，或換選 gemini-3.8-flash。";
+  }
+  if (status === 404) {
+    return "找不到這個模型名稱，請到「⚙ 金鑰與名詞庫」改選 gemini-3.8-flash。";
+  }
+  if (status === 429) {
+    return "免費額度暫時用完或呼叫太頻繁，請等 1 分鐘後再按一次「一鍵生成」。";
+  }
+  if (status >= 500) {
+    return "Google AI 伺服器暫時忙碌，請稍候 30 秒再試一次。";
+  }
+  return "AI 回傳錯誤（代碼 " + status + "）：" + String(bodyText || "").slice(0, 180);
+}
+
+async function callGeminiTextOnly(apiKey, model, prompt) {
+  const ctrl = new AbortController();
+  const dog = setTimeout(() => ctrl.abort(), 25000);
+  try {
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }]
+      })
+    });
+    const txt = await resp.text();
+    if (!resp.ok) throw new Error(translateApiError(resp.status, txt));
+    const json = JSON.parse(txt);
+    return extractTextFromApiResponse(json) || "OK";
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("連線逾時（25 秒），請確認公司或手機網路是否能連到 Google。");
+    throw e;
+  } finally {
+    clearTimeout(dog);
+  }
+}
+
+async function uploadLargeAudioToFilesApi(apiKey, blob, mime, signal) {
+  const uploadUrl = "https://generativelanguage.googleapis.com/upload/v1beta/files?uploadType=media&key=" + encodeURIComponent(apiKey);
+  const resp = await fetch(uploadUrl, {
+    method: "POST",
+    headers: { "Content-Type": mime },
+    body: blob,
+    signal: signal
+  });
+  const txt = await resp.text();
+  if (!resp.ok) throw new Error(translateApiError(resp.status, txt));
+  const data = JSON.parse(txt);
+  const fileObj = data.file || data;
+  if (!fileObj || !fileObj.uri) throw new Error("大檔上傳未取得檔案網址，請稍後再試。");
+  // 若檔案還在處理中，短輪詢等待 ACTIVE（最多 40 秒）
+  if (fileObj.name && fileObj.state === "PROCESSING") {
+    for (let i = 0; i < 10; i++) {
+      await new Promise(r => setTimeout(r, 3500));
+      const chk = await fetch("https://generativelanguage.googleapis.com/v1beta/" + fileObj.name + "?key=" + encodeURIComponent(apiKey), { signal: signal });
+      if (chk.ok) {
+        const st = await chk.json();
+        if (st.state === "ACTIVE") return st.uri || fileObj.uri;
+        if (st.state === "FAILED") throw new Error("Google 處理這份音檔失敗，建議轉成 mp3 或 m4a 再匯入。");
+      }
+    }
+  }
+  return fileObj.uri;
+}
+
+function buildMeetingPrompt(meta) {
+  const terms = getTerms().join("、");
+  const marksTxt = recState.marks.length
+    ? recState.marks.map(m => "- [" + m.time + "] " + m.note).join("\n")
+    : "（本次沒有手動標記重點）";
+
+  return [
+    "你是竹建瓦斯股份有限公司的專業會議紀錄與簡報整理助手。請仔細聆聽這段會議錄音，並一律使用台灣繁體中文輸出嚴格 JSON（不要加上任何 Markdown 圍欄或額外文字）。",
+    "",
+    "重要原則：",
+    "1. 只寫錄音中實際聽到的事實；沒提到的時間、地點、人名、日期或負責人一律填「待確認」，絕不自己編造。",
+    "2. 若聽到「童總」「總經理」等稱呼，職稱統一寫「總經理」。",
+    "3. 請優先參考以下公司常用名詞，避免同音錯字：" + terms,
+    "4. 使用者在錄音中按下的重點標記如下，請務必優先整理進決議事項與簡報重點：",
+    marksTxt,
+    "5. 會議基本背景提示：會議名稱「" + (meta.title || "依錄音內容自動命名") + "」、日期（民國年）「" + meta.dateRoc + "」、紀錄人「" + (meta.recorder || "待確認") + "」、輸出模式「" + meta.outputMode + "」。",
+    "6. 簡報架構必須符合樹狀分層規則：3～5 章，每章 2～3 個簡短子主題、3 個精簡要點（每點不超過 20 字，全頁字數壓在 150 字內）、一句清楚的底部結論，以及開場 3 個短問號與結論 3 個短收尾。",
+    "7. 若會議中出現專業術語（例如 PE管、陰極防蝕、CLSM 等），請整理進 glossary，用沒學過的人也聽得懂的一句白話解釋。",
+    "",
+    "請嚴格回傳以下 JSON 結構：",
+    "{",
+    "  \"minutes\": {",
+    "    \"title\": \"會議名稱\",",
+    "    \"dateRoc\": \"" + meta.dateRoc + "\",",
+    "    \"timeRange\": \"會議起迄時間或待確認\",",
+    "    \"location\": \"地點或單位（未提及填待確認）\",",
+    "    \"chair\": \"主持人（未提及填待確認）\",",
+    "    \"recorder\": \"" + (meta.recorder || "待確認") + "\",",
+    "    \"attendees\": \"出席人員（未提及填待確認）\",",
+    "    \"summary\": [\"重點摘要1\", \"重點摘要2\", \"重點摘要3\"],",
+    "    \"decisions\": [\"決議1\", \"決議2\"],",
+    "    \"actionItems\": [{\"task\": \"具體工作\", \"owner\": \"負責單位或人員\", \"dueDate\": \"期限或待確認\", \"note\": \"備註\"}],",
+    "    \"detailedNotes\": \"分主題整理的完整會議紀要文字（可用換行分段）\"",
+    "  },",
+    "  \"slides\": {",
+    "    \"coverTitle\": \"簡報封面標題\",",
+    "    \"presenter\": \"報告人或單位\",",
+    "    \"openingHook\": \"開場一句破題金句\",",
+    "    \"openingQuestions\": [\"問號1？\", \"問號2？\", \"問號3？\"],",
+    "    \"chapters\": [",
+    "      {",
+    "        \"title\": \"章節名稱\",",
+    "        \"subtopics\": [\"子主題1\", \"子主題2\"],",
+    "        \"points\": [\"重點1\", \"重點2\", \"重點3\"],",
+    "        \"caution\": \"若有風險或法規提醒填一句，沒有就留空字串\",",
+    "        \"bottomConclusion\": \"這張投影片最該記住的一句結論\"",
+    "      }",
+    "    ],",
+    "    \"conclusions\": [\"結論1（呼應問號1）\", \"結論2（呼應問號2）\", \"結論3（呼應問號3）\"],",
+    "    \"glossary\": [{\"term\": \"術語\", \"explanation\": \"一句白話解釋\"}]",
+    "  }",
+    "}"
+  ].join("\n");
+}
+
+function parseJsonFromModelText(raw) {
+  let s = String(raw || "").trim();
+  const fenced = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced) s = fenced[1].trim();
+  const firstBrace = s.indexOf("{");
+  const lastBrace = s.lastIndexOf("}");
+  if (firstBrace >= 0 && lastBrace > firstBrace) {
+    s = s.slice(firstBrace, lastBrace + 1);
+  }
+  return JSON.parse(s);
+}
+
+function normalizeRecord(parsed, meta) {
+  const m = (parsed && parsed.minutes) || {};
+  const sl = (parsed && parsed.slides) || {};
+  const today = meta.dateRoc || getTodayRoc();
+  return {
+    id: meta.id || ("meet_" + Date.now()),
+    createdAt: meta.createdAt || new Date().toISOString(),
+    isInternal: meta.isInternal !== undefined ? !!meta.isInternal : true,
+    outputMode: meta.outputMode || "both",
+    marks: Array.isArray(meta.marks) ? meta.marks : [],
+    minutes: {
+      title: String(m.title || meta.title || "會議紀錄_" + today),
+      dateRoc: String(m.dateRoc || today),
+      timeRange: String(m.timeRange || "待確認"),
+      location: String(m.location || "待確認"),
+      chair: String(m.chair || "待確認"),
+      recorder: String(m.recorder || meta.recorder || "待確認"),
+      attendees: String(m.attendees || "待確認"),
+      summary: Array.isArray(m.summary) && m.summary.length ? m.summary.map(String) : ["待補充會議重點"],
+      decisions: Array.isArray(m.decisions) && m.decisions.length ? m.decisions.map(String) : ["待確認決議事項"],
+      actionItems: Array.isArray(m.actionItems) ? m.actionItems.map(a => ({
+        task: String((a && a.task) || ""),
+        owner: String((a && a.owner) || "待確認"),
+        dueDate: String((a && a.dueDate) || "待確認"),
+        note: String((a && a.note) || "")
+      })) : [],
+      detailedNotes: String(m.detailedNotes || "")
+    },
+    slides: {
+      coverTitle: String(sl.coverTitle || m.title || meta.title || "會議重點簡報"),
+      presenter: String(sl.presenter || meta.recorder || "管理部／工務部"),
+      openingHook: String(sl.openingHook || "先看全貌，再抓重點決議"),
+      openingQuestions: Array.isArray(sl.openingQuestions) && sl.openingQuestions.length
+        ? sl.openingQuestions.map(String).slice(0, 3)
+        : ["這次會議解決了什麼核心問題？", "最重要的決議是什麼？", "接下來誰在什麼時候要做完？"],
+      chapters: Array.isArray(sl.chapters) && sl.chapters.length ? sl.chapters.map((c, idx) => ({
+        title: String((c && c.title) || ("第 " + (idx + 1) + " 章重點")),
+        subtopics: Array.isArray(c && c.subtopics) ? c.subtopics.map(String) : [],
+        points: Array.isArray(c && c.points) ? c.points.map(String) : [],
+        caution: String((c && c.caution) || ""),
+        bottomConclusion: String((c && c.bottomConclusion) || "請依決議事項追蹤落實。")
+      })) : [{
+        title: "會議核心重點",
+        subtopics: ["重點整理", "決議追蹤"],
+        points: Array.isArray(m.summary) ? m.summary.map(String) : ["待補充重點"],
+        caution: "",
+        bottomConclusion: "請各單位依決議時程辦理。"
+      }],
+      conclusions: Array.isArray(sl.conclusions) && sl.conclusions.length
+        ? sl.conclusions.map(String).slice(0, 3)
+        : ["依會議決議分工推進。", "定期回報待辦事項進度。", "遇異常即時通報處理。"],
+      glossary: Array.isArray(sl.glossary) ? sl.glossary.map(g => ({
+        term: String((g && g.term) || ""),
+        explanation: String((g && g.explanation) || "")
+      })).filter(g => g.term) : []
+    }
+  };
+}
+
+async function runAIGeneration() {
+  if (!recState.readyBlob) {
+    alertBlock("還沒有錄音或匯入音檔喔！請先按大按鈕錄音，或從下方匯入一個音檔。");
+    return;
+  }
+  const apiKey = getApiKey();
+  if (!apiKey) {
+    alertBlock("還沒設定 Google AI 金鑰。\n\n請點「⚙ 金鑰與名詞庫」貼上免費金鑰後再按一次「一鍵生成」；想先體驗畫面也可以點下方「載入示範會議」。");
+    return;
+  }
+  if (!navigator.onLine) {
+    alertBlock("目前沒有網路連線。\n你的錄音檔可以先按「下載原始錄音檔」保存起來，等連上網路後再點「一鍵生成」。");
+    return;
+  }
+
+  const model = getActiveModel();
+  const settings = getSettings();
+  const meta = {
+    title: document.getElementById("meetTitleInput").value.trim(),
+    dateRoc: getTodayRoc(),
+    recorder: settings.defaultRecorder || "待確認",
+    isInternal: document.getElementById("isInternalChk").checked,
+    outputMode: document.getElementById("outputModeSelect").value,
+    marks: recState.marks.slice()
+  };
+
+  activeAbortCtrl = new AbortController();
+  const watchdog = setTimeout(() => {
+    if (activeAbortCtrl) activeAbortCtrl.abort();
+  }, 180000);
+
+  document.getElementById("generateBtn").disabled = true;
+  setProgress(true, 18, "正在交給 AI 整理會議內容…", "步驟 1／4：準備音檔資料");
+
+  try {
+    const prompt = buildMeetingPrompt(meta);
+    let audioPart;
+    const sizeMB = recState.readyBlob.size / (1024 * 1024);
+
+    if (sizeMB > 14) {
+      setProgress(true, 35, "音檔較大（" + sizeMB.toFixed(1) + " MB），安全上傳中…", "步驟 2／4：上傳大檔至 Google 暫存區");
+      const fileUri = await uploadLargeAudioToFilesApi(apiKey, recState.readyBlob, recState.readyMime, activeAbortCtrl.signal);
+      audioPart = { file_data: { mime_type: recState.readyMime, file_uri: fileUri } };
+    } else {
+      setProgress(true, 35, "音檔編碼完成，正在送出給 AI 聆聽…", "步驟 2／4：送出錄音給 " + model);
+      const b64 = await blobToBase64(recState.readyBlob);
+      audioPart = { inline_data: { mime_type: recState.readyMime, data: b64 } };
+    }
+
+    setProgress(true, 62, "AI 正在聽錄音並整理會議紀錄與簡報…", "步驟 3／4：長會議可能需要 20～60 秒，請保持畫面開啟");
+
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: activeAbortCtrl.signal,
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            audioPart
+          ]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          temperature: 0.2
+        }
+      })
+    });
+
+    const txt = await resp.text();
+    if (!resp.ok) throw new Error(translateApiError(resp.status, txt));
+    const apiJson = JSON.parse(txt);
+    const modelText = extractTextFromApiResponse(apiJson);
+    if (!modelText) throw new Error("AI 沒有回傳內容，可能是錄音沒有聲音或過短。");
+
+    setProgress(true, 90, "整理完成，正在建立預覽與可下載成品…", "步驟 4／4：儲存至本機紀錄");
+    const parsed = parseJsonFromModelText(modelText);
+    const record = normalizeRecord(parsed, meta);
+
+    saveRecordToHistory(record);
+    loadRecordIntoEditor(record);
+    setProgress(false);
+    go("result");
+    toast("會議紀錄與簡報已生成！可直接預覽微調或下載");
+  } catch (err) {
+    setProgress(false);
+    if (err.name === "AbortError") {
+      alertBlock("連線逾時（超過 3 分鐘）或已取消。\n建議先按「下載原始錄音檔」備份，確認網路順暢後再重試。");
+    } else {
+      alertBlock("生成失敗：\n" + err.message);
+    }
+  } finally {
+    clearTimeout(watchdog);
+    activeAbortCtrl = null;
+    document.getElementById("generateBtn").disabled = false;
+  }
+}
+
+document.getElementById("generateBtn").addEventListener("click", runAIGeneration);
+
+/* ==== 示範會議（免金鑰直接體驗完整編修與 Word／PPT 下載）==== */
+function createDemoRecord() {
+  const today = getTodayRoc();
+  return normalizeRecord({
+    minutes: {
+      title: "115年12月工務部與管理部聯合協調會（示範）",
+      dateRoc: today,
+      timeRange: "14:00－14:50",
+      location: "竹建瓦斯二樓會議室",
+      chair: "總經理",
+      recorder: getSettings().defaultRecorder || "白沛豫",
+      attendees: "總經理、工務部、管理部、財務部、專案室（實際名單待確認）",
+      summary: [
+        "確認年底前竹南區老舊管線汰換為 PE管 的分段施工進度與交管安排。",
+        "檢討整壓站例行巡檢紀錄電子化進度，手機填報版已上線試用。",
+        "確認明年第一季消防與漏氣應變演練日期與跨單位分工。"
+      ],
+      decisions: [
+        "竹南公館里段 PE管 汰換工程依原訂計畫於 115.12.30 前完成收尾並回填 CLSM。",
+        "各整壓站巡檢自下月起全面改用手機網頁填報，紙本留存備查三個月。",
+        "管理部於 115.12.26 前彙整演練名單送總經理核定。"
+      ],
+      actionItems: [
+        { task: "完成竹南段 PE管 汰換壓力試驗與 CLSM 回填", owner: "工務部", dueDate: "115.12.30", note: "完工拍照歸檔" },
+        { task: "整理整壓站手機巡檢操作一頁懶人包", owner: "專案室／工務部", dueDate: "115.12.25", note: "字體加大方便現場閱讀" },
+        { task: "彙整第一季防災演練分組名單與器材清冊", owner: "管理部", dueDate: "115.12.26", note: "呈總經理核定" }
+      ],
+      detailedNotes: "一、管線汰換進度\n工務部報告目前已完成主要路段開挖與佈管，預計月底前完成壓力試驗與道路復舊，施工前會先通知鄰近用戶。\n\n二、巡檢電子化\n現場同仁反映手機按鈕夠大比較好操作，後續保留紙本平行三個月，確認零漏填後再正式切換。\n\n三、演練籌備\n將結合漏氣檢測與遮斷閥操作實演，請各單位提報參演人員。"
+    },
+    slides: {
+      coverTitle: "115年12月工務暨管理聯合協調會報告",
+      presenter: getSettings().defaultRecorder || "白沛豫",
+      openingHook: "進度看得見、巡檢不漏填，年底收尾一次到位",
+      openingQuestions: [
+        "管線汰換年底能完工嗎？",
+        "手機巡檢會增加負擔嗎？",
+        "防災演練各單位要準備什麼？"
+      ],
+      chapters: [
+        {
+          title: "竹南段管線汰換",
+          subtopics: ["PE管佈設", "壓力試驗", "CLSM 回填"],
+          points: [
+            "公館里老舊管線改換耐震 PE管。",
+            "115.12.30 前完成試壓與回填。",
+            "施工前兩日通知鄰近用戶。"
+          ],
+          caution: "鄰近巷道，落實交維與警示燈。",
+          bottomConclusion: "年底前完成試壓回填，穩固冬季供氣。"
+        },
+        {
+          title: "整壓站巡檢電子化",
+          subtopics: ["手機填報", "平行三個月", "異常提醒"],
+          points: [
+            "下月改手機網頁填報，減少抄錯。",
+            "紙本平行備查三個月，平滑過渡。",
+            "異常數值系統即時跳出提醒。"
+          ],
+          caution: "",
+          bottomConclusion: "大按鈕配三個月緩衝，好用不添亂。"
+        },
+        {
+          title: "第一季防災演練",
+          subtopics: ["名單彙整", "遮斷閥實作", "器材檢點"],
+          points: [
+            "管理部 12/26 前彙整名單呈核。",
+            "重點鎖定漏氣檢測與遮斷閥操作。",
+            "演練前一周完成偵測器校正。"
+          ],
+          caution: "偵測器校正證書須提前複查。",
+          bottomConclusion: "名單器材年底定案，演練準時到位。"
+        }
+      ],
+      conclusions: [
+        "管線汰換鎖定 12/30 完工，試壓與交維同步把關。",
+        "手機巡檢先平行三個月，零陣痛完成數位升級。",
+        "防災演練 12/26 定案名單，器材提前檢點不開天窗。"
+      ],
+      glossary: [
+        { term: "PE管", explanation: "聚乙烯材質瓦斯管，耐腐蝕、有彈性，比傳統鐵管更耐震。" },
+        { term: "CLSM", explanation: "控制性低強度回填材料，像流動性水泥，回填快且日後好重挖。" },
+        { term: "整壓站", explanation: "把高壓天然氣穩定降壓成適合家庭使用的安全壓力站點。" },
+        { term: "遮斷閥", explanation: "緊急狀況時用來快速切斷瓦斯供應的安全開關閥門。" }
+      ]
+    }
+  }, {
+    title: "115年12月工務部與管理部聯合協調會（示範）",
+    dateRoc: today,
+    recorder: getSettings().defaultRecorder || "白沛豫",
+    isInternal: true,
+    outputMode: "both",
+    marks: [
+      { time: "08:15", note: "總經理裁示 12/30 前完成回填" },
+      { time: "21:40", note: "手機巡檢平行三個月" }
+    ]
+  });
+}
+
+function loadDemo() {
+  const demo = createDemoRecord();
+  saveRecordToHistory(demo);
+  loadRecordIntoEditor(demo);
+  go("result");
+  toast("已載入示範會議！可直接點按鈕下載 Word 或 PPT 看看成品");
+}
+document.getElementById("demoLoadBtn").addEventListener("click", loadDemo);
+document.getElementById("demoLoadBtn2").addEventListener("click", loadDemo);
+
+/* ==== 結果預覽、線上編修與本機紀錄管理 ==== */
+let currentRecord = null;
+
+function getHistory() {
+  const list = store.get(KEY_HISTORY, []);
+  return Array.isArray(list) ? list : [];
+}
+
+function saveRecordToHistory(rec) {
+  const list = getHistory();
+  const idx = list.findIndex(x => x.id === rec.id);
+  if (idx >= 0) list[idx] = rec;
+  else list.unshift(rec);
+  store.set(KEY_HISTORY, list);
+}
+
+function estimateSlideCount(rec) {
+  let n = 2; // 封面 + 樹狀架構
+  const chs = rec.slides.chapters || [];
+  n += chs.length;
+  const acts = rec.minutes.actionItems || [];
+  n += Math.max(1, Math.ceil(acts.length / 5)); // 結論與待辦（每表最多 5 列）
+  const gl = rec.slides.glossary || [];
+  if (gl.length) n += Math.ceil(gl.length / 5);
+  n += 1; // 謝謝指導
+  return n;
+}
+
+function loadRecordIntoEditor(rec) {
+  currentRecord = JSON.parse(JSON.stringify(rec));
+  document.getElementById("emptyResultCard").hidden = true;
+  document.getElementById("resultWorkspace").hidden = false;
+
+  const m = currentRecord.minutes;
+  const sl = currentRecord.slides;
+
+  document.getElementById("edTitle").value = m.title || "";
+  document.getElementById("edDate").value = m.dateRoc || "";
+  document.getElementById("edTime").value = m.timeRange || "";
+  document.getElementById("edLocation").value = m.location || "";
+  document.getElementById("edChair").value = m.chair || "";
+  document.getElementById("edRecorder").value = m.recorder || "";
+  document.getElementById("edAttendees").value = m.attendees || "";
+  document.getElementById("edIsInternal").checked = !!currentRecord.isInternal;
+  document.getElementById("edSummary").value = (m.summary || []).join("\n");
+  document.getElementById("edDecisions").value = (m.decisions || []).join("\n");
+  document.getElementById("edDetailedNotes").value = m.detailedNotes || "";
+
+  const marksBox = document.getElementById("edMarksView");
+  if (currentRecord.marks && currentRecord.marks.length) {
+    marksBox.hidden = false;
+    marksBox.innerHTML = "<strong>⭐ 本次錄音標記重點：</strong><br>" +
+      currentRecord.marks.map(x => "[" + escapeHtml(x.time) + "] " + escapeHtml(x.note)).join("<br>");
+  } else {
+    marksBox.hidden = true;
+  }
+
+  renderActionRows();
+
+  document.getElementById("slCoverTitle").value = sl.coverTitle || "";
+  document.getElementById("slPresenter").value = sl.presenter || "";
+  document.getElementById("slHook").value = sl.openingHook || "";
+  document.getElementById("slQuestions").value = (sl.openingQuestions || []).join("\n");
+  document.getElementById("slConclusions").value = (sl.conclusions || []).join("\n");
+
+  renderSlideChapters();
+  renderGlossaryRows();
+  refreshResultStats();
+
+  // 若只選簡報模式，自動切到簡報分頁
+  if (currentRecord.outputMode === "slides") switchResultTab("slides");
+  else switchResultTab("minutes");
+}
+
+function refreshResultStats() {
+  if (!currentRecord) return;
+  document.getElementById("statDate").textContent = currentRecord.minutes.dateRoc || "—";
+  document.getElementById("statDecisions").textContent = String((currentRecord.minutes.decisions || []).length);
+  document.getElementById("statActions").textContent = String((currentRecord.minutes.actionItems || []).length);
+  document.getElementById("statSlides").textContent = estimateSlideCount(currentRecord) + " 頁";
+}
+
+function renderActionRows() {
+  const tbody = document.getElementById("edActionsBody");
+  tbody.innerHTML = "";
+  const items = currentRecord.minutes.actionItems || [];
+  if (!items.length) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td data-label='提示' colspan='5' class='muted'>目前沒有待辦事項，可按下方按鈕新增。</td>";
+    tbody.appendChild(tr);
+    return;
+  }
+  items.forEach((item, idx) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td data-label='工作內容'><input type='text' value='" + escapeHtml(item.task) + "' data-afield='task' data-idx='" + idx + "'></td>" +
+      "<td data-label='負責單位'><input type='text' value='" + escapeHtml(item.owner) + "' data-afield='owner' data-idx='" + idx + "'></td>" +
+      "<td data-label='預計完成日'><input type='text' value='" + escapeHtml(item.dueDate) + "' data-afield='dueDate' data-idx='" + idx + "'></td>" +
+      "<td data-label='備註'><input type='text' value='" + escapeHtml(item.note) + "' data-afield='note' data-idx='" + idx + "'></td>" +
+      "<td data-label='刪除' class='no-print'><button type='button' class='close-x' data-del-act='" + idx + "' aria-label='刪除此筆待辦'>✕</button></td>";
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll("input[data-afield]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const i = Number(inp.dataset.idx);
+      currentRecord.minutes.actionItems[i][inp.dataset.afield] = inp.value;
+    });
+  });
+  tbody.querySelectorAll("button[data-del-act]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentRecord.minutes.actionItems.splice(Number(btn.dataset.delAct), 1);
+      renderActionRows();
+      refreshResultStats();
+    });
+  });
+}
+
+document.getElementById("addActionRowBtn").addEventListener("click", () => {
+  if (!currentRecord) return;
+  currentRecord.minutes.actionItems.push({ task: "", owner: "待確認", dueDate: "待確認", note: "" });
+  renderActionRows();
+  refreshResultStats();
+});
+
+function renderSlideChapters() {
+  const wrap = document.getElementById("slideChaptersContainer");
+  wrap.innerHTML = "";
+  const chs = currentRecord.slides.chapters || [];
+  chs.forEach((ch, idx) => {
+    const card = document.createElement("div");
+    card.className = "slide-card";
+    card.innerHTML =
+      "<div class='slide-head'>" +
+        "<span>第 " + (idx + 1) + " 章（步驟 " + (idx + 1) + "／共 " + chs.length + " 章）</span>" +
+        "<div class='row-left'>" +
+          (ch.caution ? "<span class='caution-tag'>⚠ 注意</span>" : "") +
+          "<button type='button' class='close-x no-print' data-del-ch='" + idx + "' aria-label='刪除本章'>✕</button>" +
+        "</div>" +
+      "</div>" +
+      "<div class='slide-body'>" +
+        "<label>章節標題</label>" +
+        "<input type='text' data-cfield='title' data-cidx='" + idx + "' value='" + escapeHtml(ch.title) + "'>" +
+        "<label>樹狀子主題（用頓號隔開）</label>" +
+        "<input type='text' data-cfield='subtopics' data-cidx='" + idx + "' value='" + escapeHtml((ch.subtopics || []).join("、")) + "'>" +
+        "<label>本頁條列重點（一行一點，建議 2～4 點）</label>" +
+        "<textarea rows='4' data-cfield='points' data-cidx='" + idx + "'>" + escapeHtml((ch.points || []).join("\n")) + "</textarea>" +
+        "<label>⚠ 注意提醒標籤（選填，留空不顯示；每頁最多 1 個）</label>" +
+        "<input type='text' data-cfield='caution' data-cidx='" + idx + "' value='" + escapeHtml(ch.caution || "") + "'>" +
+      "</div>" +
+      "<div class='slide-foot'>" +
+        "<label style='margin-top:0'>底部一句結論</label>" +
+        "<input type='text' data-cfield='bottomConclusion' data-cidx='" + idx + "' value='" + escapeHtml(ch.bottomConclusion || "") + "'>" +
+      "</div>";
+    wrap.appendChild(card);
+  });
+
+  wrap.querySelectorAll("[data-cfield]").forEach(el => {
+    el.addEventListener("input", () => {
+      const i = Number(el.dataset.cidx);
+      const f = el.dataset.cfield;
+      if (f === "subtopics") {
+        currentRecord.slides.chapters[i].subtopics = el.value.split(/[、,，\n]/).map(s => s.trim()).filter(Boolean);
+      } else if (f === "points") {
+        currentRecord.slides.chapters[i].points = el.value.split("\n").map(s => s.trim()).filter(Boolean);
+      } else {
+        currentRecord.slides.chapters[i][f] = el.value;
+      }
+    });
+  });
+
+  wrap.querySelectorAll("[data-del-ch]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (currentRecord.slides.chapters.length <= 1) {
+        alertBlock("簡報至少要保留 1 章內容頁。");
+        return;
+      }
+      currentRecord.slides.chapters.splice(Number(btn.dataset.delCh), 1);
+      renderSlideChapters();
+      refreshResultStats();
+    });
+  });
+}
+
+document.getElementById("addChapterBtn").addEventListener("click", () => {
+  if (!currentRecord) return;
+  currentRecord.slides.chapters.push({
+    title: "新章節標題",
+    subtopics: ["重點一", "重點二"],
+    points: ["請輸入重點內容"],
+    caution: "",
+    bottomConclusion: "請輸入本頁一句結論"
+  });
+  renderSlideChapters();
+  refreshResultStats();
+});
+
+function renderGlossaryRows() {
+  const tbody = document.getElementById("edGlossaryBody");
+  tbody.innerHTML = "";
+  const list = currentRecord.slides.glossary || [];
+  if (!list.length) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td data-label='提示' colspan='3' class='muted'>目前沒有專有名詞，有需要可自行新增。</td>";
+    tbody.appendChild(tr);
+    return;
+  }
+  list.forEach((g, idx) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td data-label='名詞'><input type='text' value='" + escapeHtml(g.term) + "' data-gfield='term' data-gidx='" + idx + "'></td>" +
+      "<td data-label='白話解釋'><input type='text' value='" + escapeHtml(g.explanation) + "' data-gfield='explanation' data-gidx='" + idx + "'></td>" +
+      "<td data-label='刪除' class='no-print'><button type='button' class='close-x' data-del-g='" + idx + "' aria-label='刪除此筆名詞'>✕</button></td>";
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll("[data-gfield]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      currentRecord.slides.glossary[Number(inp.dataset.gidx)][inp.dataset.gfield] = inp.value;
+    });
+  });
+  tbody.querySelectorAll("[data-del-g]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentRecord.slides.glossary.splice(Number(btn.dataset.delG), 1);
+      renderGlossaryRows();
+      refreshResultStats();
+    });
+  });
+}
+
+document.getElementById("addGlossaryRowBtn").addEventListener("click", () => {
+  if (!currentRecord) return;
+  currentRecord.slides.glossary.push({ term: "", explanation: "" });
+  renderGlossaryRows();
+  refreshResultStats();
+});
+
+function collectEditsFromForm() {
+  if (!currentRecord) return null;
+  const splitLines = id => document.getElementById(id).value.split("\n").map(s => s.trim()).filter(Boolean);
+  currentRecord.isInternal = document.getElementById("edIsInternal").checked;
+  currentRecord.minutes.title = document.getElementById("edTitle").value.trim() || "會議紀錄";
+  currentRecord.minutes.dateRoc = document.getElementById("edDate").value.trim() || getTodayRoc();
+  currentRecord.minutes.timeRange = document.getElementById("edTime").value.trim() || "待確認";
+  currentRecord.minutes.location = document.getElementById("edLocation").value.trim() || "待確認";
+  currentRecord.minutes.chair = document.getElementById("edChair").value.trim() || "待確認";
+  currentRecord.minutes.recorder = document.getElementById("edRecorder").value.trim() || "待確認";
+  currentRecord.minutes.attendees = document.getElementById("edAttendees").value.trim() || "待確認";
+  currentRecord.minutes.summary = splitLines("edSummary");
+  currentRecord.minutes.decisions = splitLines("edDecisions");
+  currentRecord.minutes.detailedNotes = document.getElementById("edDetailedNotes").value;
+
+  currentRecord.slides.coverTitle = document.getElementById("slCoverTitle").value.trim() || currentRecord.minutes.title;
+  currentRecord.slides.presenter = document.getElementById("slPresenter").value.trim() || currentRecord.minutes.recorder;
+  currentRecord.slides.openingHook = document.getElementById("slHook").value.trim();
+  currentRecord.slides.openingQuestions = splitLines("slQuestions").slice(0, 3);
+  currentRecord.slides.conclusions = splitLines("slConclusions").slice(0, 3);
+
+  saveRecordToHistory(currentRecord);
+  refreshResultStats();
+  return currentRecord;
+}
+
+function switchResultTab(which) {
+  const isMin = which === "minutes";
+  document.getElementById("panelMinutes").hidden = !isMin;
+  document.getElementById("panelSlides").hidden = isMin;
+  document.getElementById("tabMinutesBtn").classList.toggle("active", isMin);
+  document.getElementById("tabSlidesBtn").classList.toggle("active", !isMin);
+  document.getElementById("tabMinutesBtn").setAttribute("aria-selected", String(isMin));
+  document.getElementById("tabSlidesBtn").setAttribute("aria-selected", String(!isMin));
+}
+document.getElementById("tabMinutesBtn").addEventListener("click", () => switchResultTab("minutes"));
+document.getElementById("tabSlidesBtn").addEventListener("click", () => switchResultTab("slides"));
+
+document.getElementById("saveEditsBtn").addEventListener("click", () => {
+  if (!collectEditsFromForm()) return;
+  toast("修改已儲存在本機紀錄");
+});
+
+document.getElementById("copyTextBtn").addEventListener("click", async () => {
+  const rec = collectEditsFromForm();
+  if (!rec) return;
+  const m = rec.minutes;
+  const lines = [
+    (rec.isInternal ? "【竹建瓦斯股份有限公司】" : "【會議紀錄】") + m.title,
+    "日期：" + m.dateRoc + "　時間：" + m.timeRange + "　地點：" + m.location,
+    "主持人：" + m.chair + "　紀錄：" + m.recorder,
+    "出席：" + m.attendees,
+    "",
+    "壹、會議重點摘要",
+    ...m.summary.map((s, i) => (i + 1) + ". " + s),
+    "",
+    "貳、決議事項",
+    ...m.decisions.map((s, i) => (i + 1) + ". " + s),
+    "",
+    "參、待辦追蹤",
+    ...(m.actionItems.length
+      ? m.actionItems.map((a, i) => (i + 1) + ". " + a.task + "（負責：" + a.owner + "｜期限：" + a.dueDate + (a.note ? "｜" + a.note : "") + "）")
+      : ["無"])
+  ];
+  const full = lines.join("\n");
+  try {
+    await navigator.clipboard.writeText(full);
+    toast("已複製會議紀錄，可直接貼到 LINE 或 Email");
+  } catch (e) {
+    alertBlock("瀏覽器不允許自動複製，請手動從下方畫面選取文字複製。");
+  }
+});
+
+/* ==== 歷次會議清單與備份還原 ==== */
+function renderHistory() {
+  const q = document.getElementById("histSearch").value.trim().toLowerCase();
+  const f = document.getElementById("histFilter").value;
+  const list = getHistory().filter(rec => {
+    if (f === "internal" && !rec.isInternal) return false;
+    if (f === "external" && rec.isInternal) return false;
+    if (!q) return true;
+    const blob = [
+      rec.minutes.title,
+      rec.minutes.dateRoc,
+      (rec.minutes.summary || []).join(" "),
+      (rec.minutes.decisions || []).join(" "),
+      (rec.minutes.actionItems || []).map(a => a.task + a.owner).join(" ")
+    ].join(" ").toLowerCase();
+    return blob.includes(q);
+  });
+
+  const tbody = document.getElementById("histTableBody");
+  tbody.innerHTML = "";
+  if (!list.length) {
+    tbody.innerHTML = "<tr><td data-label='結果' colspan='5' class='muted'>找不到符合條件的會議紀錄。</td></tr>";
+  } else {
+    list.forEach(rec => {
+      const tr = document.createElement("tr");
+      const badge = rec.isInternal ? "<span class='badge ok'>內部</span>" : "<span class='badge warn'>外部</span>";
+      tr.innerHTML =
+        "<td data-label='日期'>" + escapeHtml(rec.minutes.dateRoc) + "</td>" +
+        "<td data-label='會議名稱'><strong>" + escapeHtml(rec.minutes.title) + "</strong></td>" +
+        "<td data-label='類型'>" + badge + "</td>" +
+        "<td data-label='決議／待辦'>決議 " + (rec.minutes.decisions || []).length + "／待辦 " + (rec.minutes.actionItems || []).length + "</td>" +
+        "<td data-label='操作'><div class='row-left'>" +
+          "<button type='button' class='btn' data-open-id='" + escapeHtml(rec.id) + "'>開啟</button>" +
+          "<button type='button' class='btn danger' data-del-id='" + escapeHtml(rec.id) + "'>刪除</button>" +
+        "</div></td>";
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll("[data-open-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const found = getHistory().find(x => x.id === btn.dataset.openId);
+        if (found) {
+          loadRecordIntoEditor(found);
+          go("result");
+        }
+      });
+    });
+    tbody.querySelectorAll("[data-del-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const all = getHistory();
+        const found = all.find(x => x.id === btn.dataset.delId);
+        if (!found) return;
+        if (!confirm("確定要刪除「" + found.minutes.title + "」（" + found.minutes.dateRoc + "）嗎？刪除後無法還原。")) return;
+        store.set(KEY_HISTORY, all.filter(x => x.id !== btn.dataset.delId));
+        if (currentRecord && currentRecord.id === btn.dataset.delId) {
+          currentRecord = null;
+          document.getElementById("emptyResultCard").hidden = false;
+          document.getElementById("resultWorkspace").hidden = true;
+        }
+        renderHistory();
+        toast("已刪除該筆會議紀錄");
+      });
+    });
+  }
+
+  try {
+    const usedKB = (new Blob([localStorage.getItem(KEY_HISTORY) || ""]).size / 1024).toFixed(1);
+    document.getElementById("storageUsageText").textContent = "目前共 " + getHistory().length + " 筆紀錄（約使用 " + usedKB + " KB 本機空間）";
+  } catch (e) {}
+}
+
+document.getElementById("histSearch").addEventListener("input", renderHistory);
+document.getElementById("histFilter").addEventListener("change", renderHistory);
+
+document.getElementById("exportBackupBtn").addEventListener("click", () => {
+  const payload = {
+    app: "voice_meet",
+    version: APP_VERSION,
+    exportedAt: new Date().toISOString(),
+    terms: getTerms(),
+    history: getHistory()
+  };
+  triggerDownload(
+    new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }),
+    "竹建會議快記備份_" + getTodayRoc() + ".json"
+  );
+  toast("已下載 JSON 備份檔");
+});
+
+document.getElementById("importBackupBtn").addEventListener("click", () => {
+  document.getElementById("importBackupInput").click();
+});
+
+document.getElementById("importBackupInput").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    const txt = await f.text();
+    const data = JSON.parse(txt);
+    if (!data || !Array.isArray(data.history)) throw new Error("這不是本工具的備份檔格式");
+    const existing = getHistory();
+    const map = new Map(existing.map(x => [x.id, x]));
+    data.history.forEach(item => { if (item && item.id) map.set(item.id, item); });
+    store.set(KEY_HISTORY, Array.from(map.values()));
+    if (Array.isArray(data.terms)) store.set(KEY_TERMS, data.terms);
+    renderHistory();
+    toast("已成功匯入 " + data.history.length + " 筆會議紀錄");
+  } catch (err) {
+    alertBlock("匯入備份失敗：" + err.message);
+  }
+});
+
+/* ==== 純離線 ZIP 打包引擎（零外連 CDN，供 .docx 與 .pptx 共用）==== */
+const CRC32_TABLE = (function () {
+  const tbl = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    tbl[i] = c >>> 0;
+  }
+  return tbl;
+})();
+
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    c = CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function createZipBlob(files, mimeType) {
+  const enc = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  files.forEach(f => {
+    const nameBytes = enc.encode(f.name);
+    const dataBytes = typeof f.data === "string" ? enc.encode(f.data) : f.data;
+    const crc = crc32(dataBytes);
+    const size = dataBytes.length;
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0x5821, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    localParts.push(lh, dataBytes);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0x5821, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    centralParts.push(ch);
+
+    offset += lh.length + dataBytes.length;
+  });
+
+  let cdSize = 0;
+  centralParts.forEach(p => { cdSize += p.length; });
+
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  return new Blob([...localParts, ...centralParts, eocd], { type: mimeType });
+}
+
+function xmlEsc(s) {
+  return String(s == null ? "" : s)
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 1500);
+}
+
+/* ==== 純離線 Word (.docx) 會議紀錄產生器 ==== */
+function buildDocxBlob(rec) {
+  const m = rec.minutes;
+  const headingFont = "Microsoft JhengHei";
+  const bodyFont = "DFKai-SB";
+
+  function wPara(text, opts) {
+    opts = opts || {};
+    const sz = (opts.size || 12) * 2;
+    const bold = opts.bold ? "<w:b/><w:bCs/>" : "";
+    const color = opts.color ? "<w:color w:val=\"" + opts.color + "\"/>" : "";
+    const jc = opts.align ? "<w:jc w:val=\"" + opts.align + "\"/>" : "";
+    const before = opts.before != null ? opts.before : 60;
+    const after = opts.after != null ? opts.after : 80;
+    const font = opts.font || bodyFont;
+    return "<w:p><w:pPr>" + jc + "<w:spacing w:before=\"" + before + "\" w:after=\"" + after + "\" w:line=\"300\" w:lineRule=\"auto\"/></w:pPr>" +
+      "<w:r><w:rPr><w:rFonts w:ascii=\"" + font + "\" w:eastAsia=\"" + font + "\" w:hAnsi=\"" + font + "\"/>" + bold + color +
+      "<w:sz w:val=\"" + sz + "\"/><w:szCs w:val=\"" + sz + "\"/></w:rPr>" +
+      "<w:t xml:space=\"preserve\">" + xmlEsc(text) + "</w:t></w:r></w:p>";
+  }
+
+  function wCell(text, widthTwips, opts) {
+    opts = opts || {};
+    const shd = opts.fill ? "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"" + opts.fill + "\"/>" : "";
+    return "<w:tc><w:tcPr><w:tcW w:w=\"" + widthTwips + "\" w:type=\"dxa\"/>" + shd +
+      "<w:tcMar><w:top w:w=\"90\" w:type=\"dxa\"/><w:bottom w:w=\"90\" w:type=\"dxa\"/><w:left w:w=\"120\" w:type=\"dxa\"/><w:right w:w=\"120\" w:type=\"dxa\"/></w:tcMar>" +
+      "<w:vAlign w:val=\"center\"/></w:tcPr>" +
+      wPara(text, { size: opts.size || 11, bold: !!opts.bold, align: opts.align || "left", color: opts.color, font: opts.font || bodyFont, before: 20, after: 20 }) +
+      "</w:tc>";
+  }
+
+  function wTable(rowsXml) {
+    return "<w:tbl><w:tblPr><w:tblW w:w=\"9638\" w:type=\"dxa\"/>" +
+      "<w:tblBorders>" +
+      "<w:top w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"0B3371\"/>" +
+      "<w:left w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"0B3371\"/>" +
+      "<w:bottom w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"0B3371\"/>" +
+      "<w:right w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"0B3371\"/>" +
+      "<w:insideH w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"9BB0CC\"/>" +
+      "<w:insideV w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"9BB0CC\"/>" +
+      "</w:tblBorders></w:tblPr>" + rowsXml + "</w:tbl>";
+  }
+
+  const body = [];
+  if (rec.isInternal) {
+    body.push(wPara("竹建瓦斯股份有限公司", { size: 16, bold: true, align: "center", color: "0B3371", font: headingFont, before: 0, after: 40 }));
+  }
+  body.push(wPara("會議紀錄", { size: 15, bold: true, align: "center", color: "0B3371", font: headingFont, before: 0, after: 140 }));
+
+  const metaRows = [
+    "<w:tr>" + wCell("會議名稱", 1800, { fill: "CED6E3", bold: true, font: headingFont }) + wCell(m.title, 7838, { bold: true }) + "</w:tr>",
+    "<w:tr>" + wCell("日期／時間", 1800, { fill: "CED6E3", bold: true, font: headingFont }) + wCell("民國 " + m.dateRoc + "　" + m.timeRange, 3019) +
+      wCell("地點／單位", 1800, { fill: "CED6E3", bold: true, font: headingFont }) + wCell(m.location, 3019) + "</w:tr>",
+    "<w:tr>" + wCell("主持人", 1800, { fill: "CED6E3", bold: true, font: headingFont }) + wCell(m.chair, 3019) +
+      wCell("紀錄人", 1800, { fill: "CED6E3", bold: true, font: headingFont }) + wCell(m.recorder, 3019) + "</w:tr>",
+    "<w:tr>" + wCell("出席人員", 1800, { fill: "CED6E3", bold: true, font: headingFont }) + wCell(m.attendees, 7838) + "</w:tr>"
+  ];
+  // 注意：為了讓所有列欄位數一致，改用固定 2 欄表格（標籤 1800 + 內容 7838）避免複雜 gridSpan 跑版
+  const safeMetaRows = [
+    "<w:tr>" + wCell("會議名稱", 1900, { fill: "CED6E3", bold: true, font: headingFont }) + wCell(m.title, 7738, { bold: true }) + "</w:tr>",
+    "<w:tr>" + wCell("日期與時間", 1900, { fill: "CED6E3", bold: true, font: headingFont }) + wCell("民國 " + m.dateRoc + "　" + m.timeRange, 7738) + "</w:tr>",
+    "<w:tr>" + wCell("地點／單位", 1900, { fill: "CED6E3", bold: true, font: headingFont }) + wCell(m.location, 7738) + "</w:tr>",
+    "<w:tr>" + wCell("主持人／紀錄", 1900, { fill: "CED6E3", bold: true, font: headingFont }) + wCell("主持人：" + m.chair + "　｜　紀錄人：" + m.recorder, 7738) + "</w:tr>",
+    "<w:tr>" + wCell("出席人員", 1900, { fill: "CED6E3", bold: true, font: headingFont }) + wCell(m.attendees, 7738) + "</w:tr>"
+  ];
+  void metaRows;
+  body.push(wTable(safeMetaRows.join("")));
+
+  body.push(wPara("壹、會議重點摘要", { size: 13, bold: true, color: "0B3371", font: headingFont, before: 200, after: 80 }));
+  (m.summary || []).forEach((s, i) => {
+    body.push(wPara((i + 1) + ". " + s, { size: 12, before: 30, after: 40 }));
+  });
+
+  if (rec.marks && rec.marks.length) {
+    body.push(wPara("貳、錄音重點時間標記", { size: 13, bold: true, color: "0B3371", font: headingFont, before: 180, after: 80 }));
+    rec.marks.forEach((mk, i) => {
+      body.push(wPara((i + 1) + ". [" + mk.time + "] " + mk.note, { size: 12, before: 20, after: 40 }));
+    });
+  }
+
+  body.push(wPara("參、決議事項", { size: 13, bold: true, color: "0B3371", font: headingFont, before: 180, after: 80 }));
+  (m.decisions || []).forEach((d, i) => {
+    body.push(wPara((i + 1) + ". " + d, { size: 12, bold: true, before: 30, after: 50 }));
+  });
+
+  body.push(wPara("肆、待辦事項追蹤表", { size: 13, bold: true, color: "0B3371", font: headingFont, before: 180, after: 80 }));
+  const actHeader = "<w:tr>" +
+    wCell("項次", 700, { fill: "CED6E3", bold: true, align: "center", font: headingFont }) +
+    wCell("工作內容", 4138, { fill: "CED6E3", bold: true, font: headingFont }) +
+    wCell("負責單位／人員", 1700, { fill: "CED6E3", bold: true, align: "center", font: headingFont }) +
+    wCell("預計完成日", 1400, { fill: "CED6E3", bold: true, align: "center", font: headingFont }) +
+    wCell("備註", 1700, { fill: "CED6E3", bold: true, font: headingFont }) + "</w:tr>";
+  const actRows = (m.actionItems && m.actionItems.length)
+    ? m.actionItems.map((a, i) => {
+      const fill = i % 2 === 1 ? "F0F4FA" : "";
+      return "<w:tr>" +
+        wCell(String(i + 1), 700, { fill: fill, align: "center" }) +
+        wCell(a.task, 4138, { fill: fill }) +
+        wCell(a.owner, 1700, { fill: fill, align: "center" }) +
+        wCell(a.dueDate, 1400, { fill: fill, align: "center" }) +
+        wCell(a.note || "—", 1700, { fill: fill }) + "</w:tr>";
+    }).join("")
+    : "<w:tr>" + wCell("—", 700, { align: "center" }) + wCell("本次無新增待辦事項", 4138) + wCell("—", 1700, { align: "center" }) + wCell("—", 1400, { align: "center" }) + wCell("—", 1700) + "</w:tr>";
+  body.push(wTable(actHeader + actRows));
+
+  if (rec.slides && rec.slides.glossary && rec.slides.glossary.length) {
+    body.push(wPara("伍、專有名詞白話說明", { size: 13, bold: true, color: "0B3371", font: headingFont, before: 180, after: 80 }));
+    const gHead = "<w:tr>" +
+      wCell("名詞", 2200, { fill: "CED6E3", bold: true, font: headingFont }) +
+      wCell("白話說明", 7438, { fill: "CED6E3", bold: true, font: headingFont }) + "</w:tr>";
+    const gRows = rec.slides.glossary.map((g, i) => {
+      const fill = i % 2 === 1 ? "F0F4FA" : "";
+      return "<w:tr>" + wCell(g.term, 2200, { fill: fill, bold: true }) + wCell(g.explanation, 7438, { fill: fill }) + "</w:tr>";
+    }).join("");
+    body.push(wTable(gHead + gRows));
+  }
+
+  if (m.detailedNotes && m.detailedNotes.trim()) {
+    body.push(wPara("陸、會議詳細整理紀要", { size: 13, bold: true, color: "0B3371", font: headingFont, before: 180, after: 80 }));
+    m.detailedNotes.split("\n").forEach(line => {
+      if (line.trim()) body.push(wPara(line.trim(), { size: 12, before: 20, after: 40 }));
+    });
+  }
+
+  const documentXml =
+    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+    "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">" +
+    "<w:body>" + body.join("") +
+    "<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/>" +
+    "<w:pgMar w:top=\"1134\" w:right=\"1134\" w:bottom=\"1134\" w:left=\"1134\" w:header=\"708\" w:footer=\"708\" w:gutter=\"0\"/></w:sectPr>" +
+    "</w:body></w:document>";
+
+  const contentTypesXml =
+    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+    "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
+    "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>" +
+    "<Default Extension=\"xml\" ContentType=\"application/xml\"/>" +
+    "<Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>" +
+    "</Types>";
+
+  const rootRelsXml =
+    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+    "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+    "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/>" +
+    "</Relationships>";
+
+  const docRelsXml =
+    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+    "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"/>";
+
+  return createZipBlob([
+    { name: "[Content_Types].xml", data: contentTypesXml },
+    { name: "_rels/.rels", data: rootRelsXml },
+    { name: "word/_rels/document.xml.rels", data: docRelsXml },
+    { name: "word/document.xml", data: documentXml }
+  ], "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+}
+
+/* ==== 純離線 PowerPoint (.pptx) 產生器（嚴格遵循竹建 tree-slides 規則）==== */
+function buildPptxBlob(rec) {
+  // 16:9 標準寬螢幕尺寸（13.333 in x 7.5 in = 12192000 x 6858000 EMU）
+  const SW = 12192000, SH = 6858000;
+  const EMU = 914400;
+  const inToEmu = v => Math.round(v * EMU);
+  const C_BLUE = "0B3371";
+  const C_LBLUE = "CED6E3";
+  const C_ULBLUE = "F0F4FA";
+  const C_RED = "FF0000";
+  const C_GREEN = "008000";
+  const C_LGREEN = "CCE6CC";
+  const isInt = !!rec.isInternal;
+  const sl = rec.slides;
+  const m = rec.minutes;
+
+  let shapeId = 2;
+  const nextId = () => shapeId++;
+
+  function rectShape(x, y, w, h, opts) {
+    opts = opts || {};
+    const id = nextId();
+    const prst = opts.round ? "roundRect" : "rect";
+    const fillXml = opts.fill ? "<a:solidFill><a:srgbClr val=\"" + opts.fill + "\"/></a:solidFill>" : "<a:noFill/>";
+    const lineXml = opts.line
+      ? "<a:ln w=\"" + ((opts.linePt || 1.2) * 12700) + "\"><a:solidFill><a:srgbClr val=\"" + opts.line + "\"/></a:solidFill></a:ln>"
+      : "<a:ln><a:noFill/></a:ln>";
+    const paras = (opts.lines || (opts.text != null ? [opts.text] : [])).map(line => {
+      const txt = typeof line === "string" ? line : line.text;
+      const sz = ((typeof line === "object" && line.size) || opts.size || 16) * 100;
+      const bold = ((typeof line === "object" && line.bold != null) ? line.bold : !!opts.bold) ? " b=\"1\"" : " b=\"0\"";
+      const clr = (typeof line === "object" && line.color) || opts.color || "14213D";
+      const algn = (typeof line === "object" && line.align) || opts.align || "l";
+      const font = (typeof line === "object" && line.font) || opts.font || "Microsoft JhengHei";
+      return "<a:p><a:pPr algn=\"" + algn + "\"/><a:r><a:rPr lang=\"zh-TW\" sz=\"" + sz + "\"" + bold + " dirty=\"0\">" +
+        "<a:solidFill><a:srgbClr val=\"" + clr + "\"/></a:solidFill>" +
+        "<a:latin typeface=\"" + font + "\"/><a:ea typeface=\"" + font + "\"/>" +
+        "</a:rPr><a:t>" + xmlEsc(txt) + "</a:t></a:r></a:p>";
+    }).join("") || "<a:p><a:endParaRPr lang=\"zh-TW\"/></a:p>";
+
+    const anchor = opts.valign || "ctr";
+    const padL = inToEmu(opts.padX != null ? opts.padX : 0.12);
+    const padT = inToEmu(opts.padY != null ? opts.padY : 0.06);
+    return "<p:sp>" +
+      "<p:nvSpPr><p:cNvPr id=\"" + id + "\" name=\"Shape " + id + "\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>" +
+      "<p:spPr><a:xfrm><a:off x=\"" + inToEmu(x) + "\" y=\"" + inToEmu(y) + "\"/><a:ext cx=\"" + inToEmu(w) + "\" cy=\"" + inToEmu(h) + "\"/></a:xfrm>" +
+      "<a:prstGeom prst=\"" + prst + "\"><a:avLst/></a:prstGeom>" + fillXml + lineXml + "</p:spPr>" +
+      "<p:txBody><a:bodyPr wrap=\"square\" anchor=\"" + anchor + "\" lIns=\"" + padL + "\" rIns=\"" + padL + "\" tIns=\"" + padT + "\" bIns=\"" + padT + "\"/>" +
+      "<a:lstStyle/>" + paras + "</p:txBody></p:sp>";
+  }
+
+  function tableShape(x, y, w, h, colWidthsIn, headers, rows) {
+    const id = nextId();
+    const gridCols = colWidthsIn.map(cw => "<a:gridCol w=\"" + inToEmu(cw) + "\"/>").join("");
+    function tcXml(text, fill, bold, color, align) {
+      return "<a:tc><a:txBody><a:bodyPr anchor=\"ctr\" lIns=\"91440\" rIns=\"91440\" tIns=\"54864\" bIns=\"54864\"/><a:lstStyle/>" +
+        "<a:p><a:pPr algn=\"" + (align || "l") + "\"/><a:r><a:rPr lang=\"zh-TW\" sz=\"1400\" b=\"" + (bold ? "1" : "0") + "\" dirty=\"0\">" +
+        "<a:solidFill><a:srgbClr val=\"" + (color || "14213D") + "\"/></a:solidFill>" +
+        "<a:latin typeface=\"Microsoft JhengHei\"/><a:ea typeface=\"Microsoft JhengHei\"/>" +
+        "</a:rPr><a:t>" + xmlEsc(text) + "</a:t></a:r></a:p></a:txBody>" +
+        "<a:tcPr marL=\"91440\" marR=\"91440\" marT=\"54864\" marB=\"54864\">" +
+        "<a:lnL w=\"12700\"><a:solidFill><a:srgbClr val=\"" + C_LBLUE + "\"/></a:solidFill></a:lnL>" +
+        "<a:lnR w=\"12700\"><a:solidFill><a:srgbClr val=\"" + C_LBLUE + "\"/></a:solidFill></a:lnR>" +
+        "<a:lnT w=\"12700\"><a:solidFill><a:srgbClr val=\"" + C_LBLUE + "\"/></a:solidFill></a:lnT>" +
+        "<a:lnB w=\"12700\"><a:solidFill><a:srgbClr val=\"" + C_LBLUE + "\"/></a:solidFill></a:lnB>" +
+        "<a:solidFill><a:srgbClr val=\"" + fill + "\"/></a:solidFill></a:tcPr></a:tc>";
+    }
+    const rowH = inToEmu(h / (rows.length + 1));
+    const headRow = "<a:tr h=\"" + rowH + "\">" + headers.map(hd => tcXml(hd, C_LBLUE, true, C_BLUE, "ctr")).join("") + "</a:tr>";
+    const dataRows = rows.map((r, ri) => {
+      const bg = ri % 2 === 1 ? C_ULBLUE : "FFFFFF";
+      return "<a:tr h=\"" + rowH + "\">" + r.map((cell, ci) => tcXml(cell, bg, false, "14213D", ci === 0 ? "ctr" : "l")).join("") + "</a:tr>";
+    }).join("");
+
+    return "<p:graphicFrame>" +
+      "<p:nvGraphicFramePr><p:cNvPr id=\"" + id + "\" name=\"Table " + id + "\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>" +
+      "<p:xfrm><a:off x=\"" + inToEmu(x) + "\" y=\"" + inToEmu(y) + "\"/><a:ext cx=\"" + inToEmu(w) + "\" cy=\"" + inToEmu(h) + "\"/></p:xfrm>" +
+      "<a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\">" +
+      "<a:tbl><a:tblPr firstRow=\"1\" bandRow=\"1\"/><a:tblGrid>" + gridCols + "</a:tblGrid>" + headRow + dataRows + "</a:tbl>" +
+      "</a:graphicData></a:graphic></p:graphicFrame>";
+  }
+
+  function addMasterChrome(shapes, stepIdx, totalSteps, slideTag, pageTitle, bottomConclusion, caution) {
+    // 頁首（公司母片 2：ISO9001:2015）
+    if (isInt) {
+      shapes.push(rectShape(0.45, 0.14, 4.0, 0.28, { text: "竹建瓦斯股份有限公司", size: 11, bold: true, color: C_BLUE, align: "l", padX: 0 }));
+      shapes.push(rectShape(9.2, 0.14, 3.68, 0.28, { text: "ISO9001:2015", size: 11, bold: true, color: C_BLUE, align: "r", padX: 0 }));
+    }
+    shapes.push(rectShape(0.45, 0.44, 12.43, 0.03, { fill: C_LBLUE }));
+
+    // 進度條（上方，公司頁首下面；目前這站實心深藍，其餘淡藍）
+    const barCount = Math.max(2, totalSteps);
+    const barGap = 0.08;
+    const barW = (8.6 - barGap * (barCount - 1)) / barCount;
+    for (let i = 0; i < barCount; i++) {
+      const active = i === stepIdx;
+      shapes.push(rectShape(0.45 + i * (barW + barGap), 0.56, barW, 0.14, {
+        fill: active ? C_BLUE : C_LBLUE,
+        round: true
+      }));
+    }
+
+    // 右上角圖表編號小標籤
+    if (slideTag) {
+      shapes.push(rectShape(10.8, 0.52, 2.08, 0.36, {
+        fill: C_ULBLUE, line: C_BLUE, linePt: 1.2, round: true,
+        text: slideTag, size: 12, bold: true, color: C_BLUE, align: "ctr"
+      }));
+    }
+
+    // 頁標題（淡藍大面積，絕不用深藍大塊）
+    shapes.push(rectShape(0.45, 0.96, caution ? 8.3 : 12.43, 0.62, {
+      fill: C_ULBLUE, line: C_LBLUE, linePt: 1, round: true,
+      text: pageTitle, size: 22, bold: true, color: C_BLUE, align: "l", padX: 0.18
+    }));
+
+    // 若有 ⚠ 注意標籤（每張最多 1 個，紅底白字）
+    if (caution) {
+      shapes.push(rectShape(8.9, 0.96, 3.98, 0.62, {
+        fill: C_RED, round: true,
+        text: "⚠ 注意：" + caution.slice(0, 26), size: 13, bold: true, color: "FFFFFF", align: "ctr", padX: 0.1
+      }));
+    }
+
+    // 底部一句結論（公司頁尾上面）
+    if (bottomConclusion) {
+      shapes.push(rectShape(0.45, 6.26, 12.43, 0.62, {
+        fill: C_ULBLUE, line: C_BLUE, linePt: 1.5, round: true,
+        text: "結論：" + bottomConclusion, size: 16, bold: true, color: C_BLUE, align: "l", padX: 0.2
+      }));
+    }
+
+    // 頁尾（公司網址）
+    if (isInt) {
+      shapes.push(rectShape(0.45, 7.0, 12.43, 0.34, {
+        text: "www.chuchien.com.tw", size: 11, color: C_BLUE, align: "r", padX: 0
+      }));
+    }
+  }
+
+  function wrapSlideXml(shapes, bgHex) {
+    const bgXml = bgHex
+      ? "<p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"" + bgHex + "\"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>"
+      : "<p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>";
+    return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<p:sld xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\">" +
+      "<p:cSld>" + bgXml +
+      "<p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>" +
+      "<p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr>" +
+      shapes.join("") + "</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>";
+  }
+
+  const slidesXml = [];
+  const chapters = sl.chapters || [];
+  const totalProgressSteps = chapters.length + 2; // 架構 + 各章 + 結論
+
+  // 1. 封面頁（藍底白字，套竹建股東會簡報封面風格）
+  {
+    const s = [];
+    // 上方公司識別紅／綠／淡藍三色細飾條
+    if (isInt) {
+      s.push(rectShape(0, 0, 4.44, 0.16, { fill: C_RED }));
+      s.push(rectShape(4.44, 0, 4.45, 0.16, { fill: C_GREEN }));
+      s.push(rectShape(8.89, 0, 4.45, 0.16, { fill: C_LBLUE }));
+      s.push(rectShape(0.9, 1.0, 11.5, 0.7, { text: "竹建瓦斯股份有限公司", size: 28, bold: true, color: "FFFFFF", align: "ctr" }));
+    }
+    s.push(rectShape(1.2, 2.05, 10.9, 0.05, { fill: C_LBLUE }));
+    s.push(rectShape(0.8, 2.35, 11.73, 1.85, { text: sl.coverTitle || m.title, size: 36, bold: true, color: "FFFFFF", align: "ctr" }));
+    s.push(rectShape(1.2, 4.45, 10.9, 0.05, { fill: C_LBLUE }));
+    s.push(rectShape(0.9, 4.9, 11.5, 0.55, { text: "報告人：" + (sl.presenter || m.recorder), size: 20, color: C_ULBLUE, align: "ctr" }));
+    s.push(rectShape(0.9, 5.55, 11.5, 0.5, { text: "日期：中華民國 " + m.dateRoc, size: 18, color: C_LBLUE, align: "ctr" }));
+    slidesXml.push(wrapSlideXml(s, C_BLUE));
+  }
+
+  // 2. 開場與整份樹狀架構圖
+  {
+    const s = [];
+    addMasterChrome(s, 0, totalProgressSteps, "圖一｜整份架構", "開場與整份樹狀圖", sl.openingHook || "先掌握整體架構，再逐章看決議與分工。", "");
+    // 樹根節點
+    s.push(rectShape(4.1, 1.72, 5.1, 0.62, {
+      fill: C_LBLUE, line: C_BLUE, linePt: 1.8, round: true,
+      text: (sl.coverTitle || m.title).slice(0, 22), size: 17, bold: true, color: C_BLUE, align: "ctr"
+    }));
+    // 分支卡片（3～5 章）
+    const cnt = Math.max(1, Math.min(5, chapters.length));
+    const gap = 0.18;
+    const cardW = (12.43 - gap * (cnt - 1)) / cnt;
+    for (let i = 0; i < cnt; i++) {
+      const ch = chapters[i];
+      const cx = 0.45 + i * (cardW + gap);
+      const subLines = [{ text: (i + 1) + ". " + ch.title, size: 15, bold: true, color: C_BLUE, align: "ctr" }];
+      (ch.subtopics || []).slice(0, 4).forEach(st => {
+        subLines.push({ text: "• " + st, size: 13, bold: false, color: "14213D", align: "l" });
+      });
+      s.push(rectShape(cx, 2.55, cardW, 2.05, {
+        fill: C_ULBLUE, line: C_BLUE, linePt: 1.4, round: true, lines: subLines, valign: "t", padY: 0.12
+      }));
+    }
+    // 3 個開場問號
+    const qs = sl.openingQuestions || [];
+    const qLines = [{ text: "本次簡報要回答的 3 個關鍵問題：", size: 14, bold: true, color: C_GREEN, align: "l" }];
+    qs.slice(0, 3).forEach((q, qi) => {
+      qLines.push({ text: "Q" + (qi + 1) + "：" + q, size: 14, bold: false, color: "14213D", align: "l" });
+    });
+    s.push(rectShape(0.45, 4.78, 12.43, 1.32, {
+      fill: C_LGREEN, line: C_GREEN, linePt: 1.2, round: true, lines: qLines, valign: "t", padX: 0.18, padY: 0.08
+    }));
+    slidesXml.push(wrapSlideXml(s, "FFFFFF"));
+  }
+
+  // 3. 各章內容頁
+  chapters.forEach((ch, idx) => {
+    const s = [];
+    const tag = "步驟 " + (idx + 1) + "／共 " + chapters.length + " 章";
+    addMasterChrome(s, idx + 1, totalProgressSteps, tag, "第 " + (idx + 1) + " 章：" + ch.title, ch.bottomConclusion, ch.caution);
+
+    // 左側小樹狀導覽（標亮本章、其餘淡化）
+    const navLines = [{ text: "🌳 章節位置", size: 14, bold: true, color: C_BLUE, align: "l" }];
+    chapters.forEach((c2, j) => {
+      navLines.push({
+        text: (j === idx ? "▶ " : "○ ") + (j + 1) + ". " + c2.title,
+        size: j === idx ? 14 : 13,
+        bold: j === idx,
+        color: j === idx ? C_BLUE : "6E7F99",
+        align: "l"
+      });
+    });
+    s.push(rectShape(0.45, 1.76, 3.35, 4.3, {
+      fill: C_ULBLUE, line: C_LBLUE, linePt: 1.2, round: true, lines: navLines, valign: "t", padX: 0.16, padY: 0.14
+    }));
+
+    // 右側本章主圖（條列重點卡片）
+    const pts = (ch.points && ch.points.length) ? ch.points : ["待補充本章重點"];
+    const maxPts = Math.min(5, pts.length);
+    const ptGap = 0.12;
+    const ptH = (4.3 - ptGap * (maxPts - 1)) / maxPts;
+    for (let k = 0; k < maxPts; k++) {
+      const py = 1.76 + k * (ptH + ptGap);
+      s.push(rectShape(4.0, py, 8.88, ptH, {
+        fill: k % 2 === 0 ? "FFFFFF" : C_ULBLUE,
+        line: C_LBLUE,
+        linePt: 1.3,
+        round: true,
+        text: "0" + (k + 1) + "　" + pts[k],
+        size: 16,
+        bold: false,
+        color: "14213D",
+        align: "l",
+        padX: 0.2
+      }));
+    }
+    slidesXml.push(wrapSlideXml(s, "FFFFFF"));
+  });
+
+  // 4. 結論與待辦追蹤頁（每張表嚴格上限 5 列，超過自動分頁）
+  const acts = m.actionItems || [];
+  const actChunks = [];
+  for (let i = 0; i < acts.length; i += 5) actChunks.push(acts.slice(i, i + 5));
+  if (!actChunks.length) actChunks.push([]);
+
+  actChunks.forEach((chunk, ci) => {
+    const s = [];
+    const tLabel = actChunks.length > 1 ? ("表一（" + (ci + 1) + "／" + actChunks.length + "）") : "表一｜結論與待辦";
+    addMasterChrome(s, totalProgressSteps - 1, totalProgressSteps, tLabel, "結論與待辦追蹤", "請各負責單位依期限回報執行進度。", "");
+
+    if (ci === 0) {
+      // 上方 3 個結論卡
+      const cons = sl.conclusions || [];
+      const cw = (12.43 - 0.36) / 3;
+      for (let i = 0; i < 3; i++) {
+        s.push(rectShape(0.45 + i * (cw + 0.18), 1.72, cw, 1.15, {
+          fill: C_LGREEN, line: C_GREEN, linePt: 1.2, round: true,
+          lines: [
+            { text: "結論 " + (i + 1), size: 13, bold: true, color: C_GREEN, align: "l" },
+            { text: cons[i] || "依會議決議辦理", size: 14, bold: false, color: "14213D", align: "l" }
+          ],
+          valign: "t", padX: 0.14, padY: 0.08
+        }));
+      }
+      // 下方待辦表（最多 5 列）
+      const rows = chunk.length
+        ? chunk.map((a, idx) => [String(idx + 1), a.task, a.owner, a.dueDate])
+        : [["—", "本次無新增待辦事項", "—", "—"]];
+      s.push(tableShape(0.45, 3.04, 12.43, 3.04, [0.9, 6.73, 2.6, 2.2], ["項次", "待辦工作內容", "負責單位／人", "預計完成日"], rows));
+    } else {
+      const startNo = ci * 5 + 1;
+      const rows = chunk.map((a, idx) => [String(startNo + idx), a.task, a.owner, a.dueDate]);
+      s.push(tableShape(0.45, 1.8, 12.43, 4.2, [0.9, 6.73, 2.6, 2.2], ["項次", "待辦工作內容", "負責單位／人", "預計完成日"], rows));
+    }
+    slidesXml.push(wrapSlideXml(s, "FFFFFF"));
+  });
+
+  // 5. 名詞總表頁（若有名詞，每表上限 5 列自動拆頁）
+  const gl = sl.glossary || [];
+  for (let i = 0; i < gl.length; i += 5) {
+    const chunk = gl.slice(i, i + 5);
+    const s = [];
+    const pNum = Math.floor(i / 5) + 1;
+    const pTot = Math.ceil(gl.length / 5);
+    addMasterChrome(
+      s,
+      totalProgressSteps - 1,
+      totalProgressSteps,
+      pTot > 1 ? ("表二（" + pNum + "／" + pTot + "）") : "表二｜名詞總表",
+      "名詞總表（白話一句話）",
+      "把專有名詞翻譯成白話，讓跨部門溝通零障礙。",
+      ""
+    );
+    const rows = chunk.map((g, idx) => [String(i + idx + 1), g.term, g.explanation]);
+    s.push(tableShape(0.45, 1.82, 12.43, 4.2, [0.9, 3.1, 8.43], ["項次", "專有名詞", "白話一句解釋"], rows));
+    slidesXml.push(wrapSlideXml(s, "FFFFFF"));
+  }
+
+  // 6. 最後一頁「謝謝指導」（嚴格遵守 tree-slides：純白底、黑字、新細明體、不加粗、沒有框）
+  {
+    const s = [
+      rectShape(1.5, 2.8, 10.33, 1.8, {
+        text: "謝謝指導",
+        size: 54,
+        bold: false,
+        color: "000000",
+        align: "ctr",
+        font: "PMingLiU"
+      })
+    ];
+    slidesXml.push(wrapSlideXml(s, "FFFFFF"));
+  }
+
+  // 組合標準 OOXML 簡報套件檔案
+  const files = [];
+  const slideOverrides = [];
+  const presSlideIds = [];
+  const presSlideRels = [];
+
+  slidesXml.forEach((xml, i) => {
+    const num = i + 1;
+    const rId = "rId" + (num + 1);
+    files.push({ name: "ppt/slides/slide" + num + ".xml", data: xml });
+    files.push({
+      name: "ppt/slides/_rels/slide" + num + ".xml.rels",
+      data: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+        "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+        "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout1.xml\"/>" +
+        "</Relationships>"
+    });
+    slideOverrides.push("<Override PartName=\"/ppt/slides/slide" + num + ".xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slide+xml\"/>");
+    presSlideIds.push("<p:sldId id=\"" + (256 + num) + "\" r:id=\"" + rId + "\"/>");
+    presSlideRels.push("<Relationship Id=\"" + rId + "\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide\" Target=\"slides/slide" + num + ".xml\"/>");
+  });
+
+  files.push({
+    name: "[Content_Types].xml",
+    data: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
+      "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>" +
+      "<Default Extension=\"xml\" ContentType=\"application/xml\"/>" +
+      "<Override PartName=\"/ppt/presentation.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml\"/>" +
+      "<Override PartName=\"/ppt/slideMasters/slideMaster1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml\"/>" +
+      "<Override PartName=\"/ppt/slideLayouts/slideLayout1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml\"/>" +
+      "<Override PartName=\"/ppt/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\"/>" +
+      slideOverrides.join("") + "</Types>"
+  });
+
+  files.push({
+    name: "_rels/.rels",
+    data: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+      "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"ppt/presentation.xml\"/>" +
+      "</Relationships>"
+  });
+
+  files.push({
+    name: "ppt/presentation.xml",
+    data: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<p:presentation xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\">" +
+      "<p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/></p:sldMasterIdLst>" +
+      "<p:sldIdLst>" + presSlideIds.join("") + "</p:sldIdLst>" +
+      "<p:sldSz cx=\"" + SW + "\" cy=\"" + SH + "\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/></p:presentation>"
+  });
+
+  files.push({
+    name: "ppt/_rels/presentation.xml.rels",
+    data: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+      "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"slideMasters/slideMaster1.xml\"/>" +
+      presSlideRels.join("") + "</Relationships>"
+  });
+
+  files.push({
+    name: "ppt/slideMasters/slideMaster1.xml",
+    data: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<p:sldMaster xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\">" +
+      "<p:cSld><p:bg><p:bgRef idx=\"1001\"><a:schemeClr val=\"bg1\"/></p:bgRef></p:bg>" +
+      "<p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>" +
+      "<p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>" +
+      "<p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/>" +
+      "<p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/></p:sldLayoutIdLst></p:sldMaster>"
+  });
+
+  files.push({
+    name: "ppt/slideMasters/_rels/slideMaster1.xml.rels",
+    data: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+      "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout1.xml\"/>" +
+      "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"../theme/theme1.xml\"/>" +
+      "</Relationships>"
+  });
+
+  files.push({
+    name: "ppt/slideLayouts/slideLayout1.xml",
+    data: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"blank\" preserve=\"1\">" +
+      "<p:cSld name=\"Blank\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>" +
+      "<p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>" +
+      "<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>"
+  });
+
+  files.push({
+    name: "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
+    data: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+      "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/>" +
+      "</Relationships>"
+  });
+
+  files.push({
+    name: "ppt/theme/theme1.xml",
+    data: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+      "<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"ChuchienTheme\">" +
+      "<a:themeElements><a:clrScheme name=\"Chuchien\">" +
+      "<a:dk1><a:srgbClr val=\"000000\"/></a:dk1><a:lt1><a:srgbClr val=\"FFFFFF\"/></a:lt1>" +
+      "<a:dk2><a:srgbClr val=\"0B3371\"/></a:dk2><a:lt2><a:srgbClr val=\"F0F4FA\"/></a:lt2>" +
+      "<a:accent1><a:srgbClr val=\"0B3371\"/></a:accent1><a:accent2><a:srgbClr val=\"008000\"/></a:accent2>" +
+      "<a:accent3><a:srgbClr val=\"FF0000\"/></a:accent3><a:accent4><a:srgbClr val=\"CED6E3\"/></a:accent4>" +
+      "<a:accent5><a:srgbClr val=\"CCE6CC\"/></a:accent5><a:accent6><a:srgbClr val=\"FFCCCC\"/></a:accent6>" +
+      "<a:hlink><a:srgbClr val=\"0B3371\"/></a:hlink><a:folHlink><a:srgbClr val=\"4A5872\"/></a:folHlink>" +
+      "</a:clrScheme><a:fontScheme name=\"ChuchienFonts\">" +
+      "<a:majorFont><a:latin typeface=\"Microsoft JhengHei\"/><a:ea typeface=\"Microsoft JhengHei\"/><a:cs typeface=\"Microsoft JhengHei\"/></a:majorFont>" +
+      "<a:minorFont><a:latin typeface=\"Microsoft JhengHei\"/><a:ea typeface=\"Microsoft JhengHei\"/><a:cs typeface=\"Microsoft JhengHei\"/></a:minorFont>" +
+      "</a:fontScheme><a:fmtScheme name=\"Basic\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill></a:fillStyleLst>" +
+      "<a:lnStyleLst><a:ln w=\"9525\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill></a:ln><a:ln w=\"9525\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill></a:ln><a:ln w=\"9525\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill></a:ln></a:lnStyleLst>" +
+      "<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>" +
+      "<a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill></a:bgFillStyleLst>" +
+      "</a:fmtScheme></a:themeElements></a:theme>"
+  });
+
+  return createZipBlob(files, "application/vnd.openxmlformats-officedocument.presentationml.presentation");
+}
+
+document.getElementById("dlDocxBtn").addEventListener("click", () => {
+  const rec = collectEditsFromForm();
+  if (!rec) return;
+  try {
+    const blob = buildDocxBlob(rec);
+    triggerDownload(blob, safeFileName(rec.minutes.title) + "_會議紀錄_" + rec.minutes.dateRoc + ".docx");
+    toast("已下載 Word 會議紀錄（.docx）");
+  } catch (err) {
+    alertBlock("產出 Word 檔失敗：" + err.message);
+  }
+});
+
+document.getElementById("dlPptxBtn").addEventListener("click", () => {
+  const rec = collectEditsFromForm();
+  if (!rec) return;
+  try {
+    const blob = buildPptxBlob(rec);
+    triggerDownload(blob, safeFileName(rec.slides.coverTitle || rec.minutes.title) + "_簡報_" + rec.minutes.dateRoc + ".pptx");
+    toast("已下載簡報檔（.pptx）");
+  } catch (err) {
+    alertBlock("產出簡報檔失敗：" + err.message);
+  }
+});
+
+/* ==== 初始化 ==== */
+updateKeyBadge();
+if (!store.get(KEY_TOUR, 0)) {
+  setTimeout(() => startTour(0), 600);
+}
+</script>
+</body>
+</html>
