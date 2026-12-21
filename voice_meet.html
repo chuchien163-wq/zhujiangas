@@ -10,7 +10,7 @@
 <link rel="manifest" href="voice_meet.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="voice_meet_icon192.png">
 <link rel="apple-touch-icon" href="voice_meet_icon192.png">
-<title>竹建會議快記 v2.2</title>
+<title>竹建會議快記 v2.3</title>
 <style>
 /* ==== 竹建 8 套樣式（themes.css 完整內嵌，不外連外部套件）==== */
 :root,[data-theme="s1"]{
@@ -138,6 +138,7 @@ th{background:var(--surface2)}
 .quick-preview{width:100%;max-width:620px;text-align:left;background:var(--surface);border:3px solid var(--primary);border-radius:16px;padding:16px;margin-top:10px}
 .quick-preview h3{margin:0 0 8px;color:var(--primary);font-size:1.1em}
 .quick-preview ul{margin:4px 0 10px;padding-left:22px}
+.save-path-box{margin-top:10px;padding:12px 14px;border-radius:12px;background:#fff8db;border:2px solid #d97706;color:#5c3400;font-size:.92em;line-height:1.55}
 .row-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
 .row-left{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
@@ -188,7 +189,7 @@ th{background:var(--surface2)}
       <div class="row-left">
         <button class="btn ghost menu-toggle" id="menuBtn" aria-controls="side" aria-expanded="false">☰ 選單</button>
         <span class="where" id="where">你在：一鍵錄音</span>
-        <span class="ver-pill" id="verBadge">v2.2</span>
+        <span class="ver-pill" id="verBadge">v2.3</span>
       </div>
       <div class="row-left no-print">
         <span class="badge ok" id="speechSupportBadge">免金鑰即時轉字</span>
@@ -203,19 +204,19 @@ th{background:var(--surface2)}
         <div class="body">
           <div class="rec-stage">
             <div class="mode-switch" role="tablist" aria-label="收音模式切換">
-              <button type="button" class="mode-btn active" id="modeSpeechBtn" role="tab" aria-selected="true">🎙 講話即時轉文字<br><span style="font-size:.82em;font-weight:400">開口直接變文字</span></button>
-              <button type="button" class="mode-btn" id="modeAudioBtn" role="tab" aria-selected="false">🔴 純高音質錄音<br><span style="font-size:.82em;font-weight:400">長會議／台語用</span></button>
+              <button type="button" class="mode-btn active" id="modeAudioBtn" role="tab" aria-selected="true">🔴 純高音質錄音（推薦）<br><span style="font-size:.82em;font-weight:400">不漏字／中英台全收</span></button>
+              <button type="button" class="mode-btn" id="modeSpeechBtn" role="tab" aria-selected="false">🎙 講話即時轉文字<br><span style="font-size:.82em;font-weight:400">個人短筆記用</span></button>
             </div>
             <div class="lang-bar" role="group" aria-label="收音語言選擇">
               <button type="button" class="lang-btn active" data-lang="zh-TW" aria-pressed="true">🇹🇼 中文（台灣）</button>
               <button type="button" class="lang-btn" data-lang="en-US" aria-pressed="false">🇺🇸 英文</button>
               <button type="button" class="lang-btn" data-lang="nan-TW" aria-pressed="false">🗣 台語／中台混講</button>
             </div>
-            <div class="mode-hint" id="modeHint">目前是「講話即時轉文字（中文）」：只開語音辨識，不跟錄音搶麥克風，手機放近一點講話就會馬上出字。</div>
+            <div class="mode-hint" id="modeHint">目前是「純高音質錄音（推薦）」：連續錄音一秒都不漏，中、英、台語全收，錄完一鍵存檔並帶指令丟 Gemini 最準。</div>
 
             <button type="button" class="rec-btn" id="mainRecBtn" aria-label="開始或停止收音">
-              <span class="ico" id="recBtnIco">🎙</span>
-              <span id="recBtnText">按一下開始轉文字</span>
+              <span class="ico" id="recBtnIco">🔴</span>
+              <span id="recBtnText">按一下開始純錄音</span>
             </button>
 
             <div class="rec-timer" id="recTimer" aria-live="off">00:00</div>
@@ -224,7 +225,7 @@ th{background:var(--surface2)}
               <span class="badge ok" id="wakeBadge" hidden>🔆 防休眠開啟</span>
             </div>
 
-            <div class="wave-wrap" id="waveWrap" aria-hidden="true" hidden>
+            <div class="wave-wrap" id="waveWrap" aria-hidden="true">
               <canvas id="waveCanvas" width="520" height="52"></canvas>
             </div>
 
@@ -284,11 +285,12 @@ th{background:var(--surface2)}
             <div class="audio-box" id="audioReadyBox" hidden>
               <div style="font-weight:700" id="audioReadyInfo">錄音已自動保存進本機（關掉網頁也不會不見）</div>
               <audio id="audioPlayer" controls></audio>
-              <div class="row-left" style="margin-top:6px">
-                <a class="btn ghost" id="downloadAudioBtn" download="meeting_audio.webm">💾 下載原始錄音檔</a>
-                <button type="button" class="btn ghost" id="copyAudioPromptBtn">📋 複製給 Gemini APP 整理指令</button>
+              <div class="row-left" style="margin-top:8px">
+                <button type="button" class="btn gemini" id="oneClickGeminiAudioBtn">🚀 一鍵下載音檔＋複製指令＋開 Gemini</button>
+                <button type="button" class="btn accent" id="shareAudioBtn">📤 手機直接分享（音檔＋指令）</button>
+                <a class="btn ghost" id="downloadAudioBtn" download="meeting_audio.webm">💾 只下載錄音檔</a>
               </div>
-              <p class="muted" style="margin:6px 0 0">長會議小技巧：下載錄音檔後丟進手機免費的 Gemini APP，貼上這段指令就能 10 秒轉出精準紀錄。</p>
+              <div class="save-path-box" id="savePathBox" hidden></div>
             </div>
           </div>
         </div>
@@ -579,7 +581,7 @@ th{background:var(--surface2)}
             <li>開完會按紅色「⏹ 結束並整理」：原始錄音檔自動永久保存在手機裡，同時系統自動把逐字稿排好「會議紀錄（Word）」與「竹建股東會風格簡報（PPT）」。</li>
             <li>在畫面上微調錯字後，直接按按鈕下載 `.docx` 或 `.pptx`；如果會議很長想再精修，也可點「📋 複製逐字稿給 AI 精修」貼去你平常在用的 Gemini 或 Claude 聊天室。</li>
           </ol>
-          <p class="muted">目前版本：<strong id="helpVerText">v2.2</strong>｜更新內容：<span id="helpWhatsNew"></span></p>
+          <p class="muted">目前版本：<strong id="helpVerText">v2.3</strong>｜更新內容：<span id="helpWhatsNew"></span></p>
         </div>
       </details>
     </section>
@@ -606,8 +608,8 @@ th{background:var(--surface2)}
 "use strict";
 
 /* ==== 系統常數與版本資訊 ==== */
-const APP_VERSION = "2.2";
-const WHATS_NEW = "新增語言切換（中文／英文／台語建議模式）、直達 Claude／ChatGPT／Gemini 精修鈕，以及正下方貼回結果立即顯示與下載 Word／PPT";
+const APP_VERSION = "2.3";
+const WHATS_NEW = "預設改為純高音質錄音（不漏字、中英台全收），新增一鍵合併「下載音檔＋複製指令＋開 Gemini」與明確標示手機下載位置、安卓原生分享音檔";
 const LS_PREFIX = "voice_meet_v2";
 const KEY_SETTINGS = LS_PREFIX + "_settings";
 const KEY_HISTORY = LS_PREFIX + "_history";
@@ -987,7 +989,7 @@ const IS_ANDROID = /Android/i.test(navigator.userAgent || "");
 })();
 
 const recState = {
-  mode: SpeechRecClass ? "speech" : "audio", // "speech" 或 "audio"，互斥不重疊
+  mode: "audio", // 預設純高音質錄音（不漏字、中英台全收）；可隨時切換 "speech"
   lang: "zh-TW", // "zh-TW" | "en-US" | "nan-TW"
   isRecording: false,
   isPaused: false,
@@ -1006,11 +1008,21 @@ const recState = {
   readyMime: "audio/webm",
   readyExt: "webm",
   readyUrl: null,
+  latestVaultItem: null,
   gotAudioStart: false,
   audioWatchdog: null,
   lastFinalText: "",
   lastFinalTime: 0
 };
+
+function makeAudioFilename(title, ext) {
+  const d = new Date();
+  const hhmm = String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
+  const base = safeFileName(title || "會議錄音");
+  const prefix = getTodayRoc() + "_" + hhmm + "_";
+  const finalBase = base.startsWith(getTodayRoc()) ? base : (prefix + base);
+  return finalBase + "." + (ext || "webm");
+}
 
 function setInterimStatus(msg, isError) {
   const el = document.getElementById("interimLine");
@@ -1436,13 +1448,38 @@ async function handleAudioRecordingStopped() {
 function showReadyAudio(item, prefix) {
   if (recState.readyUrl) URL.revokeObjectURL(recState.readyUrl);
   recState.readyUrl = URL.createObjectURL(item.blob);
+  recState.latestVaultItem = item;
   const mb = (item.size / (1024 * 1024)).toFixed(2);
+  const fname = item.filename || makeAudioFilename(item.title, item.ext);
+  item.filename = fname;
   document.getElementById("audioReadyInfo").textContent = prefix + "｜" + item.title + "（" + item.duration + "／" + mb + " MB）";
   document.getElementById("audioPlayer").src = recState.readyUrl;
   const dl = document.getElementById("downloadAudioBtn");
   dl.href = recState.readyUrl;
-  dl.download = safeFileName(item.title) + "." + (item.ext || "webm");
+  dl.download = fname;
   document.getElementById("audioReadyBox").hidden = false;
+}
+
+function showSavePathBanner(fname, alsoOpenedGemini) {
+  const box = document.getElementById("savePathBox");
+  box.hidden = false;
+  box.innerHTML =
+    "<strong>📁 檔案位置：手機「我的檔案 → 下載（Download）」資料夾最上面第 1 個</strong><br>" +
+    "檔名：<code>" + escapeHtml(fname) + "</code><br>" +
+    (alsoOpenedGemini
+      ? "✅ 精修指令也已自動複製！進到 Gemini 點「＋」選上面這個檔案，再於輸入框按「貼上」送出就好。"
+      : "（電腦版則在「下載」資料夾最上面第 1 個。）");
+}
+
+function getShareableMime(ext, fallbackMime) {
+  const e = String(ext || "").toLowerCase();
+  if (e === "m4a") return "audio/x-m4a";
+  if (e === "wav") return "audio/wav";
+  if (e === "mp4") return "video/mp4";
+  if (e === "webm") return "video/webm";
+  if (e === "weba") return "audio/webm";
+  if (e === "ogg") return "audio/ogg";
+  return fallbackMime || "video/webm";
 }
 
 // 開頁自動載入最新一筆本機錄音，讓使用者重整後依然看得到上次錄音
@@ -1786,8 +1823,56 @@ document.getElementById("sendGeminiBtn").addEventListener("click", () => {
   copyForExternalAI(document.getElementById("liveTranscript").value, recState.marks, "Gemini", "https://gemini.google.com/app");
 });
 
-document.getElementById("copyAudioPromptBtn").addEventListener("click", () => {
-  copyForExternalAI("", recState.marks, "Gemini", "https://gemini.google.com/app");
+document.getElementById("oneClickGeminiAudioBtn").addEventListener("click", async () => {
+  const item = recState.latestVaultItem;
+  if (!item || !item.blob) {
+    alertBlock("還沒有錄音檔喔！請先按紅色大按鈕錄音。");
+    return;
+  }
+  const fname = item.filename || makeAudioFilename(item.title, item.ext);
+  item.filename = fname;
+  // 1. 立即觸發下載到手機 Download 資料夾
+  triggerDownload(item.blob, fname);
+  // 2. 同步複製多語精修指令到剪貼簿
+  const prompt = buildRefinePrompt("", recState.marks);
+  try { await navigator.clipboard.writeText(prompt); } catch (e) {}
+  // 3. 在畫面上用醒目黃框寫明檔案放哪裡、叫什麼名字
+  showSavePathBanner(fname, true);
+  toast("已下載到「下載」資料夾並複製指令，正在幫你開啟 Gemini…");
+  // 4. 稍微延遲 450ms 確保手機下載已啟動，再開啟 Gemini
+  setTimeout(() => {
+    window.open("https://gemini.google.com/app", "_blank", "noopener");
+  }, 450);
+});
+
+document.getElementById("downloadAudioBtn").addEventListener("click", () => {
+  const item = recState.latestVaultItem;
+  if (item) showSavePathBanner(item.filename || makeAudioFilename(item.title, item.ext), false);
+});
+
+document.getElementById("shareAudioBtn").addEventListener("click", async () => {
+  const item = recState.latestVaultItem;
+  if (!item || !item.blob) {
+    alertBlock("還沒有錄音檔可以分享喔！請先按大按鈕錄音。");
+    return;
+  }
+  const fname = item.filename || makeAudioFilename(item.title, item.ext);
+  const prompt = buildRefinePrompt("", recState.marks);
+  try { await navigator.clipboard.writeText(prompt); } catch (e) {}
+
+  const shareMime = getShareableMime(item.ext, item.mime);
+  try {
+    const shareFile = new File([item.blob], fname, { type: shareMime });
+    const shareData = { files: [shareFile], title: item.title, text: prompt };
+    if (navigator.canShare && navigator.canShare(shareData)) {
+      await navigator.share(shareData);
+      toast("已送出分享！（精修指令也已同步複製在剪貼簿）");
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+  }
+  alertBlock("這支瀏覽器不支援直接分享音檔，請改按左邊藍色的「🚀 一鍵下載音檔＋複製指令＋開 Gemini」，一樣按一下就搞定！");
 });
 
 /* ==== 解析貼回來的 Claude／ChatGPT／Gemini 精修結果，直接顯示並轉 Word／PPT ==== */
