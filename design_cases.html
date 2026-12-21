@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v2.8｜竹建瓦斯</title>
+<title>設計案管理系統 v2.9｜竹建瓦斯</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -224,7 +224,8 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 .duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}.duo .clay,.flow{margin-bottom:22px}
 .flow ol{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0 0 10px}.flow li{padding:6px 15px;border-radius:99px;background:#f6e7de;color:#7d5a64}.flow li.on{background:#c4e8dc;color:#1c4a3e}.flow li.now{background:#ff8f7a;color:#3d1420;box-shadow:inset 0 -5px 7px #e56a57;font-size:20px}
 .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 18px;margin:0 0 10px}.kv div{border-top:3px dotted #efc9b7;padding-top:6px}.kv dt{font-size:16px;color:var(--muted)}.kv dd{margin:0;font-size:20px}
-.memo{list-style:none;margin:0;padding:0 0 8px}.memo li{border-top:3px dotted #efc9b7;padding:10px 0;overflow-wrap:anywhere}
+.memo{list-style:none;margin:0;padding:0 0 8px}.memo li.ed{display:flex;gap:10px;align-items:flex-start}.memo li.ed>span{flex:1;min-width:0}.memo .pen{flex:none;min-height:40px;padding:4px 14px}.memo li.fx{color:var(--muted);font-size:15px}.memo textarea{width:100%;min-height:76px;font:inherit;border-radius:14px;border:2px solid #efc9b7;padding:8px 12px;background:#fffdfb;color:var(--text)}.memo .mbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.memo li{border-top:3px dotted #efc9b7;padding:10px 0;overflow-wrap:anywhere}
 .docs{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:12px}.docs button{font:inherit;min-height:46px;padding:6px 18px;border:0;border-radius:99px;cursor:pointer;background:#ffd0ca;color:#8d1730;box-shadow:inset 0 -4px 6px #f0aaa2}.docs button.have{background:#a9e0d1;color:#123f36;box-shadow:inset 0 -4px 6px #6fbfa9}
 .seg{display:flex;gap:8px}.seg button[aria-pressed=true]{background:#ff8f7a;color:#3d1420}
 .sv{background:#fff6d9;border-radius:36px;padding:20px 26px;margin-bottom:22px;box-shadow:inset 0 -10px 14px #ecd9a4,inset 0 6px 10px #fff,0 12px 22px #d49a8055;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center}
@@ -275,7 +276,7 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 <div id="login" role="dialog" aria-labelledby="loginTitle">
   <form class="card" id="loginForm" autocomplete="on">
     <h2 id="loginTitle" style="margin-top:0">設計案管理系統</h2>
-    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v2.8</p>
+    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v2.9</p>
     <label for="acct">帳號</label><input id="acct" name="username" autocomplete="username" required>
     <label for="pw">密碼</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
     <div style="margin-top:16px"><button class="btn" id="loginBtn" type="submit">登入</button></div>
@@ -477,8 +478,8 @@ dialog{border-radius:34px;background:var(--surface)}dialog .dh{font-weight:400;f
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "2.8";
-const WHATS_NEW = "專案頁變簡單：最上面一塊就寫現在卡在誰、要按什麼；登記紙本改成「主管簽好了」「主管退回」";
+const APP_VERSION = "2.9";
+const WHATS_NEW = "聯絡和進度紀錄每一句都能直接改、刪掉";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -1616,10 +1617,26 @@ async function loadCaseLog() {
   LOGS = null; const id = CASE; loadSigns(id);
   try { const d = await jsonp({ action: "log", token: TOKEN }); if (!d.ok) { authFail(d); return; } if (id === CASE) { LOGS = d.logs; renderCase(); } } catch (e) { if (id === CASE) { LOGS = e.message; renderCase(); } }
 }
+/* 備註一句一句改：用原本的行號找，存之前再核對那一行沒被別人改過 */
+function memoEdit(c, li) {
+  const i = Number(li.dataset.mi), old = String(c.備註 || "").split("\n")[i];
+  li.innerHTML = "<span><textarea aria-label='改這一句' maxlength='500'></textarea><span class='mbtn'><button type='button' class='btn small' data-m='save'>存檔</button><button type='button' class='btn ghost small' data-m='del'>刪掉這句</button><button type='button' class='btn ghost small' data-m='no'>取消</button></span></span>";
+  const ta = li.querySelector("textarea"); ta.value = old.trim(); ta.focus();
+  const put = async v => {
+    const cur = DATA.cases.find(x => x.id === c.id), lines = String(cur.備註 || "").split("\n");
+    if (lines[i] !== old) { alertBlock("這一句剛剛被改過了，已重新整理，請再改一次。"); return renderCase(); }
+    if (v === null) lines.splice(i, 1); else lines[i] = v;
+    li.querySelectorAll("button").forEach(b => b.disabled = true);
+    if (await saveRec({ id: c.id, 備註: lines.join("\n").replace(/^\n+|\n+$/g, "") }, cur.版本)) { toast("已存 ✔"); loadCaseLog(); } else renderCase();
+  };
+  li.querySelector("[data-m=save]").onclick = () => { const v = ta.value.replace(/\s*\n\s*/g, " ").trim(); if (!v) return li.querySelector("[data-m=del]").click(); if (v === old.trim()) return renderCase(); put(v); };
+  li.querySelector("[data-m=del]").onclick = () => { if (confirm("刪掉這一句？\n「" + old.trim() + "」\n刪了在「誰改過什麼」還查得到原文。")) put(null); };
+  li.querySelector("[data-m=no]").onclick = () => renderCase();
+}
 function renderCase() {
   const c = DATA.cases.find(x => x.id === CASE); if (!c) return;
   const t = track(c), closed = isClosed(c.狀態);
-  const memo = String(c.備註 || "").split("\n").map(x => x.trim()).filter(Boolean).map((x, i) => [x, noteDay(x), i]).sort((a, b) => b[1].localeCompare(a[1]) || (/^\d{3}\//.test(a[0]) && /^\d{3}\//.test(b[0]) ? a[2] - b[2] : b[2] - a[2])).map(x => x[0]), logs = Array.isArray(LOGS) ? LOGS.filter(l => c.工號 && l.工號 === c.工號) : [];
+  const memo = String(c.備註 || "").split("\n").map((x, i) => [x.trim(), i]).filter(x => x[0]).map(([x, i]) => [x, noteDay(x), i]).sort((a, b) => b[1].localeCompare(a[1]) || (/^\d{3}\//.test(a[0]) && /^\d{3}\//.test(b[0]) ? a[2] - b[2] : b[2] - a[2])), logs = Array.isArray(LOGS) ? LOGS.filter(l => c.工號 && l.工號 === c.工號) : [];
   const days = [["收件", c.收件日期], ["會勘", c.會勘日期], ["送承攬商確認", c.送承攬商確認日], ["配氣送件", c.配氣送件日], ["修建送件", c.修建送件日], ["送財務", c.送財務日], ["預定施工", c.預定施工日], ["預計交屋", c.預計交屋時間]].filter(x => x[1]);   // 沒填的不佔位置
   const info = [["申請總戶數", c.申請總戶數], ["報價", c.報價], ["承辦人員", c.承辦人員], ["資料來源", c.資料來源], ["哪個部門轉來", c.來源部門], ["最後更新", roc(c.更新時間) + (c.更新者 ? "　" + c.更新者 : "")]];
   const kv = a => "<dl class='kv'>" + a.map(([k, v]) => "<div><dt>" + k + "</dt><dd>" + dash(v) + "</dd></div>").join("") + "</dl>";
@@ -1628,10 +1645,11 @@ function renderCase() {
     "<div class='who1 g-" + groupOf(c.狀態) + "'><div><h2>" + esc(c.工程名稱 || "（沒名稱）") + "</h2><p>" + esc([c.工號, kind(c.工號), c.案件規模].filter(Boolean).join("・")) + (closed ? "・已" + esc(c.狀態.replace(/^已/, "")) : "") + "</p></div>" +
     (closed || c.狀態 === FIN ? "<div class='dd'>" + (closed ? "結案" : "送財務") + "<b style='font-size:26px;line-height:1.8'>" + (roc(endDay(c)) || "—") + "</b></div>" : "") +
     "<div class='acts'><button class='btn ghost' type='button' id='cEd'>編輯資料</button></div></div>" + nowCard(c) + svCard(c) +
-    "<div class='duo'><div><section class='clay'><h2 class='sec'>聯絡和進度紀錄</h2><ul class='memo'>" + (memo.map(x => "<li>" + esc(x) + "</li>").join("") || "<li>還沒有紀錄。</li>") + "</ul></section><section class='clay'><h2 class='sec'>誰改過什麼</h2><ul class='memo'>" + (LOGS === null ? "<li>讀取中…</li>" : typeof LOGS === "string" ? "<li>讀不到：" + esc(LOGS) + "</li>" : logs.slice(0, 20).map(l => "<li>" + esc(l.改後 || l.動作) + "<div class='hint'>" + esc(l.時間) + "　" + esc(l.姓名) + "</div></li>").join("") || "<li>最近沒有人改過。</li>") + "</ul></section></div>" +
+    "<div class='duo'><div><section class='clay'><h2 class='sec'>聯絡和進度紀錄</h2><ul class='memo'>" + (memo.map(([x, , i]) => FIX_RE.test(x) ? "<li class='fx'>" + esc(x) + "</li>" : "<li class='ed' data-mi='" + i + "'><span>" + esc(x) + "</span><button type='button' class='btn ghost small pen' aria-label='改這一句'>改</button></li>").join("") || "<li>還沒有紀錄。按上面「記進度」寫第一筆。</li>") + "</ul></section><section class='clay'><h2 class='sec'>誰改過什麼</h2><ul class='memo'>" + (LOGS === null ? "<li>讀取中…</li>" : typeof LOGS === "string" ? "<li>讀不到：" + esc(LOGS) + "</li>" : logs.slice(0, 20).map(l => "<li>" + esc(l.改後 || l.動作) + "<div class='hint'>" + esc(l.時間) + "　" + esc(l.姓名) + "</div></li>").join("") || "<li>最近沒有人改過。</li>") + "</ul></section></div>" +
     "<div>" + pipeSec(c) + "<section class='clay'><h2 class='sec'>重要日期</h2>" + (days.length ? kv(days.map(([k, v]) => [k, roc(v) || v])) : "<p>還沒有日期，按上面「編輯資料」補。</p>") + "</section><section class='clay'><h2 class='sec'>收件資料（點一下就改）</h2><div class='docs'>" + DOCS.map(k => "<button type='button' data-doc='" + k + "' class='" + (c[k] === "有" ? "have" : "") + "' aria-pressed='" + (c[k] === "有") + "'>" + k + (c[k] === "有" ? "　有" : "　缺") + "</button>").join("") + "</div></section><section class='clay'><h2 class='sec'>基本資料</h2>" + kv(info) + "</section></div></div>";
   signBind($("#casePage"));
-  if ($("#cSt")) $("#cSt").onchange = async e => { const v = e.target.value; if (!confirm("把「" + (c.工程名稱 || c.工號) + "」改成「" + (v || "未設定") + "」嗎？")) { e.target.value = c.狀態; return; } e.target.disabled = true; const d0 = lastDay(c), sl = d => roc(d).replace(/\./g, "/"), rec = { id: c.id, 狀態: v }; if (d0 && v) rec.備註 = sl(todayTW()) + " 更正關卡，從 " + sl(d0) + " 起算" + (c.備註 ? "\n" + c.備註 : ""); if (await saveRec(rec, c.版本)) loadCaseLog(); else renderCase(); };
+  $("#casePage").querySelectorAll(".memo li.ed").forEach(li => li.querySelector(".pen").onclick = () => memoEdit(c, li));
+  if ($("#cSt")) $("#cSt").onchange = async e => { const v = e.target.value; if (!confirm("把「" + (c.工程名稱 || c.工號) + "」改成「" + (v || "未設定") + "」嗎？")) { e.target.value = c.狀態; return; } e.target.disabled = true; const d0 = lastDay(c), sl = d => roc(d).replace(/\./g, "/"), rec = { id: c.id, 狀態: v }; if (d0 && v && d0 !== todayTW()) rec.備註 = sl(todayTW()) + " 更正關卡，從 " + sl(d0) + " 起算" + (c.備註 ? "\n" + c.備註 : ""); if (await saveRec(rec, c.版本)) loadCaseLog(); else renderCase(); };
   if ($("#svGo")) $("#svGo").onclick = () => { location.hash = "#survey-" + encodeURIComponent(c.工號 || c.id); };
   $("#cBack").onclick = () => go(BACK); $("#cEd").onclick = () => openEdit(c.id); if ($("#cCt")) $("#cCt").onclick = () => openCt(c.id);
   $("#casePage").querySelectorAll("[data-doc]").forEach(b => b.onclick = async () => { b.disabled = true; if (await saveRec({ id: c.id, [b.dataset.doc]: c[b.dataset.doc] === "有" ? "" : "有" }, c.版本)) loadCaseLog(); else renderCase(); });
