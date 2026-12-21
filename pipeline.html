@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>工程管線管理系統｜竹建瓦斯</title>
+<link rel="manifest" href="pipeline.webmanifest">
+<meta name="theme-color" content="#1d4e89">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="竹建管線">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="pipeline_icon192.png">
+<link rel="icon" type="image/png" href="pipeline_icon192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -370,7 +378,7 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
 <body>
 <div class="app">
   <header>
-    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v6.2</span>
+    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v6.3</span>
     <div class="period">
       <span>統計期間</span>
       <select id="pY"></select><span>年</span>
@@ -410,9 +418,9 @@ table.mis{width:100%;border-collapse:collapse;font-size:16px}table.mis th,table.
 "use strict";
 /* ====== 設定：部署 GAS 後把 /exec 網址貼在這裡 ====== */
 // 網頁版本：每次改網頁都要一起改（舊版提醒靠它比對 GitHub 上的最新檔）
-var WEB_VER = "6.2";
+var WEB_VER = "6.3";
 // 本次更新內容（每次改版都要改，舊版提醒會顯示）
-var WHATS_NEW = "轉單處理（搶修）單號後面新增「工程編號」欄：編輯轉單可以填（按 ▼ 選或直接打），清單和下載的 Excel 都會顯示，也能用工程編號搜尋（需後端 GAS v3.0）";
+var WHATS_NEW = "可以加到手機主畫面當 APP 用（圖示：竹建管線）：iPhone 用 Safari 按「分享 → 加入主畫面」，Android 用 Chrome 按「⋮ → 安裝應用程式」；施工照片「清空雲端暫存」先暫停，等 MIS 照片改放公司伺服器資料夾、別台電腦看得到再開放";
 var API_URL = "https://script.google.com/macros/s/AKfycbzH46DNlo1DatqaOw0vYq-Pl6eeCtc5tJgZuu4ftqthOh6f-QoyoqUSgLVgp0whLDDS/exec";
 var PHOTO_API = "https://script.google.com/macros/s/AKfycbz_VuCYW_ecpZSaintirmuM_uhk8PtHX14ZLNJ0Wy_m_wwZtoN6TRQM0UeLwNucU5Pv/exec"; // 施工照片 GAS（chuchien.work）的 /exec 網址
 var LS_API = "pipeline_api_v1", LS_UI = "pipeline_ui_v1", SS_PW = "pipeline_me_v1"; // v5.0 個人帳號：存 {id,name,pw}
@@ -3395,7 +3403,7 @@ function phMis() {
   h += '<table class="mis"><thead><tr><th>類別</th><th>這裡</th><th>MIS 張數</th><th></th></tr></thead><tbody>' + L.map(function (x) {
     var k = x[0]; return "<tr><td><b>" + k + "</b> " + x[1] + "</td><td><b>" + phL(k).length + '</b></td><td><input class="misin" type="number" min="0" inputmode="numeric" aria-label="' + k + ' 在 MIS 的張數" value="' + esc(st.done ? st.mis[k] : PHV.mis[k]) + '"' + (st.done ? " disabled" : "") + " oninput=\"phMisIn('" + k + '\',this.value)"></td><td id="mk' + k + '">' + phMark(k) + "</td></tr>";
   }).join("") + "</tbody></table></div>";
-  return h + '<div class="mf"><span class="phmsg" id="misMsg">' + phMisMsg() + '</span><button class="btn" onclick="closePhotos()">關閉</button>' + (st.done ? '<button class="btn danger" onclick="phPurge()">清空雲端暫存</button>' : '<button class="btn pri" id="misOk" ' + (phMisOk() ? "" : 'disabled style="opacity:.45"') + ' onclick="phDone()">確認已進 MIS</button>') + "</div>";
+  return h + '<div class="mf"><span class="phmsg" id="misMsg">' + phMisMsg() + '</span><button class="btn" onclick="closePhotos()">關閉</button>' + (st.done ? '<span class="muted" style="font-size:15px">清空雲端暫存：暫停使用（MIS 照片要先放公司伺服器資料夾，別台電腦看得到才開放）</span><button class="btn" disabled style="opacity:.45" aria-disabled="true">清空雲端暫存（暫停）</button>' : '<button class="btn pri" id="misOk" ' + (phMisOk() ? "" : 'disabled style="opacity:.45"') + ' onclick="phDone()">確認已進 MIS</button>') + "</div>";
 }
 function phMisV(k) { return PHD.st.done ? PHD.st.mis[k] : PHV.mis[k]; }
 function phMark(k) { var v = phMisV(k); if (v === undefined || v === "") return '<span class="muted">未填</span>'; var d = num(v) - phL(k).length; return !d ? '<b style="color:var(--ok)">✔ 相符</b>' : '<b class="red">✘ ' + (d < 0 ? "少 " : "多 ") + Math.abs(d) + " 張</b>"; }
@@ -3403,7 +3411,9 @@ function phMisOk() { return !!PHD.st.sent && PH_CATS.every(function (x) { var n 
 function phMisMsg() { var s = PHD.st; if (s.done) return '<span style="color:var(--ok)">✅ ' + esc(s.done) + " 已確認進 MIS</span>"; if (!s.sent) return '<span style="color:#8a5a12">監工還沒按「照片傳完了」，可能還會增加</span>'; return phMisOk() ? '<span style="color:var(--ok)">張數全部相符</span>' : "張數全部相符，才能按確認"; }
 function phMisIn(k, v) { PHV.mis[k] = v; $("#mk" + k).innerHTML = phMark(k); $("#misMsg").innerHTML = phMisMsg(); var b = $("#misOk"), ok = phMisOk(); if (b) { b.disabled = !ok; b.style.opacity = ok ? 1 : .45; } }
 function phDone() { if (phMisOk()) phAct("done", { uid: PHV.uid, date: PHV.d, mis: PHV.mis }, "這一天的照片已進 MIS"); }
+var PH_PURGE_LOCK = true; // v6.3：MIS 只記資料夾位置，別台電腦看不到照片，先鎖住清空
 function phPurge() {
+  if (PH_PURGE_LOCK) { toast("清空雲端暫存暫停使用：MIS 只記住照片在哪台電腦，別台電腦會看到紅叉。等照片改放公司伺服器資料夾、確認別台看得到才開放。", 6000); return; }
   var n = PHD.photos.length;
   confirmBox("要清空雲端上這一天的 <b>" + n + " 張</b>照片嗎？<br>請先打開 MIS，確認照片真的看得到。<br><br>清空後會移到 chuchien.work 的雲端垃圾桶，30 天內救得回來，之後就沒了。", "清空 " + n + " 張", function () { phAct("purge", { uid: PHV.uid, date: PHV.d, total: n }, "已清空雲端暫存 " + n + " 張"); });
 }
@@ -3457,6 +3467,10 @@ window.addEventListener("beforeunload", function (e) { if (phMine().length) { e.
   checkWebVer(); setInterval(checkWebVer, 10 * 60 * 1000);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkWebVer(); }); // 手機切回來時也檢查
 })();
+/* v6.3 APP（加到主畫面）：背景程式只存畫面，不存資料 */
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("pipeline_sw.js", { scope: "./pipeline.html" }).catch(function () {}); });
+}
 </script>
 </body>
 </html>
