@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v4.0｜竹建瓦斯</title>
+<title>設計案管理系統 v4.1｜竹建瓦斯</title>
 <style>
 /* 樣式：2 號清爽白（見下方清爽白區塊） */
 :root{
@@ -469,7 +469,7 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 .side .sit b.r,.stree .sgp summary b.r{background:#fde8e8;color:#9b1c1c}.side .sit b.y,.stree .sgp summary b.y{background:#fff4cf;color:#7a5200}
 .stree .sgp>summary{padding-left:14px;font-weight:600;font-size:15px}
 .stree .sl1 .sall{min-height:34px;padding:4px 14px;font-size:14px;color:var(--primary)}
-/* 看狀況頁 */
+/* 案件稽催頁 */
 .tkbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 /* 專案頁收合 */
 .cbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin:0 0 12px}.cfall{display:flex;gap:6px}
@@ -479,6 +479,21 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 .cf>summary::after{content:"▾";margin-left:auto;color:var(--muted)}.cf:not([open])>summary::after{content:"▸"}
 .cf>.cfb{padding:0 14px 14px}.cf>.cfb>section{margin:0;box-shadow:none;border:0}.cf>.cfb>section>h2.sec:first-child,.cf .svh>h2{display:none}
 .cf .svc .svh{justify-content:flex-end}.cf[open]>summary small{display:none}
+/* v4.1 現場會勘：橘色 */
+.cf.svb{border:3px solid #c2410c;overflow:hidden}
+.cf.svb>summary{background:#c2410c;color:#fff;font-size:23px;padding:14px 18px;align-items:center;gap:8px 14px}
+.cf.svb>summary small,.cf.svb[open]>summary small{display:inline;color:#fff;font-size:17px}
+.cf.svb>summary::after,.cf.svb:not([open])>summary::after{content:none}
+.cf.svb>summary:focus-visible{outline:3px solid #1c1917;outline-offset:-6px}
+.svbt{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.svo{border:2px solid #fff;border-radius:99px;padding:6px 16px;font-size:17px;font-weight:700;white-space:nowrap}.svo i{font-style:normal}.svo .o,.svb[open] .svo .c{display:none}.svb[open] .svo .o{display:inline}
+.svbt button{font:inherit;font-size:17px;font-weight:800;background:#fff;color:#9a3412;border:0;border-radius:10px;padding:8px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
+.svbt button:hover{background:#ffedd5}.svbt button:focus-visible{outline:3px solid #1c1917;outline-offset:2px}
+.cf.svb>.cfb{padding-top:12px}
+.hr.svpr{grid-template-columns:minmax(0,1fr) auto}
+.dc2.svk{border:3px solid #c2410c;background:#fff4ec}.side .sit.svk .tx,.stree .sgp.svk .tx{font-weight:800;color:#c2410c}
+.side .sit.svk[aria-current=page] .tx{color:inherit}
+@media(max-width:760px){.svbt{margin-left:0;width:100%}.svbt button{flex:1}}
 /* 草稿、改密碼 */
 .draft{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff4cf;border:1px solid #e3c35a;border-radius:10px;padding:8px 12px;margin:0 0 10px;color:#4a3700}
 .draftln{margin:4px 0 0;font-size:14px}.linkb{background:none;border:0;color:var(--primary);text-decoration:underline;font:inherit;cursor:pointer;padding:0 4px;min-height:32px}
@@ -493,7 +508,7 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <div id="login" role="dialog" aria-labelledby="loginTitle">
   <form class="card" id="loginForm" autocomplete="on">
     <h2 id="loginTitle" style="margin-top:0">設計案管理系統</h2>
-    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v4.0</p>
+    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v4.1</p>
     <label for="acct">帳號</label><input id="acct" name="username" autocomplete="username" required>
     <label for="pw">密碼</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
     <div style="margin-top:16px"><button class="btn" id="loginBtn" type="submit">登入</button></div>
@@ -543,6 +558,8 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 
     <section data-view="tk" hidden id="tkPage"></section>
 
+    <section data-view="svp" hidden id="svpPage"></section>
+
     <section data-view="case" hidden id="casePage"></section>
 
     <section data-view="survey" hidden id="svPage"></section>
@@ -588,10 +605,10 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
     <section data-view="help" hidden>
       <details class="card" open><summary>這是什麼</summary><div class="body">配氣課設計案的進度表：每件設計案現在走到哪一關、有沒有報價、誰承辦，大家看同一份，改了就存。</div></details>
       <details class="card" open><summary>狀態怎麼走</summary><div class="body" id="flowHelp"></div></details>
-      <details class="card" open><summary>「今天要追」怎麼算</summary><div class="body"><p><b>天數都算工作天</b>：週六、週日、國定假日（照人事行政總處辦公日曆表）不算。</p><p>系統看<b>最後一次有進展是哪天</b>：先看備註裡最新的日期，備註沒寫日期就看會勘日期、收件日期。115.12.18 以後改狀態，也算有進展。</p><p id="dayHelp"></p><p>聯絡完按「已聯絡」，寫一句結果，系統會加在備註最上面，天數重新算。對方說「過完年再說」，就把「下次追」選到那一天，中間不會再提醒。</p></div></details>
+      <details class="card" open><summary>「逾期待辦」怎麼算</summary><div class="body"><p><b>天數都算工作天</b>：週六、週日、國定假日（照人事行政總處辦公日曆表）不算。</p><p>系統看<b>最後一次有進展是哪天</b>：先看備註裡最新的日期，備註沒寫日期就看會勘日期、收件日期。115.12.18 以後改狀態，也算有進展。</p><p id="dayHelp"></p><p>聯絡完按「已聯絡」，寫一句結果，系統會加在備註最上面，天數重新算。對方說「過完年再說」，就把「下次追」選到那一天，中間不會再提醒。</p></div></details>
       <details class="card"><summary>草稿和改密碼</summary><div class="body"><p><b>草稿</b>：編輯資料、記進度、已聯絡，打到一半的字會自動存在這台電腦。關掉、斷線、不小心按到返回，再打開會問要不要放回來。按「存檔」才會寫進試算表；換一台電腦看不到草稿。</p><p><b>新帳號</b>：管理員在「維護者」分頁加一列、密碼格留空，新人用「設定」分頁的預設密碼登入，第一次一定要改成自己的密碼才能用。忘記密碼：管理員把那一格清空，再用預設密碼重設。</p><p><b>改密碼提醒</b>：管理員在試算表直接打的密碼，登入後會一直提醒你改（可以先按「下次再說」）。</p></div></details>
       <details class="card"><summary>怎麼用手機會勘</summary><div class="body"><ol>
-        <li>點案件名片，進專案頁，按「開始會勘」。</li><li>按「錄影」，照著畫面下面的提詞講，一段最多 3 分鐘；錄完連 Wi-Fi 按「傳到雲端」，傳完才關網頁。</li><li>拍照或放照片，有 3 格，不夠可以再加。系統會先圈出人臉和疑似車牌、門牌，<b>你看過、漏的補遮</b>，按「遮好了」。</li><li>用筆在照片上直接畫、畫箭頭、寫字；量到的長度用「標尺寸」。</li><li>填現場資料，必填有 7 項。</li><li>按「下載整包」，可以直接在公司電腦登入再下載；影片按「下載」，放到同一個資料夾，交給 Code。</li></ol><p><b>遮好的照片和填的資料會存到雲端</b>，有帳號的人換手機、換電腦登入都看得到。沒遮的原圖只留在拍照的那支手機。現場沒網路也能用，會先留在手機，看到「雲端已存」才算存好；在那之前不要清瀏覽器資料。不要用無痕視窗會勘。</p></div></details>
+        <li>首頁點「📷 現場會勘」，選案件，進專案頁；案名下面橘色那一條，按「開始第幾次會勘」。以前的照片點「看照片」。</li><li>按「錄影」，照著畫面下面的提詞講，一段最多 3 分鐘；錄完連 Wi-Fi 按「傳到雲端」，傳完才關網頁。</li><li>拍照或放照片，有 6 格，不夠可以再加。系統會先圈出人臉和疑似車牌、門牌，<b>你看過、漏的補遮</b>，按「遮好了」。</li><li>用筆在照片上直接畫、畫箭頭、寫字；量到的長度用「標尺寸」。</li><li>填現場資料，必填有 7 項。</li><li>按「下載整包」，可以直接在公司電腦登入再下載；影片按「下載」，放到同一個資料夾，交給 Code。</li></ol><p><b>遮好的照片和填的資料會存到雲端</b>，有帳號的人換手機、換電腦登入都看得到。沒遮的原圖只留在拍照的那支手機。現場沒網路也能用，會先留在手機，看到「雲端已存」才算存好；在那之前不要清瀏覽器資料。不要用無痕視窗會勘。</p></div></details>
       <details class="card"><summary>簽核怎麼用</summary><div class="body"><ol><li>點案件進專案頁，最上面那一塊寫現在卡在誰，下面的按鈕就是現在該按的。</li><li>主管用自己的帳號登入，直接看到「等你簽」，按「同意」或「退回」，退回要寫原因。</li><li>主管在紙本上簽好了，就按「主管簽好了」，選哪一天簽的就好；打回來就按「主管退回」，寫原因。第一次要填主管名字，之後會記住。</li><li>案子的位置不對，用「現在不是這一關？改成」直接改。</li><li>同意後，狀態自動往下走；退回就回到我們這邊。點「看每一步是誰按的」可以查。</li></ol><p>誰能簽：試算表「維護者」分頁的「角色」，填「主管」或「總經理」。這裡是記進度用的，紙本聯單該簽的還是要簽。</p></div></details>
       <details class="card"><summary>怎麼改進度</summary><div class="body"><ol>
         <li>上面點「進行中案件」。</li><li>找到案件那一列，直接點「狀態」或「報價」的下拉選單，選新的就自動存。</li>
@@ -717,8 +734,8 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "4.0";
-const WHATS_NEW = "首頁改成目錄（跟健康管理系統一樣），左邊選單一一對應；天數只算工作天（週六日、國定假日不算），等主管、等對方 3 個工作天、輪到我們 7 個工作天；專案頁每一塊都能收起來；打到一半的字會自動存草稿；第一次登入提醒改密碼";
+const APP_VERSION = "4.1";
+const WHATS_NEW = "現場會勘移到案名正下方，整條橘色，開始會勘的按鈕直接在上面；首頁和左邊選單固定有「現場會勘」；目錄改名：案件稽催、逾期待辦、即將屆期、資料待補正、辦理進度、簽核及結案、系統管理";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -1020,7 +1037,7 @@ function fillSelects() {
   $("#fStatus").innerHTML = '<option value="">全部狀態</option><option value="_none">（未設定）</option><option value="_miss">收件資料有缺或未檢查</option><optgroup label="依階段">' + GROUPS.filter(g => !g.closed && (g.k !== "build" || DATA.cases.some(c => c.狀態 === "施工中"))).map(g => "<option value='g:" + g.k + "'>" + esc(g.n) + "</option>").join("") + "</optgroup><optgroup label='單一狀態'>" + DATA.status.filter(s => !isClosed(s) && GONE.indexOf(s) < 0).map(s => "<option>" + esc(s) + "</option>").join("") + "</optgroup>";
   $("#fQuote").innerHTML = '<option value="">全部</option><option value="_none">（未設定）</option>' + (DATA.options["報價"] || []).map(s => "<option>" + esc(s) + "</option>").join("");
   $("#flowHelp").innerHTML = "<p><b>一般案</b>：" + statusFor("一般案").filter(s => s !== CANCEL).map(esc).join(" → ") + "</p><p><b>大案</b>：" + statusFor("大案").filter(s => s !== CANCEL).map(esc).join(" → ") + "</p><p>任何一步都可以選「取消」，取消的會移到「已結案」。流程最後一步就是送財務，之後的施工進度會自動從工程管線帶過來，不用自己選。<b>送財務</b>算我們這邊做完了，放在首頁「送財務」那一格，不再提醒。點進去是目錄，一類一行，點了才展開；可以看工程那邊走到哪裡（還沒開案、施工中、已竣工），資料來自工程管線系統，這裡只能看、不能改。改成已送件或送財務時，日期沒填會自動填今天。已送件（配氣）、已送件（修建）都還要繼續追。審核沒過要退回，就把狀態改回前面那一步。</p>";
-  $("#dayHelp").textContent = "天數都是工作天（週六、週日、國定假日不算）。等主管 " + limitOf("主管") + " 個工作天、等對方（建商、用戶、承攬商） " + limitOf("對方") + " 個工作天、輪到我們 " + limitOf("我們") + " 個工作天，超過就列進「今天要追」；剩 1 個工作天就列進「快到期」。報價選「已送承攬商」時，算等承攬商。公司自己放的假，在試算表「設定」分頁加一列「公司放假日」。";
+  $("#dayHelp").textContent = "天數都是工作天（週六、週日、國定假日不算）。等主管 " + limitOf("主管") + " 個工作天、等對方（建商、用戶、承攬商） " + limitOf("對方") + " 個工作天、輪到我們 " + limitOf("我們") + " 個工作天，超過就列進「逾期待辦」；剩 1 個工作天就列進「即將屆期」。報價選「已送承攬商」時，算等承攬商。公司自己放的假，在試算表「設定」分頁加一列「公司放假日」。";
 }
 /* ---------- 追蹤：等誰、幾天沒進展、今天要不要追 ---------- */
 const SEED_DAY = "2026-12-18";   // 資料匯入那天；這天的「狀態日期」是匯入時寫的，不算進展
@@ -1105,7 +1122,7 @@ function stepBar(st, scale) {
   return '<div class="steps" aria-hidden="true">' + flow.map((_, j) => "<i class='" + (j <= i ? "on" : "") + "'></i>").join("") + "</div>";
 }
 function stuckOf(c) { const t = track(c); return t.k === "late" ? (t.days || 1) : 0; }
-function renderAll() { renderSign(); renderHome(); renderList(); renderDone(); if (!$("#casePage").hidden) renderCase(); if (!$("#tkPage").hidden) renderTk(); }
+function renderAll() { renderSign(); renderHome(); renderList(); renderDone(); if (!$("#casePage").hidden) renderCase(); if (!$("#tkPage").hidden) renderTk(); if (!$("#svpPage").hidden) renderSvp(); }
 function renderHome() {
   const act = DATA.cases.filter(isOpen);
   const t = GROUPS.filter(g => !g.closed).map(g => ({ s: "g:" + g.k, n: DATA.cases.filter(c => groupOf(c.狀態) === g.k).length, name: g.n })).filter(x => x.n || x.s === "g:fin");   // 沒有案子的階段先藏起來，有案子會自己出現
@@ -1154,13 +1171,15 @@ function dirData(act) {
     .map(([st, a]) => { const nl = a.filter(x => x.t.k === "late").length, ns = a.filter(x => x.t.k === "soon").length; return { st, a, nl, ns, lv: !st ? "n" : nl ? "r" : ns ? "y" : "g" }; });
   return { all, late, soon, none, docs, miss, fixN, sts, finN: DATA.cases.filter(c => c.狀態 === FIN).length, doneN: DATA.cases.filter(c => isClosed(c.狀態)).length, actN: act.length };
 }
-const DIR_G = [["see", "📊 看狀況", "每天先看這裡", ""], ["stage", "🚦 各關卡", "點進去看那一關的案件", "b"], ["sign", "✍️ 簽核・結案", "主管、總經理、財務", "e"], ["admin", "🛠 管理", "找案件、匯入、紀錄、帳號", "d"]];
+const DIR_G = [["see", "📊 案件稽催", "每日優先查看", ""], ["stage", "🚦 辦理進度", "點進去看那一關的案件", "b"], ["sign", "✍️ 簽核及結案", "主管、總經理、財務", "e"], ["admin", "🛠 系統管理", "找案件、匯入、紀錄、帳號", "d"]];
 function dirItems(D) {   // 首頁和左邊共用同一份清單，才會一一對應
-  const st = D.sts.map(x => ({ g: "stage", a: "data-st='" + esc(x.st || "_none") + "'", ic: x.lv === "r" ? "🔴" : x.lv === "y" ? "🟡" : x.lv === "n" ? "⚪" : "🟢", t: x.st || "狀態還沒選", n: x.a.length, nc: x.lv, s: x.nl ? x.nl + " 件要追" : x.ns ? x.ns + " 件快到期" : !x.st ? "要補狀態" : "都在天數內", cases: x.a }));
+  const st = D.sts.map(x => ({ g: "stage", a: "data-st='" + esc(x.st || "_none") + "'", ic: x.lv === "r" ? "🔴" : x.lv === "y" ? "🟡" : x.lv === "n" ? "⚪" : "🟢", t: x.st || "狀態還沒選", n: x.a.length, nc: x.lv, s: x.nl ? x.nl + " 件逾期" : x.ns ? x.ns + " 件即將屆期" : !x.st ? "要補狀態" : "都在天數內", cases: x.a }));
+  const k = st.findIndex(x => x.t === "現場會勘"), sv = k >= 0 ? st.splice(k, 1)[0] : null;   // 現場會勘固定放第一格，0 件也在（YU 115.12.22）
+  st.unshift({ g: "stage", a: "data-svp='1'", sv: 1, ic: "📷", t: "現場會勘", n: sv ? sv.n : "", nc: sv ? sv.nc : "", s: sv ? "等會勘的 " + sv.n + " 件" + (sv.s === "都在天數內" ? "" : "，" + sv.s) : "選案件，開始會勘或看照片", cases: sv ? sv.cases : [] });
   return [
-    { g: "see", a: "data-tk='late'", ic: "🔴", t: "今天要追", n: D.late.length, nc: D.late.length ? "r" : "g", s: D.late.length ? "超過天數還沒動的" : "都在天數內 👍" },
-    { g: "see", a: "data-tk='soon'", ic: "🟡", t: "快到期", n: D.soon.length, nc: D.soon.length ? "y" : "g", s: "剩 1 個工作天就到" },
-    { g: "see", a: "data-tk='fix'", ic: "📝", t: "要補資料", n: D.fixN, nc: D.fixN ? "y" : "g", s: "沒日期、缺圖、欄位沒填" }].concat(st, [
+    { g: "see", a: "data-tk='late'", ic: "🔴", t: "逾期待辦", n: D.late.length, nc: D.late.length ? "r" : "g", s: D.late.length ? "已逾處理期限" : "都在天數內 👍" },
+    { g: "see", a: "data-tk='soon'", ic: "🟡", t: "即將屆期", n: D.soon.length, nc: D.soon.length ? "y" : "g", s: "剩 1 個工作天" },
+    { g: "see", a: "data-tk='fix'", ic: "📝", t: "資料待補正", n: D.fixN, nc: D.fixN ? "y" : "g", s: "日期、圖說或欄位未齊" }].concat(st, [
     { g: "sign", a: "data-page='sign'", ic: "✍️", t: "簽核", n: SIGN_N, nc: SIGN_N ? "r" : "g", s: isBoss() ? "等你簽的" : "送出去等主管、總經理簽的" },
     { g: "sign", a: "data-fin='1'", ic: "💰", t: "送財務", n: D.finN, nc: "", s: "看工程進度" },
     { g: "sign", a: "data-page='done'", ic: "📦", t: "已結案", n: D.doneN, nc: "", s: "完工、取消" },
@@ -1174,6 +1193,7 @@ const DOPEN = new Set(store.get(LS_KEY + "_dopen", ["see", "stage", "sign", "adm
 function toList(v) { $("#fStatus").value = v; $("#fQuote").value = ""; $("#q").value = ""; go("list"); renderList(); }
 function dirClick(el) {   // 卡片、選單按下去要去哪裡
   const d = el.dataset;
+  if (d.svp) return go("svp");
   if (d.tk) return openTk(d.tk);
   if (d.st) return toList(d.st);
   if (d.fin) return toList("g:fin");
@@ -1182,7 +1202,7 @@ function dirClick(el) {   // 卡片、選單按下去要去哪裡
 }
 function renderHomeTree(act) {
   const D = dirData(act), items = dirItems(D);
-  const card = x => "<button type='button' class='dc2' " + x.a + "><span class='ic' aria-hidden='true'>" + x.ic + "</span><span class='t'>" + esc(x.t) + (x.n !== "" ? " <b class='" + (x.nc || "") + "'>" + x.n + "</b>" : "") + "</span><span class='ar' aria-hidden='true'>›</span><span class='s'>" + esc(x.s) + "</span></button>";
+  const card = x => "<button type='button' class='dc2" + (x.sv ? " svk" : "") + "' " + x.a + "><span class='ic' aria-hidden='true'>" + x.ic + "</span><span class='t'>" + esc(x.t) + (x.n !== "" ? " <b class='" + (x.nc || "") + "'>" + x.n + "</b>" : "") + "</span><span class='ar' aria-hidden='true'>›</span><span class='s'>" + esc(x.s) + "</span></button>";
   $("#homeDir").innerHTML = "<div class='dtools'><button type='button' class='btn ghost small' data-dall='1'>▾ 全部展開</button><button type='button' class='btn ghost small' data-dall='0'>▸ 全部收起</button><span class='hint'>天數都算工作天（週六日、國定假日不算）</span></div>" +
     DIR_G.map(([k, n, note, cls]) => { const a = items.filter(x => x.g === k); return "<details class='dsec " + cls + "' data-k='" + k + "'" + (DOPEN.has(k) ? " open" : "") + "><summary><span>" + n + "</span><small>" + note + "</small></summary><div class='dg'>" + (a.length ? a.map(card).join("") : "<p class='hint' style='margin:4px'>現在沒有進行中的案件。</p>") + "</div></details>"; }).join("");
   const box = $("#homeDir");
@@ -1195,10 +1215,10 @@ const SOPEN = new Set(store.get(LS_KEY + "_sopen2", ["G:see", "G:stage", "G:sign
 function renderSideTree(act) {
   const box = $("#sideTree"); if (!box) return;
   const D = dirData(act), items = dirItems(D), inCase = !$("#casePage").hidden;
-  const it = x => "<button type='button' class='sit' " + x.a + "><span class='ic' aria-hidden='true'>" + x.ic + "</span><span class='tx'>" + esc(x.t) + "</span>" + (x.n !== "" ? "<b class='" + (x.nc || "") + "'>" + x.n + "</b>" : "") + "</button>";
+  const it = x => "<button type='button' class='sit" + (x.sv ? " svk" : "") + "' " + x.a + "><span class='ic' aria-hidden='true'>" + x.ic + "</span><span class='tx'>" + esc(x.t) + "</span>" + (x.n !== "" ? "<b class='" + (x.nc || "") + "'>" + x.n + "</b>" : "") + "</button>";
   const cs = x => "<a href='" + caseHref(x.c) + "'" + (CASE === x.c.id && inCase ? " aria-current='page'" : "") + "><span>" + esc(x.c.工程名稱 || x.c.工號) + "</span>" + (x.t.k === "late" ? "<i class='lt'>" + x.t.days + "天</i>" : "") + "</a>";
-  const stage = x => { const k = "S:" + (x.t), open = SOPEN.has(k) || (inCase && x.cases.some(y => y.c.id === CASE)); return "<details class='sgp' data-k='" + esc(k) + "'" + (open ? " open" : "") + "><summary><i class='dot " + x.nc + "'></i><span class='tx'>" + esc(x.t) + "</span><b class='" + x.nc + "'>" + x.n + "</b></summary><div class='sl1'>" + x.cases.map(cs).join("") + "<button type='button' class='sall' " + x.a + ">這一關全部 ›</button></div></details>"; };
-  box.innerHTML = DIR_G.map(([k, n]) => { const a = items.filter(x => x.g === k); return "<details class='sgrp' data-k='G:" + k + "'" + (SOPEN.has("G:" + k) ? " open" : "") + "><summary>" + n + "</summary>" + (k === "stage" ? (a.map(stage).join("") || "<span class='none'>沒有進行中的案件</span>") : a.map(it).join("")) + "</details>"; }).join("");
+  const stage = x => { const k = "S:" + (x.t), open = SOPEN.has(k) || (inCase && x.cases.some(y => y.c.id === CASE)); return "<details class='sgp" + (x.sv ? " svk" : "") + "' data-k='" + esc(k) + "'" + (open ? " open" : "") + "><summary><i class='dot " + x.nc + "'></i><span class='tx'>" + esc(x.t) + "</span><b class='" + x.nc + "'>" + x.n + "</b></summary><div class='sl1'>" + x.cases.map(cs).join("") + "<button type='button' class='sall' " + x.a + ">這一關全部 ›</button></div></details>"; };
+  box.innerHTML = DIR_G.map(([k, n]) => { const a = items.filter(x => x.g === k); return "<details class='sgrp' data-k='G:" + k + "'" + (SOPEN.has("G:" + k) ? " open" : "") + "><summary>" + n + "</summary>" + (k === "stage" ? (a.map(x => x.cases.length ? stage(x) : it(x)).join("") || "<span class='none'>沒有進行中的案件</span>") : a.map(it).join("")) + "</details>"; }).join("");
   box.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => { d.open ? SOPEN.add(d.dataset.k) : SOPEN.delete(d.dataset.k); store.set(LS_KEY + "_sopen2", [...SOPEN]); }));
   box.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { $("#side").classList.remove("open"); }));
   box.querySelectorAll(".sit,.sall").forEach(b => b.onclick = () => dirClick(b));
@@ -1206,13 +1226,13 @@ function renderSideTree(act) {
 }
 function sideCur() {   // 左邊選單標出「你在哪」
   const v = (document.querySelector("[data-view]:not([hidden])") || {}).dataset || {}, p = v.view;
-  document.querySelectorAll("#sideTree .sit").forEach(b => { const on = p === "tk" ? b.dataset.tk === TK : p === "list" ? b.dataset.page === "list" && !LIST_FIN() : p === "case" || p === "survey" ? false : b.dataset.page === p && !!p; on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
+  document.querySelectorAll("#sideTree .sit").forEach(b => { const on = b.dataset.svp ? p === "svp" : p === "tk" ? b.dataset.tk === TK : p === "list" ? b.dataset.page === "list" && !LIST_FIN() : p === "case" || p === "survey" ? false : b.dataset.page === p && !!p; on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
   const fin = document.querySelector("#sideTree [data-fin]"); if (fin) LIST_FIN() && p === "list" ? fin.setAttribute("aria-current", "page") : fin.removeAttribute("aria-current");
 }
 const LIST_FIN = () => $("#fStatus").value === "g:fin";
-/* ---------- 看狀況：今天要追、快到期、要補資料（一頁一種） ---------- */
+/* ---------- 案件稽催：逾期待辦、即將屆期、資料待補正（一頁一種） ---------- */
 let TK = "late";
-const TKN = { late: "今天要追", soon: "快到期", fix: "要補資料" };
+const TKN = { late: "逾期待辦", soon: "即將屆期", fix: "資料待補正" };
 function openTk(k) { TK = TKN[k] ? k : "late"; NAMES.tk = TKN[TK]; go("tk"); renderTk(); }
 function renderTk() {
   const act = DATA.cases.filter(isOpen), D = dirData(act), rows = (a, act) => a.map(x => hRow(x.c, x.t, act)).join("");
@@ -1220,9 +1240,9 @@ function renderTk() {
   const docRow = c => "<div class='hr none'><span class='day'>缺</span><a class='hn' href='" + caseHref(c) + "'><b>" + esc(c.工程名稱 || c.工號) + "</b><span>" + esc(missingDocs(c).join("、")) + "</span></a><button class='btn small ghost' type='button' data-ed='" + esc(c.id) + "'>去補</button></div>";
   const lim = "等主管 " + limitOf("主管") + "、等對方 " + limitOf("對方") + "、輪到我們 " + limitOf("我們") + " 個工作天";
   let h;
-  if (TK === "late") h = "<section class='card hl'><h3>" + (D.late.length ? "🔴 今天要追（" + D.late.length + " 件，最久的在最上面）" : "✅ 今天沒有要追的") + "</h3><p class='hint'>超過天數還沒動的（" + lim + "）。聯絡完按右邊的按鈕寫一句，天數就重新算。</p>" + (D.late.length ? rows(D.late, 1) : "<p>每一件都在天數內。</p>") + "</section>";
-  else if (TK === "soon") h = "<section class='card hl'><h3>" + (D.soon.length ? "🟡 快到期（" + D.soon.length + " 件）" : "✅ 沒有快到期的") + "</h3><p class='hint'>再 1 個工作天就要追了，可以先聯絡。</p>" + (D.soon.length ? rows(D.soon, 1) : "<p>沒有。</p>") + "</section>";
-  else h = "<section class='card hl'><h3>" + (D.fixN ? "📝 要補資料（" + D.fixN + " 件）" : "✅ 資料都齊了") + "</h3><p class='hint'>按「去補」直接打開編輯。</p>" +
+  if (TK === "late") h = "<section class='card hl'><h3>" + (D.late.length ? "🔴 逾期待辦（" + D.late.length + " 件，最久的在最上面）" : "✅ 沒有逾期的案件") + "</h3><p class='hint'>已逾處理期限（" + lim + "）。聯絡完按右邊的按鈕寫一句，天數就重新算。</p>" + (D.late.length ? rows(D.late, 1) : "<p>每一件都在天數內。</p>") + "</section>";
+  else if (TK === "soon") h = "<section class='card hl'><h3>" + (D.soon.length ? "🟡 即將屆期（" + D.soon.length + " 件）" : "✅ 沒有即將屆期的案件") + "</h3><p class='hint'>再 1 個工作天就逾期了，可以先聯絡。</p>" + (D.soon.length ? rows(D.soon, 1) : "<p>沒有。</p>") + "</section>";
+  else h = "<section class='card hl'><h3>" + (D.fixN ? "📝 資料待補正（" + D.fixN + " 件）" : "✅ 資料都齊了") + "</h3><p class='hint'>按「去補」直接打開編輯。</p>" +
     (D.none.length ? hNode("f1", "沒日期，算不出幾天", D.none.length + " 件", rows(D.none, "ed"), 2) : "") + (D.docs.length ? hNode("f2", "收件資料（平面圖、地面圖、地籍圖）", D.docs.length + " 件", D.docs.map(docRow).join(""), 2) : "") + (D.miss.length ? hNode("f3", "基本欄位沒填", D.miss.length + " 件", D.miss.map(missRow).join(""), 2) : "") + "</section>";
   const box = $("#tkPage"); box.innerHTML = "<button class='btn ghost' type='button' data-back>← 回首頁</button><div class='tkbar'>" + ["late", "soon", "fix"].map(k => "<button type='button' class='btn " + (k === TK ? "" : "ghost ") + "small' data-tk2='" + k + "' aria-pressed='" + (k === TK) + "'>" + TKN[k] + "（" + (k === "late" ? D.late.length : k === "soon" ? D.soon.length : D.fixN) + "）</button>").join("") + "</div>" + h;
   box.querySelector("[data-back]").onclick = () => go("home");
@@ -1230,6 +1250,17 @@ function renderTk() {
   box.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => { d.open ? HOPEN.add(d.dataset.k) : HOPEN.delete(d.dataset.k); store.set(LS_KEY + "_hopen", [...HOPEN]); }));
   box.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => openCt(b.dataset.ct));
   box.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => openEdit(b.dataset.ed));
+}
+/* ---------- 現場會勘：先選案件（YU 115.12.22）；等會勘的排最上面 ---------- */
+let SVOPEN = "";   // 從這一頁點進去的案件，會勘那一條直接打開
+function renderSvp() {
+  const act = DATA.cases.filter(isOpen), day = c => normDate(c.會勘日期 || ""), w = act.filter(c => c.狀態 === "現場會勘"), o = act.filter(c => c.狀態 !== "現場會勘").sort((a, b) => day(b).localeCompare(day(a)));
+  const row = c => "<div class='hr okk svpr'><a class='hn' href='" + caseHref(c) + "' data-svo='" + esc(c.id) + "'><b>" + esc(c.工程名稱 || c.工號) + "</b><span>" + esc([c.工號, c.狀態 || "狀態還沒選", day(c) ? "會勘日期 " + roc(day(c)) : "會勘日期沒填"].filter(Boolean).join("・")) + "</span></a><button class='btn small' type='button' data-svo='" + esc(c.id) + "'>選這件</button></div>";
+  const box = $("#svpPage");
+  box.innerHTML = "<button class='btn ghost' type='button' data-back>← 回首頁</button><section class='card hl' style='margin-top:12px'><h3>📷 選一件案件，開始會勘或看照片</h3><p class='hint'>送財務、已結案的不在這裡，要看照片請從首頁「送財務」或「已結案」點進去。</p>" +
+    (w.length ? "<h3 class='svs'>等會勘的（" + w.length + " 件）</h3>" + w.map(row).join("") : "") + (o.length ? "<h3 class='svs'>" + (w.length ? "其他進行中的（" : "進行中的案件（") + o.length + " 件）</h3>" + o.map(row).join("") : "") + (act.length ? "" : "<p>現在沒有進行中的案件。</p>") + "</section>";
+  box.querySelector("[data-back]").onclick = () => go("home");
+  box.querySelectorAll("[data-svo]").forEach(b => b.onclick = e => { e.preventDefault(); SVOPEN = b.dataset.svo; openCase(b.dataset.svo); });
 }
 function renderPaper(act) {
   renderHomeTree(act); renderSideTree(act);
@@ -1243,7 +1274,7 @@ function renderPaper(act) {
   $("#soonBox").innerHTML = list(by("soon"), "soon", "這兩天沒有快到期的。");
   $("#noneBox").innerHTML = list(by("none"), "none", "都填好了。");
   $("#okBox").innerHTML = list(by("ok"), "okk", "目前沒有。");
-  $("#mastCount").textContent = "今天要追 " + late.length + " 件";
+  $("#mastCount").textContent = "逾期待辦 " + late.length + " 件";
   document.querySelectorAll("[data-view=home] [data-ct]").forEach(b => b.onclick = () => openCt(b.dataset.ct));
   document.querySelectorAll("[data-view=home] [data-ed]").forEach(b => b.onclick = e => { e.preventDefault(); openEdit(b.dataset.ed); });
 }
@@ -1315,7 +1346,7 @@ function renderTree(a) {
 function caseHref(c) { return "#case-" + encodeURIComponent(c.工號 || c.id); }
 function nameCard(c) {
   const t = track(c);
-  return "<button type='button' class='nc g-" + groupOf(c.狀態) + "' data-open='" + esc(c.id) + "'><span class='top'><span>" + esc(c.狀態 || "狀態還沒選") + "</span><span>" + (c.狀態 === FIN ? roc(endDay(c)) : t.days === null ? "沒日期" : t.days + " 天") + "</span></span><strong>" + esc(c.工程名稱 || "（沒名稱）") + "</strong><span class='no'>" + esc([c.工號, kind(c.工號), c.案件規模 === "大案" ? "大案" : ""].filter(Boolean).join("・")) + "</span>" + stepBar(c.狀態, c.案件規模) + "<span class='nt clip'>" + esc(noteLine(c) || "還沒有紀錄") + "</span>" + pipeTag(c) + "<span>" + (t.k === "late" ? "<span class='badge bad'>今天要追</span> " : "") + (t.who ? "<span class='badge mute'>" + esc(whoTxt(t.who)) + "</span> " : "") + docBadge(c) + "</span></button>";
+  return "<button type='button' class='nc g-" + groupOf(c.狀態) + "' data-open='" + esc(c.id) + "'><span class='top'><span>" + esc(c.狀態 || "狀態還沒選") + "</span><span>" + (c.狀態 === FIN ? roc(endDay(c)) : t.days === null ? "沒日期" : t.days + " 天") + "</span></span><strong>" + esc(c.工程名稱 || "（沒名稱）") + "</strong><span class='no'>" + esc([c.工號, kind(c.工號), c.案件規模 === "大案" ? "大案" : ""].filter(Boolean).join("・")) + "</span>" + stepBar(c.狀態, c.案件規模) + "<span class='nt clip'>" + esc(noteLine(c) || "還沒有紀錄") + "</span>" + pipeTag(c) + "<span>" + (t.k === "late" ? "<span class='badge bad'>逾期待辦</span> " : "") + (t.who ? "<span class='badge mute'>" + esc(whoTxt(t.who)) + "</span> " : "") + docBadge(c) + "</span></button>";
 }
 function renderList() {
   $("#listHead").textContent = isFin() ? "送財務" : "進行中案件"; renderFin();
@@ -1836,10 +1867,14 @@ function svCard(c) {   // 「已經會勘的」一次一行，「開始新的一
   const rows = Array.from({ length: N }, (_, i) => i + 1).map(r => { const d = rDay(v, r, c), ph = rShots(v, r).length, vd = (v.vids || []).filter(x => vRound(v, x) === r).length;
       return "<li><span class='rn'>第 " + r + " 次</span><span class='rd'>" + (d ? roc(d) : "沒日期") + "</span><span class='rp'>" + (ph ? "照片 " + ph + " 張" : "沒照片") + (vd ? "・錄影 " + vd + " 段" : "") + "</span><button type='button' class='btn ghost small' data-svr='" + r + "'>" + (ph ? "看／改" : "補照片") + "</button></li>"; }).join("");
   const pre = on && N ? preRounds(v, c) : [], noteOnly = !N ? [...new Set(String(c.備註 || "").split("\n").filter(l => /會勘/.test(l) && !FIX_RE.test(l)).map(l => noteDay(l)).filter(Boolean))].sort() : [];
-  return "<section class='sv svc'><div class='svh'><h2 class='sec'>現場會勘</h2><button class='btn' type='button' id='svNew'>＋ 開始第 " + (N + 1) + " 次會勘</button></div>" +
+  return "<section class='sv svc'><h2 class='sec'>現場會勘</h2>" +
     "<h3 class='svs'>已經會勘的</h3>" + (N ? "<ul class='svl'>" + rows + "</ul>" : "<p class='hint'>" + (on ? "系統裡還沒有會勘紀錄。" : "讀取中…") + (noteOnly.length ? "備註寫了 " + noteOnly.map(roc).join("、") + " 有會勘（系統上線前，沒照片），開始會勘後可以補成前面幾次。" : "") + "</p>") +
     (pre.length ? "<p class='hint'>備註還有 " + pre.map(roc).join("、") + " 的會勘沒算進去，進會勘頁按「改成第 " + (pre.length + 1) + " 次」。</p>" : "") +
     "<p class='cloud' role='status'>" + (on ? cloudHtml(SV) : "") + "</p></section>"; }
+function svBar(c, inner, N) {   // 橘色那一條：收著也看得到會勘幾次、開始會勘的按鈕（YU 115.12.22「明顯一點」）
+  const d = N ? rDay(SV, N, c) : "", o = SVOPEN === c.id || ("sv" in CFO ? CFO.sv : false);
+  return "<details class='cf svb' data-cf='sv'" + (o ? " open" : "") + "><summary><span class='ct'>📷 現場會勘</span><small>" + (N === null ? "讀取中…" : N ? "已會勘 " + N + " 次" + (d ? "・最近 " + roc(d) : "") : "還沒有會勘紀錄") + "</small><span class='svbt'><span class='svo'><i class='c'>" + (N ? "看照片 ▾" : "點開看 ▾") + "</i><i class='o'>收起 ▴</i></span><button type='button' id='svNew'>＋ 開始" + (N === null ? "" : "第 " + (N + 1) + " 次") + "會勘</button></span></summary><div class='cfb'>" + inner + "</div></details>";
+}
 /* ---------- 會勘分次：第 1 次、第 2 次…各有日期、照片 6 格、錄影、現場資料 ----------
    不改後端：照片格子叫「照片1」（第 1 次，舊資料照舊）、「2-照片1」（第 2 次）；
    現場資料第 1 次用原本的欄名，第 2 次起叫「2:戶數」；日期「_d2」；共幾次「_n」；錄影屬於第幾次「v:編號前 24 碼」 */
@@ -2173,12 +2208,12 @@ function renderCase() {
     "<div class='who1 g-" + groupOf(c.狀態) + "'><div><h2>" + esc(c.工程名稱 || "（沒名稱）") + "</h2><p>" + esc([c.工號, kind(c.工號), c.案件規模].filter(Boolean).join("・")) + (closed ? "・已" + esc(c.狀態.replace(/^已/, "")) : "") + "</p></div>" +
     (closed || c.狀態 === FIN ? "<div class='dd'>" + (closed ? "結案" : "送財務") + "<b style='font-size:26px;line-height:1.8'>" + (roc(endDay(c)) || "—") + "</b></div>" : "") +
     "<div class='acts'><button class='btn ghost' type='button' id='cEd'>編輯資料</button></div></div>" +
-    cf("now", "現在卡在誰", nowS, c.狀態 === FIN ? "已經送財務了" : nowTxt(c) + dayTxt(c)) + cf("sv", "現場會勘", svS, svN === null ? "" : svN ? "已經 " + svN + " 次" : "還沒有紀錄") +
+    svBar(c, svS, svN) + cf("now", "現在卡在誰", nowS, c.狀態 === FIN ? "已經送財務了" : nowTxt(c) + dayTxt(c)) +
     "<div class='duo'><div>" + cf("memo", "聯絡和進度紀錄", "<section class='clay'>" + memoForm + "<ul class='memo'>" + MEMO_LI + "</ul></section>", memo.length + " 筆") + "</div>" +
     "<div>" + cf("pipe", "工程進度（來自工程管線，只能看）", pipS, pp ? pp.狀態 : "") + cf("days", "重要日期", "<section class='clay'>" + (days.length ? kv(days.map(([k, v]) => [k, roc(v) || v])) : "<p>還沒有日期，按上面「編輯資料」補。</p>") + "</section>", days.length ? days.length + " 個日期" : "還沒有") +
     cf("docs", "收件資料", "<section class='clay'><p class='hint' style='margin-top:0'>點一下就改</p><div class='docs'>" + DOCS.map(k => "<button type='button' data-doc='" + k + "' class='" + (c[k] === "有" ? "have" : "") + "' aria-pressed='" + (c[k] === "有") + "'>" + k + (c[k] === "有" ? "　有" : "　缺") + "</button>").join("") + "</div></section>", md.length ? "缺 " + md.join("、") : "齊全") +
     cf("info", "基本資料", "<section class='clay'>" + kv(info) + "</section>", c.承辦人員 ? "承辦 " + c.承辦人員 : "") + "</div></div>";
-  $("#casePage").querySelectorAll("details.cf").forEach(d => d.addEventListener("toggle", () => { CFO[d.dataset.cf] = d.open; store.set(LS_KEY + "_cf", CFO); }));
+  $("#casePage").querySelectorAll("details.cf").forEach(d => d.addEventListener("toggle", () => { if (d.dataset.cf === "sv") { if (SVOPEN === c.id) { if (!d.open) SVOPEN = ""; else return; } } CFO[d.dataset.cf] = d.open; store.set(LS_KEY + "_cf", CFO); }));
   $("#casePage").querySelectorAll("[data-cfall]").forEach(b => b.onclick = () => $("#casePage").querySelectorAll("details.cf").forEach(d => d.open = b.dataset.cfall === "1"));
   signBind($("#casePage"));
   $("#casePage").querySelectorAll(".memo li.ed").forEach(li => li.querySelector(".pen").onclick = () => memoEdit(c, li));
@@ -2201,7 +2236,7 @@ function renderCase() {
   const toSv = () => { location.hash = "#survey-" + encodeURIComponent(c.工號 || c.id); };
   if ($("#svGo")) $("#svGo").onclick = toSv;
   $("#casePage").querySelectorAll("[data-svr]").forEach(b => b.onclick = () => { SVRID = SV.id; SVR = Number(b.dataset.svr); SVRN = rN(SV); SVEDIT = 0; toSv(); });
-  if ($("#svNew")) $("#svNew").onclick = async () => { if (SV.id !== c.id) return toast("會勘資料還在讀，等一下再按");
+  if ($("#svNew")) $("#svNew").onclick = async e => { e.preventDefault(); e.stopPropagation(); if (SV.id !== c.id) return toast("會勘資料還在讀，等一下再按");
     const any = Object.keys(SV.shots).length + SV.vids.length + Object.keys(SV.ans).filter(k => SV.ans[k]).length, N = any ? rN(SV) : 0, r = N + 1;
     if (N && !confirm("開始第 " + r + " 次會勘？以前的 " + N + " 次都會留著。")) return;
     svSet("_n", String(r)); svSet("_d" + r, todayTW()); await svPut(); SVRID = SV.id; SVR = r; SVRN = r; SVEDIT = 0; toSv(); };
@@ -2211,13 +2246,14 @@ function renderCase() {
 
 /* ---------- 頁面切換＋你在哪 ---------- */
 let BACK = "home";
-const NAMES = { tk: "今天要追", home: "首頁", list: "進行中案件", sign: "簽核", done: "已結案", import: "匯入比對", log: "操作紀錄", help: "使用說明", me: "我的帳號", case: "專案頁", survey: "現場會勘" };
+const NAMES = { svp: "現場會勘", tk: "逾期待辦", home: "首頁", list: "進行中案件", sign: "簽核", done: "已結案", import: "匯入比對", log: "操作紀錄", help: "使用說明", me: "我的帳號", case: "專案頁", survey: "現場會勘" };
 function go(p) {
-  if (p !== "case" && p !== "survey") { BACK = p === "home" || p === "list" || p === "done" || p === "sign" || p === "tk" ? p : "list"; if (/^#(case|survey)-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); }
+  if (p !== "case" && p !== "survey") { BACK = p === "home" || p === "list" || p === "done" || p === "sign" || p === "tk" || p === "svp" ? p : "list"; if (/^#(case|survey)-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); }
   document.querySelectorAll("[data-view]").forEach(s => s.hidden = s.dataset.view !== p);
   document.querySelectorAll(".side button").forEach(b => b.dataset.page === (p === "case" || p === "survey" ? BACK : p) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   $("#where").textContent = "你在：" + NAMES[p]; document.body.classList.toggle("at-home", p === "home"); document.body.classList.toggle("in-survey", p === "survey"); $("#mastTitle").textContent = p === "home" ? "設計案管理系統" : NAMES[p]; scrollTo(0, 0); $("#side").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false");
   if (p === "log") loadLog();
+  if (p === "svp") renderSvp(); if (p === "tk") renderTk();   // 從專案頁退回來，內容要是新的
   if (p === "me") $("#pwWarn").hidden = !(ME && ME.mustChange);
   sideCur();
 }
@@ -2226,12 +2262,13 @@ $("#menuBtn").addEventListener("click", e => { const s = $("#side"); s.classList
 
 /* ---------- 新手教學（第一次自動跑，可跳過、可重看） ---------- */
 const TOUR = [
-  ["#homeDir", "首頁是目錄：分「看狀況、各關卡、簽核・結案、管理」四組，點卡片直接到那一頁。每天先看「今天要追」。"],
-  ["#sideTree", "左邊選單跟首頁一模一樣。各關卡點開看得到有哪些案子，點名字直接進專案頁。"],
+  ["#homeDir", "首頁是目錄：分「案件稽催、辦理進度、簽核及結案、系統管理」四組，點卡片直接到那一頁。每天先看「逾期待辦」。"],
+  ["#sideTree", "左邊選單跟首頁一模一樣。「辦理進度」的每一關點開看得到有哪些案子，點名字直接進專案頁。"],
+  ["#homeDir [data-svp]", "要去現場會勘、看會勘照片，按這裡，再選案件。"],
   ["#addBtn", "有新的設計案，按這裡新增。"],
   ["#homeDir [data-page='sign']", "送出去等主管簽的都在這裡。主管用自己的帳號登入，會直接看到「等你簽」。"],
   ["#homeDir [data-page='import']", "同事給電子檔（Excel），在這裡匯入，系統會幫你一筆一筆比對。"],
-  ["#where", "每個案子都有自己的專案頁。點名片或案名就會進去，會勘也在裡面。"],
+  ["#where", "每個案子都有自己的專案頁。點名片或案名就會進去，案名下面橘色那一條就是現場會勘。"],
   ["#tourBtn", "忘記怎麼用，隨時按這裡重看教學。"]
 ];
 function tour(i = 0, steps) {
