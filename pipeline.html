@@ -430,13 +430,16 @@ tr.pj-badrow td{background:#fdecea}
 .pj-in{width:96px;font-size:16px;padding:5px 6px;border:1px solid #9fb3c8;border-radius:6px;text-align:right;background:#fffdf0}
 .pj-warn{background:#fdf3d8;color:#7a5200;border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:15.5px}
 @media (max-width:760px){.pj-in{width:100%}}
+.dseg{margin:4px 0 6px}.dseg label{cursor:pointer}.dsegtip{color:#b7791f;font-size:15px;margin:0 0 6px}
+#nav .nmaint small{display:block;font-size:13px;color:#6b7280}.qtm{color:#6b7280}.qtm{display:inline-block;margin-left:10px;font-size:15px;font-weight:600;background:#eceef1;border-radius:999px;padding:2px 12px;vertical-align:middle}
+.qtbar{height:16px;background:#eceef1;border-radius:999px;overflow:hidden}.qtbar i{display:block;height:100%;background:#1d4e89;border-radius:999px}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <button class="hbtn" id="menuBtn" onclick="navOpen()" aria-label="打開選單">☰ 項目</button>
-    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v6.7</span>
+    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v6.8</span>
     <div class="period">
       <span>統計期間</span>
       <select id="pY"></select><span>年</span>
@@ -457,7 +460,8 @@ tr.pj-badrow td{background:#fdecea}
       <a class="nsoon" href="javascript:void(0)" onclick="tbxSoon()"><span class="ico">🌅</span><span>今日工作・會議紀錄<small>準備中，下一版上線</small></span></a></div>
       <div class="ngrp" data-g="num"><div class="ngt" onclick="navGrp('num')">📊 統計報表<span class="car">▾</span></div>
       <button data-p="dash"><span class="ico">📈</span>工程統計</button>
-      <button data-p="report"><span class="ico">📄</span>產生報告</button></div>
+      <button data-p="report"><span class="ico">📄</span>產生報告</button>
+      <button data-p="qt" class="nmaint"><span class="ico">💰</span><span>報價試算<small>維護中</small></span></button></div>
       <div class="ngrp" data-g="eng"><div class="ngt" onclick="navGrp('eng')">🔨 工程<span class="car">▾</span></div>
       <button data-p="prog"><span class="ico">📋</span>工程進度</button>
       <button data-p="track"><span class="ico">📌</span>施工追蹤</button>
@@ -486,9 +490,9 @@ tr.pj-badrow td{background:#fdecea}
 "use strict";
 /* ====== 設定：部署 GAS 後把 /exec 網址貼在這裡 ====== */
 // 網頁版本：每次改網頁都要一起改（舊版提醒靠它比對 GitHub 上的最新檔）
-var WEB_VER = "6.7";
+var WEB_VER = "6.8";
 // 本次更新內容（每次改版都要改，舊版提醒會顯示）
-var WHATS_NEW = "專案資料夾：沒有工程日誌的工程（例如以前做完的），可以手填施工天數和實際數量來跟報價單比；有工程日誌就自動照日誌算（需後端 GAS v3.2）；另含 v6.6 的⭐專案資料夾";
+var WHATS_NEW = "工程日誌加「今天做哪一段」（輸配／表外／表內，可複選，會照第三段施工項目自動勾）；專案資料夾多一張「照段落分」的人工機具表；目錄「統計報表」加「💰 報價試算（維護中）」，顯示資料累積進度";
 var API_URL = "https://script.google.com/macros/s/AKfycbzH46DNlo1DatqaOw0vYq-Pl6eeCtc5tJgZuu4ftqthOh6f-QoyoqUSgLVgp0whLDDS/exec";
 var PHOTO_API = "https://script.google.com/macros/s/AKfycbz_VuCYW_ecpZSaintirmuM_uhk8PtHX14ZLNJ0Wy_m_wwZtoN6TRQM0UeLwNucU5Pv/exec"; // 施工照片 GAS（chuchien.work）的 /exec 網址
 var LS_API = "pipeline_api_v1", LS_UI = "pipeline_ui_v1", SS_PW = "pipeline_me_v1"; // v5.0 個人帳號：存 {id,name,pw}
@@ -731,7 +735,7 @@ function statsFor(y, m1, m2, withMod) {
 /* ---------- 版面 ---------- */
 function render() {
   $$("#nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === (UI.page === "drill" ? "dash" : UI.page)); });
-  var fn = { home: renderHome, proj: renderProj, dash: renderDash, drill: renderDrill, prog: renderProg, track: renderTrack, rep: renderRep, leak: renderLeak, tk: renderTk, report: renderReport, log: renderLog, set: renderSet }[UI.page] || renderDash;
+  var fn = { home: renderHome, proj: renderProj, qt: renderQt, dash: renderDash, drill: renderDrill, prog: renderProg, track: renderTrack, rep: renderRep, leak: renderLeak, tk: renderTk, report: renderReport, log: renderLog, set: renderSet }[UI.page] || renderDash;
   fn(); saveUI();
 }
 function clsBadge(c) { return c === "汰換" ? '<span class="badge b-rep">汰換</span>' : c === "改裝" ? '<span class="badge b-mod" title="工程編號第7碼R，不列入董監事統計">改裝</span>' : '<span class="badge b-new">新設</span>'; }
@@ -754,16 +758,20 @@ function pjWorker(n) { n = String(n || "").trim(); if (!n) return ""; if (/師�
 function pjMachine(n) { n = String(n || "").trim(); if (!n) return ""; return n.replace(/\s*[-－].*$/, "").trim() || n; }
 function pjCalc(c) {
   var logs = (DB.dlogs || []).filter(function (d) { return d["案件UID"] === c.UID; });
-  var days = {}, tot = {}, noQty = 0;
+  var days = {}, tot = {}, noQty = 0, seg = {}, daySeg = {};
   logs.forEach(function (l) {
     var dt = String(l["日期"] || "").slice(0, 10); if (!dt) return;
-    var d = docData(l), row = days[dt] = days[dt] || {};
+    var d = docData(l), row = days[dt] = days[dt] || {}, sg = dlSegOf(d);
+    if (!sg.length) sg = ["未填"];
+    daySeg[dt] = (daySeg[dt] || []).concat(sg).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    sg.forEach(function (t) { var o = seg[t] = seg[t] || { days: 0 }; o.days += 1 / sg.length; });
     [[d.workers, pjWorker], [d.machines, pjMachine]].forEach(function (g) {
       (g[0] || []).forEach(function (x) {
         if (!x || !String(x.n || "").trim()) return;
         var k = g[1](x.n), q = num(x.q);
         if (!String(x.q || "").trim()) noQty++;
         row[k] = (row[k] || 0) + q; tot[k] = (tot[k] || 0) + q;
+        sg.forEach(function (t) { seg[t][k] = (seg[t][k] || 0) + q / sg.length; });
       });
     });
   });
@@ -781,9 +789,20 @@ function pjCalc(c) {
   });
   var qa = rows.reduce(function (t, r) { return t + r.qa; }, 0), aa = rows.reduce(function (t, r) { return t + r.aa; }, 0);
   var dates = Object.keys(days).sort();
-  return { rows: rows, days: days, dates: dates, nDays: logs.length ? dates.length : num(MAN["天數"]), qa: qa, aa: aa, diff: qa - aa, noQty: noQty, nLogs: logs.length, src: src, hasMan: Object.keys(MAN).length > 0 };
+  return { rows: rows, days: days, dates: dates, nDays: logs.length ? dates.length : num(MAN["天數"]), qa: qa, aa: aa, diff: qa - aa, noQty: noQty, nLogs: logs.length, src: src, hasMan: Object.keys(MAN).length > 0, seg: seg, daySeg: daySeg };
 }
 function pjM(v) { return Math.round(v).toLocaleString("en-US"); }
+var PJ_SEGS = ["輸配", "表外", "表內", "未填"];
+function pjR1(v) { return Math.round(v * 10) / 10; }
+function pjSegTxt(a) { a = a || []; return a.map(function (t) { return t === "未填" ? '<span class="pj-bad">未填</span>' : esc(t); }).join("＋"); }
+function pjSegTable(r, used) {
+  var ks = PJ_SEGS.filter(function (t) { return r.seg[t]; }); if (!ks.length) return "";
+  var h = '<h4 style="margin:16px 0 6px">🧭 照段落分（輸配／表外／表內）</h4><p class="muted" style="margin:0 0 6px;font-size:15px">照工程日誌「今天做哪一段」分；同一天選好幾段時平均分，所以會有小數。</p>';
+  if (r.seg["未填"]) h += '<div class="pj-warn">有 ' + pjR1(r.seg["未填"].days) + " 天的工程日誌沒選「今天做哪一段」（標「未填」），回去日誌勾一下就會分好。</div>";
+  h += '<div class="tblwrap"><table class="t cardify"><thead><tr><th>段落</th><th class="num">天數</th>' + used.map(function (k) { return '<th class="num">' + esc(k) + "</th>"; }).join("") + "</tr></thead><tbody>";
+  ks.forEach(function (t) { var o = r.seg[t]; h += '<tr><td data-l="段落">' + pjSegTxt([t]) + '</td><td class="num" data-l="天數">' + pjR1(o.days) + "</td>" + used.map(function (k) { return '<td class="num" data-l="' + esc(k) + '">' + (o[k] ? pjR1(o[k]) : '<span class="muted">—</span>') + "</td>"; }).join("") + "</tr>"; });
+  return h + "</tbody></table></div>";
+}
 function pjDiff(r) {
   if (r.noPrice && (r.act || r.q)) return '<span class="pj-bad">未設單價</span>';
   if (!r.q && r.act) return '<span class="pj-bad">－' + pjM(r.aa) + " 報價外</span>";
@@ -829,12 +848,13 @@ function renderProj() {
     });
     h += '<tr class="sub"><td data-l="">合計</td><td data-l=""></td><td data-l=""></td><td data-l=""></td><td class="num" data-l="報價金額">' + pjM(r.qa) + '</td><td class="num" data-l="實際成本">' + pjM(r.aa) + '</td><td class="num" data-l="差">' + (r.diff < 0 ? '<span class="pj-bad">－' + pjM(-r.diff) + "</span>" : '<span class="pj-ok">＋' + pjM(r.diff) + "</span>") + "</td></tr></tbody></table></div>";
     var used = r.rows.filter(function (x) { return x.act; }).map(function (x) { return x.k; });
+    if (r.dates.length) h += pjSegTable(r, used);
     h += '<h4 style="margin:16px 0 6px">📅 每日使用明細（照工程日誌，每天一列）</h4>';
     if (!r.dates.length) h += '<div class="empty">沒有工程日誌，所以沒有每日明細（實際數量是手填的合計）</div>';
     else {
-      h += '<div class="tblwrap"><table class="t cardify"><thead><tr><th>日期</th>' + used.map(function (k) { return '<th class="num">' + esc(k) + "</th>"; }).join("") + "</tr></thead><tbody>";
-      r.dates.forEach(function (dt) { h += '<tr><td class="nw" data-l="日期">' + esc(roc(dt)) + "</td>" + used.map(function (k) { var v = r.days[dt][k]; return '<td class="num" data-l="' + esc(k) + '">' + (v ? fmt(v) : '<span class="muted">—</span>') + "</td>"; }).join("") + "</tr>"; });
-      h += '<tr class="sub"><td data-l="">合計 ' + r.nDays + " 天</td>" + used.map(function (k) { var x = r.rows.filter(function (y) { return y.k === k; })[0]; return '<td class="num" data-l="' + esc(k) + '">' + fmt(x.act) + "</td>"; }).join("") + "</tr></tbody></table></div>";
+      h += '<div class="tblwrap"><table class="t cardify"><thead><tr><th>日期</th><th>做哪一段</th>' + used.map(function (k) { return '<th class="num">' + esc(k) + "</th>"; }).join("") + "</tr></thead><tbody>";
+      r.dates.forEach(function (dt) { h += '<tr><td class="nw" data-l="日期">' + esc(roc(dt)) + '</td><td class="nw" data-l="做哪一段">' + pjSegTxt(r.daySeg[dt]) + "</td>" + used.map(function (k) { var v = r.days[dt][k]; return '<td class="num" data-l="' + esc(k) + '">' + (v ? fmt(v) : '<span class="muted">—</span>') + "</td>"; }).join("") + "</tr>"; });
+      h += '<tr class="sub"><td data-l="">合計 ' + r.nDays + ' 天</td><td data-l=""></td>' + used.map(function (k) { var x = r.rows.filter(function (y) { return y.k === k; })[0]; return '<td class="num" data-l="' + esc(k) + '">' + fmt(x.act) + "</td>"; }).join("") + "</tr></tbody></table></div>";
     }
     h += '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" onclick="pjSave(\'' + c.UID + '\')">💾 儲存' + (r.nLogs ? "報價數量和單價" : "報價數量、實際數量和單價") + '</button><button class="btn" onclick="openCase(\'' + c.UID + '\')">📂 打開工程</button>' + pjStarBtn(c) + "</div></div></div>";
   });
@@ -854,10 +874,12 @@ function pjExport() {
       r.rows.forEach(function (x) { var d = x.qa - x.aa; aoa.push([x.k, x.price || (x.own ? "未設單價" : 0), x.q, x.act, x.qa, x.aa, d, !x.q && x.act ? "報價外" : d < 0 ? "超支" : ""]); k.push((!x.q && x.act) || d < 0 ? "red" : "row"); });
       aoa.push(["合計", "", "", "", r.qa, r.aa, r.diff, ""]); k.push("tot");
       var us = r.rows.filter(function (x) { return x.act; }).map(function (x) { return x.k; });
+      var sks = PJ_SEGS.filter(function (t) { return r.seg[t]; });
+      if (sks.length) { aoa.push([""]); k.push("note"); aoa.push(["照段落分（工程日誌「今天做哪一段」；同一天好幾段平均分）"]); k.push("title"); aoa.push(["段落", "天數"].concat(us)); k.push("head"); sks.forEach(function (t) { aoa.push([t, pjR1(r.seg[t].days)].concat(us.map(function (u) { return pjR1(r.seg[t][u] || 0); }))); k.push(t === "未填" ? "red" : "row"); }); }
       aoa.push([""]); k.push("note"); aoa.push([r.nLogs ? "每日使用明細（照工程日誌）" : "每日使用明細：沒有工程日誌（實際數量是手填的合計）"]); k.push("title");
-      aoa.push(["日期"].concat(us)); k.push("head");
-      r.dates.forEach(function (dt) { aoa.push([roc(dt)].concat(us.map(function (u) { return r.days[dt][u] || 0; }))); k.push("row"); });
-      aoa.push(["合計 " + r.nDays + " 天"].concat(us.map(function (u) { return r.rows.filter(function (y) { return y.k === u; })[0].act; }))); k.push("tot");
+      aoa.push(["日期", "做哪一段"].concat(us)); k.push("head");
+      r.dates.forEach(function (dt) { aoa.push([roc(dt), (r.daySeg[dt] || []).join("＋")].concat(us.map(function (u) { return r.days[dt][u] || 0; }))); k.push((r.daySeg[dt] || []).indexOf("未填") > -1 ? "red" : "row"); });
+      aoa.push(["合計 " + r.nDays + " 天", ""].concat(us.map(function (u) { return r.rows.filter(function (y) { return y.k === u; })[0].act; }))); k.push("tot");
       var nm = String(c["工程編號"] || c.UID).replace(/[\[\]\*\?\/\\:]/g, "").slice(0, 28) || c.UID, n = nm, i = 2; while (used[n]) n = nm + "_" + i++; used[n] = 1;
       XLSX.utils.book_append_sheet(wb, styled(aoa, k, [16, 12, 12, 12, 14, 14, 16, 10]), n);
     });
@@ -880,7 +902,7 @@ function pjSavePrices() {
 var HOME_GRPS = [
   { g: "pj", t: "⭐ 專案資料夾", d: "打 ⭐ 的工程：人工機具、天數、跟報價單比", c: "#c99700", s: "#fff8e1", items: [["proj", "⭐", "專案資料夾", "每日人工機具、施工天數、報價比對"]] },
   { g: "tbx", t: "🧰 工具箱會議", d: "每天早上施工前", c: "#b7791f", s: "#fdf3d8", items: [["__soon", "🌅", "今日工作・會議紀錄", "準備中，下一版上線"]] },
-  { g: "num", t: "📊 統計報表", d: "工程統計、開會用的報告", c: "#1d4e89", s: "#e3edf9", items: [["dash", "📈", "工程統計", "施設長度、新設汰換改裝、進行中工程"], ["report", "📄", "產生報告", "董監事會、主管會議"]] },
+  { g: "num", t: "📊 統計報表", d: "工程統計、開會用的報告", c: "#1d4e89", s: "#e3edf9", items: [["dash", "📈", "工程統計", "施設長度、新設汰換改裝、進行中工程"], ["report", "📄", "產生報告", "董監事會、主管會議"], ["qt", "💰", "報價試算", "維護中｜資料累積中，先看進度"]] },
   { g: "eng", t: "🔨 工程", d: "案件、施工、汰換", c: "#1e8a4c", s: "#dff3e7", items: [["prog", "📋", "工程進度", "每件工程的狀態、工程日誌、照片"], ["track", "📌", "施工追蹤", "許可費、整壓器、掛表…未完成"], ["rep", "🔁", "汰換彙總", "汰換管線統計"]] },
   { g: "rsc", t: "🚨 搶修・查漏", d: "轉單、探漏紀錄", c: "#d96b0b", s: "#fdebd9", items: [["tk", "🚨", "轉單處理", "搶修、查漏轉單"], ["leak", "🔎", "探漏搶修", "每天探漏紀錄、件數"]] },
   { g: "adm", t: "⚙️ 管理", d: "管理者用", c: "#7a3fc6", s: "#efe5fb", items: [["log", "🕘", "修改紀錄", "誰在什麼時候改了什麼"], ["set", "⚙️", "參數設定", "維護者、下拉選單、參數"]] }
@@ -903,6 +925,19 @@ function renderHome() {
   });
   $("#content").innerHTML = h + "</div>";
   bindSearch("hq", "hq", renderHome);
+}
+/* ===== v6.8 💰 報價試算（維護中）：先顯示資料累積進度，提醒補案子 ===== */
+var QT_NEED = 5;
+function qtCases() { return pjCases().filter(function (c) { return /^[EF]$/.test(String(c["工程編號"] || "").charAt(6)); }); }
+function renderQt() {
+  var L = qtCases(), n = L.length, pct = Math.min(100, Math.round(n / QT_NEED * 100));
+  var h = '<h2 class="pg">💰 報價試算<span class="qtm">維護中</span></h2>';
+  h += '<div class="card"><h3>這一頁以後會做什麼</h3><p style="margin:0">輸入<b>管長（分管徑）、戶數</b>，自動算出建議的人工、機具數量和金額，還附範圍（例如人工 13～18 人日），報價的人再照現場狀況調整。</p></div>';
+  h += '<div class="card"><h3>📦 資料累積中：已有 ' + n + "／" + QT_NEED + ' 件</h3><div class="qtbar"><i style="width:' + pct + '%"></i></div><p class="muted" style="margin:8px 0 0;font-size:15px">算法：⭐ 專案資料夾裡的<b>汰換案</b>（工程編號第 7 碼 E／F）。汰換和新設工法不同，分開算。滿 ' + QT_NEED + " 件就開始做試算。</p>";
+  h += n ? '<div class="tblwrap" style="margin-top:10px"><table class="t cardify"><thead><tr><th>工程編號</th><th>工程名稱</th><th>狀態</th></tr></thead><tbody>' + L.map(function (c) { return '<tr class="row" onclick="homeGo(\'proj\')"><td class="nw" data-l="工程編號">' + esc(c["工程編號"]) + '</td><td data-l="工程名稱">' + esc(c["工程名稱"]) + '</td><td data-l="狀態">' + esc(c["狀態"] || "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<div class="empty">還沒有汰換案打 ⭐</div>';
+  h += "</div>";
+  h += '<div class="card"><h3>📝 候補（還要做的）</h3><ol style="margin:0;padding-left:22px;line-height:1.9"><li>補 2～4 件<b>已竣工的汰換案</b>：到「📋 工程進度」在那件工程按「☆ 專案」，再到專案資料夾填報價數量</li><li>每件竣工後，跟倉管拿<b>材料表（使用數量）</b></li><li>工程日誌每天勾「今天做哪一段」（輸配／表外／表內）</li></ol></div>';
+  $("#content").innerHTML = h;
 }
 function tbxSoon() { navClose(); toast("🧰 工具箱會議準備中，下一版上線", 3500); }
 
@@ -3076,6 +3111,10 @@ function editDoc(kind, uid) {
 // v5.1 工程日誌下拉選單（要增減選項就改這裡；選單外的值照樣可以手打）
 // v5.2 照公司系統「施工人員批次建立作業」的工別
 var DL_WORKER = ["師傅", "小工", "焊工", "配管工"];
+// v6.8 今天做哪一段：有勾就照勾的；沒勾過（舊日誌）就照第三段施工項目的類型
+var DL_SEG = ["輸配", "表外", "表內"];
+function dlRedraw() { var m = $("#modal2 .mb"), y = m ? m.scrollTop : 0; drawDocForm(); m = $("#modal2 .mb"); if (m) m.scrollTop = y; }
+function dlSegOf(d) { if (d && Array.isArray(d.seg)) return d.seg.filter(function (x) { return DL_SEG.indexOf(x) > -1; }); var o = []; ((d && d.items) || []).forEach(function (x) { if (x && DL_SEG.indexOf(x.t) > -1 && o.indexOf(x.t) < 0) o.push(x.t); }); return DL_SEG.filter(function (t) { return o.indexOf(t) > -1; }); }
 // v5.2 照公司系統「機具設備批次建立作業」清單原文
 var DL_MACHINE = ["吊車-120頓", "吊卡-15頓", "工程車-1", "工程車-2", "工程車-3", "怪手-1", "怪手-2", "板車-1", "板車-2", "水車", "推土機", "鐵牛車-1", "鐵牛車-2", "洗窗機-1", "洗窗機-2", "壓路機", "其他"];
 var DL_ITEM = ["ESV", "整壓器", "計量表", "閥箱", "套管", "鐵箱", "護網", "水泥基座", "立管", "環繞管", "斷口", "接管"];
@@ -3101,7 +3140,8 @@ function drawDocForm() {
     var pair = function (key, lb1, lb2, dl) {
       var a = row(d[key], 6); return '<div class="dgrid">' + a.map(function (x, i) { return '<div class="dcell"><span class="dn">' + (i + 1) + '</span><input data-g="' + key + '" data-i="' + i + '" data-f="n" value="' + esc(x.n || "") + '" placeholder="' + lb1 + '"' + (dl ? ' list="' + dl + '" autocomplete="off"' : "") + '><input class="q" data-g="' + key + '" data-i="' + i + '" data-f="q" value="' + esc(x.q || "") + '" placeholder="' + lb2 + '"></div>'; }).join("") + "</div>";
     };
-    h += '<h4 class="dh">一、工地人員及機具使用情形</h4><div class="dsub">出工工別／本日數量</div>' + pair("workers", "出工工別（按 ▼ 選或直接打）", "人數", "dlWorker") + '<div class="dsub">機具名稱／本日數量</div>' + pair("machines", "機具名稱（按 ▼ 選或直接打）", "數量", "dlMach") + dlHtml("dlWorker", DL_WORKER) + dlHtml("dlMach", DL_MACHINE);
+    var segs = dlSegOf(d);
+    h += '<h4 class="dh">一、工地人員及機具使用情形</h4><div class="dsub">今天做哪一段（可以複選；選好幾段時，當天人工、機具平均分）</div><div class="seg2 dseg">' + DL_SEG.map(function (o) { var on = segs.indexOf(o) > -1; return '<label class="' + (on ? "on-gen" : "") + '"><input type="checkbox" data-seg="' + o + '"' + (on ? " checked" : "") + ">" + o + "</label>"; }).join("") + "</div>" + (d.seg === undefined && segs.length ? '<div class="dsegtip">已照第三段「重要施工項目」的類型自動勾好，請確認</div>' : "") + '<div class="dsub">出工工別／本日數量</div>' + pair("workers", "出工工別（按 ▼ 選或直接打）", "人數", "dlWorker") + '<div class="dsub">機具名稱／本日數量</div>' + pair("machines", "機具名稱（按 ▼ 選或直接打）", "數量", "dlMach") + dlHtml("dlWorker", DL_WORKER) + dlHtml("dlMach", DL_MACHINE);
     h += '<h4 class="dh">二、管材使用數量</h4><div class="dgrid">' + row(d.pipes, 6).map(function (x, i) { return '<div class="dcell"><span class="dn">' + (i + 1) + '</span><input data-g="pipes" data-i="' + i + '" data-f="n" value="' + esc(x.n || "") + '" placeholder="名稱（例：110mm PE管）" list="dlPipe"><input class="q" data-g="pipes" data-i="' + i + '" data-f="a" value="' + esc(x.a || "") + '" placeholder="輸配量"><input class="q" data-g="pipes" data-i="' + i + '" data-f="b" value="' + esc(x.b || "") + '" placeholder="表外量"><input class="q" data-g="pipes" data-i="' + i + '" data-f="c" value="' + esc(x.c || "") + '" placeholder="表內量"></div>'; }).join("") + "</div>";
     h += '<datalist id="dlPipe">' + PIPE_TYPES.map(function (t) { return '<option value="' + esc(t) + '">'; }).join("") + "</datalist>";
     h += '<h4 class="dh">三、重要施工項目完成數量</h4><div class="dgrid">' + row(d.items, 6).map(function (x, i) { return '<div class="dcell"><span class="dn">' + (i + 1) + '</span><input data-g="items" data-i="' + i + '" data-f="n" value="' + esc(x.n || "") + '" placeholder="名稱（按 ▼ 選或直接打）" list="dlItem" autocomplete="off"><select data-g="items" data-i="' + i + '" data-f="t"><option value="">類型</option>' + ["輸配", "表外", "表內"].map(function (o) { return "<option" + (x.t === o ? " selected" : "") + ">" + o + "</option>"; }).join("") + '</select><input class="q" data-g="items" data-i="' + i + '" data-f="q" value="' + esc(x.q || "") + '" placeholder="數量"></div>'; }).join("") + "</div>";
@@ -3127,11 +3167,14 @@ function drawDocForm() {
   // 即時更新：檢驗表勾「否」→ 自動算不合格項目、建議結果
   $$("#modal2 [data-s]").forEach(function (el) { el.addEventListener("change", function () { readDocForm(); if (chkNg(UI.docView.d).length && !UI.docView.d.result) UI.docView.d.result = "不合格"; drawDocForm(); }); });
   $$("#modal2 [data-r]").forEach(function (el) { el.addEventListener("change", function () { readDocForm(); drawDocForm(); }); });
+  $$("#modal2 [data-seg]").forEach(function (el) { el.addEventListener("change", function () { UI.docView.segTouched = true; readDocForm(); dlRedraw(); }); });
+  $$('#modal2 select[data-g="items"]').forEach(function (el) { el.addEventListener("change", function () { readDocForm(); if (!UI.docView.segTouched) { delete UI.docView.d.seg; dlRedraw(); } }); });
 }
 function readDocForm() {
   var V = UI.docView; if (!V) return; var d = V.d;
   var dt = $("#dfDate"); if (dt) V.date = dt.value; var w = $("#dfWho"); if (w) V.who = w.value.trim();
   $$("#modal2 [data-k]").forEach(function (el) { d[el.dataset.k] = el.value.trim(); });
+  var sg = $$("#modal2 [data-seg]"); if (sg.length) d.seg = sg.filter(function (el) { return el.checked; }).map(function (el) { return el.dataset.seg; });
   $$("#modal2 [data-g]").forEach(function (el) { var g = el.dataset.g, i = +el.dataset.i; d[g] = d[g] || []; d[g][i] = d[g][i] || {}; d[g][i][el.dataset.f] = el.value.trim(); });
   if ($$("#modal2 [data-ck]").length) { d.ck = {}; $$("#modal2 [data-ck]").forEach(function (el) { if (el.checked) d.ck[el.dataset.ck] = 1; }); }
   $$("#modal2 [data-r]").forEach(function (el) { if (el.checked) d[el.dataset.r] = el.value; });
