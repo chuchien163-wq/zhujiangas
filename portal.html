@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>竹建系統總目錄</title>
+<meta name="theme-color" content="#21463a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="竹建總目錄">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Iansui&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--board:#21463a;--deep:#1a372e;--wood:#a8713c;--wood2:#6d4521;--chalk:#f8f6ea;--soft:#cfe0d5;--y:#ffe37a;--p:#ffb3c1;--b:#a9dcff;--o:#ffc58f;--g:#c6efa4;--v:#dccbff;--hand:"Iansui","Microsoft JhengHei","PingFang TC",sans-serif;--brush:"LXGW WenKai TC","Iansui","DFKai-SB",serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--chalk);font:18px/1.6 var(--hand);background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.08),transparent 55%),radial-gradient(ellipse at 80% 75%,rgba(255,255,255,.06),transparent 50%),var(--board);background-attachment:fixed;overflow-x:clip}
+a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+h1,h2,h3,p{margin:0;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+nav{background:var(--deep);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+nav button{display:flex;justify-content:space-between;width:100%;min-height:46px;align-items:center;padding:4px 12px;border:0;border-radius:8px;background:none;cursor:pointer;text-align:left}
+nav button:hover{background:#ffffff14}nav button[aria-current="true"]{background:#ffffff26;color:var(--y)}
+nav small{font-size:15px;color:var(--soft)}
+main{padding:22px clamp(16px,3vw,36px) 40px;max-width:1240px;width:100%}
+.hero{border:14px solid var(--wood);border-radius:6px;box-shadow:inset 0 0 0 2px var(--wood2),inset 0 0 30px #0006,0 6px 16px #0005;padding:26px clamp(16px,3vw,34px) 40px;position:relative}
+.hero h1{font:700 clamp(32px,5.4vw,54px)/1.15 var(--brush);color:var(--y)}
+.ver{display:inline-block;font:16px/1 var(--hand);border:1.5px solid var(--chalk);border-radius:20px;padding:5px 10px;vertical-align:middle;margin-left:10px;color:var(--chalk)}
+.hero p{color:var(--soft);margin:8px 0 16px}
+.find{display:flex;gap:10px;flex-wrap:wrap}
+.find input{flex:1 1 260px;min-height:52px;font-size:19px;padding:8px 16px;background:#0003;border:2px solid var(--chalk);border-radius:40px 46px 42px 48px/46px 40px 48px 42px}
+.find input::placeholder{color:var(--soft);opacity:1}
+.tray{position:absolute;left:24px;right:24px;bottom:8px;height:14px;display:flex;gap:10px;align-items:flex-end;pointer-events:none}
+.tray i{height:8px;width:52px;border-radius:4px;background:var(--c)}.tray i:last-child{margin-left:auto;width:74px;height:14px;border-radius:3px;background:linear-gradient(#e9e3d0 0 35%,#39536f 35%)}
+</style>
+<div class="app">
+<nav id="nav" aria-label="分類"></nav>
+<main>
+<header class="hero">
+  <h1>竹建系統總目錄<span class="ver">v1.0</span></h1>
+  <p id="sum"></p>
+  <div class="find"><input id="q" type="search" placeholder="找系統：打「換表」「旅遊」「瓦斯費」都可以" aria-label="搜尋系統" autocomplete="off"></div>
+  <div class="tray" aria-hidden="true"><i style="--c:#f8f6ea"></i><i style="--c:#ffe37a"></i><i style="--c:#ffb3c1"></i><i style="--c:#a9dcff"></i><i></i></div>
+</header>
+<style>
+section{margin-top:26px}
+h2{font-size:25px;color:var(--c);display:flex;align-items:center;gap:12px;margin-bottom:12px}
+h2::after{content:"";flex:1;height:3px;border-radius:9px;background:repeating-linear-gradient(90deg,var(--c) 0 34px,transparent 34px 39px);opacity:.65}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
+.it{border:2px solid var(--c);border-radius:22px 18px 24px 16px/18px 24px 16px 22px;padding:14px 16px 12px;display:flex;flex-direction:column;background:#0000001f}
+.it h3{font-size:23px;line-height:1.35;display:flex;gap:8px;align-items:flex-start;color:var(--c)}
+.it h3 a{flex:1;text-decoration:none}.it h3 a:hover{text-decoration:underline;text-underline-offset:5px}
+.star{flex:none;width:44px;height:44px;margin:-6px -8px 0 0;border:0;background:none;font-size:25px;line-height:1;cursor:pointer;color:var(--soft)}.star[aria-pressed="true"]{color:var(--y)}
+.it p{margin:2px 0 6px}.meta{font-size:16px;color:var(--soft);margin-bottom:10px!important}
+.tag{border:1.5px solid currentColor;border-radius:12px;padding:0 8px;margin-right:6px;white-space:nowrap}.tag.own{color:var(--p)}
+.act{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;border:2px solid var(--chalk);border-radius:9px;background:none;text-decoration:none;cursor:pointer;font-size:17px}
+.btn:hover{background:#ffffff1c}.btn.key{border-color:var(--p);color:var(--p)}.btn.go{background:var(--y);border-color:var(--y);color:#2b2a14}.btn.go:hover{background:#fff0ad}
+details{margin-top:4px}summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--c);font-size:19px}
+.sub{display:grid;gap:4px;margin:0 0 10px;padding:0;list-style:none}.sub a{display:block;padding:8px 10px;border-radius:8px;text-underline-offset:4px}.sub a:hover{background:#ffffff18}
+.empty{padding:30px 0;font-size:21px}
+.help{border:2px dashed #b9cfbf;border-radius:10px;padding:4px 18px;margin-top:26px;--c:var(--y)}.help ul{margin:0 0 12px;padding-left:1.3em}
+#vbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:var(--chalk);color:#14261f;border-radius:10px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 4px 18px #0008}#vbar .btn{border-color:#14261f;color:#14261f}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--y);color:#2b2a14;border-radius:10px;padding:10px 18px;max-width:calc(100vw - 32px);overflow-wrap:anywhere;box-shadow:0 4px 18px #0007}
+@media(max-width:800px){.app{display:block}nav{position:sticky;z-index:5;height:auto;display:flex;gap:6px;padding:8px;overflow-x:auto;box-shadow:0 3px 10px #0005}nav button{width:auto;flex:none;gap:6px;white-space:nowrap}.hero{border-width:9px}.grid{grid-template-columns:1fr}main{padding-top:14px}}
+</style>
+<div id="list"></div>
+<div class="help"><details><summary>怎麼用</summary><ul>
+<li>按<b>打開</b>就進系統。按<b>複製給同事</b>，會連名稱一起複製，直接貼到 LINE。</li>
+<li>按 ☆ 可以釘到最上面的「常用」。釘選只記在這台裝置。</li>
+<li>要登入的系統，帳號密碼請找該系統的管理者。</li><li>加到手機桌面：用手機瀏覽器打開，按「分享」或右上角選單 →「加到主畫面」，就像 App 一樣。</li>
+</ul></details></div>
+</main></div>
+<div id="toast" role="status" hidden></div>
+<div id="vbar" role="status" hidden></div>
+<script>
+{
+const P = "https://chuchien163-wq.github.io/zhujiangas/", S = "";
+const CATS = [["gongwu","工務","var(--y)"],["admin","管理行政","var(--b)"],["learn","學習訓練","var(--g)"],["staff","同仁福利","var(--p)"],["travel","員工旅遊","var(--o)"]];
+// n 名稱, c 分類, u 網址, d 說明, login 要登入, own 自己用, up 最後更新, sh 試算表 [名稱,代碼], k 搜尋別名, sub 子頁
+const ITEMS = [
+{n:"工程管線管理系統",c:"gongwu",u:"pipeline.html",d:"工程進度、汰換、探漏搶修、施工照片、產生報告",login:1,up:"12/18",k:"董監事 查漏 施工 修建 元誠 欣宬"},
+{n:"設計案管理系統",c:"gongwu",u:"design_cases.html",d:"設計案件追蹤、簽核、快到期提醒",login:1,up:"12/19",k:"配氣 會勘 送件 報價"},
+{n:"換表庫存系統",c:"gongwu",u:"meter.html",d:"瓦斯表庫存、領出、預估。業務部、工務部、倉管用",login:1,up:"12/15",k:"換表 表務 錶 整修"},
+{n:"工程用料對帳系統",c:"gongwu",u:"usage.html",d:"備料、實際用量、餘料退庫、差異分析",login:1,up:"8/20",k:"材料 倉管 物料"},
+{n:"整壓站設備維修履歷",c:"gongwu",u:"station_repair.html",d:"設備示意圖、維修紀錄、每月安檢、QR 標籤。填寫才要登入",up:"11/10",k:"海口 巡檢 打卡"},
+{n:"抄表闖關導航",c:"gongwu",u:"meter_route.html",d:"抄表路線地圖，一關一關走。進度只存在自己手機",up:"12/18",k:"抄表 路線 地圖"},
+{n:"天然氣超神計算機",c:"gongwu",u:"gascalc.html",d:"帳單、基本費、保證金、燈數、管網壓降、匯率",up:"12/8",k:"瓦斯費 計算 換算"},
+{n:"會議暨教育訓練追蹤",c:"admin",u:"meeting.html",d:"會議報告的指派、核准、評分",up:"12/15",k:"收文 管理部"},
+{n:"餐會管理系統",c:"admin",u:"banquet.html",d:"主管機關、瓦斯聯誼、公司尾牙：菜單、費用、桌位",login:1,up:"12/18",k:"尾牙 餐敘 春酒"},
+{n:"竹建學習網",c:"learn",u:"",d:"訓練影片、教材、考試、公告",up:"12/18",k:"首頁 乙級 影片 考古題 index"},
+{n:"乙級配管自主練習簽到",c:"learn",u:"signin.html",d:"練習排班、簽到、個人紀錄",up:"12/18",k:"導管 簽到 班表"},
+{n:"員工個人健康管理系統",c:"staff",u:"health.html",d:"健檢數值解讀、改善計畫、飲食紀錄。資料只存在自己的裝置",up:"12/18",k:"健檢 血壓 血糖"},
+{n:"下午茶登記表",c:"staff",u:"drink-order.html",d:"一沐日飲料登記",up:"6/29",k:"飲料 點餐"},
+{n:"旅遊行程總覽",c:"travel",u:"00_TravelIndex.html",d:"9 條行程，日本 4、澳洲 5",up:"6/16",k:"員旅 沖繩 澳洲 日本",sub:[["01 蔚藍沖繩 5 日","01_OkinawaBlue5.html"],["02 歡樂沖繩 5 日","02_OkinawaFun5.html"],["03 四國經典 5 日","03_Shikoku5.html"],["04 澳洲雪墨 8 日","04_AusSydMel8.html"],["05 墨爾本 7 日","05_AusMelbourne7.html"],["06 山陰山陽 5 日","06_SanInSanYo.html"],["07 東澳全覽 9 日","07_AusEastCoast9Days.html"],["08 花漾黃金雪 8 日","08_AusGoldSydney8Days.html"],["09 旅天下金雪 8 日","09_AusTravelWorldGoldSnow8.html"]]},
+{n:"行程比較表",c:"travel",u:"10_%E6%AF%94%E8%BC%83%E8%A1%A8.html",d:"價格、住宿、餐食、拉車逐格比較",up:"6/18",k:"CP 員旅"},
+{n:"行程點到點距離",c:"travel",u:"travel_routes_v4_final.html",d:"每天坐車多久、多遠",up:"5/12",k:"員旅 車程"},
+];
+const $ = i => document.getElementById(i), url = i => i.x || P + i.u, cat = c => CATS.find(x => x[0] === c);
+const KEY = "zjPortalPins_v1"; let pins = [], cur = "all";
+try { pins = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+const id = i => i.u !== undefined ? "p:" + i.u : i.x;
+const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const n in a) n === "text" ? e.textContent = a[n] : n === "click" ? e.addEventListener("click", a[n]) : e.setAttribute(n, a[n]); e.append(...k); return e; };
+let tm; const toast = t => { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(tm); tm = setTimeout(() => $("toast").hidden = true, 2600); };
+const copy = i => { const t = (i.own ? "" : i.n + "\n") + url(i); try { navigator.clipboard.writeText(t).then(() => toast("已複製：" + i.n)).catch(() => toast("請手動複製：" + url(i))); } catch (e) { toast("請手動複製：" + url(i)); } };
+const link = (u, t, c, l) => el("a", {href: u, target: "_blank", rel: "noopener", class: c, text: t, "aria-label": l || t});
+function card(i) {
+  const on = pins.includes(id(i)), m = el("p", {class: "meta"});
+  if (i.own) m.append(el("span", {class: "tag own", text: "自己用"})); if (i.login) m.append(el("span", {class: "tag", text: "要登入"})); if (i.up) m.append("更新 " + i.up);
+  const c = el("article", {class: "it", style: "--c:" + cat(i.c)[2]},
+    el("h3", {}, link(url(i), i.n, ""), el("button", {class: "star", type: "button", "aria-pressed": on, "aria-label": (on ? "取消釘選 " : "釘到常用 ") + i.n, text: on ? "★" : "☆", click: () => { pins = on ? pins.filter(x => x !== id(i)) : [...pins, id(i)]; try { localStorage.setItem(KEY, JSON.stringify(pins)); } catch (e) {} draw(); toast(on ? "已取消釘選" : "已釘到「常用」"); }})),
+    el("p", {text: i.d})); if (m.childNodes.length) c.append(m);
+  if (i.sub) c.append(el("details", {}, el("summary", {text: "看 " + i.sub.length + " 條行程"}), el("ul", {class: "sub"}, ...i.sub.map(s => el("li", {}, link(P + s[1], s[0], ""))))));
+  const a = el("div", {class: "act"}, link(url(i), "打開", "btn go", "打開 " + i.n), el("button", {class: "btn", type: "button", "aria-label": "複製網址 " + i.n, text: i.own ? "複製網址" : "複製給同事", click: () => copy(i)}));
+  (i.sh || []).forEach(s => a.append(link(S + s[1] + "/edit", i.sh.length > 1 ? "試算表：" + s[0] : "試算表", "btn", "試算表 " + s[0])));
+  (i.pw || []).forEach(w => a.append(link(S + w[0] + "/edit#gid=" + w[1], "🔑 查密碼" + (i.pw.length > 1 ? "：" + w[2] : ""), "btn key", "查密碼，開試算表的" + w[2] + "分頁")));
+  c.append(a); return c;
+}
+const hit = (i, q) => { const t = [i.n, i.d, i.k, i.u, cat(i.c)[1], ...(i.sub || []).map(s => s[0]), ...(i.sh || []).map(s => s[0])].join(" ").toLowerCase(); return q.split(/\s+/).every(w => t.includes(w)); };
+function draw() {
+  const q = $("q").value.trim().toLowerCase(), L = $("list"), n = $("nav"); L.textContent = ""; n.textContent = "";
+  const pinned = pins.map(p => ITEMS.find(i => id(i) === p)).filter(Boolean);
+  const menu = [["all", "全部", ITEMS.length], ...(pinned.length ? [["pin", "★ 常用", pinned.length]] : []), ...CATS.map(c => [c[0], c[1], ITEMS.filter(i => i.c === c[0]).length])];
+  if (!menu.some(m => m[0] === cur)) cur = "all";
+  menu.forEach(m => n.append(el("button", {type: "button", "aria-current": !q && cur === m[0], click: () => { cur = m[0]; $("q").value = ""; draw(); scrollTo(0, 0); }}, m[1], el("small", {text: m[2]}))));
+  const sec = (t, c, a) => { if (a.length) L.append(el("section", {style: "--c:" + c}, el("h2", {text: t}), el("div", {class: "grid"}, ...a.map(card)))); };
+  if (q) { const r = ITEMS.filter(i => hit(i, q)); if (r.length) sec("找到 " + r.length + " 個", "var(--y)", r); else L.append(el("p", {class: "empty", text: "找不到「" + $("q").value.trim() + "」。換個短一點的詞，或點分類看看。"})); return; }
+  if ((cur === "all" || cur === "pin")) sec("★ 常用", "var(--y)", pinned);
+  CATS.forEach(c => { if (cur === "all" || cur === c[0]) sec(c[1], c[2], ITEMS.filter(i => i.c === c[0])); });
+}
+const live = ITEMS.length;
+$("sum").textContent = live + " 個系統與網頁都在這裡，點一下就進去。";
+$("q").addEventListener("input", draw); draw();
+const APP_VERSION = "1.0", WHATS_NEW = "第一版：同事用的系統總目錄";
+function checkVersion() {
+  if (location.protocol === "file:") return;
+  const ctrl = new AbortController(), dog = setTimeout(() => ctrl.abort(), 8000);
+  fetch(location.pathname + "?vchk=" + Date.now(), {cache: "no-store", signal: ctrl.signal}).then(r => r.text()).then(h => {
+    const m = h.match(/APP_VERSION = "([^"]+)"/), n = h.match(/WHATS_NEW = "([^"]*)"/);
+    if (m && m[1] !== APP_VERSION) { const b = $("vbar"); b.textContent = "有新版本 v" + m[1] + "（你現在是 v" + APP_VERSION + "）" + (n ? "：" + n[1] : "");
+      b.append(el("button", {class: "btn", type: "button", text: "🔄 立即更新", click: () => location.reload()}), el("button", {class: "btn", type: "button", text: "稍後", click: () => b.hidden = true})); b.hidden = false; }
+  }).catch(() => {}).finally(() => clearTimeout(dog));
+}
+checkVersion(); setInterval(checkVersion, 600000); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion(); });
+}
+</script>
+</body>
+</html>
