@@ -419,13 +419,24 @@ header .ver{font-size:17px;opacity:1;font-weight:700;background:rgba(255,255,255
 @media (prefers-reduced-motion:reduce){.verbar .vic{animation:none}}
 @media (max-width:760px){header .ver{font-size:15px;padding:2px 9px}.verbar{font-size:17px;padding:12px 62px 12px 12px;position:relative;gap:8px}.verbar .vic{font-size:20px}.verbar .vup{width:100%;font-size:19px}.verbar .vx{position:absolute;top:10px;right:10px;width:42px;height:42px}.verbar>span[style]{display:none}
   body.navOpen nav#nav .nsoon{font-size:17px}}
+
+/* v6.6 專案資料夾 */
+.pj-star{white-space:nowrap}.pj-star.on{background:#fff8e1;border-color:#c99700;color:#7a5a00;font-weight:700}
+.pj-h{padding:12px 16px;font-weight:700;font-size:18px;background:#fff8e1;border-left:6px solid #c99700;display:flex;gap:10px;align-items:center;cursor:pointer;border-radius:10px 10px 0 0}
+.pj-card{padding:0;overflow:hidden}.pj-b{padding:14px 16px}
+.pj-kp{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.pj-kp div{background:#f1f4f8;border-radius:10px;padding:8px 14px;font-size:15px}.pj-kp b{display:block;font-size:22px}
+.pj-ok{color:#1e7d43;font-weight:700}.pj-bad{color:#c0392b;font-weight:700}
+tr.pj-badrow td{background:#fdecea}
+.pj-in{width:96px;font-size:16px;padding:5px 6px;border:1px solid #9fb3c8;border-radius:6px;text-align:right;background:#fffdf0}
+.pj-warn{background:#fdf3d8;color:#7a5200;border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:15.5px}
+@media (max-width:760px){.pj-in{width:100%}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <button class="hbtn" id="menuBtn" onclick="navOpen()" aria-label="打開選單">☰ 項目</button>
-    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v6.5</span>
+    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v6.6</span>
     <div class="period">
       <span>統計期間</span>
       <select id="pY"></select><span>年</span>
@@ -440,6 +451,8 @@ header .ver{font-size:17px;opacity:1;font-weight:700;background:rgba(255,255,255
   <div class="main">
     <nav id="nav">
       <button data-p="home" class="ntop"><span class="ico">🏠</span><span>首頁<small>目錄</small></span></button>
+      <div class="ngrp" data-g="pj"><div class="ngt" onclick="navGrp('pj')">⭐ 專案資料夾<span class="car">▾</span></div>
+      <button data-p="proj"><span class="ico">⭐</span>專案資料夾</button></div>
       <div class="ngrp" data-g="tbx"><div class="ngt" onclick="navGrp('tbx')">🧰 工具箱會議<span class="car">▾</span></div>
       <a class="nsoon" href="javascript:void(0)" onclick="tbxSoon()"><span class="ico">🌅</span><span>今日工作・會議紀錄<small>準備中，下一版上線</small></span></a></div>
       <div class="ngrp" data-g="num"><div class="ngt" onclick="navGrp('num')">📊 統計報表<span class="car">▾</span></div>
@@ -473,9 +486,9 @@ header .ver{font-size:17px;opacity:1;font-weight:700;background:rgba(255,255,255
 "use strict";
 /* ====== 設定：部署 GAS 後把 /exec 網址貼在這裡 ====== */
 // 網頁版本：每次改網頁都要一起改（舊版提醒靠它比對 GitHub 上的最新檔）
-var WEB_VER = "6.5";
+var WEB_VER = "6.6";
 // 本次更新內容（每次改版都要改，舊版提醒會顯示）
-var WHATS_NEW = "目錄調整：「總覽」改名「📈 工程統計」，「看數字」改名「📊 統計報表」；最上面新增「🧰 工具箱會議」（準備中，下一版上線）；首頁目錄最上面可以直接搜尋全部工程；右上角版本號放大，新版本提醒改成橘色大字";
+var WHATS_NEW = "新增「⭐ 專案資料夾」：工程進度每一列按「☆ 專案」就放進資料夾，大家共用；自動照工程日誌算每天的人工、機具、施工天數，可以照報價單填數量逐項比對（超支標紅），也能下載 Excel；參數設定多了「人工機具單價」；工程日誌工別多了「配管工」（需後端 GAS v3.1）";
 var API_URL = "https://script.google.com/macros/s/AKfycbzH46DNlo1DatqaOw0vYq-Pl6eeCtc5tJgZuu4ftqthOh6f-QoyoqUSgLVgp0whLDDS/exec";
 var PHOTO_API = "https://script.google.com/macros/s/AKfycbz_VuCYW_ecpZSaintirmuM_uhk8PtHX14ZLNJ0Wy_m_wwZtoN6TRQM0UeLwNucU5Pv/exec"; // 施工照片 GAS（chuchien.work）的 /exec 網址
 var LS_API = "pipeline_api_v1", LS_UI = "pipeline_ui_v1", SS_PW = "pipeline_me_v1"; // v5.0 個人帳號：存 {id,name,pw}
@@ -718,7 +731,7 @@ function statsFor(y, m1, m2, withMod) {
 /* ---------- 版面 ---------- */
 function render() {
   $$("#nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === (UI.page === "drill" ? "dash" : UI.page)); });
-  var fn = { home: renderHome, dash: renderDash, drill: renderDrill, prog: renderProg, track: renderTrack, rep: renderRep, leak: renderLeak, tk: renderTk, report: renderReport, log: renderLog, set: renderSet }[UI.page] || renderDash;
+  var fn = { home: renderHome, proj: renderProj, dash: renderDash, drill: renderDrill, prog: renderProg, track: renderTrack, rep: renderRep, leak: renderLeak, tk: renderTk, report: renderReport, log: renderLog, set: renderSet }[UI.page] || renderDash;
   fn(); saveUI();
 }
 function clsBadge(c) { return c === "汰換" ? '<span class="badge b-rep">汰換</span>' : c === "改裝" ? '<span class="badge b-mod" title="工程編號第7碼R，不列入董監事統計">改裝</span>' : '<span class="badge b-new">新設</span>'; }
@@ -728,8 +741,137 @@ function stBadge(s) {
 }
 
 
+
+/* ===== v6.6 ⭐ 專案資料夾：打 ⭐ 的工程，照工程日誌算人工機具、天數，逐項跟報價單比 ===== */
+// [項目, 單位, 預設單價（null＝沒有預設，在專案裡填）, 固定顯示]　預設單價照 YU 的「工程統計塭內汰換.xls」與報價單
+var PJ_ITEMS = [["人工", "日", 2500, 1], ["焊工", "日", 8250, 1], ["配管工", "日", 3300, 1], ["吊車", "日", null, 0], ["吊卡", "日", 9900, 0], ["工程車", "日", 1980, 1], ["怪手", "日", 8250, 1], ["板車", "日", 2200, 1], ["水車", "日", 2750, 1], ["推土機", "日", 5500, 1], ["鐵牛車", "日", 8800, 1], ["洗窗機", "日", null, 0], ["壓路機", "日", null, 0], ["其他", "日", null, 0]];
+var PJ_PARAM = "人工機具單價";
+function pjJSON(v) { try { var o = JSON.parse(v || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
+function pjOn(c) { return !!String((c && c["專案"]) || "").trim(); }
+function pjCases() { return DB.cases.filter(pjOn).sort(function (a, b) { return String(a["工程編號"]).localeCompare(String(b["工程編號"])); }); }
+function pjGlobal() { var o = pjJSON(DB.params[PJ_PARAM]), g = {}; PJ_ITEMS.forEach(function (x) { var v = o[x[0]]; g[x[0]] = v === undefined || v === "" || v === null ? x[2] : num(v); }); Object.keys(o).forEach(function (k) { if (!(k in g) && o[k] !== "") g[k] = num(o[k]); }); return g; }
+function pjWorker(n) { n = String(n || "").trim(); if (!n) return ""; if (/師傅|小工/.test(n)) return "人工"; if (/焊工/.test(n)) return "焊工"; if (/配管工/.test(n)) return "配管工"; return n; }
+function pjMachine(n) { n = String(n || "").trim(); if (!n) return ""; return n.replace(/\s*[-－].*$/, "").trim() || n; }
+function pjCalc(c) {
+  var logs = (DB.dlogs || []).filter(function (d) { return d["案件UID"] === c.UID; });
+  var days = {}, tot = {}, noQty = 0;
+  logs.forEach(function (l) {
+    var dt = String(l["日期"] || "").slice(0, 10); if (!dt) return;
+    var d = docData(l), row = days[dt] = days[dt] || {};
+    [[d.workers, pjWorker], [d.machines, pjMachine]].forEach(function (g) {
+      (g[0] || []).forEach(function (x) {
+        if (!x || !String(x.n || "").trim()) return;
+        var k = g[1](x.n), q = num(x.q);
+        if (!String(x.q || "").trim()) noQty++;
+        row[k] = (row[k] || 0) + q; tot[k] = (tot[k] || 0) + q;
+      });
+    });
+  });
+  var G = pjGlobal(), PP = pjJSON(c["專案單價"]), Q = pjJSON(c["報價數量"]);
+  var names = PJ_ITEMS.map(function (x) { return x[0]; });
+  Object.keys(tot).concat(Object.keys(Q)).forEach(function (k) { if (names.indexOf(k) < 0) names.push(k); });
+  var rows = [];
+  names.forEach(function (k) {
+    var def = PJ_ITEMS.filter(function (x) { return x[0] === k; })[0], act = tot[k] || 0, q = num(Q[k]);
+    if (!(def && def[3]) && !act && !q) return;
+    var gp = G[k], own = gp === null || gp === undefined, price = own ? num(PP[k]) : gp;
+    rows.push({ k: k, unit: def ? def[1] : "日", price: price, own: own, noPrice: own && !num(PP[k]), q: q, act: act, qa: q * price, aa: act * price });
+  });
+  var qa = rows.reduce(function (t, r) { return t + r.qa; }, 0), aa = rows.reduce(function (t, r) { return t + r.aa; }, 0);
+  var dates = Object.keys(days).sort();
+  return { rows: rows, days: days, dates: dates, nDays: dates.length, qa: qa, aa: aa, diff: qa - aa, noQty: noQty, nLogs: logs.length };
+}
+function pjM(v) { return Math.round(v).toLocaleString("en-US"); }
+function pjDiff(r) {
+  if (!r.q && r.act) return '<span class="pj-bad">－' + pjM(r.aa) + " 報價外</span>";
+  var d = r.qa - r.aa; if (!d) return "0";
+  return d < 0 ? '<span class="pj-bad">－' + pjM(-d) + " 超支</span>" : '<span class="pj-ok">＋' + pjM(d) + "</span>";
+}
+function pjStarBtn(c, sm) { var on = pjOn(c); return '<button class="btn ' + (sm ? "sm " : "") + "pj-star" + (on ? " on" : "") + '" title="' + (on ? "移出專案資料夾" : "放進專案資料夾") + '" onclick="event.stopPropagation();pjStar(\'' + c.UID + '\')">' + (on ? "⭐ 專案" : "☆ 專案") + "</button>"; }
+function pjStar(uid) { var c = caseByUid(uid); if (!c) return; var on = !pjOn(c); needLogin(function () { post("setProject", { uid: uid, patch: { "專案": on ? "⭐" : "" } }, on ? "⭐ 已放進專案資料夾" : "☆ 已移出專案資料夾").then(function (ok) { var nc = caseByUid(uid); if (!ok || !nc) return; $$(".mh .pj-star").forEach(function (bt) { if (bt.getAttribute("onclick").indexOf(uid) > -1) bt.outerHTML = pjStarBtn(nc, true); }); }); }); }
+function pjSave(uid) {
+  var Q = {}, P = {};
+  $$('#pj_' + uid + ' input[data-pq]').forEach(function (i) { var v = i.value.trim(); if (v !== "") Q[i.dataset.pq] = num(v); });
+  $$('#pj_' + uid + ' input[data-pp]').forEach(function (i) { var v = i.value.trim(); if (v !== "") P[i.dataset.pp] = num(v); });
+  needLogin(function () { post("setProject", { uid: uid, patch: { "報價數量": JSON.stringify(Q), "專案單價": JSON.stringify(P) } }, "✅ 報價數量已存檔"); });
+}
+function pjToggle(uid) { UI.pjOpen = UI.pjOpen || {}; UI.pjOpen[uid] = !UI.pjOpen[uid]; renderProj(); }
+function renderProj() {
+  var list = pjCases(), R = list.map(function (c) { return { c: c, r: pjCalc(c) }; });
+  var h = '<h2 class="pg">⭐ 專案資料夾<span class="sp"></span>' + (list.length ? '<button class="btn" onclick="pjExport()">📥 下載 Excel</button>' : "") + "</h2>";
+  if (!list.length) { $("#content").innerHTML = h + '<div class="card"><div class="empty">資料夾裡還沒有工程。到「📋 工程進度」，在要盯的工程那一列按「☆ 專案」就會放進來。</div></div>'; return; }
+  var TQ = 0, TA = 0;
+  h += '<div class="card"><h3>📋 總表<span class="muted" style="font-size:15px;font-weight:400;margin-left:8px">每件專案一列；只算人工、機具（報價單的管材、路面等不在裡面）</span></h3><div class="tblwrap"><table class="t cardify"><thead><tr><th>工程編號</th><th>工程名稱</th><th class="num">施工天數</th><th class="num">報價（人工機具）</th><th class="num">實際成本</th><th class="num">差（報價－實際）</th><th class="num">成本佔報價</th></tr></thead><tbody>';
+  R.forEach(function (x) {
+    TQ += x.r.qa; TA += x.r.aa;
+    h += '<tr class="row" onclick="UI.pjOpen=UI.pjOpen||{};UI.pjOpen[\'' + x.c.UID + '\']=true;renderProj();var e=document.getElementById(\'pj_' + x.c.UID + '\');if(e)e.scrollIntoView()"><td class="nw" data-l="工程編號">' + esc(x.c["工程編號"]) + '</td><td data-l="工程名稱">' + esc(x.c["工程名稱"]) + '</td><td class="num" data-l="施工天數">' + x.r.nDays + '</td><td class="num" data-l="報價（人工機具）">' + (x.r.qa ? pjM(x.r.qa) : '<span class="muted">未填報價</span>') + '</td><td class="num" data-l="實際成本">' + pjM(x.r.aa) + '</td><td class="num" data-l="差">' + (x.r.qa ? (x.r.diff < 0 ? '<span class="pj-bad">－' + pjM(-x.r.diff) + "</span>" : '<span class="pj-ok">＋' + pjM(x.r.diff) + "</span>") : "—") + '</td><td class="num" data-l="成本佔報價">' + (x.r.qa ? (x.r.aa / x.r.qa * 100).toFixed(1) + "%" : "—") + "</td></tr>";
+  });
+  h += '<tr class="sub"><td data-l="">合計</td><td data-l="">' + list.length + ' 件</td><td data-l=""></td><td class="num" data-l="報價">' + pjM(TQ) + '</td><td class="num" data-l="實際">' + pjM(TA) + '</td><td class="num" data-l="差">' + (TQ - TA < 0 ? '<span class="pj-bad">－' + pjM(TA - TQ) + "</span>" : '<span class="pj-ok">＋' + pjM(TQ - TA) + "</span>") + '</td><td class="num" data-l="成本佔報價">' + (TQ ? (TA / TQ * 100).toFixed(1) + "%" : "—") + "</td></tr></tbody></table></div></div>";
+  UI.pjOpen = UI.pjOpen || {};
+  R.forEach(function (x) {
+    var c = x.c, r = x.r, open = list.length === 1 || UI.pjOpen[c.UID];
+    h += '<div class="card pj-card" id="pj_' + c.UID + '"><div class="pj-h" role="button" tabindex="0" onclick="pjToggle(\'' + c.UID + '\')" onkeydown="if(event.key===\'Enter\')pjToggle(\'' + c.UID + '\')">⭐ ' + esc(c["工程編號"] + " " + c["工程名稱"]) + '<span class="muted" style="font-weight:400;font-size:15px">施工 ' + r.nDays + " 天｜" + (open ? "▾" : "▸") + "</span></div>";
+    if (!open) { h += "</div>"; return; }
+    h += '<div class="pj-b"><div class="pj-kp"><div>施工天數<b>' + r.nDays + ' 天</b></div><div>報價（人工機具）<b>' + pjM(r.qa) + '</b></div><div>實際成本<b>' + pjM(r.aa) + '</b></div><div>差<b class="' + (r.diff < 0 ? "pj-bad" : "pj-ok") + '">' + (r.diff < 0 ? "－" + pjM(-r.diff) : "＋" + pjM(r.diff)) + "</b></div></div>";
+    if (!r.nLogs) h += '<div class="pj-warn">這件工程還沒有工程日誌，「實際」都是 0。到工程詳細畫面填「📒 工程日誌」就會算進來。</div>';
+    if (r.noQty) h += '<div class="pj-warn">有 ' + r.noQty + " 筆工程日誌只寫了工別或機具、沒寫數量，那幾筆算 0，請回去補數量。</div>";
+    if (r.rows.some(function (x) { return x.noPrice && (x.act || x.q); })) h += '<div class="pj-warn">有項目還沒有單價（標「未設單價」），在下表「單價」那格填，只算這個專案。</div>';
+    h += '<div class="tblwrap"><table class="t cardify"><thead><tr><th>項目</th><th class="num">單價</th><th class="num">報價數量（照報價單填）</th><th class="num">實際數量</th><th class="num">報價金額</th><th class="num">實際成本</th><th class="num">差</th></tr></thead><tbody>';
+    r.rows.forEach(function (x) {
+      var bad = (!x.q && x.act) || x.qa - x.aa < 0;
+      h += '<tr' + (bad ? ' class="pj-badrow"' : "") + '><td data-l="項目">' + esc(x.k) + '</td><td class="num" data-l="單價">' + (x.own ? '<input class="pj-in" data-pp="' + esc(x.k) + '" inputmode="decimal" value="' + (num(pjJSON(c["專案單價"])[x.k]) || "") + '" placeholder="未設單價">' : pjM(x.price)) + '</td><td class="num" data-l="報價數量"><input class="pj-in" data-pq="' + esc(x.k) + '" inputmode="decimal" value="' + (x.q || "") + '"></td><td class="num" data-l="實際數量">' + fmt(x.act) + '</td><td class="num" data-l="報價金額">' + pjM(x.qa) + '</td><td class="num" data-l="實際成本">' + pjM(x.aa) + '</td><td class="num" data-l="差">' + pjDiff(x) + "</td></tr>";
+    });
+    h += '<tr class="sub"><td data-l="">合計</td><td data-l=""></td><td data-l=""></td><td data-l=""></td><td class="num" data-l="報價金額">' + pjM(r.qa) + '</td><td class="num" data-l="實際成本">' + pjM(r.aa) + '</td><td class="num" data-l="差">' + (r.diff < 0 ? '<span class="pj-bad">－' + pjM(-r.diff) + "</span>" : '<span class="pj-ok">＋' + pjM(r.diff) + "</span>") + "</td></tr></tbody></table></div>";
+    var used = r.rows.filter(function (x) { return x.act; }).map(function (x) { return x.k; });
+    h += '<h4 style="margin:16px 0 6px">📅 每日使用明細（照工程日誌，每天一列）</h4>';
+    if (!r.dates.length) h += '<div class="empty">還沒有工程日誌</div>';
+    else {
+      h += '<div class="tblwrap"><table class="t cardify"><thead><tr><th>日期</th>' + used.map(function (k) { return '<th class="num">' + esc(k) + "</th>"; }).join("") + "</tr></thead><tbody>";
+      r.dates.forEach(function (dt) { h += '<tr><td class="nw" data-l="日期">' + esc(roc(dt)) + "</td>" + used.map(function (k) { var v = r.days[dt][k]; return '<td class="num" data-l="' + esc(k) + '">' + (v ? fmt(v) : '<span class="muted">—</span>') + "</td>"; }).join("") + "</tr>"; });
+      h += '<tr class="sub"><td data-l="">合計 ' + r.nDays + " 天</td>" + used.map(function (k) { var x = r.rows.filter(function (y) { return y.k === k; })[0]; return '<td class="num" data-l="' + esc(k) + '">' + fmt(x.act) + "</td>"; }).join("") + "</tr></tbody></table></div>";
+    }
+    h += '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" onclick="pjSave(\'' + c.UID + '\')">💾 儲存報價數量和單價</button><button class="btn" onclick="openCase(\'' + c.UID + '\')">📂 打開工程</button>' + pjStarBtn(c) + "</div></div></div>";
+  });
+  $("#content").innerHTML = h;
+}
+function pjExport() {
+  withXlsx(function () {
+    var wb = XLSX.utils.book_new(), list = pjCases();
+    var sum = [["專案資料夾總表（" + todayRoc() + " 匯出；只算人工、機具）"], ["工程編號", "工程名稱", "施工天數", "報價（人工機具）", "實際成本", "差（報價－實際）", "成本佔報價"]], sk = ["title", "head"], TQ = 0, TA = 0;
+    list.forEach(function (c) { var r = pjCalc(c); TQ += r.qa; TA += r.aa; sum.push([c["工程編號"], c["工程名稱"], r.nDays, r.qa, r.aa, r.diff, r.qa ? Math.round(r.aa / r.qa * 1000) / 10 + "%" : "—"]); sk.push(r.diff < 0 ? "red" : "row"); });
+    sum.push(["合計", list.length + " 件", "", TQ, TA, TQ - TA, TQ ? Math.round(TA / TQ * 1000) / 10 + "%" : "—"]); sk.push("tot");
+    XLSX.utils.book_append_sheet(wb, styled(sum, sk, [14, 30, 10, 16, 14, 16, 12]), "總表");
+    var used = {};
+    list.forEach(function (c) {
+      var r = pjCalc(c), aoa = [[c["工程編號"] + " " + c["工程名稱"]], ["施工天數：" + r.nDays + " 天（工程日誌有填的天數）"], ["項目", "單價", "報價數量", "實際數量", "報價金額", "實際成本", "差（報價－實際）", "說明"]], k = ["title", "note", "head"];
+      r.rows.forEach(function (x) { var d = x.qa - x.aa; aoa.push([x.k, x.price || (x.own ? "未設單價" : 0), x.q, x.act, x.qa, x.aa, d, !x.q && x.act ? "報價外" : d < 0 ? "超支" : ""]); k.push((!x.q && x.act) || d < 0 ? "red" : "row"); });
+      aoa.push(["合計", "", "", "", r.qa, r.aa, r.diff, ""]); k.push("tot");
+      var us = r.rows.filter(function (x) { return x.act; }).map(function (x) { return x.k; });
+      aoa.push([""]); k.push("note"); aoa.push(["每日使用明細（照工程日誌）"]); k.push("title");
+      aoa.push(["日期"].concat(us)); k.push("head");
+      r.dates.forEach(function (dt) { aoa.push([roc(dt)].concat(us.map(function (u) { return r.days[dt][u] || 0; }))); k.push("row"); });
+      aoa.push(["合計 " + r.nDays + " 天"].concat(us.map(function (u) { return r.rows.filter(function (y) { return y.k === u; })[0].act; }))); k.push("tot");
+      var nm = String(c["工程編號"] || c.UID).replace(/[\[\]\*\?\/\\:]/g, "").slice(0, 28) || c.UID, n = nm, i = 2; while (used[n]) n = nm + "_" + i++; used[n] = 1;
+      XLSX.utils.book_append_sheet(wb, styled(aoa, k, [16, 12, 12, 12, 14, 14, 16, 10]), n);
+    });
+    XLSX.writeFile(wb, "專案資料夾_" + todayRoc().replace(/\//g, "") + ".xlsx");
+  });
+}
+function pjPriceCard() {
+  var G = pjGlobal();
+  return '<div class="card"><h3>💰 人工機具單價（專案資料夾用）</h3><p class="muted" style="margin:0 0 10px">全公司一套，所有專案都照這裡算。留空白的項目（例如吊車），到專案資料夾裡各自填。</p><div class="form">' +
+    PJ_ITEMS.map(function (x) { var v = G[x[0]]; return '<div class="f w2"><label>' + x[0] + "（元／" + x[1] + "）</label><input data-pg=\"" + x[0] + '" inputmode="decimal" value="' + (v === null || v === undefined ? "" : v) + '" placeholder="空白＝專案裡填"></div>'; }).join("") +
+    '</div><div style="margin-top:14px"><button class="btn pri" onclick="pjSavePrices()">💾 儲存單價</button></div></div>';
+}
+function pjSavePrices() {
+  var o = {};
+  $$("#content input[data-pg]").forEach(function (i) { o[i.dataset.pg] = i.value.trim() === "" ? "" : num(i.value); });
+  needLogin(function () { var p = {}; p[PJ_PARAM] = JSON.stringify(o); post("saveParams", { params: p }, "✅ 單價已儲存"); });
+}
+
 /* ===== v6.4 首頁（目錄）＋分組選單：照健康系統 ===== */
 var HOME_GRPS = [
+  { g: "pj", t: "⭐ 專案資料夾", d: "打 ⭐ 的工程：人工機具、天數、跟報價單比", c: "#c99700", s: "#fff8e1", items: [["proj", "⭐", "專案資料夾", "每日人工機具、施工天數、報價比對"]] },
   { g: "tbx", t: "🧰 工具箱會議", d: "每天早上施工前", c: "#b7791f", s: "#fdf3d8", items: [["__soon", "🌅", "今日工作・會議紀錄", "準備中，下一版上線"]] },
   { g: "num", t: "📊 統計報表", d: "工程統計、開會用的報告", c: "#1d4e89", s: "#e3edf9", items: [["dash", "📈", "工程統計", "施設長度、新設汰換改裝、進行中工程"], ["report", "📄", "產生報告", "董監事會、主管會議"]] },
   { g: "eng", t: "🔨 工程", d: "案件、施工、汰換", c: "#1e8a4c", s: "#dff3e7", items: [["prog", "📋", "工程進度", "每件工程的狀態、工程日誌、照片"], ["track", "📌", "施工追蹤", "許可費、整壓器、掛表…未完成"], ["rep", "🔁", "汰換彙總", "汰換管線統計"]] },
@@ -996,7 +1138,7 @@ function caseTable(list, cls) {
       var nw = ["工程編號", "狀態", "繳費日", "會勘日期", "完工日"].indexOf(col[0]) > -1;
       h += '<td data-k="' + col[0] + '" data-l="' + col[1] + '"' + (col[2] ? ' class="num"' : (nw ? ' class="nw"' : "")) + ">" + cellVal(c, col[0]) + "</td>";
     });
-    var act = '<button class="btn sm" onclick="event.stopPropagation();openCase(\'' + c.UID + '\')">✏️ 編輯</button>' + phBtn(c);
+    var act = '<button class="btn sm" onclick="event.stopPropagation();openCase(\'' + c.UID + '\')">✏️ 編輯</button>' + pjStarBtn(c, true) + phBtn(c);
     h += '<td class="act" data-l="">' + act + "</td></tr>";
   });
   h += '<tr class="sub"><td data-l="">小計</td>';
@@ -1804,6 +1946,7 @@ function renderSet() {
     '</div><h3 style="margin-top:18px">報告(六)地下閥箱安全檢查</h3><div class="form">' + '<div class="f w6"><label>備註文字</label><input data-k="閥箱備註" value="' + esc(P["閥箱備註"] || "") + '"></div></div>' +
     (ME_ROLE === "管理者" ? '<h3 style="margin-top:18px">新人預設密碼（主管理者）</h3><div class="form"><div class="f w3"><label>預設密碼（不改請留空）</label><input data-k="編輯密碼" type="password" autocomplete="new-password"><span class="hint">新加入或被重設密碼的人，用這組登入一次後會被要求改成自己的密碼</span></div></div>' : "") +
     '<div style="margin-top:16px;display:flex;gap:10px"><button class="btn pri" onclick="saveParams()">💾 儲存參數</button></div></div>';
+  h += pjPriceCard();
   h += '<div class="card"><h3>👤 我的帳號</h3>' + (ME_ID ? '<p style="margin:0 0 10px">目前登入：<b>' + esc(ME_ID + " " + ME_NAME) + '</b></p><button class="btn pri" onclick="askChangePw(false)">🔑 修改我的密碼</button>' : '<p class="muted" style="margin:0 0 10px">尚未登入</p><button class="btn pri" onclick="needLogin(function(){renderSet()})">🔓 登入</button>') +
     (ME_ROLE === "管理者" ? '<h3 style="margin-top:18px">👑 人員管理（主管理者）</h3><div id="admBox"><button class="btn" onclick="admLoad()">載入人員清單</button></div>' :
     '<h3 style="margin-top:18px">可編輯人員（維護者）</h3><p class="muted" style="margin:0 0 8px">' + ((DB.users || []).map(function (u) { return esc(u["工號"] + " " + u["姓名"]); }).join("、") || "（後端尚未更新到 v2.3）") + '</p><p class="hint" style="margin:0">新增／停用人員、忘記密碼重設：請找主管理者。</p>') + '</div>';
@@ -2035,7 +2178,7 @@ function openCaseNow(uid, mode, presetCls) {
 function drawCase() {
   var it = EDIT.item, isRep = it["類別"] === "汰換";
   var inp = function (k, lb, w, type, ph) { return '<div class="f ' + (w || "") + '"><label>' + lb + '</label><input data-f="' + k + '" type="' + (type || "text") + '" value="' + esc(type === "date" ? normDate(it[k]) : it[k]) + '"' + (ph ? ' placeholder="' + ph + '"' : "") + "></div>"; };
-  var h = '<div class="mh">' + (it.UID ? "✏️ 編輯工程" : "＋ 新增工程") + " " + clsBadge(it["類別"]) + (EDIT.mode === "done" ? ' <span class="badge b-ok">完工登錄</span>' : "") + '<span style="flex:1"></span><button class="btn sm" onclick="closeCase()">✕</button></div><div class="mb"><div class="form">';
+  var h = '<div class="mh">' + (it.UID ? "✏️ 編輯工程" : "＋ 新增工程") + " " + clsBadge(it["類別"]) + (EDIT.mode === "done" ? ' <span class="badge b-ok">完工登錄</span>' : "") + '<span style="flex:1"></span>' + (it.UID && caseByUid(it.UID) ? pjStarBtn(caseByUid(it.UID), true) : "") + '<button class="btn sm" onclick="closeCase()">✕</button></div><div class="mb"><div class="form">';
   h += '<div class="f"><label>工程編號 <span class="req">*</span></label><input data-f="工程編號" value="' + esc(it["工程編號"]) + '" placeholder="例：261027N060"><span class="hint" id="clsHint"></span></div>';
   var cv = it["類別"] === "汰換" ? "汰換" : it["類別"] === "改裝" ? "改裝" : "新設";
   h += '<div class="f"><label>類別</label><div class="seg2">' + [["新設", "on-new"], ["汰換", "on-rep"], ["改裝", "on-mod"]].map(function (x) { return '<label class="' + (cv === x[0] ? x[1] : "") + '"><input type="radio" name="cls" value="' + x[0] + '"' + (cv === x[0] ? " checked" : "") + ">" + x[0] + "</label>"; }).join("") + "</div></div>";
@@ -2925,7 +3068,7 @@ function editDoc(kind, uid) {
 }
 // v5.1 工程日誌下拉選單（要增減選項就改這裡；選單外的值照樣可以手打）
 // v5.2 照公司系統「施工人員批次建立作業」的工別
-var DL_WORKER = ["師傅", "小工", "焊工"];
+var DL_WORKER = ["師傅", "小工", "焊工", "配管工"];
 // v5.2 照公司系統「機具設備批次建立作業」清單原文
 var DL_MACHINE = ["吊車-120頓", "吊卡-15頓", "工程車-1", "工程車-2", "工程車-3", "怪手-1", "怪手-2", "板車-1", "板車-2", "水車", "推土機", "鐵牛車-1", "鐵牛車-2", "洗窗機-1", "洗窗機-2", "壓路機", "其他"];
 var DL_ITEM = ["ESV", "整壓器", "計量表", "閥箱", "套管", "鐵箱", "護網", "水泥基座", "立管", "環繞管", "斷口", "接管"];
@@ -3158,7 +3301,7 @@ function exportRepXlsx() {
 var TOUR_KEY = "pipeline_tour_v1";
 var TOUR = [
   { t: "👋 歡迎使用工程管線管理系統", d: "這套系統取代原本的工程進度表、汰換彙總、施工追蹤表，也能一鍵產生董監事會和主管會議的報告。<br>花 2 分鐘跟著看一遍，隨時可以按「跳過」。" },
-  { p: "home", s: ".hm", t: "🏠 首頁（目錄）", d: "每次打開先到這裡。分成<b>工具箱會議、統計報表、工程、搶修・查漏、管理</b>五組，點卡片就到那一頁；左邊選單（手機按左上「☰ 項目」）每一頁都一樣，最上面的「🏠 首頁」隨時回來。" },
+  { p: "home", s: ".hm", t: "🏠 首頁（目錄）", d: "每次打開先到這裡。分成<b>專案資料夾、工具箱會議、統計報表、工程、搶修・查漏、管理</b>六組，點卡片就到那一頁；左邊選單（手機按左上「☰ 項目」）每一頁都一樣，最上面的「🏠 首頁」隨時回來。" },
   { p: "dash", s: ".period", t: "📅 統計期間", d: "選年度和月份。工程統計的長度、董監事會報告、探漏紀錄都依這個期間計算（以<b>完工日</b>為準）。" },
   { p: "dash", s: "#btnReload", t: "🔄 更新", d: "同事剛改過資料、或你覺得畫面不是最新的，按這裡重新讀取雲端資料。" },
   { p: "dash", s: "#btnLock", t: "🔓 你的名字", d: "要登入才看得到資料。這台裝置會記住，下次打開不用再登入。<br>在別人的電腦或手機用完，<b>點這裡登出</b>，畫面上的資料會一起清掉。" },
