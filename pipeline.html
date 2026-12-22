@@ -433,13 +433,21 @@ tr.pj-badrow td{background:#fdecea}
 .dseg{margin:4px 0 6px}.dseg label{cursor:pointer}.dsegtip{color:#b7791f;font-size:15px;margin:0 0 6px}
 #nav .nmaint small{display:block;font-size:13px;color:#6b7280}.qtm{color:#6b7280}.qtm{display:inline-block;margin-left:10px;font-size:15px;font-weight:600;background:#eceef1;border-radius:999px;padding:2px 12px;vertical-align:middle}
 .qtbar{height:16px;background:#eceef1;border-radius:999px;overflow:hidden}.qtbar i{display:block;height:100%;background:#1d4e89;border-radius:999px}
+.pq-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.pq-kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}.pq-kp>div{background:#f4f6f9;border-radius:10px;padding:8px 10px;font-size:15px}.pq-kp b{display:block;font-size:19px}
+.pq-src{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:600}.pq-wh{background:#e3edf9;color:#1d4e89}.pq-lg{background:#dff3e7;color:#1e6b3c}.pq-mn{background:#efe5fb;color:#5b3a8c}.pq-wt{background:#fff3c4;color:#8a6100}
+.pq-t td.num,.pq-t td:nth-child(1){white-space:nowrap}.pq-src{white-space:nowrap}.pq-t .pq-sec td{background:#eef2f7;font-weight:700}.pq-man{background:#fff7e6;width:90px}.pq-note{width:100px}.pq-ex{margin:10px 0}.pq-ex summary{cursor:pointer;font-weight:600;padding:6px 0}
+@media (max-width:760px){.pq-kp{grid-template-columns:repeat(2,1fr)}.pq-man,.pq-note{width:100%}}
+.pj-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid #d9e1ec;margin:4px 0 10px;padding-bottom:0}.pj-tab{border:1px solid #d9e1ec;border-bottom:none;background:#f4f6f9;border-radius:10px 10px 0 0;padding:8px 14px;font-size:16px;cursor:pointer;color:#33415c;margin-bottom:-2px}.pj-tab.on{background:#fff;border-color:#1d4e89;border-bottom:2px solid #fff;color:#1d4e89;font-weight:700}.pj-tab:focus-visible{outline:3px solid #f0b429}.pj-tn{display:inline-block;margin-left:6px;background:#e3edf9;color:#1d4e89;border-radius:999px;padding:0 8px;font-size:14px}
+.pq-flt{margin:8px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.pq-flt select{font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid #c5cfdc}
+@media (max-width:760px){.pj-tab{font-size:15px;padding:7px 10px}.pj-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.pj-tab{white-space:nowrap;flex:0 0 auto}}
+.lkauto{background:#fff3b0!important;border-color:#e0b100!important}.lkautotip{background:#fff8d6;border:1px solid #f0d36b;border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:15px}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <button class="hbtn" id="menuBtn" onclick="navOpen()" aria-label="打開選單">☰ 項目</button>
-    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v6.8</span>
+    <h1>🔧 工程管線管理系統</h1><span class="ver" id="verTag">竹建瓦斯｜v7.0</span>
     <div class="period">
       <span>統計期間</span>
       <select id="pY"></select><span>年</span>
@@ -490,9 +498,9 @@ tr.pj-badrow td{background:#fdecea}
 "use strict";
 /* ====== 設定：部署 GAS 後把 /exec 網址貼在這裡 ====== */
 // 網頁版本：每次改網頁都要一起改（舊版提醒靠它比對 GitHub 上的最新檔）
-var WEB_VER = "6.8";
+var WEB_VER = "7.0";
 // 本次更新內容（每次改版都要改，舊版提醒會顯示）
-var WHATS_NEW = "工程日誌加「今天做哪一段」（輸配／表外／表內，可複選，會照第三段施工項目自動勾）；專案資料夾多一張「照段落分」的人工機具表；目錄「統計報表」加「💰 報價試算（維護中）」，顯示資料累積進度";
+var WHATS_NEW = "查漏掃描檔認字加強：照表格位置一塊一塊認，用戶編號、用戶名稱、地址、漏氣說明、處理說明、人員都會自動帶入（黃底＝自動帶入，請對照紙本），說明欄加用 Google 雲端硬碟認字補強（需後端 GAS v3.4）；另含 v6.9 專案資料夾整張報價單、小分頁、篩選";
 var API_URL = "https://script.google.com/macros/s/AKfycbzH46DNlo1DatqaOw0vYq-Pl6eeCtc5tJgZuu4ftqthOh6f-QoyoqUSgLVgp0whLDDS/exec";
 var PHOTO_API = "https://script.google.com/macros/s/AKfycbz_VuCYW_ecpZSaintirmuM_uhk8PtHX14ZLNJ0Wy_m_wwZtoN6TRQM0UeLwNucU5Pv/exec"; // 施工照片 GAS（chuchien.work）的 /exec 網址
 var LS_API = "pipeline_api_v1", LS_UI = "pipeline_ui_v1", SS_PW = "pipeline_me_v1"; // v5.0 個人帳號：存 {id,name,pw}
@@ -777,7 +785,8 @@ function pjCalc(c) {
   });
   var MAN = pjJSON(c["實際數量"]), src = logs.length ? "日誌" : "手填";
   if (!logs.length) { tot = {}; Object.keys(MAN).forEach(function (k) { if (k !== "天數" && num(MAN[k])) tot[k] = num(MAN[k]); }); }
-  var G = pjGlobal(), PP = pjJSON(c["專案單價"]), Q = pjJSON(c["報價數量"]);
+  var G = pjGlobal(), PP = pjJSON(c["專案單價"]), Q = pjJSON(c["報價數量"]), QL = pqLines(c), fromQL = false;
+  if (QL.length) { var q2 = {}; QL.forEach(function (x) { var k = pqLabor(x.n); if (k) { q2[k] = (q2[k] || 0) + num(x.q); fromQL = true; } }); if (fromQL) Q = q2; }
   var names = PJ_ITEMS.map(function (x) { return x[0]; });
   Object.keys(tot).concat(Object.keys(Q)).forEach(function (k) { if (names.indexOf(k) < 0) names.push(k); });
   var rows = [];
@@ -789,9 +798,156 @@ function pjCalc(c) {
   });
   var qa = rows.reduce(function (t, r) { return t + r.qa; }, 0), aa = rows.reduce(function (t, r) { return t + r.aa; }, 0);
   var dates = Object.keys(days).sort();
-  return { rows: rows, days: days, dates: dates, nDays: logs.length ? dates.length : num(MAN["天數"]), qa: qa, aa: aa, diff: qa - aa, noQty: noQty, nLogs: logs.length, src: src, hasMan: Object.keys(MAN).length > 0, seg: seg, daySeg: daySeg };
+  return { rows: rows, days: days, dates: dates, nDays: logs.length ? dates.length : num(MAN["天數"]), qa: qa, aa: aa, diff: qa - aa, noQty: noQty, nLogs: logs.length, src: src, hasMan: Object.keys(MAN).length > 0, seg: seg, daySeg: daySeg, fromQL: fromQL };
 }
 function pjM(v) { return Math.round(v).toLocaleString("en-US"); }
+/* ===== v6.9 報價明細：整張報價單逐項比，管材管件照倉管用量、人工機具照工程日誌 ===== */
+// 報價明細 JSON：{lines:[{s:成本別,c:物料編號,n:名稱,u:單位,p:單價,q:數量}], use:{src,name,rows:[{c,n,d,a}]}, man:{"成本別|物料編號":手填數量}, note:{同上:備註}}
+function pqData(c) { var o = pjJSON(c && c["報價明細"]); o.lines = Array.isArray(o.lines) ? o.lines : []; o.man = o.man || {}; o.note = o.note || {}; return o; }
+function pqLines(c) { return pqData(c).lines; }
+function pqKey(x) { return (x.s || "") + "|" + (x.c || "") + "|" + (x.n || ""); }
+function pqLabor(n) { n = String(n || "").trim(); var hit = ""; PJ_ITEMS.forEach(function (x) { if (!hit && x[0] !== "其他" && n === x[0]) hit = x[0]; }); return hit; }
+function pqCalc(c, r) {
+  var D = pqData(c), use = (D.use && D.use.rows) || [], byC = {}, first = {}, out = [], extra = [];
+  use.forEach(function (u) { var k = String(u.c || "").trim(); if (!k) return; byC[k] = byC[k] || { a: 0, d: 0, n: u.n }; byC[k].a += num(u.a); byC[k].d += num(u.d); });
+  var segOk = r.nLogs && r.seg && !r.seg["未填"];
+  D.lines.forEach(function (x, i) {
+    var o = { i: i, s: x.s, c: x.c, n: x.n, u: x.u, p: num(x.p), q: num(x.q), act: null, src: "", key: pqKey(x), note: D.note[pqKey(x)] || "" }, lb = pqLabor(x.n), code = String(x.c || "").trim();
+    if (lb && (r.nLogs || r.hasMan)) {
+      if (segOk && r.seg[x.s]) { o.act = num(r.seg[x.s][lb]); o.src = "日誌"; }
+      else { var fk = "L|" + lb; if (first[fk] === undefined) { first[fk] = i + 1; o.act = (r.rows.filter(function (y) { return y.k === lb; })[0] || {}).act || 0; o.src = r.nLogs ? "日誌" : "人工機具"; o.merged = D.lines.filter(function (y) { return pqLabor(y.n) === lb; }).length > 1; } else { o.src = "併"; o.to = first[fk]; } }
+    } else if (code && byC[code]) {
+      var mk = "M|" + code; if (first[mk] === undefined) { first[mk] = i + 1; o.act = byC[code].a; o.d = byC[code].d; o.src = "倉管"; o.merged = D.lines.filter(function (y) { return String(y.c || "").trim() === code; }).length > 1; } else { o.src = "併"; o.to = first[mk]; }
+    } else if (D.man[o.key] !== undefined && D.man[o.key] !== "") { o.act = num(D.man[o.key]); o.src = "手填"; }
+    else o.src = "待填";
+    o.qa = o.p * o.q; o.aa = o.act === null ? null : o.p * o.act; out.push(o);
+  });
+  out.forEach(function (o) { if (o.merged) { var grp = out.filter(function (y) { return y.to === o.i + 1; }); o.qaCmp = o.qa + grp.reduce(function (t, y) { return t + y.qa; }, 0); o.qCmp = o.q + grp.reduce(function (t, y) { return t + y.q; }, 0); } });
+  var inQ = {}; D.lines.forEach(function (x) { inQ[String(x.c || "").trim()] = 1; });
+  Object.keys(byC).forEach(function (k) { if (!inQ[k]) extra.push({ c: k, n: byC[k].n, d: byC[k].d, a: byC[k].a }); });
+  extra.sort(function (x, y) { return (y.a > 0) - (x.a > 0); });
+  var qa = 0, qaK = 0, aa = 0, wait = 0;
+  out.forEach(function (o) { qa += o.qa; if (o.aa !== null) { qaK += o.qa; aa += o.aa; } else if (o.src === "待填") wait++; });
+  out.forEach(function (o) { if (o.src === "併") qaK += o.qa; });
+  return { lines: out, extra: extra, qa: qa, qaK: qaK, aa: aa, wait: wait, use: D.use || null, D: D };
+}
+function pqSrc(o) { var m = { "倉管": "pq-wh", "日誌": "pq-lg", "人工機具": "pq-lg", "手填": "pq-mn", "待填": "pq-wt" }; return o.src === "併" ? '<span class="muted">併入第 ' + o.to + " 列</span>" : '<span class="pq-src ' + (m[o.src] || "pq-mn") + '">' + esc(o.src) + "</span>"; }
+function pqSection(c, r) {
+  var P = pqCalc(c, r), photos = String(c["報價單照片"] || "").split(",").filter(Boolean), u = c.UID;
+  var h = '<h4 style="margin:16px 0 6px">🧾 報價明細（整張報價單，實際數量為主）</h4><div class="pq-bar"><button class="btn sm" onclick="pqPick(\'' + u + '\',\'q\')">📥 上傳報價單 Excel</button><button class="btn sm" onclick="pqPick(\'' + u + '\',\'w\')">📦 上傳倉管用量表</button><button class="btn sm" onclick="pqPick(\'' + u + '\',\'p\')">📷 放報價單照片</button>' + photos.map(function (id, i) { return '<button class="btn sm" onclick="pqView(\'' + u + "','" + esc(id) + '\')">🖼 看照片 ' + (i + 1) + "</button>"; }).join("") + "</div>";
+  if (!P.lines.length) return h + '<div class="empty">還沒有報價明細。按「📥 上傳報價單 Excel」帶入；只有紙本或照片的，把照片傳給 Claude 轉。</div>';
+  h += '<div class="pq-kp"><div>報價總計<b>' + pjM(P.qa) + '</b></div><div>有實際數字的列：報價<b>' + pjM(P.qaK) + '</b></div><div>實際<b>' + pjM(P.aa) + '</b></div><div>差（報價－實際）<b class="' + (P.qaK - P.aa < 0 ? "pj-bad" : "pj-ok") + '">' + (P.qaK - P.aa < 0 ? "－" + pjM(P.aa - P.qaK) : "＋" + pjM(P.qaK - P.aa)) + "</b></div></div>";
+  h += '<p class="muted" style="margin:6px 0;font-size:15px">來源：<span class="pq-src pq-wh">倉管</span> 倉管用量表的使用量' + (P.use ? "（" + esc(P.use.src || "") + "）" : "（還沒上傳）") + '　<span class="pq-src pq-lg">日誌</span>／<span class="pq-src pq-lg">人工機具</span> 照下面的人工機具表（有工程日誌就照日誌）　<span class="pq-src pq-mn">手填</span>　<span class="pq-src pq-wt">待填</span> 還沒有實際數字，黃色格子可以填' + (P.wait ? "（" + P.wait + " 列待填）" : "") + "</p>";
+  var F = (UI.pqF || {})[u] || "all";
+  h += '<div class="pq-flt"><label>篩選 <select onchange="pqFilter(\'' + u + '\',this.value)">' + [["all", "全部（" + P.lines.length + " 項）"], ["輸配", "輸配"], ["表外", "表外"], ["wt", "只看待填（" + P.wait + " 列）"], ["bad", "只看超支（紅底）"]].map(function (o) { return '<option value="' + o[0] + '"' + (F === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + '</select></label><span class="muted pq-fnote" style="font-size:15px"></span></div>';
+  h += '<div class="tblwrap"><table class="t cardify pq-t" data-uid="' + u + '"><thead><tr><th>物料編號</th><th>名稱</th><th class="num">單價</th><th class="num">報價數量</th><th class="num">實際數量</th><th>來源</th><th class="num">報價金額</th><th class="num">實際金額</th><th class="num">差</th><th>備註</th></tr></thead><tbody>';
+  var sec = null, sq = 0, sa = 0, sk = 0, flush = function () { if (sec === null) return; h += '<tr class="sub pq-subt" data-sec="' + esc(sec) + '"><td data-l="">' + esc(sec) + ' 小計</td><td data-l=""></td><td data-l=""></td><td data-l=""></td><td data-l=""></td><td data-l=""></td><td class="num" data-l="報價金額">' + pjM(sq) + '</td><td class="num" data-l="實際金額">' + pjM(sa) + '</td><td class="num" data-l="差（有實際數字的列）">' + (sk - sa < 0 ? '<span class="pj-bad">－' + pjM(sa - sk) + "</span>" : '<span class="pj-ok">＋' + pjM(sk - sa) + "</span>") + '</td><td data-l=""></td></tr>'; };
+  P.lines.forEach(function (o) {
+    if (o.s !== sec) { flush(); sec = o.s; sq = 0; sa = 0; sk = 0; h += '<tr class="pq-sec" data-sec="' + esc(o.s || "") + '"><td colspan="10" data-l="">' + esc(o.s || "（未分類）") + "</td></tr>"; }
+    sq += o.qa; if (o.aa !== null) { sa += o.aa; sk += o.qaCmp || o.qa; }
+    var d = o.aa === null ? null : (o.qaCmp || o.qa) - o.aa, bad = d !== null && d < 0;
+    var act = o.src === "待填" || o.src === "手填" ? '<input class="pj-in pq-man" data-qm="' + esc(o.key) + '" inputmode="decimal" value="' + (o.src === "手填" ? o.act : "") + '" placeholder="待填">' : o.src === "併" ? '<span class="muted">—</span>' : fmt(o.act) + (o.merged ? '<div class="muted" style="font-size:13px">合計，比報價 ' + fmt(o.qCmp) + "</div>" : "");
+    h += '<tr class="pq-row' + (bad ? " pj-badrow" : "") + '" data-sec="' + esc(o.s || "") + '" data-wt="' + (o.src === "待填" ? 1 : 0) + '" data-bad="' + (bad ? 1 : 0) + '"><td class="nw" data-l="物料編號">' + esc(o.c || "") + '</td><td data-l="名稱">' + esc(o.n || "") + '</td><td class="num" data-l="單價">' + pjM(o.p) + '</td><td class="num" data-l="報價數量">' + fmt(o.q) + " " + esc(o.u || "") + '</td><td class="num" data-l="實際數量">' + act + '</td><td data-l="來源">' + pqSrc(o) + '</td><td class="num" data-l="報價金額">' + pjM(o.qa) + '</td><td class="num" data-l="實際金額">' + (o.aa === null ? '<span class="muted">—</span>' : pjM(o.aa)) + '</td><td class="num" data-l="差">' + (d === null ? '<span class="muted">—</span>' : d < 0 ? '<span class="pj-bad">－' + pjM(-d) + "</span>" : d ? '<span class="pj-ok">＋' + pjM(d) + "</span>" : "0") + (o.merged && d !== null ? '<div class="muted" style="font-size:13px">跟報價合計比</div>' : "") + '</td><td data-l="備註"><input class="pj-in pq-note" data-qn="' + esc(o.key) + '" value="' + esc(o.note) + '" placeholder="備註"></td></tr>';
+  });
+  flush();
+  h += '<tr class="sub pq-tot"><td data-l="">總計</td><td data-l=""></td><td data-l=""></td><td data-l=""></td><td data-l=""></td><td data-l=""></td><td class="num" data-l="報價金額">' + pjM(P.qa) + '</td><td class="num" data-l="實際金額">' + pjM(P.aa) + '</td><td class="num" data-l="差（有實際數字的列）">' + (P.qaK - P.aa < 0 ? '<span class="pj-bad">－' + pjM(P.aa - P.qaK) + "</span>" : '<span class="pj-ok">＋' + pjM(P.qaK - P.aa) + "</span>") + '</td><td data-l=""></td></tr></tbody></table></div>';
+  h += '<p class="muted" style="margin:6px 0 0;font-size:15px">「差」只算有實際數字的列；待填的列不算進去。倉管用量和人工機具不分輸配、表外，同一項出現兩次時，實際數量合計放在第一列，「差」跟兩列的報價合計比。</p>';
+  h += '<div style="margin:8px 0 4px"><button class="btn pri sm" onclick="pqSave(\'' + u + '\')">💾 儲存手填數量和備註</button></div>';
+  return h;
+}
+function pqExtra(c, r) {
+  var P = pqCalc(c, r), h = "";
+  if (!P.use) return '<div class="empty" style="margin-top:12px">還沒上傳倉管用量表。到「🧾 報價明細」按「📦 上傳倉管用量表」。</div>';
+  if (!P.extra.length) return '<div class="empty" style="margin-top:12px">倉管用量表裡的物料，報價單都有列</div>';
+  h += '<h4 style="margin:16px 0 6px">📦 報價單沒列的物料：' + P.extra.length + " 項（實際有用到 " + P.extra.filter(function (x) { return x.a > 0; }).length + ' 項）</h4><p class="muted" style="margin:0 0 6px;font-size:15px">倉管用量表裡有、報價單沒有列的物料。沒有單價，所以只列數量。</p>' + '<div class="tblwrap"><table class="t cardify"><thead><tr><th>物料編號</th><th>名稱</th><th class="num">設計量</th><th class="num">使用量</th></tr></thead><tbody>' + P.extra.map(function (x) { return '<tr><td class="nw" data-l="物料編號">' + esc(x.c) + '</td><td data-l="名稱">' + esc(x.n || "") + '</td><td class="num" data-l="設計量">' + fmt(x.d) + '</td><td class="num" data-l="使用量">' + fmt(x.a) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+  return h;
+}
+function alertBlock(msg) { modal2('<div class="mh">提醒</div><div class="mb">' + msg + '</div><div class="mf"><button class="btn pri" onclick="closeModal2()">知道了</button></div>'); }
+function pqNeed(cb) { if (verCmp(DB.ver || "0", "3.3") < 0) { modal2('<div class="mh">還差一步</div><div class="mb">後端還是 v' + esc(DB.ver || "舊版") + '，要先把 GAS 換成 v3.3，報價明細才存得進去。<br>請找管理者（白沛豫）。</div><div class="mf"><button class="btn pri" onclick="closeModal2()">知道了</button></div>'); return; } cb(); }
+var LS_PJTAB = "pipeline_pjtab_v1";
+var PJ_TABS = [["q", "🧾 報價明細"], ["l", "👷 人工機具"], ["s", "🧭 照段落分"], ["d", "📅 每日明細"], ["x", "📦 報價單沒列的物料"]];
+function pjTabOf(uid) { var o = lsObj(LS_PJTAB); return PJ_TABS.some(function (t) { return t[0] === o[uid]; }) ? o[uid] : "q"; }
+function pjTabBar(c, r) {
+  var cur = pjTabOf(c.UID), P = pqCalc(c, r), n = { q: P.lines.length, x: P.extra.length, d: r.dates.length };
+  return '<div class="pj-tabs" role="tablist">' + PJ_TABS.map(function (t) { return '<button type="button" role="tab" class="pj-tab' + (t[0] === cur ? " on" : "") + '" aria-selected="' + (t[0] === cur) + '" data-t="' + t[0] + '" onclick="pjTab(\'' + c.UID + "','" + t[0] + '\')">' + t[1] + (n[t[0]] ? '<span class="pj-tn">' + n[t[0]] + "</span>" : "") + "</button>"; }).join("") + "</div>";
+}
+function pjPane(c, t) { return '<div class="pj-pane" data-pane="' + t + '"' + (pjTabOf(c.UID) === t ? "" : ' style="display:none"') + ">"; }
+function pjTab(uid, t) {
+  var o = lsObj(LS_PJTAB); o[uid] = t; lsSet(LS_PJTAB, JSON.stringify(o));
+  var box = document.getElementById("pj_" + uid); if (!box) return;
+  $$("#pj_" + uid + " .pj-pane").forEach(function (p) { p.style.display = p.dataset.pane === t ? "" : "none"; });
+  $$("#pj_" + uid + " .pj-tab").forEach(function (b) { var on = b.dataset.t === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+}
+function pqFilter(uid, v) {
+  UI.pqF = UI.pqF || {}; UI.pqF[uid] = v;
+  var t = document.querySelector('.pq-t[data-uid="' + uid + '"]'); if (!t) return;
+  var all = v === "all", bySec = v === "輸配" || v === "表外", shown = {}, n = 0;
+  $$('.pq-t[data-uid="' + uid + '"] tr.pq-row').forEach(function (tr) { var ok = all || (bySec ? tr.dataset.sec === v : v === "wt" ? tr.dataset.wt === "1" : tr.dataset.bad === "1"); tr.style.display = ok ? "" : "none"; if (ok) { shown[tr.dataset.sec] = 1; n++; } });
+  $$('.pq-t[data-uid="' + uid + '"] tr.pq-sec').forEach(function (tr) { tr.style.display = shown[tr.dataset.sec] ? "" : "none"; });
+  $$('.pq-t[data-uid="' + uid + '"] tr.pq-subt').forEach(function (tr) { tr.style.display = all || (bySec && tr.dataset.sec === v) ? "" : "none"; });
+  $$('.pq-t[data-uid="' + uid + '"] tr.pq-tot').forEach(function (tr) { tr.style.display = all ? "" : "none"; });
+  var note = t.closest(".pj-pane").querySelector(".pq-fnote"); if (note) note.textContent = all ? "" : "顯示 " + n + " 列；上面 4 格還是整張報價單的合計";
+}
+function pqSave(uid) {
+  var c = caseByUid(uid); if (!c) return; var D = pqData(c);
+  $$('#pj_' + uid + ' input[data-qm]').forEach(function (i) { var v = i.value.trim(); if (v === "") delete D.man[i.dataset.qm]; else D.man[i.dataset.qm] = num(v); });
+  $$('#pj_' + uid + ' input[data-qn]').forEach(function (i) { var v = i.value.trim(); if (v === "") delete D.note[i.dataset.qn]; else D.note[i.dataset.qn] = v; });
+  pqNeed(function () { needLogin(function () { post("setProject", { uid: uid, patch: { "報價明細": JSON.stringify(D) } }, "✅ 報價明細已存檔"); }); });
+}
+function pqPick(uid, kind) {
+  pqNeed(function () { needLogin(function () {
+    var f = document.createElement("input"); f.type = "file"; f.accept = kind === "p" ? "image/*" : ".xls,.xlsx";
+    f.onchange = function () { var file = f.files && f.files[0]; if (!file) return; if (kind === "p") pqPhoto(uid, file); else withXlsx(function () { pqRead(uid, kind, file); }); };
+    f.click();
+  }); });
+}
+function pqHead(a, need) { for (var i = 0; i < Math.min(a.length, 30); i++) { var row = a[i].map(function (x) { return String(x).replace(/\s/g, ""); }); if (need.every(function (k) { return row.some(function (x) { return x.indexOf(k) > -1; }); })) return { i: i, row: row }; } return null; }
+function pqCol(row, words, not) { for (var i = 0; i < row.length; i++) { var x = row[i]; if (words.some(function (w) { return x.indexOf(w) > -1; }) && !(not || []).some(function (w) { return x.indexOf(w) > -1; })) return i; } return -1; }
+function pqParse(kind, a) {
+  if (kind === "q") {
+    var H = pqHead(a, ["物料編號", "物料名稱"]); if (!H) return { err: "找不到「物料編號」「物料名稱」那一列標題，請確認是施工費用報價單" };
+    var cs = pqCol(H.row, ["成本別"]), cc = pqCol(H.row, ["物料編號"]), cn = pqCol(H.row, ["物料名稱"]), cp = pqCol(H.row, ["單價"]), cq = pqCol(H.row, ["數量"], ["金額"]), cu = pqCol(H.row, ["單位"]);
+    if (cp < 0 || cq < 0) return { err: "找不到「單價」或「數量」欄" };
+    var sec = "", L = [];
+    a.slice(H.i + 1).forEach(function (r) { var s = String(r[cs] === undefined ? "" : r[cs]).trim(), code = String(r[cc] === undefined ? "" : r[cc]).trim(), n = String(r[cn] === undefined ? "" : r[cn]).trim(); if (cs > -1 && s && !/計/.test(s)) sec = s; if (!code || !n || /計/.test(n)) return; L.push({ s: sec, c: code, n: n, u: cu > -1 ? String(r[cu] || "").trim() : "", p: num(r[cp]), q: num(r[cq]) }); });
+    return L.length ? { lines: L } : { err: "讀不到任何品項" };
+  }
+  var W = pqHead(a, ["物料編號", "使用量"]); if (!W) return { err: "找不到「物料編號」「使用量」那一列標題，請確認是倉管的物料用量表" };
+  var wc = pqCol(W.row, ["物料編號"]), wn = pqCol(W.row, ["物料名稱"]), wd = pqCol(W.row, ["設計量"]), wa = pqCol(W.row, ["使用量"]), R = [], name = "";
+  a.slice(0, W.i).forEach(function (r) { r.forEach(function (x, j) { if (/工程名稱/.test(String(x)) && r[j + 1]) name = String(r[j + 1]).trim(); }); });
+  a.slice(W.i + 1).forEach(function (r) { var code = String(r[wc] === undefined ? "" : r[wc]).trim(); if (!code) return; R.push({ c: code, n: wn > -1 ? String(r[wn] || "").trim() : "", d: wd > -1 ? num(r[wd]) : 0, a: num(r[wa]) }); });
+  return R.length ? { rows: R, name: name } : { err: "讀不到任何物料" };
+}
+function pqRead(uid, kind, file) {
+  var rd = new FileReader();
+  rd.onload = function () {
+    var res; try { var wb = XLSX.read(new Uint8Array(rd.result), { type: "array" }), ws = wb.Sheets[wb.SheetNames[0]]; res = pqParse(kind, XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" })); } catch (e) { res = { err: "這個檔案打不開：" + e.message }; }
+    if (res.err) { alertBlock("❌ " + res.err); return; }
+    var c = caseByUid(uid), D = pqData(c), msg;
+    if (kind === "q") {
+      var tot = res.lines.reduce(function (t, x) { return t + x.p * x.q; }, 0), secs = {}; res.lines.forEach(function (x) { secs[x.s || "未分類"] = (secs[x.s || "未分類"] || 0) + x.p * x.q; });
+      msg = "讀到 <b>" + res.lines.length + "</b> 項，合計 <b>" + pjM(tot) + "</b> 元（" + Object.keys(secs).map(function (k) { return esc(k) + " " + pjM(secs[k]); }).join("、") + "）。<br>請跟報價單的合計比一下，對了再按「帶入」。" + (D.lines.length ? '<br><span class="pj-bad">會取代原本的 ' + D.lines.length + " 項報價明細。</span>" : "");
+      confirmBox(msg, "帶入", function () { D.lines = res.lines; post("setProject", { uid: uid, patch: { "報價明細": JSON.stringify(D) } }, "✅ 報價明細已帶入"); });
+    } else {
+      var hit = 0, inQ = {}; D.lines.forEach(function (x) { inQ[String(x.c || "").trim()] = 1; }); res.rows.forEach(function (x) { if (inQ[x.c]) hit++; });
+      msg = (res.name ? "檔案裡的工程名稱：<b>" + esc(res.name) + "</b><br>這件工程：<b>" + esc(c["工程名稱"]) + "</b><br>" : "") + "讀到 <b>" + res.rows.length + "</b> 項物料，其中 <b>" + hit + "</b> 項對得到報價單。" + (D.use ? '<br><span class="pj-bad">會取代原本的倉管用量（' + esc(D.use.src || "") + "）。</span>" : "");
+      confirmBox(msg, "帶入", function () { D.use = { src: "倉管 " + file.name + "（" + todayRoc() + " 上傳）", name: res.name, rows: res.rows }; post("setProject", { uid: uid, patch: { "報價明細": JSON.stringify(D) } }, "✅ 倉管用量已帶入"); });
+    }
+  };
+  rd.readAsArrayBuffer(file);
+}
+function pqPhoto(uid, file) {
+  var rd = new FileReader();
+  rd.onload = function () { lkImg(rd.result).then(function (im) { var data = lkCanvas(im, 0, 1800).toDataURL("image/jpeg", 0.8); post("saveQuotePhoto", { uid: uid, data: data }, "✅ 報價單照片已存"); }).catch(function (e) { alertBlock("❌ " + e.message); }); };
+  rd.readAsDataURL(file);
+}
+function pqView(uid, id) {
+  var show = function (src) { modal2('<div class="mh">🖼 報價單照片<span style="flex:1"></span><button class="btn sm" onclick="closeModal2()">✕</button></div><div class="mb" style="text-align:center"><img src="' + src + '" alt="報價單照片" style="max-width:100%"></div><div class="mf"><button class="btn danger" style="margin-right:auto" onclick="pqDelPhoto(\'' + uid + "','" + id + '\')">🗑 刪除這張</button><button class="btn" onclick="closeModal2()">關閉</button></div>', true); };
+  if (LK_IMG[id]) { show(LK_IMG[id]); return; }
+  showLoading("讀取照片…");
+  req("POST", { action: "getScan", pw: PW, id: id }).then(function (j) { hideLoading(); if (!j.ok) { toast("❌ " + (j.msg || "讀不到"), 4000); return; } LK_IMG[id] = j.data; show(j.data); }).catch(function (e) { hideLoading(); toast("❌ " + e.message, 4000); });
+}
+function pqDelPhoto(uid, id) { confirmBox("確定刪除這張報價單照片？<br><span class=\"muted\">會移到雲端垃圾桶，30 天內可以救回。</span>", "刪除", function () { closeModal2(); post("deleteQuotePhoto", { uid: uid, id: id }, "🗑 照片已刪除"); }); }
 var PJ_SEGS = ["輸配", "表外", "表內", "未填"];
 function pjR1(v) { return Math.round(v * 10) / 10; }
 function pjSegTxt(a) { a = a || []; return a.map(function (t) { return t === "未填" ? '<span class="pj-bad">未填</span>' : esc(t); }).join("＋"); }
@@ -836,19 +992,25 @@ function renderProj() {
     var c = x.c, r = x.r, open = list.length === 1 || UI.pjOpen[c.UID];
     h += '<div class="card pj-card" id="pj_' + c.UID + '"><div class="pj-h" role="button" tabindex="0" onclick="pjToggle(\'' + c.UID + '\')" onkeydown="if(event.key===\'Enter\')pjToggle(\'' + c.UID + '\')">⭐ ' + esc(c["工程編號"] + " " + c["工程名稱"]) + '<span class="muted" style="font-weight:400;font-size:15px">施工 ' + r.nDays + " 天｜" + (open ? "▾" : "▸") + "</span></div>";
     if (!open) { h += "</div>"; return; }
-    h += '<div class="pj-b"><div class="pj-kp"><div>施工天數（' + r.src + '）<b>' + r.nDays + ' 天</b></div><div>報價（人工機具）<b>' + pjM(r.qa) + '</b></div><div>實際成本<b>' + pjM(r.aa) + '</b></div><div>差<b class="' + (r.diff < 0 ? "pj-bad" : "pj-ok") + '">' + (r.diff < 0 ? "－" + pjM(-r.diff) : "＋" + pjM(r.diff)) + "</b></div></div>";
+    h += '<div class="pj-b">' + pjTabBar(c, r); var mk = h.length;
+    h += '<div class="pj-kp"><div>施工天數（' + r.src + '）<b>' + r.nDays + ' 天</b></div><div>報價（人工機具）<b>' + pjM(r.qa) + '</b></div><div>實際成本<b>' + pjM(r.aa) + '</b></div><div>差<b class="' + (r.diff < 0 ? "pj-bad" : "pj-ok") + '">' + (r.diff < 0 ? "－" + pjM(-r.diff) : "＋" + pjM(r.diff)) + "</b></div></div>";
     if (!r.nLogs) h += '<div class="pj-warn">這件工程沒有工程日誌，「實際數量」和「施工天數」用手填（標「手填」）。之後有填工程日誌，就改成照日誌自動算。</div>' + '<div class="form" style="margin-bottom:10px"><div class="f w2"><label>施工天數（手填）</label><input class="pj-in" data-pa="天數" inputmode="decimal" value="' + (num(pjJSON(c["實際數量"])["天數"]) || "") + '"></div></div>';
     else if (r.hasMan) h += '<div class="pj-warn">這件工程有工程日誌，以日誌為準；之前手填的實際數量不再使用。</div>';
     if (r.noQty) h += '<div class="pj-warn">有 ' + r.noQty + " 筆工程日誌只寫了工別或機具、沒寫數量，那幾筆算 0，請回去補數量。</div>";
     if (r.rows.some(function (x) { return x.noPrice && (x.act || x.q); })) h += '<div class="pj-warn">有項目還沒有單價（標「未設單價」），在下表「單價」那格填，只算這個專案。</div>';
-    h += '<div class="tblwrap"><table class="t cardify"><thead><tr><th>項目</th><th class="num">單價</th><th class="num">報價數量（照報價單填）</th><th class="num">實際數量（' + r.src + '）</th><th class="num">報價金額</th><th class="num">實際成本</th><th class="num">差</th></tr></thead><tbody>';
+    var labTop = h.slice(mk); h = h.slice(0, mk);
+    h += pjPane(c, "q") + pqSection(c, r) + "</div>" + pjPane(c, "l") + labTop;
+    h += '<h4 style="margin:16px 0 6px">👷 人工機具（' + (r.nLogs ? "照工程日誌" : "手填") + '）</h4>';
+    h += '<div class="tblwrap"><table class="t cardify"><thead><tr><th>項目</th><th class="num">單價</th><th class="num">報價數量（' + (r.fromQL ? "照報價明細" : "照報價單填") + '）</th><th class="num">實際數量（' + r.src + '）</th><th class="num">報價金額</th><th class="num">實際成本</th><th class="num">差</th></tr></thead><tbody>';
     r.rows.forEach(function (x) {
       var bad = (!x.q && x.act) || x.qa - x.aa < 0;
-      h += '<tr' + (bad ? ' class="pj-badrow"' : "") + '><td data-l="項目">' + esc(x.k) + '</td><td class="num" data-l="單價">' + (x.own ? '<input class="pj-in" data-pp="' + esc(x.k) + '" inputmode="decimal" value="' + (num(pjJSON(c["專案單價"])[x.k]) || "") + '" placeholder="未設單價">' : pjM(x.price)) + '</td><td class="num" data-l="報價數量"><input class="pj-in" data-pq="' + esc(x.k) + '" inputmode="decimal" value="' + (x.q || "") + '"></td><td class="num" data-l="實際數量">' + (r.nLogs ? fmt(x.act) : '<input class="pj-in" data-pa="' + esc(x.k) + '" inputmode="decimal" value="' + (x.act || "") + '">') + '</td><td class="num" data-l="報價金額">' + pjM(x.qa) + '</td><td class="num" data-l="實際成本">' + pjM(x.aa) + '</td><td class="num" data-l="差">' + pjDiff(x) + "</td></tr>";
+      h += '<tr' + (bad ? ' class="pj-badrow"' : "") + '><td data-l="項目">' + esc(x.k) + '</td><td class="num" data-l="單價">' + (x.own ? '<input class="pj-in" data-pp="' + esc(x.k) + '" inputmode="decimal" value="' + (num(pjJSON(c["專案單價"])[x.k]) || "") + '" placeholder="未設單價">' : pjM(x.price)) + '</td><td class="num" data-l="報價數量">' + (r.fromQL ? fmt(x.q) + '<input type="hidden" data-pq="' + esc(x.k) + '" value="' + (x.q || "") + '">' : '<input class="pj-in" data-pq="' + esc(x.k) + '" inputmode="decimal" value="' + (x.q || "") + '">') + '</td><td class="num" data-l="實際數量">' + (r.nLogs ? fmt(x.act) : '<input class="pj-in" data-pa="' + esc(x.k) + '" inputmode="decimal" value="' + (x.act || "") + '">') + '</td><td class="num" data-l="報價金額">' + pjM(x.qa) + '</td><td class="num" data-l="實際成本">' + pjM(x.aa) + '</td><td class="num" data-l="差">' + pjDiff(x) + "</td></tr>";
     });
     h += '<tr class="sub"><td data-l="">合計</td><td data-l=""></td><td data-l=""></td><td data-l=""></td><td class="num" data-l="報價金額">' + pjM(r.qa) + '</td><td class="num" data-l="實際成本">' + pjM(r.aa) + '</td><td class="num" data-l="差">' + (r.diff < 0 ? '<span class="pj-bad">－' + pjM(-r.diff) + "</span>" : '<span class="pj-ok">＋' + pjM(r.diff) + "</span>") + "</td></tr></tbody></table></div>";
+    h += '<div style="margin-top:10px"><button class="btn pri sm" onclick="pjSave(\'' + c.UID + '\')">💾 儲存' + (r.nLogs ? "單價" : "實際數量和單價") + (r.fromQL ? "" : "、報價數量") + "</button></div>";
     var used = r.rows.filter(function (x) { return x.act; }).map(function (x) { return x.k; });
-    if (r.dates.length) h += pjSegTable(r, used);
+    var segH = r.dates.length ? pjSegTable(r, used) : "";
+    h += "</div>" + pjPane(c, "s") + (segH || '<div class="empty" style="margin-top:12px">' + (r.nLogs ? "工程日誌都還沒選「今天做哪一段」" : "沒有工程日誌，所以沒辦法照段落分（實際數量是手填的合計）") + "</div>") + "</div>" + pjPane(c, "d");
     h += '<h4 style="margin:16px 0 6px">📅 每日使用明細（照工程日誌，每天一列）</h4>';
     if (!r.dates.length) h += '<div class="empty">沒有工程日誌，所以沒有每日明細（實際數量是手填的合計）</div>';
     else {
@@ -856,9 +1018,11 @@ function renderProj() {
       r.dates.forEach(function (dt) { h += '<tr><td class="nw" data-l="日期">' + esc(roc(dt)) + '</td><td class="nw" data-l="做哪一段">' + pjSegTxt(r.daySeg[dt]) + "</td>" + used.map(function (k) { var v = r.days[dt][k]; return '<td class="num" data-l="' + esc(k) + '">' + (v ? fmt(v) : '<span class="muted">—</span>') + "</td>"; }).join("") + "</tr>"; });
       h += '<tr class="sub"><td data-l="">合計 ' + r.nDays + ' 天</td><td data-l=""></td>' + used.map(function (k) { var x = r.rows.filter(function (y) { return y.k === k; })[0]; return '<td class="num" data-l="' + esc(k) + '">' + fmt(x.act) + "</td>"; }).join("") + "</tr></tbody></table></div>";
     }
-    h += '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" onclick="pjSave(\'' + c.UID + '\')">💾 儲存' + (r.nLogs ? "報價數量和單價" : "報價數量、實際數量和單價") + '</button><button class="btn" onclick="openCase(\'' + c.UID + '\')">📂 打開工程</button>' + pjStarBtn(c) + "</div></div></div>";
+    h += "</div>" + pjPane(c, "x") + pqExtra(c, r) + "</div>";
+    h += '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="openCase(\'' + c.UID + '\')">📂 打開工程</button>' + pjStarBtn(c) + "</div></div></div>";
   });
   $("#content").innerHTML = h;
+  Object.keys(UI.pqF || {}).forEach(function (u) { if (UI.pqF[u] !== "all") pqFilter(u, UI.pqF[u]); });
 }
 function pjExport() {
   withXlsx(function () {
@@ -880,6 +1044,14 @@ function pjExport() {
       aoa.push(["日期", "做哪一段"].concat(us)); k.push("head");
       r.dates.forEach(function (dt) { aoa.push([roc(dt), (r.daySeg[dt] || []).join("＋")].concat(us.map(function (u) { return r.days[dt][u] || 0; }))); k.push((r.daySeg[dt] || []).indexOf("未填") > -1 ? "red" : "row"); });
       aoa.push(["合計 " + r.nDays + " 天", ""].concat(us.map(function (u) { return r.rows.filter(function (y) { return y.k === u; })[0].act; }))); k.push("tot");
+      var P = pqCalc(c, r);
+      if (P.lines.length) {
+        aoa.push([""]); k.push("note"); aoa.push(["報價明細（整張報價單，實際數量為主；倉管用量：" + (P.use ? P.use.src : "還沒上傳") + "）"]); k.push("title");
+        aoa.push(["成本別", "物料編號", "名稱", "單位", "單價", "報價數量", "實際數量", "來源", "報價金額", "實際金額", "差（報價－實際）", "備註"]); k.push("head");
+        P.lines.forEach(function (o) { aoa.push([o.s, o.c, o.n, o.u, o.p, o.q, o.act === null ? "" : o.act, o.src === "併" ? "併入第 " + o.to + " 列" : o.src, o.qa, o.aa === null ? "" : o.aa, o.aa === null ? "" : (o.qaCmp || o.qa) - o.aa, (o.merged ? "實際是合計，差跟報價合計 " + o.qCmp + " 比；" : "") + o.note]); k.push(o.aa !== null && (o.qaCmp || o.qa) - o.aa < 0 ? "red" : "row"); });
+        aoa.push(["總計", "", "", "", "", "", "", "", P.qa, P.aa, P.qaK - P.aa, "差只算有實際數字的列"]); k.push("tot");
+        if (P.extra.length) { aoa.push([""]); k.push("note"); aoa.push(["報價單沒列的物料（" + P.extra.length + " 項，實際有用到 " + P.extra.filter(function (x) { return x.a > 0; }).length + " 項）"]); k.push("title"); aoa.push(["物料編號", "名稱", "設計量", "使用量"]); k.push("head"); P.extra.forEach(function (x) { aoa.push([x.c, x.n, x.d, x.a]); k.push("row"); }); }
+      }
       var nm = String(c["工程編號"] || c.UID).replace(/[\[\]\*\?\/\\:]/g, "").slice(0, 28) || c.UID, n = nm, i = 2; while (used[n]) n = nm + "_" + i++; used[n] = 1;
       XLSX.utils.book_append_sheet(wb, styled(aoa, k, [16, 12, 12, 12, 14, 14, 16, 10]), n);
     });
@@ -2705,19 +2877,26 @@ function pplOpen(b) {
 }
 function pplTog(b) { var box = b.closest(".ppl"), h = box.querySelector("input[type=hidden]"), a = lkNames(h.value), n = b.dataset.n, i = a.indexOf(n); if (i < 0) a.push(n); else a.splice(i, 1); h.value = a.join("、"); pplDraw(box); }
 function pplAdd(b) { var i = b.previousElementSibling, box = b.closest(".ppl"), h = box.querySelector("input[type=hidden]"); var a = lkNames(h.value); lkNames(i.value).forEach(function (x) { if (a.indexOf(x) < 0) a.push(x); }); h.value = a.join("、"); i.value = ""; pplDraw(box); }
+var LK_VEND = ["元誠", "欣宬"];
+function lkVend(b, v) {
+  var f = b.closest(".form"), h = f && f.querySelector('input[type=hidden][data-t="處理人員"]'); if (!h) return;
+  var a = lkNames(h.value), i = a.indexOf(v); if (i < 0) a.push(v); else a.splice(i, 1); h.value = a.join("、"); pplDraw(h.closest(".ppl"));
+  var on = i < 0; b.classList.toggle("on", on); b.classList.toggle("c-all", on); b.setAttribute("aria-pressed", on); b.textContent = (on ? "✓ " : "") + v;
+  var sel = f.querySelector('select[data-t="處理方式"]'); if (on && sel && !sel.value) sel.value = "承攬商施工";
+}
 function pplInit(root) { root.querySelectorAll(".ppl").forEach(pplDraw); }
 /* ---- 查漏案件欄位（編輯視窗、核對掃描檔共用） ---- */
 function lkFields(it, hand) {
-  var hw = hand ? ' <span class="hw">✍ 手寫</span>' : "";
+  var hw = hand ? ' <span class="hw">✍ 請對照紙本</span>' : "";
   var inp = function (k, lb, w, ty, ph, cls) { return '<div class="f ' + (w || "") + (cls || "") + '"><label>' + lb + '</label><input data-t="' + k + '" type="' + (ty || "text") + '" value="' + esc(ty === "date" ? normDate(it[k]) : (it[k] || "")) + '"' + (ph ? ' placeholder="' + ph + '"' : "") + "></div>"; };
   var sel = function (k, opts) { var cur = it[k] || "", o = cur && opts.indexOf(cur) < 0 ? opts.concat([cur]) : opts; return '<div class="f"><label>' + k + '</label><select data-t="' + k + '"><option value="">—</option>' + o.map(function (x) { return "<option" + (cur === x ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></div>"; };
   var hc = hand ? " hwf" : "";
   return '<div class="f w6"><label>分級 <span class="req">*</span></label><div class="seg2">' + ["A", "B", "C"].map(function (g) { return '<label class="' + (it["分級"] === g ? (g === "A" ? "on-bad" : "on-gen") : "") + '"><input type="radio" name="tkg" data-t="分級" value="' + g + '"' + (it["分級"] === g ? " checked" : "") + ">" + g + " " + LK_GRADE[g] + "</label>"; }).join("") + "</div></div>" +
     inp("單號", '案件序號 <span class="req">*</span>', "", "text", "例：2607220006") + inp("接單日", "發現日期", "", "date") + inp("發現時間", "發現時間", "", "text", "06:30") +
-    sel("事件來源", LK_SRC) + inp("用戶編號", "用戶編號", "", "text", "7-1259-00") + sel("漏氣點", LK_PT) + pplBox(it, "承辦人員") + pplBox(it, "查漏人員") +
+    sel("事件來源", LK_SRC) + inp("用戶編號", "用戶編號", "", "text", "7-1259-00") + inp("用戶名稱", "用戶名稱") + sel("漏氣點", LK_PT) + pplBox(it, "承辦人員") + pplBox(it, "查漏人員") +
     inp("裝置地址", "位置（地址）" + hw, "w6", "", "", hc) + '<div class="f w6' + hc + '"><label>漏氣說明' + hw + '</label><textarea data-t="說明" rows="2">' + esc(it["說明"] || "") + "</textarea></div>" +
     sel("處理方式", LK_DO) + '<div class="f"><label>狀態</label><select data-t="狀態">' + ["未處理", "已處理"].map(function (x) { return "<option" + (it["狀態"] === x ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></div>" + inp("處理日", "處理日（已處理才填）", "", "date") +
-    pplBox(it, "處理人員") + inp("預定施工時間", "預定施工時間", "w3", "text", "待安排／115/11/10") + inp("處理說明", "處理說明" + hw, "w6", "text", "例：已請包商處理完畢", hc) + inp("備註", "備註", "w6");
+    pplBox(it, "處理人員") + '<div class="f w3"><label>承攬商（點一下寫進處理人員）</label><div class="lkvend">' + LK_VEND.map(function (v) { var on = lkNames(it["處理人員"]).indexOf(v) > -1; return '<button type="button" class="chip' + (on ? " on c-all" : "") + '" aria-pressed="' + on + '" onclick="lkVend(this,\'' + v + '\')">' + (on ? "✓ " : "") + v + "</button>"; }).join("") + "</div></div>" + inp("預定施工時間", "預定施工時間", "w3", "text", "待安排／115/11/10") + inp("處理說明", "處理說明" + hw, "w6", "text", "例：已請包商處理完畢", hc) + inp("備註", "備註", "w6");
 }
 function lkBind(root) {
   pplInit(root);
@@ -2815,6 +2994,80 @@ function lkFindNo(text) {
   while ((m = re.exec(t))) { all.push(m[1]); re.lastIndex = m.index + 1; }
   return all.filter(function (x) { return lkByNo(x); })[0] || all[0] || "";
 }
+/* ===== v7.0 照表格位置認字：先整頁找位置，再把說明、人員那幾格切下來各認一次；說明再用 Google 雲端硬碟認字補強 ===== */
+var LK_AUTO = ["用戶編號", "用戶名稱", "裝置地址", "說明", "處理說明", "承辦人員", "查漏人員", "處理人員"];
+function lkLines(data) { var o = []; (data.blocks || []).forEach(function (b) { (b.paragraphs || []).forEach(function (pg) { (pg.lines || []).forEach(function (l) { var ws = (l.words || []).map(function (w) { return { t: String(w.text || "").replace(/\s/g, ""), b: w.bbox }; }).filter(function (w) { return w.t; }); if (ws.length) o.push(ws); }); }); }); return o; }
+function lkFindAll(lines, ph) {
+  var out = [];
+  lines.forEach(function (ws) {
+    var s = "", map = []; ws.forEach(function (w, i) { for (var c = 0; c < w.t.length; c++) { s += w.t[c]; map.push(i); } });
+    var k = s.indexOf(ph); if (k < 0) return;
+    var seg = ws.slice(map[k], map[k + ph.length - 1] + 1);
+    out.push({ x0: Math.min.apply(null, seg.map(function (w) { return w.b.x0; })), y0: Math.min.apply(null, seg.map(function (w) { return w.b.y0; })), x1: Math.max.apply(null, seg.map(function (w) { return w.b.x1; })), y1: Math.max.apply(null, seg.map(function (w) { return w.b.y1; })) });
+  });
+  return out.sort(function (a, b) { return a.y0 - b.y0; });
+}
+function lkCrop(im, x0, y0, x1, y1) {
+  var W = im.width, H = im.height; x0 = Math.max(0, Math.round(x0)); y0 = Math.max(0, Math.round(y0)); x1 = Math.min(W, Math.round(x1)); y1 = Math.min(H, Math.round(y1));
+  if (x1 - x0 < 20 || y1 - y0 < 20) return null;
+  var c = document.createElement("canvas"); c.width = x1 - x0; c.height = y1 - y0; var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.9);
+}
+function lkTxt(t) { return String(t || "").split(/\n+/).map(function (x) { return x.replace(/[ \t　|｜_「」\[\]{}]+/g, "").trim(); }).filter(function (x) { return x && !/^[A-Za-z0-9.]{1,2}$/.test(x); }).join(""); }
+// 人名跟名單比：3 個字至少對 2 個（第一個字要對），2 個字要全對
+function lkMatchNames(t) {
+  var src = String(t || "").replace(/[^\u3400-\u9fff]/g, ""), known = lkPeople().concat((DB.users || []).map(function (u) { return String(u["姓名"] || "").trim(); })).filter(function (x, i, a) { return x && a.indexOf(x) === i; }), hit = [];
+  known.forEach(function (n) {
+    var best = -1;
+    for (var i = 0; i < src.length; i++) { if (src[i] !== n[0]) continue; var seg = src.slice(i, i + n.length), ok = 0; for (var j = 0; j < n.length; j++) if (seg[j] === n[j]) ok++; if (ok === n.length || (n.length >= 3 && ok >= n.length - 1)) { best = i; break; } }
+    if (best > -1) hit.push({ n: n, i: best });
+  });
+  hit.sort(function (a, b) { return a.i - b.i; });
+  return hit.filter(function (h, k) { return !hit.some(function (o, m) { return m !== k && o.i === h.i && o.n.length > h.n.length; }); }).map(function (h) { return h.n; }).join("、");
+}
+function lkGocr(S, src) {
+  if (S.gocr === false || verCmp(DB.ver || "0", "3.4") < 0 || !src) return Promise.resolve("");
+  return lkWait(req("POST", { action: "ocrImage", pw: PW, data: src }), 60000).then(function (j) { if (j.ok) return String(j.text || ""); if (j.noDrive) { S.gocr = false; S.gocrMsg = j.msg; lkDrawS(); } return ""; }).catch(function () { return ""; });
+}
+async function lkReadScan(S, p) {
+  var w = await lkWorker(S, "chi_tra"), im = await lkImg(p.img), W = im.width, H = im.height;
+  var r = await lkWait(w.recognize(p.img), 90000), text = r.data.text, L = lkLines(r.data), a = p.auto;
+  lkParseScan(text, a);
+  var flat = String(text || "").replace(/[ \t　]+/g, "");
+  var mu = /用戶[：:;；.]?(\d{1,2}-?\d{3,4}-?\d{2})[”"’“]?([\u3400-\u9fff]{2,5})?/.exec(flat);
+  if (mu) { a["用戶編號"] = mu[1]; if (mu[2]) a["用戶名稱"] = mu[2]; }
+  var ma = /地址[：:;；.]?([^\n]+)/.exec(flat); if (ma) a["裝置地址"] = ma[1].replace(/[|｜_]+$/, "").trim();
+  var f1 = function (ph, i) { return lkFindAll(L, ph)[i || 0] || null; };
+  var sm = lkFindAll(L, "說明"), s2 = sm[0], s3 = sm[1], c2 = f1("查漏人員"), c3 = f1("處理人員"), boss = f1("部門主管"), gm = f1("總經理"), hb = f1("承辦"), pos = f1("位置");
+  var cx = function (b, d) { return b ? (b.x0 + b.x1) / 2 : d * W; };
+  var box2 = { top: s2 ? s2.y1 + 0.006 * H : 0.437 * H, bot: boss ? boss.y0 - 0.006 * H : 0.612 * H, mid: cx(s2, 0.49), px: c2 ? c2.x0 - 0.02 * W : 0.635 * W };
+  var box3 = { top: s3 ? s3.y1 + 0.006 * H : 0.700 * H, bot: gm ? gm.y0 - 0.02 * H : 0.810 * H, mid: cx(s3, 0.49), px: c3 ? c3.x0 - 0.02 * W : 0.635 * W };
+  var rd = async function (src, minConf) { if (!src) return ""; var x = await lkWait(w.recognize(src), 60000); return minConf && x.data.confidence < minConf ? "" : x.data.text; }; // 信心太低（多半是手寫、印章）就不帶
+
+  var e2 = lkCrop(im, box2.mid - 0.14 * W, box2.top, box2.px - 0.005 * W, box2.bot), e3 = lkCrop(im, box3.mid - 0.14 * W, box3.top, box3.px - 0.005 * W, box3.bot);
+  // 標題列（事件來源／漏氣點／處理方式）：整頁沒認到才切下來再認
+  var hdr = async function (b, key, opts, dy) { if (a[key]) return; var y = b ? b.y0 : dy * H, t = String(await rd(lkCrop(im, 0.04 * W, y - 0.012 * H, (b ? (b.x0 + b.x1) / 2 : 0.49 * W) - 0.15 * W, y + 0.03 * H)) || "").replace(/[ \t　]+/g, ""), m = new RegExp(key + "[：:;；.]?([^\\n]*)").exec(t); if (m) a[key] = lkOpt(m[1], opts); };
+  await hdr(s2, "漏氣點", LK_PT, 0.418); await hdr(s3, "處理方式", LK_DO, 0.683);
+  // 位置（用戶、地址）：切下來再認一次，Google 認字優先
+  var py0 = pos ? pos.y1 + 0.004 * H : 0.325 * H, py1 = s2 ? s2.y0 - 0.02 * H : 0.395 * H, eP = lkCrop(im, 0.04 * W, py0, 0.9 * W, py1);
+  var locT = String((await lkGocr(S, eP)) || (await rd(eP, 50)) || "").replace(/[ \t　]+/g, "");
+  var mu2 = /用戶[：:;；.]?(\d{1,2}-?\d{3,4}-?\d{2})[”"’“]?([\u3400-\u9fff]{2,5})?/.exec(locT); if (mu2) { a["用戶編號"] = mu2[1]; if (mu2[2]) a["用戶名稱"] = mu2[2]; }
+  var ma2 = /地址[：:;；.]?([^\n]+)/.exec(locT); if (ma2) a["裝置地址"] = ma2[1].replace(/[|｜_]+$/, "").trim();
+  var t2 = lkTxt(await rd(e2, 30)), t3 = lkTxt(await rd(e3, 30));
+  var g2 = lkTxt(await lkGocr(S, e2)), g3 = lkTxt(await lkGocr(S, e3));
+  if (g2 || t2) a["說明"] = g2 || t2; if (g3 || t3) a["處理說明"] = g3 || t3;
+  var n2 = lkMatchNames(await rd(lkCrop(im, box2.px, box2.top, box2.px + 0.25 * W, box2.bot))), n3 = lkMatchNames(await rd(lkCrop(im, box3.px, box3.top, box3.px + 0.25 * W, box3.bot)));
+  var hy = hb ? hb.y1 + 0.004 * H : 0.215 * H, hx = hb ? hb.x0 - 0.1 * W : 0.665 * W, n1 = lkMatchNames(await rd(lkCrop(im, hx, hy, hx + 0.26 * W, pos ? pos.y0 - 0.02 * H : hy + 0.07 * H)));
+  if (n1) a["承辦人員"] = n1; if (n2) a["查漏人員"] = n2; if (n3) a["處理人員"] = n3;
+  if (a["裝置地址"]) a["裝置地址"] = a["裝置地址"].replace(/(號)[^號\d]{1,2}$/, "$1"); // 分級常寫在地址旁邊，認成多一兩個字
+  p.gUsed = !!(g2 || g3);
+}
+function lkMarkAuto(p) {
+  var f = $("#lkForm"); if (!f || !p.autoKeys || !p.autoKeys.length) return;
+  p.autoKeys.forEach(function (k) { f.querySelectorAll('[data-t="' + k + '"]').forEach(function (el) { var pb = el.closest(".ppl"); (pb || el).classList.add("lkauto"); }); });
+  var tip = document.createElement("div"); tip.className = "lkautotip"; tip.innerHTML = "🟨 黃底 " + p.autoKeys.length + " 格是照掃描檔自動帶入的，請對照紙本，錯的直接改" + (p.gUsed ? "（說明欄有用 Google 雲端硬碟認字補強）" : "") + "。";
+  f.parentNode.insertBefore(tip, f);
+}
 function lkOcrText(S, p, lang) { return lkWait(lkWorker(S, lang).then(function (w) { return w.recognize(p); }).then(function (r) { return r.data.text; }), 90000); }
 function lkParseScan(text, rec) {
   var x = String(text || "").replace(/[ \t　]+/g, ""), a = x.search(/承辦|客戶來電/), b = x.search(/二、|漏氣點/), c = x.search(/三、|處理方式/), all = lkPeople();
@@ -2835,7 +3088,8 @@ async function lkOcr(S) {
         var src = rots[r] ? lkCanvas(im, rots[r], 2200).toDataURL("image/jpeg", 0.82) : p.img, no = lkFindNo(await lkOcrText(S, src, "eng"));
         if (no) { p.no = no; p.img = src; }
       }
-      if (p.no && !lkByNo(p.no) && LKI === S) { p.auto = {}; try { lkParseScan(await lkOcrText(S, p.img, "chi_tra"), p.auto); } catch (e) {} }
+      var tk = p.no ? lkByNo(p.no) : null;
+      if (p.no && LKI === S && (!tk || LK_AUTO.some(function (k) { return !String(tk[k] || "").trim(); }))) { p.auto = {}; try { await lkReadScan(S, p); } catch (e) { p.autoErr = (e && e.message) || "認字失敗"; } }
     } catch (e) { S.ocrErr = (e && e.message) || "認字元件不能用"; }
     if (LKI !== S) return;
     if (p.st === "ocr") p.st = "ready";
@@ -2870,7 +3124,7 @@ var LK_ST = { wait: "⏳", ocr: "🔍", ready: "✏️", saved: "✅", skip: "�
 function lkDrawS() {
   var S = LKI, b = $("#lkS"); if (!S || !b) return; if (!S.pages.length) { b.innerHTML = ""; return; }
   var wait = S.pages.filter(function (p) { return p.st === "wait" || p.st === "ocr"; }).length, ok = S.pages.filter(function (p) { return p.st === "saved"; }).length;
-  b.innerHTML = '<h3 class="lkh">② 掃描檔：看著紙本，把黃色的手寫欄位打進去</h3><div class="lkstat">共 ' + S.pages.length + " 張，已存 " + ok + " 張" + (wait && !S.ocrErr ? "，正在找案件序號（還有 " + wait + " 張，可以先做前面的）" : "") + (S.ocrErr ? '<div class="red">自動找序號不能用：' + esc(S.ocrErr) + "。請自己打案件序號，其他照常。</div>" : "") + '</div><div class="lkthumb">' + S.pages.map(function (p, i) { return '<button type="button" class="chip' + (i === S.cur ? " on c-all" : "") + '" title="' + esc(p.name) + '" onclick="lkGo(' + i + ')">' + LK_ST[p.st] + " " + (i + 1) + (p.no ? "｜" + esc(p.no) : "") + "</button>"; }).join("") + "</div>";
+  b.innerHTML = '<h3 class="lkh">② 掃描檔：黃底是照掃描檔自動帶入的，看著紙本核對，錯的直接改；分級要自己選</h3><div class="lkstat">共 ' + S.pages.length + " 張，已存 " + ok + " 張" + (wait && !S.ocrErr ? "，正在找案件序號（還有 " + wait + " 張，可以先做前面的）" : "") + (S.ocrErr ? '<div class="red">自動找序號不能用：' + esc(S.ocrErr) + "。請自己打案件序號，其他照常。</div>" : "") + '</div><div class="lkthumb">' + S.pages.map(function (p, i) { return '<button type="button" class="chip' + (i === S.cur ? " on c-all" : "") + '" title="' + esc(p.name) + '" onclick="lkGo(' + i + ')">' + LK_ST[p.st] + " " + (i + 1) + (p.no ? "｜" + esc(p.no) : "") + "</button>"; }).join("") + "</div>";
 }
 function lkKeep() { var S = LKI, p = S && S.pages[S.cur], r = $("#lkForm"); if (p && r && p.rec && p.st !== "saved" && p.st !== "skip") { lkRead(r, p.rec); p.touched = true; } }
 function lkGo(i, fresh) {
@@ -2881,12 +3135,14 @@ function lkGo(i, fresh) {
     var t = p.no ? lkByNo(p.no) : null;
     p.orig = t ? Object.assign({}, t) : null;
     p.rec = t ? Object.assign({}, t) : Object.assign({ UID: "", 類型: "查漏", 單號: p.no, 接單日: "", 事件來源: "", 狀態: "未處理", 分級: "" }, p.auto || {});
+    p.autoKeys = [];
+    Object.keys(p.auto || {}).forEach(function (k) { if (!p.auto[k]) return; if (t) { if (!String(p.rec[k] || "").trim()) { p.rec[k] = p.auto[k]; p.autoKeys.push(k); } } else p.autoKeys.push(k); });
   }
   var has = p.orig, reading = p.st === "wait" || p.st === "ocr";
   b.innerHTML = '<div class="lkrev"><div class="lkimg"><div class="lkit"><span>' + esc(p.name) + '</span><span style="flex:1"></span><button class="btn sm" onclick="lkRot()">↻ 轉正</button><button class="btn sm" onclick="lkZoom()">🔍 放大</button></div><div class="lkpic"><img src="' + p.img + '" alt="掃描的漏氣修護表"></div></div><div><div class="lkmsg ' + (has ? "ok" : "new") + '">' +
-    (reading ? "🔍 正在找案件序號…也可以自己先打" : has ? "✅ 找到案件 <b>" + esc(p.no) + "</b>，印刷的欄位帶好了，補黃色的手寫欄位就好" : p.no ? "系統還沒有 <b>" + esc(p.no) + "</b>，存檔會<b>新建一筆</b>。人名是認字認的，<b>請對照紙本，漏掉的自己選</b>" : "找不到案件序號，請看紙本自己打，再按「找這一筆」") +
+    (reading ? "🔍 正在找案件序號…也可以自己先打" : has ? "✅ 找到案件 <b>" + esc(p.no) + "</b>，Word 帶好的欄位保留，空白的照掃描檔補（黃底），核對後選分級就好" : p.no ? "系統還沒有 <b>" + esc(p.no) + "</b>，存檔會<b>新建一筆</b>。人名是認字認的，<b>請對照紙本，漏掉的自己選</b>" : "找不到案件序號，請看紙本自己打，再按「找這一筆」") +
     '</div><div class="form" id="lkForm">' + lkFields(p.rec, true) + '</div><div class="lkbar"><button class="btn" onclick="lkSkip()">這張不要</button><button class="btn" onclick="lkFind()">🔎 找這一筆</button><button class="btn pri" onclick="lkSend()">💾 存好，下一張</button></div></div></div>';
-  lkBind($("#lkForm"));
+  lkBind($("#lkForm")); lkMarkAuto(p);
 }
 function lkRot() { var S = LKI, p = S.pages[S.cur]; lkKeep(); lkImg(p.img).then(function (im) { p.img = lkCanvas(im, 90, 2200).toDataURL("image/jpeg", 0.85); if (LKI === S) lkGo(S.cur, true); }); }
 function lkZoom() { $(".lkpic").classList.toggle("big"); }
