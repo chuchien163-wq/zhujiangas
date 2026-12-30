@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v4.1｜竹建瓦斯</title>
+<title>設計案管理系統 v4.2｜竹建瓦斯</title>
 <style>
 /* 樣式：2 號清爽白（見下方清爽白區塊） */
 :root{
@@ -494,6 +494,15 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 .dc2.svk{border:3px solid #c2410c;background:#fff4ec}.side .sit.svk .tx,.stree .sgp.svk .tx{font-weight:800;color:#c2410c}
 .side .sit.svk[aria-current=page] .tx{color:inherit}
 @media(max-width:760px){.svbt{margin-left:0;width:100%}.svbt button{flex:1}}
+/* v4.2 手繪草圖 */
+.sknew{font:inherit;font-size:20px;font-weight:700;min-height:190px;border:3px dashed #c2410c;border-radius:12px;background:#fff4ec;color:#9a3412;cursor:pointer}.sknew:hover{background:#ffe6d5}.shot .pic.sq{aspect-ratio:1}#skSec .shots{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+#skDlg{width:min(97vw,1180px);max-width:97vw;max-height:99dvh}#skDlg .dh{padding:8px 16px}#skDlg .db{max-height:calc(99dvh - 62px);padding:8px 14px 14px}#skCv{display:block;margin:0 auto;touch-action:none;cursor:crosshair;border:2px solid #d6c9bb;border-radius:8px;-webkit-user-select:none;user-select:none}
+#skDlg .pickrow{margin:0 0 8px;gap:6px}#skDlg [hidden]{display:none!important}#skDlg .ink{width:46px;padding:0;border:4px solid #fff;box-shadow:0 0 0 1px #cbd5d5}#skDlg .ink[aria-pressed=true]{box-shadow:0 0 0 3px #0f766e}#skTip{margin:8px 0;color:var(--muted)}#skLack{margin:0 0 8px;color:#b91c1c;font-weight:700}#skLack:empty{display:none}
+#skForm{border:2px solid #c2410c;background:#fff4ec;border-radius:12px;padding:10px 12px;margin:0 0 10px}#skForm b{display:block;margin:0 0 6px;font-size:18px}.skg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 10px}.skg label,#skDlg label{margin:0;font-size:16px}.skg input,.skg select{width:100%;min-width:0}.skg input+input,.skg select+input{margin-top:6px}#skLen.bad{border-color:#b91c1c;background:#fee2e2}
+#skFitBox,#skTxtBox{margin:0 0 8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}#skFitO{grid-column:2}.skB{display:flex;gap:8px}.skB .btn{min-height:46px}#skOk{flex:1;justify-content:center;text-align:center}#skPhotos img{width:44px;height:44px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px}
+@media(max-width:760px){#skTip.f{display:none}#skForm{margin-top:8px}#skTools button,#skTools+.pickrow button{flex:1;padding:4px 2px!important;min-height:44px;white-space:nowrap}#skDlg .db{padding:8px 8px 12px}.skg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:761px){#skDlg .db{display:grid;grid-template-columns:auto minmax(300px,1fr);grid-template-rows:auto 1fr;gap:0 18px}.skC{grid-row:1/3;grid-column:1}.skT,.skF{grid-column:2}}
+.sxg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.sxg button{font:inherit;text-align:left;border:2px solid #cfe0dd;border-radius:12px;background:#fff;color:var(--text);padding:12px 14px;cursor:pointer;min-height:74px}.sxg button:hover{border-color:var(--primary)}.sxg b{display:block;font-size:19px;color:var(--primary)}
 /* 草稿、改密碼 */
 .draft{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff4cf;border:1px solid #e3c35a;border-radius:10px;padding:8px 12px;margin:0 0 10px;color:#4a3700}
 .draftln{margin:4px 0 0;font-size:14px}.linkb{background:none;border:0;color:var(--primary);text-decoration:underline;font:inherit;cursor:pointer;padding:0 4px;min-height:32px}
@@ -508,7 +517,7 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <div id="login" role="dialog" aria-labelledby="loginTitle">
   <form class="card" id="loginForm" autocomplete="on">
     <h2 id="loginTitle" style="margin-top:0">設計案管理系統</h2>
-    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v4.1</p>
+    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v4.2</p>
     <label for="acct">帳號</label><input id="acct" name="username" autocomplete="username" required>
     <label for="pw">密碼</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
     <div style="margin-top:16px"><button class="btn" id="loginBtn" type="submit">登入</button></div>
@@ -608,7 +617,7 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
       <details class="card" open><summary>「逾期待辦」怎麼算</summary><div class="body"><p><b>天數都算工作天</b>：週六、週日、國定假日（照人事行政總處辦公日曆表）不算。</p><p>系統看<b>最後一次有進展是哪天</b>：先看備註裡最新的日期，備註沒寫日期就看會勘日期、收件日期。115.12.18 以後改狀態，也算有進展。</p><p id="dayHelp"></p><p>聯絡完按「已聯絡」，寫一句結果，系統會加在備註最上面，天數重新算。對方說「過完年再說」，就把「下次追」選到那一天，中間不會再提醒。</p></div></details>
       <details class="card"><summary>草稿和改密碼</summary><div class="body"><p><b>草稿</b>：編輯資料、記進度、已聯絡，打到一半的字會自動存在這台電腦。關掉、斷線、不小心按到返回，再打開會問要不要放回來。按「存檔」才會寫進試算表；換一台電腦看不到草稿。</p><p><b>新帳號</b>：管理員在「維護者」分頁加一列、密碼格留空，新人用「設定」分頁的預設密碼登入，第一次一定要改成自己的密碼才能用。忘記密碼：管理員把那一格清空，再用預設密碼重設。</p><p><b>改密碼提醒</b>：管理員在試算表直接打的密碼，登入後會一直提醒你改（可以先按「下次再說」）。</p></div></details>
       <details class="card"><summary>怎麼用手機會勘</summary><div class="body"><ol>
-        <li>首頁點「📷 現場會勘」，選案件，進專案頁；案名下面橘色那一條，按「開始第幾次會勘」。以前的照片點「看照片」。</li><li>按「錄影」，照著畫面下面的提詞講，一段最多 3 分鐘；錄完連 Wi-Fi 按「傳到雲端」，傳完才關網頁。</li><li>拍照或放照片，有 6 格，不夠可以再加。系統會先圈出人臉和疑似車牌、門牌，<b>你看過、漏的補遮</b>，按「遮好了」。</li><li>用筆在照片上直接畫、畫箭頭、寫字；量到的長度用「標尺寸」。</li><li>填現場資料，必填有 7 項。</li><li>按「下載整包」，可以直接在公司電腦登入再下載；影片按「下載」，放到同一個資料夾，交給 Code。</li></ol><p><b>遮好的照片和填的資料會存到雲端</b>，有帳號的人換手機、換電腦登入都看得到。沒遮的原圖只留在拍照的那支手機。現場沒網路也能用，會先留在手機，看到「雲端已存」才算存好；在那之前不要清瀏覽器資料。不要用無痕視窗會勘。</p></div></details>
+        <li>首頁點「📷 現場會勘」，選案件，進專案頁；案名下面橘色那一條，按「開始第幾次會勘」。以前的照片點「看照片」。</li><li>按「錄影」，照著畫面下面的提詞講，一段最多 3 分鐘；錄完連 Wi-Fi 按「傳到雲端」，傳完才關網頁。</li><li>拍照或放照片，有 6 格，不夠可以再加。系統會先圈出人臉和疑似車牌、門牌，<b>你看過、漏的補遮</b>，按「遮好了」。</li><li>用筆在照片上直接畫、畫箭頭、寫字；量到的長度用「標尺寸」。</li><li>照片下面按「＋ 畫一張」畫草圖：選「管線」一段一段拉，填材質、管徑、長度；房子、水溝用「手繪」。畫錯按「退回一步」。兩根手指可以放大。「轉檔下載」有圖片、CAD 檔（DXF）、路線表（Excel）3 種。</li><li>填現場資料，必填有 7 項。</li><li>按「下載整包」（草圖的 3 種檔也在裡面），可以直接在公司電腦登入再下載；影片按「下載」，放到同一個資料夾，交給 Code。</li></ol><p><b>遮好的照片和填的資料會存到雲端</b>，有帳號的人換手機、換電腦登入都看得到。沒遮的原圖只留在拍照的那支手機。現場沒網路也能用，會先留在手機，看到「雲端已存」才算存好；在那之前不要清瀏覽器資料。不要用無痕視窗會勘。</p></div></details>
       <details class="card"><summary>簽核怎麼用</summary><div class="body"><ol><li>點案件進專案頁，最上面那一塊寫現在卡在誰，下面的按鈕就是現在該按的。</li><li>主管用自己的帳號登入，直接看到「等你簽」，按「同意」或「退回」，退回要寫原因。</li><li>主管在紙本上簽好了，就按「主管簽好了」，選哪一天簽的就好；打回來就按「主管退回」，寫原因。第一次要填主管名字，之後會記住。</li><li>案子的位置不對，用「現在不是這一關？改成」直接改。</li><li>同意後，狀態自動往下走；退回就回到我們這邊。點「看每一步是誰按的」可以查。</li></ol><p>誰能簽：試算表「維護者」分頁的「角色」，填「主管」或「總經理」。這裡是記進度用的，紙本聯單該簽的還是要簽。</p></div></details>
       <details class="card"><summary>怎麼改進度</summary><div class="body"><ol>
         <li>上面點「進行中案件」。</li><li>找到案件那一列，直接點「狀態」或「報價」的下拉選單，選新的就自動存。</li>
@@ -726,6 +735,15 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
   <form class="db" id="prForm"><p style="margin:0 0 10px">系統上線前去過、沒拍照的會勘，填日期就好。例：填 2 個日期，現在的第 1 次就會變成第 3 次，照片不會不見。</p><div id="prRows"></div><button type="button" class="btn ghost small" id="prAdd" style="margin-top:6px">＋ 多一次</button><p id="prErr" role="alert" style="color:var(--bad);margin:6px 0 0"></p>
     <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" type="submit">補上</button><button class="btn ghost" type="button" data-prclose>取消</button></div></form></dialog>
 <dialog id="pvDlg" aria-labelledby="pvTitle"><div class="dh"><span id="pvTitle">照片</span><button class="x" type="button" data-pvx aria-label="關閉">✕</button></div><div class="db"><img id="pvImg" alt="會勘照片" style="display:block;max-width:100%;max-height:calc(100dvh - 160px);margin:auto;border-radius:8px"></div></dialog>
+<dialog id="skDlg" aria-labelledby="skTitle"><div class="dh"><span id="skTitle">手繪草圖</span><button class="x" type="button" id="skX" aria-label="存檔並關閉">✕</button></div>
+  <div class="db"><div class="skT"><div class="pickrow" id="skTools" role="group" aria-label="工具"><button type="button" data-st="pipe">管線</button><button type="button" data-st="pen">手繪</button><button type="button" data-st="fit">管件</button><button type="button" data-st="text">寫字</button><button type="button" data-st="del">擦掉</button></div>
+  <div class="pickrow" role="group" aria-label="畫法"><button type="button" id="skPlane">平面</button><button type="button" id="skIso">立體</button><button type="button" id="skGrid">方格</button><button type="button" id="skBgB">照片當底</button></div>
+  <div class="pickrow" id="skPhotos" hidden></div><div class="pickrow" id="skInk" role="group" aria-label="顏色"></div>
+  <div id="skFitBox"><label for="skFit">管件</label><select id="skFit"></select><input id="skFitO" maxlength="20" aria-label="管件名字" placeholder="打管件名字"></div><div id="skTxtBox"><label for="skTxt">要寫什麼</label><input id="skTxt" maxlength="30" autocomplete="off" placeholder="例：水溝"></div></div>
+  <div class="skC"><canvas id="skCv"></canvas></div>
+  <div class="skF"><p id="skTip" role="status"></p><div id="skForm"><b id="skSeg"></b><div class="skg"><label>長度<input id="skLen" autocomplete="off" inputmode="decimal" placeholder="例：1.5"></label><label>單位<select id="skUnit"></select></label><label>材質<select id="skMat"></select><input id="skMatO" maxlength="30" aria-label="材質名字" placeholder="打材質"></label><label>管徑<select id="skDia"></select><input id="skDiaO" maxlength="20" aria-label="管徑大小" placeholder="打管徑"></label><label>新設或既有<select id="skUse"></select></label></div><div class="pickrow"><button type="button" class="btn small" id="skFormOk">這段好了</button><button type="button" class="btn ghost small" id="skCut">刪掉這段</button></div></div>
+  <p id="skLack" role="status"></p><div class="skB"><button class="btn ghost" type="button" id="skUndo">退回一步</button><button class="btn ghost" type="button" id="skOut" aria-label="縮小">－</button><button class="btn ghost" type="button" id="skIn" aria-label="放大">＋</button><button class="btn" type="button" id="skOk">好了</button></div></div></div></dialog>
+<dialog id="sxDlg" aria-labelledby="sxTitle"><div class="dh"><span id="sxTitle">轉檔下載</span><button class="x" type="button" id="sxX" aria-label="關閉">✕</button></div><div class="db"><p id="sxLack" style="color:#b91c1c;font-weight:700;margin:6px 0"></p><div class="sxg"><button type="button" data-sx="0"><b>圖片 PNG</b>給人看，也能貼 LINE</button><button type="button" data-sx="1"><b>CAD 檔 DXF</b>AutoCAD 可以開，不照比例</button><button type="button" data-sx="2"><b>路線表 Excel</b>每一段、每個轉角各一列</button><button type="button" data-sx="3"><b>3 種一起</b>包成一個 ZIP</button></div></div></dialog>
 <dialog id="vpDlg" aria-labelledby="vpTitle"><div class="dh"><span id="vpTitle">錄影</span><button class="x" type="button" id="vpX" aria-label="關閉">✕</button></div><div class="db"><video id="vpV" controls playsinline></video><p class="hint" id="vpTip"></p></div></dialog>
 
 <dialog class="block-alert" id="blockAlert"><p id="blockAlertMsg"></p><button class="btn" type="button" onclick="document.getElementById('blockAlert').close()">知道了</button></dialog>
@@ -734,8 +752,8 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "4.1";
-const WHATS_NEW = "現場會勘移到案名正下方，整條橘色，開始會勘的按鈕直接在上面；首頁和左邊選單固定有「現場會勘」；目錄改名：案件稽催、逾期待辦、即將屆期、資料待補正、辦理進度、簽核及結案、系統管理";
+const APP_VERSION = "4.2";
+const WHATS_NEW = "現場會勘可以畫「手繪草圖」：管線一段一段拉，線自動拉直，填材質、管徑、長度；轉成圖片、CAD 檔（DXF）、路線表（Excel），也會放進「下載整包給 Code」";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -1671,10 +1689,11 @@ let CASE = "", LOGS = null;
 /* ---------- 現場會勘：照片和尺寸先存在這支手機 ---------- */
 const SHOTS = ["照片1", "照片2", "照片3", "照片4", "照片5", "照片6"];   // 每次會勘 6 格
 const RK = (r, i) => (r > 1 ? r + "-" : "") + "照片" + i, rOf = k => { const m = /^(\d+)-/.exec(k); return m ? Number(m[1]) : 1; };
+const SLOT = /^(\d+-)?(照片|草圖)\d+$/, isSk = k => /^(\d+-)?草圖\d+$/.test(k), RP = r => r > 1 ? r + "-" : "", freeKey = (v, r, t) => { let i = 1; while (v.shots[RP(r) + t + i]) i++; return RP(r) + t + i; };
 const OLD_SHOTS = ["房子正面", "預留管、表位", "馬路到房子", "接管的位置", "水溝", "障礙物", "手繪草圖"];
 function svFix(v) {   // 舊版用名稱分格，改成照片1、照片2…，照片和標過的都留著；存雲端要的編號也在這裡補
   const at = k => { const i = OLD_SHOTS.indexOf(k); return i < 0 ? 99 : i; }, ks = Object.keys(v.shots), o = {};
-  if (!ks.every(k => /^(\d+-)?照片\d+$/.test(k))) { ks.sort((a, b) => at(a) - at(b)).forEach((k, i) => { o["照片" + (i + 1)] = v.shots[k]; }); v.shots = o; v.moved = true; }
+  if (!ks.every(k => SLOT.test(k))) { ks.sort((a, b) => at(a) - at(b)).forEach((k, i) => { o["照片" + (i + 1)] = v.shots[k]; }); v.shots = o; v.moved = true; }
   Object.values(v.shots).forEach(x => { if (!x.uid) { x.uid = crypto.randomUUID(); x.ts = x.sts = 1; if (x.ok) { x.ok = false; x.recheck = true; } v.moved = true; } });
   if (!v.vids) v.vids = []; if (!v.gone) v.gone = []; if (!v.dirty) { v.dirty = {}; Object.keys(v.ans).forEach(k => { if (v.ans[k]) v.dirty[k] = 1; }); }
   return v;
@@ -1682,7 +1701,7 @@ function svFix(v) {   // 舊版用名稱分格，改成照片1、照片2…，�
 const ASKS = [["用戶種類", 1, ["民生", "工業"]], ["戶數", 1, "例：1（大樓寫總戶數）"], ["樓層", 1, "例：地上 3 層、地下 0 層"], ["接法", 1, ["從主管分歧", "從既有立管接", "既有表改裝"]], ["表位", 1, ["陽台", "集中", "其他"]], ["表內管做不做", 1, ["做", "不做"]], ["地址", 1, "門牌或地號"], ["用戶預留管位置", 0, "例：陽台右邊，離地 1.5 公尺"], ["器具清單", 0, "例：熱水器 16L×1、雙口爐×1"], ["主管資料", 0, "材質、管徑、在路的哪一側"], ["路寬", 0, "公尺"], ["路面", 0, ["柏油", "水泥", "人行道"]], ["有沒有水溝", 0, "例：有，寬 0.4M／沒有"], ["現場障礙", 0, "自來水、電信、樹、牆…"], ["會勘人員", 0, "姓名"]];
 let SV = svFix({ id: "", shots: {}, ans: {} });
 const SVC = {};   // 同一個案件只用同一份，存雲端和畫面才不會各改各的
-function shotKeys(v, r) { r = r || SVR || 1; const base = SHOTS.map((_, i) => RK(r, i + 1)), no = k => Number(k.replace(/^\d+-/, "").slice(2)); return base.concat(Object.keys(v.shots).filter(k => rOf(k) === r && base.indexOf(k) < 0).sort((a, b) => no(a) - no(b))); }
+function shotKeys(v, r) { r = r || SVR || 1; const base = SHOTS.map((_, i) => RK(r, i + 1)), no = k => Number(k.replace(/^\d+-/, "").slice(2)); return base.concat(Object.keys(v.shots).filter(k => rOf(k) === r && !isSk(k) && base.indexOf(k) < 0).sort((a, b) => no(a) - no(b))); }
 function svDirty(v) { return !!v.edit && (!v.dl || v.edit > v.dl); }
 const svDb = () => new Promise((ok, no) => { const q = indexedDB.open("designSurvey", 1); q.onupgradeneeded = () => q.result.createObjectStore("s", { keyPath: "id" }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
 async function svGet(id) { if (SVC[id]) return SVC[id]; const d = await svDb(); const v = await new Promise((ok, no) => { const q = d.transaction("s").objectStore("s").get(id); q.onsuccess = () => ok(q.result || { id, shots: {}, ans: {} }); q.onerror = () => no(q.error); }); svFix(v); if (SVC[id]) return SVC[id]; SVC[id] = v; if (v.moved) { delete v.moved; await svKeep(v); } return v; }
@@ -1694,20 +1713,20 @@ const svNew = (img, o) => Object.assign({ uid: crypto.randomUUID(), img, marks: 
 const svLeft = v => Object.values(v.shots).filter(x => x.ok && x.ts !== x.base).length;
 const svNeed = v => svLeft(v) > 0 || v.gone.length > 0 || Object.keys(v.dirty).length > 0;
 const loadImg = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("照片讀不出來")); i.src = u; });
-async function makeView(x) { if (!x.marks.length) { x.view = ""; return; } const im = await loadImg(x.safe), v = document.createElement("canvas"); v.width = im.width; v.height = im.height; drawMark(v, { x, im, pts: [], cur: null }); x.view = v.toDataURL("image/jpeg", .85); }
+async function makeView(x) { if (!x.marks.length || x.marks[0].sk) { x.view = ""; return; } const im = await loadImg(x.safe), v = document.createElement("canvas"); v.width = im.width; v.height = im.height; drawMark(v, { x, im, pts: [], cur: null }); x.view = v.toDataURL("image/jpeg", .85); }
 async function bake(src, masks) { const im = await loadImg(src), v = document.createElement("canvas"), g = v.getContext("2d"); v.width = im.width; v.height = im.height; g.drawImage(im, 0, 0); g.fillStyle = "#8c8c8c"; (masks || []).filter(b => b.on).forEach(b => g.fillRect(b.x * v.width, b.y * v.height, b.w * v.width, b.h * v.height)); return v.toDataURL("image/jpeg", .85); }
 const union = (a, b) => { const seen = new Set(), o = []; (a || []).concat(b || []).forEach(m => { const t = JSON.stringify(m); if (!seen.has(t)) { seen.add(t); o.push(m); } }); return o; };
 function cloudHtml(v) {
   const c = CLOUD[v.id] || {}, n = svLeft(v);
   if (c.busy) return "<span class='badge warn'>跟雲端同步中…</span>";
   if (c.err) return "<span class='badge bad'>" + (svNeed(v) ? "還沒存到雲端，先留在這支裝置" : "讀不到雲端") + "</span> <span class='hint'>" + esc(c.err) + "</span> <button type='button' class='btn ghost small' data-again>再試一次</button>";
-  if (svNeed(v)) return "<span class='badge warn'>" + (n ? n + " 張照片" : "資料") + "等著存雲端</span>";
+  if (svNeed(v)) return "<span class='badge warn'>" + (n ? n + " 張照片或草圖" : "資料") + "等著存雲端</span>";
   const w = Object.values(v.shots).filter(x => !x.ok).length; if (w) return "<span class='badge bad'>" + w + " 張還沒遮，遮好才會存雲端</span>";
   return c.at && (Object.keys(v.shots).length || v.vids.length || Object.values(v.ans).some(Boolean)) ? "<span class='badge ok'>雲端已存，換裝置也看得到</span>" : "";
 }
 function cloudShow(v) { if (v.id !== SV.id) return; document.querySelectorAll(".cloud").forEach(e => { e.innerHTML = cloudHtml(v); const b = e.querySelector("[data-again]"); if (b) b.onclick = () => svSync(v); }); }
 function svSync(v) { if (!v.id || svWait[v.id]) return svQ; svWait[v.id] = 1; svQ = svQ.then(() => { delete svWait[v.id]; return syncOne(v); }).catch(() => {}); return svQ; }
-const svBusy = v => v.id === SV.id && !!document.querySelector("#mkDlg[open],#msDlg[open],#vdDlg[open]");
+const svBusy = v => v.id === SV.id && !!document.querySelector("#mkDlg[open],#msDlg[open],#vdDlg[open],#skDlg[open]");
 function svSoon(v) { clearTimeout(v.id in svSoon ? svSoon[v.id] : 0); svSoon[v.id] = setTimeout(() => svSync(v), 4000); }
 async function syncOne(v) {
   if (!TOKEN) return; const c = CLOUD[v.id] = CLOUD[v.id] || {};
@@ -1742,10 +1761,13 @@ async function svMerge(v, meta) {   // 把雲端的併進來；正在畫或正�
   Object.keys(v.shots).forEach(k => { const x = v.shots[k]; if (x.base && ids.indexOf(x.uid) < 0) { if (x.ok && x.ts === x.base) { delete v.shots[k]; ch = true; } else { x.uid = crypto.randomUUID(); x.base = x.bsts = 0; } } });   // 別台拿掉的：沒改過就跟著拿掉，改過就當新的照片留著
   for (const q of list) {
     const x = mine[q.uid], img = got[q.uid];
-    if (!x) { let k = q.slot; if (!/^(\d+-)?照片\d+$/.test(k) || v.shots[k]) { const r = /^(\d+-)?照片\d+$/.test(k) ? rOf(k) : 1; let i = 1; while (v.shots[RK(r, i)]) i++; k = RK(r, i); } redo.push(v.shots[k] = svNew(img, { uid: q.uid, safe: img, ok: true, marks: q.marks, masks: q.masks, ts: q.ts, base: q.ts, sts: q.sts, bsts: q.sts })); ch = true; continue; }
-    { const kk = Object.keys(v.shots).find(z => v.shots[z] === x); if (kk && q.slot !== kk && /^(\d+-)?照片\d+$/.test(q.slot) && !v.shots[q.slot] && x.ts === x.base) { v.shots[q.slot] = x; delete v.shots[kk]; ch = true; } }   // 別台補了前面的會勘，照片換到第幾次，這台跟著換
+    if (!x) { let k = q.slot; if (!SLOT.test(k) || v.shots[k]) k = freeKey(v, SLOT.test(k) ? rOf(k) : 1, q.marks[0] && q.marks[0].sk ? "草圖" : "照片"); redo.push(v.shots[k] = svNew(img, { uid: q.uid, safe: img, ok: true, marks: q.marks, masks: q.masks, ts: q.ts, base: q.ts, sts: q.sts, bsts: q.sts })); ch = true; continue; }
+    { const kk = Object.keys(v.shots).find(z => v.shots[z] === x); if (kk && q.slot !== kk && SLOT.test(q.slot) && !v.shots[q.slot] && x.ts === x.base) { v.shots[q.slot] = x; delete v.shots[kk]; ch = true; } }   // 別台補了前面的會勘，照片換到第幾次，這台跟著換
     if (q.ts === x.base) continue; if (q.ts === x.ts) { x.base = q.ts; x.bsts = q.sts; continue; }   // 上次其實有存到，只是沒收到回覆
     ch = true;
+    if (x.marks[0] && x.marks[0].sk && x.ts !== x.base && img) {   // 草圖兩台都改過：不能混在一起，兩張都留
+      const kk = Object.keys(v.shots).find(z => v.shots[z] === x); v.shots[kk] = svNew(img, { uid: q.uid, safe: img, ok: true, marks: q.marks, masks: [], ts: q.ts, base: q.ts, sts: q.sts, bsts: q.sts }); x.uid = crypto.randomUUID(); x.base = x.bsts = 0; v.shots[freeKey(v, rOf(kk), "草圖")] = x; continue;
+    }
     const clean = x.ts === x.base && x.ok, own = x.sts !== x.bsts;
     if (clean) { x.marks = q.marks; x.masks = q.masks; x.ts = q.ts; x.sts = q.sts; } else { x.marks = union(q.marks, x.marks); x.masks = union(q.masks, x.masks); x.ts = Date.now(); }
     if (img) { if (x.img === x.safe) x.img = img; x.safe = img; if (!clean && own) x.bake = true; if (!own) x.sts = q.sts; }
@@ -1864,8 +1886,8 @@ const dimsOf = x => x.marks.filter(m => !m.t);
 function svCount(v, r) { r = r || rN(v); const ks = Object.keys(v.shots).filter(k => rOf(k) === r); return { all: ks.length, m: ks.reduce((n, k) => n + dimsOf(v.shots[k]).length, 0), need: ASKS.filter(a => a[1]).length, ok: ASKS.filter(a => a[1] && v.ans[AK(r, a[0])]).length }; }
 function svCard(c) {   // 「已經會勘的」一次一行，「開始新的一次」另外一顆鈕（YU 115.12.21）
   const on = SV.id === c.id, v = on ? SV : { shots: {}, ans: {}, vids: [] }, any = Object.keys(v.shots).length + (v.vids || []).length + Object.keys(v.ans).filter(k => v.ans[k]).length, N = any ? rN(v) : 0;
-  const rows = Array.from({ length: N }, (_, i) => i + 1).map(r => { const d = rDay(v, r, c), ph = rShots(v, r).length, vd = (v.vids || []).filter(x => vRound(v, x) === r).length;
-      return "<li><span class='rn'>第 " + r + " 次</span><span class='rd'>" + (d ? roc(d) : "沒日期") + "</span><span class='rp'>" + (ph ? "照片 " + ph + " 張" : "沒照片") + (vd ? "・錄影 " + vd + " 段" : "") + "</span><button type='button' class='btn ghost small' data-svr='" + r + "'>" + (ph ? "看／改" : "補照片") + "</button></li>"; }).join("");
+  const rows = Array.from({ length: N }, (_, i) => i + 1).map(r => { const d = rDay(v, r, c), ph = rShots(v, r).length, sk = skKeys(v, r).length, vd = (v.vids || []).filter(x => vRound(v, x) === r).length;
+      return "<li><span class='rn'>第 " + r + " 次</span><span class='rd'>" + (d ? roc(d) : "沒日期") + "</span><span class='rp'>" + (ph ? "照片 " + ph + " 張" : "沒照片") + (sk ? "・草圖 " + sk + " 張" : "") + (vd ? "・錄影 " + vd + " 段" : "") + "</span><button type='button' class='btn ghost small' data-svr='" + r + "'>" + (ph || sk ? "看／改" : "補照片") + "</button></li>"; }).join("");
   const pre = on && N ? preRounds(v, c) : [], noteOnly = !N ? [...new Set(String(c.備註 || "").split("\n").filter(l => /會勘/.test(l) && !FIX_RE.test(l)).map(l => noteDay(l)).filter(Boolean))].sort() : [];
   return "<section class='sv svc'><h2 class='sec'>現場會勘</h2>" +
     "<h3 class='svs'>已經會勘的</h3>" + (N ? "<ul class='svl'>" + rows + "</ul>" : "<p class='hint'>" + (on ? "系統裡還沒有會勘紀錄。" : "讀取中…") + (noteOnly.length ? "備註寫了 " + noteOnly.map(roc).join("、") + " 有會勘（系統上線前，沒照片），開始會勘後可以補成前面幾次。" : "") + "</p>") +
@@ -1883,7 +1905,7 @@ const AK = (r, k) => r > 1 ? r + ":" + k : k, vKey = x => "v:" + String(x.uid).s
 const vRound = (v, x) => Number(v.ans[vKey(x)]) || 1;
 function rN(v) { let n = Math.max(1, Number(v.ans._n) || 0); Object.keys(v.shots).forEach(k => { n = Math.max(n, rOf(k)); }); (v.vids || []).forEach(x => { n = Math.max(n, vRound(v, x)); }); Object.keys(v.ans).forEach(k => { const m = /^(\d+):/.exec(k) || /^_d(\d+)$/.exec(k); if (m && v.ans[k]) n = Math.max(n, Number(m[1])); }); return n; }
 function rDay(v, r, c) { return v.ans["_d" + r] || (r === 1 && c ? normDate(c.會勘日期 || "") : "") || ""; }
-const rShots = (v, r) => Object.keys(v.shots).filter(k => rOf(k) === r);
+const rShots = (v, r) => Object.keys(v.shots).filter(k => rOf(k) === r && !isSk(k));
 function svSet(k, val) { SV.ans[k] = val; SV.dirty[k] = 1; }
 /* 系統上線前的會勘：從備註找「會勘」那幾句的日期，比現在第 1 次還早的就是漏掉的 */
 function preRounds(v, c) {
@@ -1892,7 +1914,7 @@ function preRounds(v, c) {
 }
 async function svShift(dates) {   // 前面插入 k 次（沒照片），原本的往後排
   const k = dates.length; if (!k) return; const v = SV, N = rN(v), c = DATA.cases.find(x => x.id === v.id), old = Object.assign({}, v.ans), sh = {}; if (!old._d1 && rDay(v, 1, c)) old._d1 = rDay(v, 1, c);   // 第 1 次的日期原本是借案件的會勘日期，搬走前先記下來
-  Object.keys(v.shots).forEach(K => { const r = rOf(K), x = v.shots[K], nk = RK(r + k, Number(K.replace(/^\d+-/, "").slice(2))); sh[nk] = x; if (x.base) x.ts = Date.now(); });   // ts 變了才會把新的格子名送上雲端（照片本身不重傳）
+  Object.keys(v.shots).forEach(K => { const r = rOf(K), x = v.shots[K], nk = RP(r + k) + K.replace(/^\d+-/, ""); sh[nk] = x; if (x.base) x.ts = Date.now(); });   // ts 變了才會把新的格子名送上雲端（照片本身不重傳）
   v.shots = sh;
   const nw = {}; for (let r = 1; r <= N; r++) { ASKS.forEach(([q]) => { if (old[AK(r, q)]) nw[AK(r + k, q)] = old[AK(r, q)]; }); if (old["_d" + r]) nw["_d" + (r + k)] = old["_d" + r]; }
   dates.forEach((d, i) => { nw["_d" + (i + 1)] = d; });
@@ -1917,7 +1939,7 @@ function renderSurvey() {
   $("#mastTitle").textContent = "現場會勘"; $("#where").textContent = "你在：" + (c.工程名稱 || c.工號) + " 的第 " + r + " 次會勘";
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   const tabs = "<div class='rtabs' role='tablist' aria-label='第幾次會勘'>" + Array.from({ length: N }, (_, i) => i + 1).map(i => "<button type='button' role='tab' data-rt='" + i + "' aria-selected='" + (i === r) + "'>第 " + i + " 次<small>" + (rDay(SV, i, c) ? roc(rDay(SV, i, c)) : "沒日期") + "・照片 " + rShots(SV, i).length + "</small></button>").join("") + "<button type='button' class='rnew' id='rNew'>＋ 第 " + (N + 1) + " 次會勘</button><button type='button' class='rnew rpre' id='rPre'>前面還有沒拍照的會勘？</button></div>";
-  const pre = preRounds(SV, c), empty = !rShots(SV, r).length && !SV.vids.some(x => vRound(SV, x) === r) && !ASKS.some(a => SV.ans[AK(r, a[0])]);
+  const pre = preRounds(SV, c), empty = !rShots(SV, r).length && !skKeys(SV, r).length && !SV.vids.some(x => vRound(SV, x) === r) && !ASKS.some(a => SV.ans[AK(r, a[0])]);
   const lock = (pre.length ? "<div class='rfix'><p><b>這次應該是第 " + (pre.length + 1) + " 次會勘</b></p><p>備註寫了系統上線前還有 " + pre.length + " 次會勘：" + pre.map((d, i) => "第 " + (i + 1) + " 次 " + roc(d)).join("、") + "（那時候沒拍照）。</p><button type='button' class='btn' id='prFix'>改成第 " + (pre.length + 1) + " 次</button><span class='hint'>照片不會不見，只是換到第 " + (pre.length + 1) + " 次。</span></div>" : "") +
     (last || pre.length ? "" : "<p class='rlock'><span>這是以前的第 " + r + " 次會勘，一樣可以補照片、修改，改完按最下面「存檔」。</span></p>") +
     (!rShots(SV, r).length && day ? "<p class='hint' style='margin:-6px 0 14px'>第 " + r + " 次沒有照片" + (empty && last && N > 1 ? "。不小心多開的話：<button type='button' class='btn ghost small' id='rDel'>拿掉第 " + r + " 次</button>" : "") + "</p>" : "");
@@ -1928,6 +1950,7 @@ function renderSurvey() {
     "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>照片（" + rShots(SV, r).length + "／" + shotKeys(SV, r).length + "）</h2>" + (can ? "<p style='margin:0 0 12px'>放上照片 → 遮臉、車牌、門牌 → 用筆標示。要改，點照片。</p>" : "") + "<p class='cloud' role='status' style='margin:0 0 12px'>" + cloudHtml(SV) + "</p><div class='shots'>" + shotKeys(SV, r).map((k, i) => { const x = SV.shots[k], nm = k.replace(/^\d+-/, "");
       if (!can) return x ? "<div class='shot'><button class='pic' type='button' data-pv='" + i + "' aria-label='放大看" + esc(nm) + "'><img alt='" + esc(nm) + "' data-k='" + i + "'></button><div class='cap'><b>" + esc(nm) + "</b>" + (x.marks.length ? "<span class='badge ok'>已標示</span>" : "") + "</div></div>" : "";
       return "<div class='shot'><button class='pic' type='button' data-mk='" + i + "' aria-label='" + esc(nm) + "用筆標示'" + (x ? "" : " disabled") + ">" + (x ? "<img alt='" + esc(nm) + "' data-k='" + i + "'>" : "還沒放照片") + "</button><div class='cap'><b>" + esc(nm) + "</b>" + (x ? x.ok ? x.marks.length ? "<span class='badge ok'>已標示</span>" : "" : "<span class='badge bad'>" + (x.recheck ? "存雲端前再看一次遮蔽" : "還沒遮") + "</span>" : "") + "<div class='pickrow' style='width:100%'><label class='btn small'>" + (x ? "重拍" : "拍照") + "<input type='file' accept='image/*' capture='environment' data-shot='" + i + "'></label><label class='btn ghost small'>放照片<input type='file' accept='image/*' data-shot='" + i + "'></label>" + (x ? "<button type='button' class='btn ghost small' data-pv='" + i + "'>放大</button>" : "") + (x && x.ok ? "<button type='button' class='btn small' data-pen='" + i + "'>用筆標示</button>" : "") + (x ? "<button type='button' class='btn ghost small' data-ms='" + i + "'>" + (x.ok ? "改遮蔽" : "去遮") + "</button>" : "") + "</div></div></div>"; }).join("") + "</div>" + (can ? "<label class='btn ghost' style='position:relative;margin:4px 0 14px'>＋ 一次放好幾張<input type='file' accept='image/*' multiple id='svMore' style='position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0'></label>" : rShots(SV, r).length ? "" : "<p class='hint'>這一次沒有照片。</p>") + "</section>" +
+    skHtml(r, can) +
     "<section class='clay' style='margin-bottom:22px'><h2 class='sec'>現場資料</h2>" + (can && r > 1 && !ASKS.some(a => A(a[0])) ? "<p><button type='button' class='btn ghost small' id='rCopy'>帶入第 " + (r - 1) + " 次的資料，再改不一樣的</button></p>" : "") + ASKS.map(([k, must, o], i) => "<div class='ask" + (must ? " need" : "") + (must && A(k) ? " done" : "") + "'><h3 id='q" + i + "'>" + k + "</h3>" + (Array.isArray(o) ? "<div class='pickrow' role='group' aria-labelledby='q" + i + "'>" + o.map(v => "<button type='button' data-a='" + i + "' data-v='" + v + "' aria-pressed='" + (A(k) === v) + "'" + (can ? "" : " disabled") + ">" + v + "</button>").join("") + "</div>" : "<input data-t='" + i + "' aria-labelledby='q" + i + "' value='" + esc(A(k) || "") + "' placeholder='" + o + "'" + (can ? "" : " disabled") + ">") + "</div>").join("") + "</section>" +
     (can ? "<section class='sv rsave'><div><h2 class='sec'>存檔</h2><p>按了會馬上存到雲端" + (last ? "，會勘日期也會寫進案件。" : "。") + "</p></div><button class='btn' type='button' id='rSave'>💾 存檔</button></section>" : "") +
     "<section class='sv'><div><h2 class='sec'>下載第 " + r + " 次給 Code</h2><p>" + (svDirty(SV) ? "<span class='badge bad'>還沒下載</span> " : SV.dl ? "<span class='badge ok'>已下載最新的</span> " : "") + (n.ok < n.need ? "還缺：" + ASKS.filter(a => a[1] && !A(a[0])).map(a => a[0]).join("、") : "必填都齊了。") + "</p></div><button class='btn' type='button' id='svZip'>下載整包</button></section>";
@@ -1955,7 +1978,7 @@ function renderSurvey() {
     await svPut(); re(); openMask(k); });
   if ($("#svMore")) $("#svMore").onchange = async e => { for (const f of [...e.target.files]) { let i = 1; while (SV.shots[RK(r, i)]) i++; try { SV.shots[RK(r, i)] = svNew(await shrink(f)); } catch (er) { alertBlock("有照片讀不進來，請換成 JPG。"); } } await svPut(); re(); QUEUE = e.target.files.length > 1; nextMask(); };
   $("#svPage").querySelectorAll("img[data-k]").forEach(m => { const x = SV.shots[shotKeys(SV, r)[m.dataset.k]]; m.src = x.ok ? x.view || x.safe : x.img; });
-  $("#svZip").onclick = () => svZip(c);
+  $("#svZip").onclick = () => svZip(c); skBind(c, can);
   $("#svPage").querySelectorAll("[data-pv]").forEach(b => b.onclick = () => pvOpen(shotKeys(SV, r)[b.dataset.pv]));
   $("#svPage").querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { const k = shotKeys(SV, r)[b.dataset.mk]; SV.shots[k].ok ? openMark(k) : openMask(k); });
   $("#svPage").querySelectorAll("[data-pen]").forEach(b => b.onclick = () => openMark(shotKeys(SV, r)[b.dataset.pen]));
@@ -1988,24 +2011,25 @@ async function xlsx(sheets) {   // sheets：[名稱, 列, 欄寬, 合併]
     ["_rels/.rels", H + '<Relationships xmlns="' + P + 'relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
     ["xl/workbook.xml", H + '<workbook xmlns="' + M + '" xmlns:r="' + R + '"><sheets>' + sheets.map((s, i) => '<sheet name="' + x(s[0]) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join("") + "</sheets></workbook>"],
     ["xl/_rels/workbook.xml.rels", H + '<Relationships xmlns="' + P + 'relationships">' + sheets.map((_, i) => '<Relationship Id="rId' + (i + 1) + '" Type="' + R + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join("") + '<Relationship Id="rId99" Type="' + R + '/styles" Target="styles.xml"/></Relationships>'],
-    ["xl/styles.xml", H + '<styleSheet xmlns="' + M + '"><fonts count="2"><font><sz val="12"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="13"/><name val="Microsoft JhengHei"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3">' + [[0, 0], [1, 0], [0, 2]].map(([a, b]) => '<xf numFmtId="49" fontId="' + a + '" fillId="' + b + '" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>').join("") + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']];
-  sheets.forEach(([, rows, w, mg], i) => f.push(["xl/worksheets/sheet" + (i + 1) + ".xml", H + '<worksheet xmlns="' + M + '"><cols>' + w.map((n, j) => '<col min="' + (j + 1) + '" max="' + (j + 1) + '" width="' + n + '" customWidth="1"/>').join("") + "</cols><sheetData>" + rows.map((r, y) => '<row r="' + (y + 1) + '">' + r.map((v, j) => '<c r="' + "ABCDEF"[j] + (y + 1) + '" s="' + (y < (mg ? 3 : 1) ? 1 : mg && j === 1 ? 2 : 0) + '" t="inlineStr"><is><t xml:space="preserve">' + x(v) + "</t></is></c>").join("") + "</row>").join("") + "</sheetData>" + (mg ? '<mergeCells count="' + mg.length + '">' + mg.map(m => '<mergeCell ref="' + m + '"/>').join("") + "</mergeCells>" : "") + "</worksheet>"]));
+    ["xl/styles.xml", H + '<styleSheet xmlns="' + M + '"><fonts count="2"><font><sz val="12"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="13"/><name val="Microsoft JhengHei"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFECACA"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4">' + [[0, 0], [1, 0], [0, 2], [1, 3]].map(([a, b]) => '<xf numFmtId="49" fontId="' + a + '" fillId="' + b + '" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>').join("") + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']];
+  sheets.forEach(([, rows, w, mg], i) => f.push(["xl/worksheets/sheet" + (i + 1) + ".xml", H + '<worksheet xmlns="' + M + '"><cols>' + w.map((n, j) => '<col min="' + (j + 1) + '" max="' + (j + 1) + '" width="' + n + '" customWidth="1"/>').join("") + "</cols><sheetData>" + rows.map((r, y) => '<row r="' + (y + 1) + '">' + r.map((v, j) => '<c r="' + String.fromCharCode(65 + j) + (y + 1) + '" s="' + (v && v.r ? 3 : y < (mg ? 3 : 1) ? 1 : mg && j === 1 ? 2 : 0) + '" t="inlineStr"><is><t xml:space="preserve">' + x(v && v.r ? v.v : v) + "</t></is></c>").join("") + "</row>").join("") + "</sheetData>" + (mg ? '<mergeCells count="' + mg.length + '">' + mg.map(m => '<mergeCell ref="' + m + '"/>').join("") + "</mergeCells>" : "") + "</worksheet>"]));
   return new Uint8Array(await zip(f).arrayBuffer());
 }
 const bytes = u => Uint8Array.from(atob(u.split(",")[1]), c => c.charCodeAt(0));
 async function svZip(c) {
-  const b = $("#svZip"), n = svCount(SV, SVR || 1); if (!n.all && !n.ok) return toast("還沒有拍照也沒有填資料");
+  const b = $("#svZip"), n = svCount(SV, SVR || 1); if (!n.all && !n.ok) return toast("還沒有拍照、畫草圖，也沒有填資料");
   const R = SVR || 1, AN = {}; ASKS.forEach(([k]) => { AN[k] = SV.ans[AK(R, k)] || ""; }); const raw = shotKeys(SV).filter(k => SV.shots[k] && !SV.shots[k].ok); if (raw.length) { alertBlock("還有照片沒檢查遮蔽，先不能下載：\n" + raw.join("、")); return; }
   const lack = ASKS.filter(a => a[1] && !AN[a[0]]).map(a => a[0]); if (lack.length && !confirm("必填還缺：" + lack.join("、") + "。\n還是可以先下載，Code 會停下來問這幾項。要下載嗎？")) return;
   b.disabled = true; b.textContent = "打包中…";
   try {
-    const no = (c.工號 || "沒有工號").replace(/[\\\/:*?"<>|]/g, "_"), day = roc(todayTW()).replace(/\./g, ""), keys = shotKeys(SV).filter(k => SV.shots[k]), dims = [];
+    const no = (c.工號 || "沒有工號").replace(/[\\\/:*?"<>|]/g, "_"), day = roc(todayTW()).replace(/\./g, ""), keys = shotKeys(SV).filter(k => SV.shots[k]), dims = [], sks = skKeys(SV, R).filter(k => skData(SV.shots[k]));
     const files = [], seq = k => "照片" + String(keys.indexOf(k) + 1).padStart(2, "0");
     keys.forEach(k => { const x = SV.shots[k]; files.push(["照片/" + seq(k) + ".jpg", bytes(x.safe)]); if (x.marks.length) files.push(["照片標示/" + seq(k) + "_標示.jpg", bytes(x.view)]); dimsOf(x).forEach(m => dims.push([seq(k), m.what || "（沒寫）", String(m.len), m.unit || "公尺"])); });
-    const A = Object.assign({}, AN, { 工號: c.工號, 附件: "照片 " + keys.length + " 張、有標示 " + keys.filter(k => SV.shots[k].marks.length).length + " 張、尺寸 " + dims.length + " 條", "會勘人員／日期": (AN.會勘人員 || "") + "　第 " + R + " 次　" + roc(rDay(SV, R, c) || todayTW()) });
+    const A = Object.assign({}, AN, { 工號: c.工號, 附件: "照片 " + keys.length + " 張、有標示 " + keys.filter(k => SV.shots[k].marks.length).length + " 張、尺寸 " + dims.length + " 條、手繪草圖 " + sks.length + " 張", "會勘人員／日期": (AN.會勘人員 || "") + "　第 " + R + " 次　" + roc(rDay(SV, R, c) || todayTW()) });
     const form = TPL.map((r, i) => i < 3 ? r : [r[0], A[r[0].replace("★", "")] || "", r[2], r[3]]);
     files.push([no + "_設計條件單.xlsx", await xlsx([["條件單", form, [24, 34, 34, 34], ["A1:D1", "A2:D2"]], ["尺寸", [["照片", "這是什麼", "長度", "單位"]].concat(dims), [34, 34, 16, 12]]])]);
-    files.push(["給Code的說明.txt", "\ufeff" + ["目標：照這包會勘資料，設計「" + (c.工程名稱 || "") + "」（工號 " + no + "）的瓦斯配管。", "", "背景：", "- 先讀 F:\\CODE-CAD專用\\CLAUDE.md 和 gongwu-design-rules。", "- 條件單在「" + no + "_設計條件單.xlsx」，第 2 頁「尺寸」是現場捲尺量的長度。", "- 「照片標示」裡的線、箭頭、字是會勘人員在現場畫的，先看這個資料夾；「照片」是同一張、沒有畫的。看不懂的記號列出來問，不准猜。", "- 這個資料夾如果有影片，用「看影片」轉逐字稿。專有名詞：表位、主管、鞍座、PE管、被覆鋼管、套管、水溝、CLSM。", "- 案件紀錄：" + (String(c.備註 || "").replace(/\n/g, "；") || "無"), "", "現在還缺的必填：" + (lack.join("、") || "無"), "", "避坑：", "- 必填缺任何一格就停下來問，不准猜。影片有講到的可以先填，附幾分幾秒，等我核對。", "- 「尺寸」頁有單位欄（cm、米、公尺），用之前先看單位；米和公尺一樣。", "- 尺寸以「尺寸」頁為準；影片聽到的數字和它不一樣，列出來問，不自己選。", "- 照片上的灰色方塊是遮住的人臉、車牌、門牌，不是現場的東西。", "- 照片有遠近，不准從照片量長度。", "- 可施工檢查 14 項，用範本「設計條件單_工務設計_v1.xlsx」的第 2 頁。", "- 不登入設計系統、不上傳、不刪檔；圖和客戶資料只留在這台電腦。", "", "完成的樣子：先給我「條件單核對表＋路線說明」，我說 OK 再畫圖。", "", "怎麼檢查：每段管的長度都要寫出來自哪一條尺寸；對不上的列成問題。"].join("\r\n")]);
+    for (const k of sks) (await skFiles(c, k, SV)).forEach(f => files.push(["草圖/" + f[0], f[1]]));
+    files.push(["給Code的說明.txt", "\ufeff" + ["目標：照這包會勘資料，設計「" + (c.工程名稱 || "") + "」（工號 " + no + "）的瓦斯配管。", "", "背景：", "- 先讀 F:\\CODE-CAD專用\\CLAUDE.md 和 gongwu-design-rules。", "- 條件單在「" + no + "_設計條件單.xlsx」，第 2 頁「尺寸」是現場捲尺量的長度。", "- 「照片標示」裡的線、箭頭、字是會勘人員在現場畫的，先看這個資料夾；「照片」是同一張、沒有畫的。看不懂的記號列出來問，不准猜。"].concat(sks.length ? ["- 「草圖」資料夾是會勘人員畫的管線走法，每張有 3 個檔：路線表.xlsx（每一段、每個轉角各一列，以這個為準）、.dxf（AutoCAD 可開）、.png（給人看，用來核對）。", "- DXF 圖層：PIPE_NEW 新設管、PIPE_OLD 既有管和主管、NODE 點號、FITTING 管件、LABEL 管線標註、FREEHAND 隨手畫的（房子、水溝）、TEXT 寫的字。中文在檔案裡是 \\U+ 代碼，AutoCAD 打開會自動變回中文；用程式讀要先解碼。"] : [], ["- 這個資料夾如果有影片，用「看影片」轉逐字稿。專有名詞：表位、主管、鞍座、PE管、被覆鋼管、套管、水溝、CLSM。", "- 案件紀錄：" + (String(c.備註 || "").replace(/\n/g, "；") || "無"), "", "現在還缺的必填：" + (lack.join("、") || "無"), "", "避坑：", "- 必填缺任何一格就停下來問，不准猜。影片有講到的可以先填，附幾分幾秒，等我核對。", "- 「尺寸」頁有單位欄（cm、米、公尺），用之前先看單位；米和公尺一樣。", "- 尺寸以「尺寸」頁為準；影片聽到的數字和它不一樣，列出來問，不自己選。", "- 照片上的灰色方塊是遮住的人臉、車牌、門牌，不是現場的東西。", "- 照片有遠近，不准從照片量長度。"], sks.length ? ["- 草圖和 DXF 不照比例，不准從圖上量長度；長度只用路線表的數字。草圖寫的和「尺寸」頁不一樣，列出來問，不自己選。", "- 路線表紅色格子＝現場沒填或不確定，停下來問，不准猜。", "- 路線表的方向是圖上的方向，不是東西南北；圖上沒標的管件（例如轉彎的彎頭代號）照規則選，並列出來給我核對。"] : [], ["- 可施工檢查 14 項，用範本「設計條件單_工務設計_v1.xlsx」的第 2 頁。", "- 不登入設計系統、不上傳、不刪檔；圖和客戶資料只留在這台電腦。", "", "完成的樣子：先給我「條件單核對表＋路線說明」，我說 OK 再畫圖。", "", "怎麼檢查：每段管的長度都要寫出來自哪一條尺寸" + (sks.length ? "或路線表第幾段" : "") + "；對不上的列成問題。"]).join("\r\n")]);
     const blob = zip(files.map(([f, d]) => [no + "_會勘/" + f, d])), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = no + "_第" + R + "次會勘_" + day + ".zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     await svPut(true); renderSurvey(); toast("已下載 " + (blob.size / 1048576).toFixed(1) + " MB，請確認檔案有在手機裡");
   } catch (e) { alertBlock("打包失敗，資料還在手機裡：" + e.message); b.disabled = false; b.textContent = "下載整包"; }
@@ -2154,6 +2178,221 @@ async function closeMark(force) {
   MK.pts = []; MK.cur = null; drawMark(); const x = MK.x; x.view = x.marks.length ? $("#mkCv").toDataURL("image/jpeg", .85) : ""; $("#mkDlg").close(); if (JSON.stringify(x.marks) !== MK.was) { x.ts = Date.now(); await svPut(); } const y = scrollY; renderSurvey(); scrollTo(0, y);
 }
 $("#mkOk").onclick = () => closeMark(false); $("#mkX").onclick = () => closeMark(true); $("#mkDlg").addEventListener("cancel", e => { e.preventDefault(); closeMark(true); });
+/* ---------- 手繪草圖（YU 115.12.30）：每次會勘可以畫，轉成 PNG／DXF／路線表給 Code ----------
+   不改後端：跟照片放同一個地方，格子叫「草圖1」「2-草圖1」；圖存成 JPG，線的資料放在 marks[0]
+   座標是 1200×1200 的紙，左上角 0,0；長度一律用打的，不從圖上量 */
+const SKW = 1200, SKG = 60, SK_MAT = { "PVC被覆鍍鋅鋼管": ["PVC被覆", "#d6003c", "s"], "被覆鋼管": ["被覆", "#d6003c", "s"], "鍍鋅鋼管": ["鍍鋅", "#7c3aed", "s"], "裸鋼管": ["裸鋼", "#7c3aed", "s"], "PE80": ["PE80", "#15803d", "p"], "PE100": ["PE100", "#15803d", "p"], "PVC": ["PVC", "#0369a1", "a"] };
+const SK_STEEL = ['1/2"', '3/4"', '1"', '1 1/2"', '2"', '4"', '6"'], SK_PE = ["32mm", "63mm", "110mm"], SK_USE = ["新設", "既有主管", "既有管"];
+const SK_FIT = ["表位", "分歧鞍座", "90度彎頭", "45度彎頭", "丁字接頭", "異徑接頭", "轉換接頭（牙口）", "轉換接頭（焊口）", "球閥", "考克", "由任", "法蘭", "塞頭", "套管", "手孔", "管夾", "減壓器", "立上管", "其他"];
+const SK_INK = [["#1c1917", "黑色"], ["#0a5cff", "藍色"], ["#e0003c", "紅色"], ["#15803d", "綠色"]];
+const skUnsure = v => !v || v === "不確定", skNo = k => Number(k.replace(/^\d+-/, "").slice(2));
+const skKeys = (v, r) => Object.keys(v.shots).filter(k => isSk(k) && rOf(k) === r).sort((a, b) => skNo(a) - skNo(b));
+const skData = x => x && x.marks[0] && x.marks[0].sk ? x.marks[0] : null;
+const skMarks = d => [{ t: "text", s: " ", a: [.5, .02], c: "#ffffff", sk: 1, mode: d.mode, grid: d.grid, bg: d.bg || "", o: d.o }];
+const skDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+function skNear(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0, q = [a[0] + dx * t, a[1] + dy * t]; return { q, d: skDist(p, q), t }; }
+const skAng = (a, b) => { const d = Math.atan2(a[1] - b[1], b[0] - a[0]) * 180 / Math.PI; return Math.round((d + 360) % 360 * 10) / 10; };   // 跟 CAD 一樣：0°朝右、逆時針
+function skDir(m) {
+  const d = skAng(m.a, m.b), T = m.v === "立體" ? [[10, "右斜上"], [90, "往上"], [170, "左斜上"], [190, "左斜下"], [270, "往下"], [350, "右斜下"]] : [[0, "圖面往右"], [45, "圖面右上"], [90, "圖面往上"], [135, "圖面左上"], [180, "圖面往左"], [225, "圖面左下"], [270, "圖面往下"], [315, "圖面右下"], [360, "圖面往右"]];
+  const h = T.find(t => Math.abs(t[0] - d) < 3); return h ? h[1] + "（" + h[0] % 360 + "°）" : "斜的（" + Math.round(d) % 360 + "°）";
+}
+/* 從圖整理出：第幾段、第幾點、每個點是什麼、管件在哪裡 */
+function skRoute(o) {
+  const ps = o.filter(m => m.t === "pipe"), main = ps.filter(m => m.use === "既有主管"), segs = ps.filter(m => m.use !== "既有主管"), pts = [];
+  const node = p => { let n = pts.find(q => skDist(q.p, p) < 3); if (!n) pts.push(n = { p, n: pts.length + 1, s: [], fit: [] }); return n; };
+  segs.forEach((m, i) => { const a = node(m.a), b = node(m.b); a.s.push(i); b.s.push(i); m = segs[i]; });
+  const list = segs.map((m, i) => ({ m, no: i + 1, a: node(m.a).n, b: node(m.b).n })), loose = [];
+  o.filter(m => m.t === "fit").forEach(f => { const n = pts.find(q => skDist(q.p, f.p) < 3); if (n) return n.fit.push(f.k); const s = list.find(g => skNear(f.p, g.m.a, g.m.b).d < 3), h = main.find(g => skNear(f.p, g.a, g.b).d < 3); loose.push([f.k, s ? "在第 " + s.no + " 段中間" : h ? "在主管上" : "沒有接在管線上"]); });
+  pts.forEach(q => {
+    const w = [], on = main.some(g => skNear(q.p, g.a, g.b).d < 3), mid = list.find(g => g.a !== q.n && g.b !== q.n && skNear(q.p, g.m.a, g.m.b).d < 3);
+    if (on) w.push("接在主管上"); if (mid) w.push("從第 " + mid.no + " 段中間分出來");
+    if (q.s.length > 2) w.push("分岔，" + q.s.length + " 段接在這裡");
+    else if (q.s.length === 2) { const [s, t] = q.s.map(i => segs[i]), far = m => skDist(m.a, q.p) < 3 ? m.b : m.a, d = Math.abs(skAng(q.p, far(s)) - skAng(q.p, far(t))); w.push(Math.abs(d - 180) < 4 ? "直的接下去" : "轉彎"); if (s.mat !== t.mat || s.dia !== t.dia) w.push("材質或管徑在這裡換"); }
+    else if (!on && !mid) w.push("一端"); q.what = w.join("，");
+  });
+  return { list, main, pts, loose };
+}
+const skLack = o => o.filter(m => m.t === "pipe" && m.use === "新設").reduce((n, m) => n + skUnsure(m.mat) + skUnsure(m.dia) + !m.len, 0);
+/* 畫圖：螢幕、存檔、PNG 都用這一個；座標單位是紙，不是畫素 */
+function skPaint(g, d, bg, cur, sel) {
+  g.fillStyle = "#fffdf9"; g.fillRect(0, 0, SKW, SKW);
+  if (bg) { const k = Math.min(SKW / bg.width, SKW / bg.height), w = bg.width * k, h = bg.height * k; g.globalAlpha = .55; g.drawImage(bg, (SKW - w) / 2, (SKW - h) / 2, w, h); g.globalAlpha = 1; }
+  g.lineCap = g.lineJoin = "round";
+  if (d.grid) { g.strokeStyle = bg ? "rgba(120,110,95,.28)" : "#e8e0d4"; g.lineWidth = 2; g.beginPath(); for (let i = SKG; i < SKW; i += SKG) { g.moveTo(i, 0); g.lineTo(i, SKW); g.moveTo(0, i); g.lineTo(SKW, i); } g.stroke(); }
+  const o = cur ? d.o.concat(cur) : d.o, R = skRoute(o), font = (s, b) => (b ? "700 " : "") + s + "px Huninn,'Microsoft JhengHei','PingFang TC',sans-serif";
+  const line = (a, b, c, w) => { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+  o.filter(m => m.t === "pen").forEach(m => { g.beginPath(); m.p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); if (m.p.length === 1) g.lineTo(m.p[0][0] + .1, m.p[0][1]); g.strokeStyle = m.c; g.lineWidth = 7; g.stroke(); });
+  const pipes = o.filter(m => m.t === "pipe"), col = m => m.use !== "新設" ? "#b45309" : (SK_MAT[m.mat] || [0, "#334155"])[1];
+  pipes.slice().sort((a, b) => (b.use === "既有主管") - (a.use === "既有主管")).forEach(m => { const w = m.use === "既有主管" ? 24 : 15; if (m === sel) line(m.a, m.b, "#fde047", w + 20); line(m.a, m.b, "#fff", w + 7); if (m.use === "既有管") g.setLineDash([34, 26]); line(m.a, m.b, col(m), w); g.setLineDash([]); });
+  /* 字要避開管線、點和其他字：每個字試幾個位置，選最不擠的 */
+  const used = R.pts.map(q => [q.p[0] - 30, q.p[1] - 30, 60, 60]), hit = (a, b) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]));
+  const cross = r => pipes.reduce((n, m) => { const L = skDist(m.a, m.b), c = Math.ceil(L / 15) || 1; for (let i = 0; i <= c; i++) { const x = m.a[0] + (m.b[0] - m.a[0]) * i / c, y = m.a[1] + (m.b[1] - m.a[1]) * i / c; if (x > r[0] - 8 && x < r[0] + r[2] + 8 && y > r[1] - 4 && y < r[1] + r[3] + 4) n += 700; } return n; }, 0);
+  const place = (w, h, ps) => { let best = null; ps.forEach(([x, y], i) => { const r = [Math.max(6, Math.min(SKW - w - 6, x - w / 2)), Math.max(6, Math.min(SKW - h - 6, y - h / 2)), w, h], s = used.reduce((n, u) => n + hit(r, u), 0) + cross(r) + i * 25; if (!best || s < best.s) best = { r, s }; }); used.push(best.r); return best.r; };
+  o.filter(m => m.t === "text").forEach(m => { g.font = font(44); const w = g.measureText(m.s).width; used.push([m.p[0] - w / 2, m.p[1] - 26, w, 52]); });
+  const fits = o.filter(m => m.t === "fit").map(m => { g.font = font(36, 1); const w = g.measureText(m.k).width + 28, at = pipes.some(q => skNear(m.p, q.a, q.b).d < 3), ps = []; if (at) [64, 100, 140].forEach(e => ps.push([m.p[0], m.p[1] - e], [m.p[0], m.p[1] + e], [m.p[0] + w / 2 + e - 24, m.p[1]], [m.p[0] - w / 2 - e + 24, m.p[1]])); else ps.push(m.p); return { m, at, r: place(w, 54, ps) }; });
+  const label = (m, t, c) => { g.font = font(42, 1); const w = g.measureText(t).width, ps = [], dx = m.b[0] - m.a[0], dy = m.b[1] - m.a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, e = Math.abs(nx) * w / 2 + Math.abs(ny) * 26; [22, 60, 105].forEach(z => [.5, .3, .7].forEach(f => [-1, 1].forEach(s => { const u = ny < 0 || (ny === 0 && nx > 0) ? -s : s; ps.push([m.a[0] + dx * f + nx * u * (e + z), m.a[1] + dy * f + ny * u * (e + z)]); }))); const r = place(w, 50, ps); g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 10; g.strokeStyle = "#fffdf9"; g.strokeText(t, r[0] + w / 2, r[1] + 26); g.fillStyle = c; g.fillText(t, r[0] + w / 2, r[1] + 26); };
+  pipes.forEach(m => { if (m === cur) return; const s = skUnsure(m.mat) ? "" : (SK_MAT[m.mat] || [m.mat])[0], z = [m.use === "既有主管" ? "主管" : m.use === "既有管" ? "既有" : "", s, skUnsure(m.dia) ? "" : m.dia].filter(Boolean).join(" "), miss = m.use === "新設" && !m.len; label(m, [z, m.len ? m.len + m.unit : miss ? "長度？" : ""].filter(Boolean).join("・"), miss ? "#b91c1c" : m.use === "新設" ? "#1c1917" : "#92400e"); });
+  fits.forEach(({ m, at, r }) => { if (at) line(m.p, [Math.max(r[0], Math.min(r[0] + r[2], m.p[0])), Math.max(r[1], Math.min(r[1] + r[3], m.p[1]))], "#c2410c", 5); });
+  R.pts.forEach(q => { g.beginPath(); g.arc(...q.p, 27, 0, 7); g.fillStyle = "#1c1917"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#fff"; g.stroke(); g.fillStyle = "#fff"; g.font = font(34, 1); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(q.n, q.p[0], q.p[1] + 2); });
+  fits.forEach(({ m, at, r }) => { if (at && !R.pts.some(q => skDist(q.p, m.p) < 3)) { g.beginPath(); g.arc(...m.p, 15, 0, 7); g.fillStyle = "#c2410c"; g.fill(); } g.beginPath(); g.roundRect(...r, 12); g.fillStyle = "#c2410c"; g.fill(); g.lineWidth = 4; g.strokeStyle = "#fff"; g.stroke(); g.fillStyle = "#fff"; g.font = font(36, 1); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(m.k, r[0] + r[2] / 2, r[1] + 29); });
+  o.filter(m => m.t === "text").forEach(m => { g.font = font(44); g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 9; g.strokeStyle = "#fffdf9"; g.strokeText(m.s, ...m.p); g.fillStyle = m.c; g.fillText(m.s, ...m.p); });
+}
+async function skBg(v, d) { const x = d.bg && Object.values(v.shots).find(q => q.uid === d.bg && q.ok); try { return x ? await loadImg(x.safe) : null; } catch (e) { return null; } }
+/* 畫面 */
+let SK = null, SKT = "pipe", SKC = SK_INK[0][0], skP = new Map(), skPin = null;
+const SK_TIP = { pipe: "從這一點拉到下一點，線會自動拉直。點一下畫好的管線，可以改材質和長度。", pen: "用手指隨便畫：房子、水溝、牆、馬路。", fit: "先選管件，再點圖上的位置。", text: "先打字，再點要放的位置。", del: "點一下要擦掉的東西。" };
+async function skOpen(k) {
+  const v = SV, old = k ? v.shots[k] : null, d0 = skData(old), r = SVR || 1, d = d0 ? JSON.parse(JSON.stringify({ mode: d0.mode, grid: d0.grid, bg: d0.bg, o: d0.o })) : { mode: "立體", grid: true, bg: "", o: [] };
+  if (!k) { let i = 1; while (v.shots[RP(r) + "草圖" + i]) i++; k = RP(r) + "草圖" + i; }
+  SK = { v, k, r, d, x: old, was: JSON.stringify(d), orig: old ? { marks: old.marks, safe: old.safe, img: old.img, ts: old.ts, sts: old.sts } : null, un: [], cur: null, sel: null, z: { k: 1, x: 0, y: 0 }, bgIm: null };
+  if (d.bg) { const me = SK; me.bgIm = await skBg(v, d); if (SK !== me) return; if (!me.bgIm) toast("當底的那張照片已經不在，只剩畫的線"); }
+  $("#skTitle").textContent = "手繪" + k.replace(/^\d+-/, "") + "・第 " + r + " 次會勘"; $("#skPhotos").hidden = true; skP.clear(); skPin = null;
+  $("#skDlg").showModal(); skTool("pipe"); skSize();
+}
+function skTool(t) {
+  SKT = t; if (!SK) return; if (t !== "pipe") SK.sel = null; $("#skTools").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.st === t)); $("#skInk").hidden = t !== "pen" && t !== "text"; $("#skFitBox").hidden = t !== "fit"; $("#skTxtBox").hidden = t !== "text"; skUi();
+}
+function skUi() {
+  const d = SK.d, R = skRoute(d.o), n = skLack(d.o), m = SK.sel; $("#skTip").textContent = SK_TIP[SKT];
+  $("#skPlane").setAttribute("aria-pressed", d.mode === "平面"); $("#skIso").setAttribute("aria-pressed", d.mode === "立體"); $("#skGrid").setAttribute("aria-pressed", d.grid); $("#skBgB").setAttribute("aria-pressed", !!d.bg);
+  $("#skInk").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.sc === SKC)); $("#skFitO").hidden = $("#skFit").value !== "其他"; $("#skUndo").disabled = !SK.un.length;
+  $("#skLack").textContent = n ? "還有 " + n + " 格沒填（材質、管徑、長度）" : ""; $("#skForm").hidden = !m; $("#skTip").classList.toggle("f", !!m);
+  if (m) {
+    const g = R.list.find(q => q.m === m), T = SK_MAT[m.mat], dl = !T || T[2] === "a" ? SK_STEEL.concat(SK_PE) : T[2] === "p" ? SK_PE : SK_STEEL, op = (a, val) => "<option value=''>請選</option>" + a.concat("不確定").map(q => "<option" + (q === val ? " selected" : "") + ">" + esc(q) + "</option>").join("") + "<option value='_o'" + (val && val !== "不確定" && a.indexOf(val) < 0 ? " selected" : "") + ">其他，自己打</option>", ot = (a, val) => val && val !== "不確定" && a.indexOf(val) < 0;
+    $("#skSeg").textContent = g ? "第 " + g.no + " 段（" + g.a + " → " + g.b + "）" : "主管"; $("#skUse").innerHTML = SK_USE.map(q => "<option" + (q === m.use ? " selected" : "") + ">" + q + "</option>").join("");
+    const mats = Object.keys(SK_MAT); $("#skMat").innerHTML = op(mats, m.mat); $("#skDia").innerHTML = op(dl, m.dia);
+    $("#skMatO").hidden = !(ot(mats, m.mat) || SK.om === m); $("#skMatO").value = ot(mats, m.mat) ? m.mat : ""; if (SK.om === m) $("#skMat").value = "_o";
+    $("#skDiaO").hidden = !(ot(dl, m.dia) || SK.od === m); $("#skDiaO").value = ot(dl, m.dia) ? m.dia : ""; if (SK.od === m) $("#skDia").value = "_o";
+    $("#skLen").value = m.len || ""; $("#skLen").classList.remove("bad"); $("#skUnit").innerHTML = UNITS.map(u => "<option" + (u === m.unit ? " selected" : "") + ">" + u + "</option>").join("");
+  }
+  skDraw();
+}
+function skSize() {   // 圖一定整張看得到；手機在上、電腦在左
+  if (!SK) return; const wide = innerWidth > 760, w = Math.min(innerWidth * .97, 1180), s = Math.floor(wide ? Math.min(w - 390, innerHeight - 100) : Math.min(innerWidth * .97 - 20, Math.max(270, innerHeight - 420))), v = $("#skCv"), q = Math.min(3, devicePixelRatio || 1);
+  v.style.width = v.style.height = s + "px"; v.width = v.height = Math.round(s * q); skDraw();
+}
+function skDraw() { if (!SK) return; const v = $("#skCv"), g = v.getContext("2d"), s = v.width / SKW, z = SK.z; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#e7e0d6"; g.fillRect(0, 0, v.width, v.height); g.setTransform(s * z.k, 0, 0, s * z.k, z.x * s, z.y * s); skPaint(g, SK.d, SK.bgIm, SK.cur, SK.sel); }
+function skZoom(f, cx, cy) { const z = SK.z, k = Math.max(1, Math.min(5, z.k * f)); z.x = cx - (cx - z.x) * k / z.k; z.y = cy - (cy - z.y) * k / z.k; z.k = k; skClamp(); skDraw(); }
+function skClamp() { const z = SK.z, m = SKW * (1 - z.k); z.x = Math.min(0, Math.max(m, z.x)); z.y = Math.min(0, Math.max(m, z.y)); }
+const skRaw = e => { const b = $("#skCv").getBoundingClientRect(); return [(e.clientX - b.left) / b.width * SKW, (e.clientY - b.top) / b.height * SKW]; };
+const skPt = e => { const q = skRaw(e), z = SK.z, f = n => Math.round(Math.max(0, Math.min(SKW, n)) * 10) / 10; return [f((q[0] - z.x) / z.k), f((q[1] - z.y) / z.k)]; };
+const skTol = px => px * SKW / $("#skCv").getBoundingClientRect().width / SK.z.k;   // 手指的寬度換成紙上的寬度
+function skSnap(p, no) {   // 先吸點，再吸管線，再吸格子
+  const ps = SK.d.o.filter(m => m.t === "pipe"); let b = null, r = skTol(20); ps.forEach(m => [m.a, m.b].forEach(q => { const d = skDist(p, q); if (d < r && !(no && skDist(q, no) < 3)) { r = d; b = q; } })); if (b) return b.slice();
+  if (!no) { r = skTol(16); ps.forEach(m => { const n = skNear(p, m.a, m.b); if (n.d < r) { r = n.d; b = n.q; } }); if (b) return b; if (SK.d.grid) return p.map(n => Math.round(n / SKG) * SKG); } return no ? null : p;
+}
+function skEnd2(a, p) {   // 終點：吸到點就接上；不然照固定角度拉直
+  const s = skSnap(p, a); if (s) return s; const iso = SK.d.mode === "立體", A = iso ? [10, 90, 170, 190, 270, 350] : [0, 45, 90, 135, 180, 225, 270, 315], w = skAng(a, p), df = t => Math.min(Math.abs(t - w), 360 - Math.abs(t - w)), t = A.reduce((m, q) => df(q) < df(m) ? q : m), u = [Math.cos(t * Math.PI / 180), -Math.sin(t * Math.PI / 180)]; let L = (p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1], hitp = null;
+  SK.d.o.filter(m => m.t === "pipe").forEach(m => { const e = [m.b[0] - m.a[0], m.b[1] - m.a[1]], D = u[0] * e[1] - u[1] * e[0]; if (Math.abs(D) < 1e-6) return; const f = [m.a[0] - a[0], m.a[1] - a[1]], l = (f[0] * e[1] - f[1] * e[0]) / D, s2 = (f[0] * u[1] - f[1] * u[0]) / D; if (s2 >= 0 && s2 <= 1 && l > 25 && Math.abs(l - L) < skTol(16)) hitp = l; });
+  if (hitp) L = hitp; else if (!iso && SK.d.grid) { const c = t % 90 ? SKG * Math.SQRT2 : SKG; L = Math.round(L / c) * c; }
+  L = Math.max(0, L); for (const i of [0, 1]) if (u[i] > 1e-9) L = Math.min(L, (SKW - a[i]) / u[i]); else if (u[i] < -1e-9) L = Math.min(L, -a[i] / u[i]);   // 不能畫出紙外，也不能因此變歪
+  return [a[0] + u[0] * L, a[1] + u[1] * L].map(n => Math.round(n * 1000) / 1000);
+}
+function skDo(fn) { SK.un.push(JSON.stringify(SK.d)); if (SK.un.length > 80) SK.un.shift(); fn(); skUi(); skKeep(); }
+function skHit(p) {   // 點到哪個東西；字和管件優先
+  const o = SK.d.o, T = skTol(20), g = $("#skCv").getContext("2d"); let b = null, r = T;
+  o.forEach(m => { let d = 1e9; if (m.t === "text") { g.font = "44px Huninn,'Microsoft JhengHei',sans-serif"; const w = g.measureText(m.s).width / 2; d = Math.max(Math.abs(p[0] - m.p[0]) - w, Math.abs(p[1] - m.p[1]) - 26, 0) * .5; } else if (m.t === "fit") d = skDist(p, m.p) * .7; else if (m.t === "pipe") d = skNear(p, m.a, m.b).d; else m.p.forEach((q, i) => { d = Math.min(d, i ? skNear(p, m.p[i - 1], q).d : skDist(p, q)); }); if (d < r) { r = d; b = m; } }); return b;
+}
+{ const v = $("#skCv");
+  v.addEventListener("pointerdown", e => {
+    if (!SK || (e.pointerType === "mouse" && e.button === 2)) return; e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); try { v.setPointerCapture(e.pointerId); } catch (er) {}
+    skP.set(e.pointerId, skRaw(e)); if (e.button === 1) { skPin = { pan: skRaw(e), x: SK.z.x, y: SK.z.y }; return; }
+    if (skP.size === 2) { const [a, b] = [...skP.values()]; SK.cur = null; SK.down = null; skPin = { d: skDist(a, b), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z: Object.assign({}, SK.z) }; skDraw(); return; }
+    if (skP.size > 1 || skPin) return; const p = skPt(e); SK.down = p; SK.raw = skRaw(e);
+    if (SKT === "pen") SK.cur = { t: "pen", c: SKC, p: [p.map(Math.round)] }; else if (SKT === "pipe") { const l = SK.d.o.filter(m => m.t === "pipe" && m.use === "新設").pop() || {}, a = skSnap(p); SK.cur = { t: "pipe", v: SK.d.mode, a, b: a, use: "新設", mat: l.mat || "", dia: l.dia || "", len: "", unit: UNIT }; }
+    skDraw();
+  });
+  v.addEventListener("pointermove", e => {
+    if (!SK || !skP.has(e.pointerId)) return; skP.set(e.pointerId, skRaw(e));
+    if (skPin) { const z = SK.z; if (skPin.pan) { const q = skRaw(e); z.x = skPin.x + q[0] - skPin.pan[0]; z.y = skPin.y + q[1] - skPin.pan[1]; } else if (skP.size > 1) { const [a, b] = [...skP.values()], c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], k = Math.max(1, Math.min(5, skPin.z.k * skDist(a, b) / (skPin.d || 1))); z.x = c[0] - (skPin.c[0] - skPin.z.x) * k / skPin.z.k; z.y = c[1] - (skPin.c[1] - skPin.z.y) * k / skPin.z.k; z.k = k; } skClamp(); skDraw(); return; }
+    const m = SK.cur; if (!m) return; const p = skPt(e); if (m.t === "pen") { const l = m.p[m.p.length - 1]; if (skDist(l, p) > 5) m.p.push(p.map(Math.round)); } else m.b = skDist(p, SK.down) < skTol(10) ? m.a : skEnd2(m.a, p); skDraw();
+  });
+  const up = e => {
+    if (!skP.delete(e.pointerId) || !SK) return; if (skPin) { if (!skP.size) skPin = null; return; } const m = SK.cur, p = SK.down, tap = p && skDist(skRaw(e), SK.raw) < 10 * SKW / v.getBoundingClientRect().width; SK.cur = SK.down = null; if (!p || e.type === "pointercancel") return skDraw();
+    if (SKT === "pen" && m) return skDo(() => SK.d.o.push(m));
+    if (SKT === "pipe" && m) { if (skDist(m.a, m.b) >= 25 && !tap) return skDo(() => { SK.d.o.push(m); SK.sel = m; SK.om = SK.od = null; }); if (tap) { let b = null, r = skTol(24); SK.d.o.forEach(q => { if (q.t !== "pipe") return; const d = skNear(p, q.a, q.b).d; if (d < r) { r = d; b = q; } }); SK.sel = b; SK.om = SK.od = null; } return skUi(); }
+    if (!tap) return skDraw();
+    if (SKT === "fit") { const k = $("#skFit").value === "其他" ? $("#skFitO").value.trim() : $("#skFit").value; if (!k) { toast("先打管件的名字"); return $("#skFitO").focus(); } const g = SK.d.grid; SK.d.grid = false; const at = skSnap(p); SK.d.grid = g; return skDo(() => SK.d.o.push({ t: "fit", k, p: at })); }
+    if (SKT === "text") { const s = $("#skTxt").value.trim(); if (!s) { toast("先打字，再點位置"); return $("#skTxt").focus(); } skDo(() => SK.d.o.push({ t: "text", c: SKC, s, p })); $("#skTxt").value = ""; return; }
+    if (SKT === "del") { const b = skHit(p); if (b) skDo(() => { SK.d.o.splice(SK.d.o.indexOf(b), 1); }); }
+  };
+  v.addEventListener("pointerup", up); v.addEventListener("pointercancel", up); v.addEventListener("contextmenu", e => e.preventDefault());
+  v.addEventListener("wheel", e => { if (!SK) return; e.preventDefault(); skZoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, ...skRaw(e)); }, { passive: false }); addEventListener("resize", skSize);
+}
+$("#skInk").innerHTML = SK_INK.map(([c, n]) => "<button type='button' class='ink' data-sc='" + c + "' style='background:" + c + "' aria-label='" + n + "'></button>").join(""); $("#skFit").innerHTML = SK_FIT.map(f => "<option>" + f + "</option>").join("");
+$("#skTools").querySelectorAll("button").forEach(b => b.onclick = () => skTool(b.dataset.st)); $("#skInk").querySelectorAll("button").forEach(b => b.onclick = () => { SKC = b.dataset.sc; skUi(); }); $("#skFit").onchange = skUi;
+$("#skPlane").onclick = () => skDo(() => { SK.d.mode = "平面"; }); $("#skIso").onclick = () => skDo(() => { SK.d.mode = "立體"; }); $("#skGrid").onclick = () => skDo(() => { SK.d.grid = !SK.d.grid; });
+$("#skIn").onclick = () => skZoom(1.5, SKW / 2, SKW / 2); $("#skOut").onclick = () => skZoom(1 / 1.5, SKW / 2, SKW / 2);
+$("#skBgB").onclick = () => {
+  const b = $("#skPhotos"); if (!b.hidden) { b.hidden = true; return; } const a = rShots(SK.v, SK.r).filter(k => SK.v.shots[k].ok); b.hidden = false;
+  b.innerHTML = (SK.d.bg ? "<button type='button' data-bg=''>不用照片</button>" : "") + (a.length ? a.map(k => "<button type='button' data-bg='" + esc(SK.v.shots[k].uid) + "'><img alt=''>" + esc(k.replace(/^\d+-/, "")) + "</button>").join("") : "<span class='hint'>這一次還沒有遮好的照片。先在會勘頁放照片。</span>");
+  b.querySelectorAll("[data-bg]").forEach(q => { const x = Object.values(SK.v.shots).find(z => z.uid === q.dataset.bg), i = q.querySelector("img"); if (i && x) i.src = x.safe; q.onclick = async () => { const me = SK, im = x ? await loadImg(x.safe).catch(() => null) : null; if (SK !== me) return; b.hidden = true; me.bgIm = im; skDo(() => { SK.d.bg = im ? x.uid : ""; }); }; });
+};
+$("#skUndo").onclick = async () => { if (!SK.un.length) return; const me = SK, bg = me.d.bg; me.d = JSON.parse(me.un.pop()); me.sel = null; if (me.d.bg !== bg) { me.bgIm = await skBg(me.v, me.d); if (SK !== me) return; } skUi(); skKeep(); };
+$("#skUse").onchange = e => skDo(() => { SK.sel.use = e.target.value; });
+$("#skMat").onchange = e => { const m = SK.sel, z = e.target.value; SK.om = z === "_o" ? m : null; skDo(() => { m.mat = z === "_o" ? "" : z; const T = SK_MAT[m.mat]; if (T && ((T[2] === "p" && SK_STEEL.indexOf(m.dia) >= 0) || (T[2] === "s" && SK_PE.indexOf(m.dia) >= 0))) m.dia = ""; }); if (z === "_o") $("#skMatO").focus(); };
+$("#skDia").onchange = e => { const m = SK.sel, z = e.target.value; SK.od = z === "_o" ? m : null; skDo(() => { m.dia = z === "_o" ? "" : z; }); if (z === "_o") $("#skDiaO").focus(); };
+$("#skMatO").onchange = e => skDo(() => { SK.sel.mat = e.target.value.trim().slice(0, 30); }); $("#skDiaO").onchange = e => skDo(() => { SK.sel.dia = e.target.value.trim().slice(0, 20); });
+$("#skLen").onchange = e => { const s = e.target.value.trim(), n = lenOf(s), m = SK.sel; if (!m) return; if (s && !n) { e.target.classList.add("bad"); m.len = ""; skDraw(); skKeep(); return toast("長度要填數字，例如 1.5"); } if (n && !/[^\d.\s]/.test(s.normalize("NFKC"))) n.u = m.unit; if (n) setUnit(n.u); skDo(() => { m.len = n ? String(n.n) : ""; if (n) m.unit = n.u; }); };
+$("#skUnit").onchange = e => { setUnit(e.target.value); skDo(() => { SK.sel.unit = e.target.value; }); };
+$("#skCut").onclick = () => skDo(() => { SK.d.o.splice(SK.d.o.indexOf(SK.sel), 1); SK.sel = null; }); $("#skFormOk").onclick = () => { SK.sel = null; skUi(); };
+function skPut(me) {   // 寫進這支裝置；空白的不寫
+  if (!me.d.o.length) return false; const v = document.createElement("canvas"); v.width = v.height = SKW; skPaint(v.getContext("2d"), me.d, me.bgIm); const img = v.toDataURL("image/jpeg", .85), x = me.x || (me.x = svNew(img, { ok: true })); if (me.v.shots[me.k] && me.v.shots[me.k] !== x) me.k = freeKey(me.v, me.r, "草圖");
+  x.img = x.safe = img; x.view = ""; x.marks = JSON.parse(JSON.stringify(skMarks(me.d))); x.ts = x.sts = Date.now(); if (!Object.values(me.v.shots).includes(x)) me.v.shots[me.k] = x; return true;
+}
+function skKeep() { const me = SK; clearTimeout(skKeep.t); skKeep.t = setTimeout(() => { if (SK !== me) return; if (skPut(me)) { me.v.edit = Date.now(); svKeep(me.v).catch(() => {}); } }, 700); }   // 畫到一半關掉也不會不見
+async function skClose() {
+  const me = SK; if (!me) return $("#skDlg").close(); if (document.activeElement && /^(INPUT)$/.test(document.activeElement.tagName)) document.activeElement.blur(); clearTimeout(skKeep.t); const same = JSON.stringify(me.d) === me.was;
+  if (!me.d.o.length) {
+    if (me.orig) { if (confirm("這張草圖被擦成空白了。要刪掉這張草圖嗎？\n按「取消」會放回原本的圖。")) skDrop(me.v, me.x); else Object.assign(me.x, me.orig); }
+    else if (me.x) skDrop(me.v, me.x); else { SK = null; $("#skDlg").close(); return; }
+  } else if (same) { if (me.orig) Object.assign(me.x, me.orig); } else skPut(me);
+  const n = skLack(me.d.o); SK = null; $("#skDlg").close(); if (!same) { SV === me.v ? await svPut() : await svKeep(me.v); } const y = scrollY; if (!$("#svPage").hidden) renderSurvey(); scrollTo(0, y); if (!same && me.d.o.length) toast(n ? "已存。還有 " + n + " 格沒填，路線表會標紅" : "草圖已存");
+}
+function skDrop(v, x) { Object.keys(v.shots).forEach(k => { if (v.shots[k] === x) delete v.shots[k]; }); if (x.base) v.gone.push(x.uid); }
+$("#skOk").onclick = $("#skX").onclick = skClose; $("#skDlg").addEventListener("cancel", e => { e.preventDefault(); skClose(); });
+/* 會勘頁上的那一塊 */
+function skHtml(r, can) {
+  const ks = skKeys(SV, r); if (!can && !ks.length) return "";
+  return "<section class='clay' id='skSec' style='margin-bottom:22px'><h2 class='sec'>手繪草圖（" + ks.length + "／" + Math.max(3, ks.length) + "）</h2><p style='margin:0 0 12px'>畫管線怎麼走，轉檔給 Code 設計。" + (can ? "要改，點草圖。" : "") + "</p><div class='shots'>" + ks.map(k => { const x = SV.shots[k], d = skData(x), n = d ? skLack(d.o) : 0, nm = k.replace(/^\d+-/, "");
+    return "<div class='shot'><button class='pic sq' type='button' data-sk='" + esc(k) + "' aria-label='" + nm + (can ? "，點一下修改" : "") + "'><img alt='" + nm + "'></button><div class='cap'><b>" + nm + "</b>" + (n ? "<span class='badge warn'>" + n + " 格沒填</span>" : "") + "<div class='pickrow' style='width:100%'><button type='button' class='btn small' data-skx='" + esc(k) + "'>轉檔下載</button>" + (can ? "<button type='button' class='btn ghost small' data-sk='" + esc(k) + "'>修改</button><button type='button' class='btn ghost small' data-skd='" + esc(k) + "'>刪除</button>" : "") + "</div></div></div>"; }).join("") + (can ? "<button type='button' class='sknew' id='skNew'>＋ 畫一張</button>" : "") + "</div></section>";
+}
+function skBind(c, can) {
+  const P = $("#svPage"); P.querySelectorAll(".pic[data-sk] img").forEach(i => { i.src = SV.shots[i.parentNode.dataset.sk].safe; }); P.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => can && skData(SV.shots[b.dataset.sk]) ? skOpen(b.dataset.sk) : pvOpen(b.dataset.sk)); if ($("#skNew")) $("#skNew").onclick = () => skOpen("");
+  P.querySelectorAll("[data-skx]").forEach(b => b.onclick = () => skAsk(c, b.dataset.skx));
+  P.querySelectorAll("[data-skd]").forEach(b => b.onclick = async () => { const k = b.dataset.skd; if (!SV.shots[k] || !confirm("刪掉「" + k.replace(/^\d+-/, "") + "」？\n雲端那張會丟到垃圾桶，30 天內救得回圖片，但線不能再修改。")) return; skDrop(SV, SV.shots[k]); await svPut(); const y = scrollY; renderSurvey(); scrollTo(0, y); });
+}
+/* 轉檔 */
+async function skPng(c, k, v) {
+  const d = skData(v.shots[k]), S = 1800, H = 150, cv = document.createElement("canvas"), g = cv.getContext("2d"), r = rOf(k); cv.width = S; cv.height = S + H + 70; g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#1c1917"; g.textBaseline = "middle"; const F = "Huninn,'Microsoft JhengHei','PingFang TC',sans-serif";
+  g.font = "700 54px " + F; g.fillText((c.工號 || "") + "　" + (c.工程名稱 || ""), 40, 50, S - 80); g.font = "38px " + F; g.fillText("第 " + r + " 次會勘　" + (rDay(v, r, c) ? roc(rDay(v, r, c)) : "") + "　手繪" + k.replace(/^\d+-/, ""), 40, 112, S - 80);
+  const bg = await skBg(v, d); g.save(); g.translate(0, H); g.scale(S / SKW, S / SKW); g.beginPath(); g.rect(0, 0, SKW, SKW); g.clip(); skPaint(g, d, bg); g.restore(); g.fillStyle = "#57534e"; g.font = "34px " + F; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText("草圖不照比例，長度以圖上寫的數字為準。", 40, S + H + 35);
+  return bytes(cv.toDataURL("image/png"));
+}
+function skDxf(d) {   // R12 格式，舊版新版 AutoCAD 都讀得到；中文寫成 \U+ 代碼
+  const L = [["PIPE_NEW", 1], ["PIPE_OLD", 30], ["NODE", 7], ["FITTING", 30], ["LABEL", 7], ["FREEHAND", 5], ["TEXT", 7]], o = [], w = (...a) => { for (let i = 0; i < a.length; i += 2) o.push(a[i], a[i + 1]); }, R = skRoute(d.o), n = v => (Math.round(v * 1000) / 1000).toFixed(3), X = p => n(p[0]), Y = p => n(SKW - p[1]);
+  const T = s => Array.from(String(s).replace(/\\/g, "／").replace(/%%/g, "％％").replace(/[\r\n\t]+/g, " ")).map(ch => { const q = ch.codePointAt(0); return q < 127 && q > 31 ? ch : q > 65535 ? "?" : "\\U+" + q.toString(16).toUpperCase().padStart(4, "0"); }).join("");
+  const line = (l, a, b) => w(0, "LINE", 8, l, 10, X(a), 20, Y(a), 30, "0.0", 11, X(b), 21, Y(b), 31, "0.0"), circ = (l, p, r) => w(0, "CIRCLE", 8, l, 10, X(p), 20, Y(p), 30, "0.0", 40, n(r)), text = (l, p, h, s) => w(0, "TEXT", 8, l, 10, X(p), 20, Y(p), 30, "0.0", 40, n(h), 1, T(s), 7, "SKTC", 72, 1, 11, X(p), 21, Y(p), 31, "0.0", 73, 2);
+  w(0, "SECTION", 2, "HEADER", 9, "$ACADVER", 1, "AC1009", 9, "$EXTMIN", 10, "0.0", 20, "0.0", 30, "0.0", 9, "$EXTMAX", 10, SKW + ".0", 20, SKW + ".0", 30, "0.0", 0, "ENDSEC", 0, "SECTION", 2, "TABLES");
+  w(0, "TABLE", 2, "LTYPE", 70, 1, 0, "LTYPE", 2, "CONTINUOUS", 70, 0, 3, "Solid line", 72, 65, 73, 0, 40, "0.0", 0, "ENDTAB", 0, "TABLE", 2, "LAYER", 70, L.length + 1, 0, "LAYER", 2, "0", 70, 0, 62, 7, 6, "CONTINUOUS"); L.forEach(([a, c]) => w(0, "LAYER", 2, a, 70, 0, 62, c, 6, "CONTINUOUS"));
+  w(0, "ENDTAB", 0, "TABLE", 2, "STYLE", 70, 1, 0, "STYLE", 2, "SKTC", 70, 0, 40, "0.0", 41, "1.0", 50, "0.0", 71, 0, 42, "30.0", 3, "kaiu.ttf", 4, "", 0, "ENDTAB", 0, "ENDSEC", 0, "SECTION", 2, "ENTITIES");
+  const lab = m => { const a = skAng(m.a, m.b) * Math.PI / 180, mid = [(m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2], s = [m.use === "新設" ? "" : m.use, skUnsure(m.mat) ? "材質？" : m.mat, skUnsure(m.dia) ? "管徑？" : m.dia, m.len ? m.len + m.unit : m.use === "新設" ? "長度？" : ""].filter(Boolean).join(" "), up = Math.abs(Math.sin(a)) > .7; text("LABEL", up ? [mid[0] - 30 - Array.from(s).length * 11, mid[1]] : [mid[0], mid[1] - 34], 24, s); };
+  d.o.forEach(m => { if (m.t === "pipe") { line(m.use === "新設" ? "PIPE_NEW" : "PIPE_OLD", m.a, m.b); lab(m); } else if (m.t === "fit") { circ("FITTING", m.p, 12); text("FITTING", [m.p[0], m.p[1] + 44], 24, m.k); } else if (m.t === "text") text("TEXT", m.p, 28, m.s); else if (m.p.length > 1) { w(0, "POLYLINE", 8, "FREEHAND", 66, 1, 10, "0.0", 20, "0.0", 30, "0.0", 70, 0); m.p.forEach(q => w(0, "VERTEX", 8, "FREEHAND", 10, X(q), 20, Y(q), 30, "0.0")); w(0, "SEQEND", 8, "FREEHAND"); } else circ("FREEHAND", m.p[0], 3); });
+  R.pts.forEach(q => { circ("NODE", q.p, 18); text("NODE", q.p, 20, q.n); }); w(0, "ENDSEC", 0, "EOF"); return new TextEncoder().encode(o.join("\r\n") + "\r\n");
+}
+function skSheets(nm, d) {
+  const R = skRoute(d.o), u = v => skUnsure(v) ? { v: v || "沒填", r: 1 } : v, row = (m, no, a, b) => { const old = m.use !== "新設"; return [no, a, b, m.use, old && !m.mat ? "" : u(m.mat), old && !m.dia ? "" : u(m.dia), m.len || (old ? "" : { v: "沒填", r: 1 }), m.len ? m.unit : "", skDir(m), m.v]; };
+  return [[nm + "_路線", [["段", "從第幾點", "到第幾點", "新設或既有", "材質", "管徑", "長度", "單位", "方向", "畫法"]].concat(R.list.map(g => row(g.m, String(g.no), String(g.a), String(g.b))), R.main.map(m => row(m, "主管", "", ""))), [8, 12, 12, 14, 24, 12, 10, 10, 22, 10]],
+    [nm + "_點和管件", [["第幾點", "這裡是什麼", "接哪幾段", "現場標的管件"]].concat(R.pts.map(q => [String(q.n), q.what, q.s.map(i => i + 1).join("、"), q.fit.join("、")]), R.loose.map(([k, w]) => ["", w, "", k]), d.o.filter(m => m.t === "text").map(m => ["", "圖上寫的字", "", m.s])), [10, 40, 16, 30]]];
+}
+const skName = (c, k) => (c.工號 || "沒有工號").replace(/[\\\/:*?"<>|]/g, "_") + "_第" + rOf(k) + "次會勘_" + k.replace(/^\d+-/, "");
+async function skFiles(c, k, v) { const d = skData(v.shots[k]), n = skName(c, k); return [[n + ".png", await skPng(c, k, v), "image/png"], [n + ".dxf", skDxf(d), "application/dxf"], [n + "_路線表.xlsx", await xlsx(skSheets(k.replace(/^\d+-/, ""), d)), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]]; }
+function skSave(b, n) { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+function skAsk(c, k) {
+  const v = SV, d = skData(v.shots[k]); if (!d) return toast("這張草圖讀不到線的資料"); const n = skLack(d.o); $("#sxTitle").textContent = "轉檔下載：" + k.replace(/^\d+-/, ""); $("#sxLack").textContent = n ? "還有 " + n + " 格沒填，路線表會標紅，Code 要停下來問。" : ""; $("#sxDlg").showModal();
+  $("#sxDlg").querySelectorAll("[data-sx]").forEach(b => b.onclick = async () => { b.disabled = true; try { const f = await skFiles(c, k, v), i = Number(b.dataset.sx); if (i < 3) skSave(new Blob([f[i][1]], { type: f[i][2] }), f[i][0]); else skSave(zip(f.map(q => [skName(c, k) + "/" + q[0], q[1]])), skName(c, k) + ".zip"); toast("已下載"); } catch (e) { alertBlock("轉檔失敗，草圖還在：" + e.message); } b.disabled = false; });
+}
+$("#sxX").onclick = () => $("#sxDlg").close();
 function openCase(id) { const c = DATA.cases.find(x => x.id === id); if (c) location.hash = caseHref(c); }
 function routeCase() {
   const m = decodeURIComponent(location.hash).match(/^#(case|survey)-(.+)$/);
