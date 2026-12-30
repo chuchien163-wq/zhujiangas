@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設計案管理系統 v4.2｜竹建瓦斯</title>
+<title>設計案管理系統 v4.3｜竹建瓦斯</title>
 <style>
 /* 樣式：2 號清爽白（見下方清爽白區塊） */
 :root{
@@ -353,7 +353,7 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 
 
 /* --- 左邊選單的目錄 --- */
-.app{grid-template-columns:280px minmax(0,1fr)}
+.app{grid-template-columns:310px minmax(0,1fr)}
 .stree{margin:0 0 6px 10px;padding-left:8px;border-left:2px solid var(--line);font-size:15px}
 .stree details>summary{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;padding:6px 8px;border-radius:8px;min-height:38px;color:var(--text)}
 .stree details>summary::-webkit-details-marker{display:none}
@@ -509,6 +509,10 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 .pwwarn{background:#fde8e8;border:1px solid #f3b4b4;color:#7f1d1d;border-radius:12px;padding:12px 16px;margin:0 0 14px;font-weight:700}
 @media(max-width:760px){.dg{grid-template-columns:1fr}.dsec>summary small{display:none}.cf>summary{font-size:18px}}
 @media(min-width:1900px){.dg{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}.dc2 .t{font-size:20px}.dsec>summary{font-size:22px}.side .sit{font-size:18px}}
+/* v4.3 左邊選單字放大 */
+.stree{font-size:18px}.side>button{font-size:19px}.side .hsm{font-size:16px}.stree .sgrp>summary{font-size:21px;min-height:52px;padding:12px 10px 8px}.side .sit{font-size:19px;min-height:48px}.stree .sgp>summary{font-size:19px;min-height:48px}.stree .sl1 a{font-size:18px;min-height:44px}.stree .sl1 .sall{font-size:17px;min-height:44px}.side .sit b,.stree .sgp summary b{font-size:17px;padding:1px 11px}.stree i.lt{font-size:16px}.stree .none{font-size:17px}.stree .dot{width:12px;height:12px}
+@media(min-width:761px){.side{padding-bottom:46px}}   /* 左下角登入名字不要被最底下那條遮到 */
+@media(min-width:1900px){.side>button,.side .sit,.stree .sgp>summary{font-size:20px}.stree .sgrp>summary{font-size:22px}.stree .sl1 a{font-size:19px}}
 </style>
 </head>
 <body class="at-home">
@@ -517,7 +521,7 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <div id="login" role="dialog" aria-labelledby="loginTitle">
   <form class="card" id="loginForm" autocomplete="on">
     <h2 id="loginTitle" style="margin-top:0">設計案管理系統</h2>
-    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v4.2</p>
+    <p class="hint" id="loginHint">竹建瓦斯 工務部配氣課。登入一次，12 小時內不用再輸入。　v4.3</p>
     <label for="acct">帳號</label><input id="acct" name="username" autocomplete="username" required>
     <label for="pw">密碼</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
     <div style="margin-top:16px"><button class="btn" id="loginBtn" type="submit">登入</button></div>
@@ -752,8 +756,8 @@ dialog{border-radius:var(--radius)}dialog .dh{font-weight:700;font-size:20px}.x{
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbz3Dxyqak-nJ3dem1c3t8nza6qjwAhhaUJbv5sseigdJ9eXh4HDZ_hxfdSm8A_DSwLg/exec";   // 部署 GAS 後，把 /exec 結尾的網址貼在這兩個引號中間
 "use strict";
-const APP_VERSION = "4.2";
-const WHATS_NEW = "現場會勘可以畫「手繪草圖」：管線一段一段拉，線自動拉直，填材質、管徑、長度；轉成圖片、CAD 檔（DXF）、路線表（Excel），也會放進「下載整包給 Code」";
+const APP_VERSION = "4.3";
+const WHATS_NEW = "左邊選單字放大；一進網頁先收起來，要看哪一組再點開";
 const LS_KEY = "design_cases_v1";
 const API = (function () {   // 本機測試用：只有在 localhost 開啟時才接受 ?api=
   const p = new URLSearchParams(location.search).get("api");
@@ -1229,7 +1233,7 @@ function renderHomeTree(act) {
   box.querySelectorAll(".dc2").forEach(b => b.onclick = () => dirClick(b));
 }
 /* 左邊選單：跟首頁同一份清單；各關卡可以再點開看案子 */
-const SOPEN = new Set(store.get(LS_KEY + "_sopen2", ["G:see", "G:stage", "G:sign", "G:admin"]));
+const SOPEN = new Set();   // 一進網頁整組都收起來，點開的只記到關掉網頁（YU 115.12.30）
 function renderSideTree(act) {
   const box = $("#sideTree"); if (!box) return;
   const D = dirData(act), items = dirItems(D), inCase = !$("#casePage").hidden;
@@ -1237,7 +1241,7 @@ function renderSideTree(act) {
   const cs = x => "<a href='" + caseHref(x.c) + "'" + (CASE === x.c.id && inCase ? " aria-current='page'" : "") + "><span>" + esc(x.c.工程名稱 || x.c.工號) + "</span>" + (x.t.k === "late" ? "<i class='lt'>" + x.t.days + "天</i>" : "") + "</a>";
   const stage = x => { const k = "S:" + (x.t), open = SOPEN.has(k) || (inCase && x.cases.some(y => y.c.id === CASE)); return "<details class='sgp" + (x.sv ? " svk" : "") + "' data-k='" + esc(k) + "'" + (open ? " open" : "") + "><summary><i class='dot " + x.nc + "'></i><span class='tx'>" + esc(x.t) + "</span><b class='" + x.nc + "'>" + x.n + "</b></summary><div class='sl1'>" + x.cases.map(cs).join("") + "<button type='button' class='sall' " + x.a + ">這一關全部 ›</button></div></details>"; };
   box.innerHTML = DIR_G.map(([k, n]) => { const a = items.filter(x => x.g === k); return "<details class='sgrp' data-k='G:" + k + "'" + (SOPEN.has("G:" + k) ? " open" : "") + "><summary>" + n + "</summary>" + (k === "stage" ? (a.map(x => x.cases.length ? stage(x) : it(x)).join("") || "<span class='none'>沒有進行中的案件</span>") : a.map(it).join("")) + "</details>"; }).join("");
-  box.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => { d.open ? SOPEN.add(d.dataset.k) : SOPEN.delete(d.dataset.k); store.set(LS_KEY + "_sopen2", [...SOPEN]); }));
+  box.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => { d.open ? SOPEN.add(d.dataset.k) : SOPEN.delete(d.dataset.k); }));
   box.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { $("#side").classList.remove("open"); }));
   box.querySelectorAll(".sit,.sall").forEach(b => b.onclick = () => dirClick(b));
   sideCur();
@@ -2502,7 +2506,7 @@ $("#menuBtn").addEventListener("click", e => { const s = $("#side"); s.classList
 /* ---------- 新手教學（第一次自動跑，可跳過、可重看） ---------- */
 const TOUR = [
   ["#homeDir", "首頁是目錄：分「案件稽催、辦理進度、簽核及結案、系統管理」四組，點卡片直接到那一頁。每天先看「逾期待辦」。"],
-  ["#sideTree", "左邊選單跟首頁一模一樣。「辦理進度」的每一關點開看得到有哪些案子，點名字直接進專案頁。"],
+  ["#sideTree", "左邊選單跟首頁一模一樣，一開始是收起來的，點組名就打開。「辦理進度」的每一關點開看得到有哪些案子，點名字直接進專案頁。"],
   ["#homeDir [data-svp]", "要去現場會勘、看會勘照片，按這裡，再選案件。"],
   ["#addBtn", "有新的設計案，按這裡新增。"],
   ["#homeDir [data-page='sign']", "送出去等主管簽的都在這裡。主管用自己的帳號登入，會直接看到「等你簽」。"],
