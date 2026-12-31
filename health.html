@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>竹建員工個人健康管理系統 v2.24</title>
+<title>竹建員工個人健康管理系統 v2.25</title>
 <link rel="manifest" href="health.webmanifest">
 <meta name="theme-color" content="#0f6e8c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -219,11 +219,12 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 @media print{html,body{height:auto!important;overflow:visible!important}}
 #svFail{position:fixed;left:0;right:0;bottom:0;z-index:10001;background:#b3261e;color:#fff;padding:10px 16px;font-size:17px;line-height:1.5;display:flex;gap:8px 16px;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 -4px 16px rgba(0,0,0,.3)}
 #svFail .svBt{display:flex;gap:8px}#svFail button{font-size:16px;font-weight:800;border:0;border-radius:10px;padding:9px 14px;background:#fff;color:#b3261e;cursor:pointer}
-#svFailDlg,#svDraftDlg{position:fixed;inset:0;z-index:10010;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+#tabBar,#clrBar{position:sticky;top:0;z-index:10002;background:#8a5a00;color:#fff;padding:10px 16px;font-size:17px;line-height:1.5;display:flex;gap:8px 16px;align-items:center;justify-content:center;flex-wrap:wrap}#tabBar button,#clrBar button{font-size:17px;padding:8px 14px;border:0;border-radius:8px;background:#fff;color:#8a5a00;font-weight:700;cursor:pointer}
+#svFailDlg,#svDraftDlg,#expDlg,#tabDlg,#dupDlg,#clrDlg,#delDlg{position:fixed;inset:0;z-index:10010;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .svBox{background:#fff;color:#1f2d3a;border-radius:18px;max-width:460px;width:100%;padding:22px;max-height:90vh;overflow:auto;font-size:18px;line-height:1.7;border-top:8px solid #b3261e}
 .svBox .svT{font-size:23px;font-weight:800;color:#b3261e}.svBox p{margin:8px 0 12px}.svBox .btn{display:block;width:100%;margin-top:10px;font-size:18px;padding:12px}.svBox .svS{font-size:15px;color:#5b6b7a;margin:14px 0 0}
 body.svOn #saveFab,body.svOn #qaBtn,body.svOn #backBar,body.svOn #autoPill,body.svOn #svTip{margin-bottom:var(--svh,60px)}body.svOn #main{padding-bottom:calc(var(--svh,60px) + 90px)}
-@media print{#svFail,#svFailDlg,#svDraftDlg{display:none!important}}
+@media print{#svFail,#svFailDlg,#svDraftDlg,#expDlg,#tabDlg,#tabBar,#clrBar,#dupDlg,#clrDlg,#delDlg{display:none!important}}
 </style>
 </head>
 <body>
@@ -339,7 +340,7 @@ body.svOn #saveFab,body.svOn #qaBtn,body.svOn #backBar,body.svOn #autoPill,body.
     <div class="card">
       <div class="form" style="align-items:end">
         <div><label>年度</label><select id="cabYear"></select></div>
-        <div><label>選擇檔案（PDF／照片）</label><input id="cabFile" type="file" accept="application/pdf,image/*" multiple></div>
+        <div><label>選擇檔案（PDF、JPG、PNG、WebP、Excel）</label><input id="cabFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.xls,.xlsx,application/pdf,image/jpeg,image/png,image/webp,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple></div>
         <div><button class="btn" onclick="cabAdd()">📥 放進報告櫃</button></div>
       </div>
       <div id="cabMsg" style="margin-top:8px"></div>
@@ -358,24 +359,24 @@ body.svOn #saveFab,body.svOn #qaBtn,body.svOn #backBar,body.svOn #autoPill,body.
   <!-- 備份 -->
   <section class="page" id="p-backup">
     <h2>💾 備份・還原・清除</h2>
-    <div class="card"><b>備份</b>：把所有人的數值下載成一個檔案，換手機時可以還原。<br><span style="color:var(--r)">⚠️ 備份檔<b>不含報告櫃的 PDF、照片</b>，請自己另外保管。</span><br>
-      <button class="btn" style="margin-top:8px" onclick="exportData()">⬇️ 下載備份檔</button></div>
-    <div class="card"><b>還原／匯入</b>：選擇備份檔，會加進這台裝置（同名的人會合併；同一天兩台都有記的飲食會一餐一餐合併，不會蓋掉；備份檔裡的空白也不會蓋掉原本的數值）。<br>
+    <div class="card"><b>備份</b>：先選要備份誰，再下載成一個檔案。<b>換手機請選「全部」</b>。<br><span style="color:var(--r)">⚠️ 備份檔<b>不含報告櫃的 PDF、照片、Excel</b>，請自己另外保管。</span><br>
+      <button class="btn" style="margin-top:8px" onclick="exportPick()">⬇️ 下載備份檔</button></div>
+    <div class="card"><b>還原／匯入</b>：選擇備份檔，會加進這台裝置（有同名的人會先問你要合併還是另建一位；合併時，同一天兩台都有記的飲食會一餐一餐合併，不會蓋掉；備份檔裡的空白也不會蓋掉原本的數值）。<br>
       <input id="impFile" type="file" accept=".json,application/json" style="margin-top:8px"> <button class="btn" onclick="importData()">⬆️ 匯入</button>
       <div id="impMsg" style="margin-top:8px"></div></div>
     <div class="card"><b>清除</b>：刪除這台裝置上所有健康資料和報告櫃（無法復原）。<br>
-      <button class="btn red" style="margin-top:8px" onclick="clearAll()">🗑 全部清除</button></div>
+      <button class="btn red" id="clrAllBtn" style="margin-top:8px" onclick="clearAll()">🗑 全部清除</button></div>
   </section>
 
   </main>
   <aside id="diet"></aside>
 </div>
 <script>
-const APP_VER = '2.24';
+const APP_VER = '2.25';
 var dotLv = {};   // v2.23：左選單小圓燈目前的顏色，選單重畫時照這個補回去
-const WHATS_NEW = '🔴 ①總覽的「報告紅字」點一下，就會列出是哪幾項，還能直接跳到那一格 ②修正手機按了「立即更新」還一直跳提醒 ③手機上方看得到版本號';
+const WHATS_NEW = '🛡 ①匯入會先檢查，不合格的略過並告訴你幾筆；遇到同名先問要合併還是另建一位 ②開兩個分頁不會互相蓋掉資料 ③全部清除、刪除家人會確認真的刪完，失敗可以重試 ④報告櫃收 WebP，Excel 改成只能下載 ⑤以前存進來的壞年份、壞運動紀錄會略過並提示，原始資料不刪 ⑥下載到行事曆的提醒，標題不再寫病名';
 // v2.15：以前每一版的更新說明（通知只顯示 WHATS_NEW；點「看以前的更新」才開清單）
-const WHATS_OLD = [["2.23", "🛟 ①沒存成功會跳提醒，剛填的資料會留著，請先匯出備份，不要清除瀏覽器資料 ②匯入備份時，空白不會蓋掉原本的數值 ③空腹血糖低於 70 會亮紅燈（低血糖）④沒填完的項目顯示灰色「沒填完」：部分綠燈變灰色是正常的，補填就會重新判斷 ⑤確認視窗出錯時一律當作取消 ⑥匯入 Excel、CSV 更完整，聽力、B 肝表面抗體也會帶入 ⑦左邊選單和首頁四大類一打開先收合，點標題就展開 ⑧左邊選單的小圓燈不會再消失"], ["2.21", "🤖 「問 AI」說明寫清楚：問 Gemini、Claude 時，問題已經複製好，手機長按輸入框選「貼上」，電腦按 Ctrl+V"], ["2.20", "🔎 健康問答的「問 AI」多一顆「問 Perplexity」：問題會自動帶過去，答案會附網路出處，比較好查證"], ["2.19", "📺「暴瘦30斤」「熬夜猝死」這兩支影片的標題後面加上「⚠️ 身體狀況以醫師建議為準」"], ["2.18", "🤖 健康問答每個答案下面多了「問 ChatGPT／問 Claude／問 Gemini」：用你自己的帳號另開新分頁問，只帶你打的那一句（不帶健檢數值），要不要用你自己決定"], ["2.17", "🌸 月經紀錄可以選哪一天結束：按「✅ 結束了」選今天／昨天／前天／其他天；記每天狀況時也能勾「🏁 這天是最後一天」；歷次紀錄每一次都有「✏️ 改結束日」，最近一次還能按「↩️ 還沒結束」"], ["2.16", "👨👩 男生不會再看到月經、懷孕、停經的項目；⌨️ 用鍵盤 Tab 也能點首頁按鈕和卡片；📱 手機上問答、儲存按鈕不再蓋字，頂端看得到現在是誰的資料；🔠 小字放大、灰字加深；🆕 出生年會提示民國西元換算，填完健檢數值有「下一步」按鈕"], ["2.15", "🏃 運動管理頁最上面新增「運動帶給你的好處」：這週到 90、150 分鐘各換到什麼（衛福部資料）、你健檢哪幾項運動幫得上忙、最近 8 週運動量和血壓體重的變化；📺 衛教影片新增 9 支（新分類「代謝」「給家人看」），簡體標題都轉成繁體"], ["2.14", "📢 更新通知變簡單：只顯示這一版改了什麼；想看以前的更新，點通知裡的灰色小字「看以前的更新」"], ["2.13", "📢 更新通知只顯示這一版的內容，不再把以前每一版都列出來；以前的更新收在通知裡的「📜 以前的更新」，點開才看得到。如果你跳過好幾版沒開，會列出你錯過的那幾版"], ["2.12", "🌸 修正手機、電腦互傳備份時月經紀錄會變成兩筆的問題：同一次經期（同一個第 1 天）會併成一筆、每一天的紀錄合在一起；之前已經重複的，打開月經頁會自動併好"], ["2.11", "🏠 居家紀錄的血壓、血糖卡改成「上面今天、下面近 7 天平均」：今天量了哪幾次、正不正常一眼看到，還會提醒下一個該量的時段；7 天平均縮到下面的灰色小區，血糖另有 7 天小長條"], ["2.10", "🩸 居家血糖每一格下面加了色條（低血糖／正常／偏高／高），你填的數字落在哪一段會框起來，並寫「你的 122 在『正常』這段」；睡前寫明一般人沒有官方標準、只記錄。判斷標準沒有改"], ["2.9", "①🌸 月經紀錄改成「每天記」：來的那天按「🩸 今天來了」，之後每天按「✍️ 記今天的狀況」記經血量（點狀／少／中／多）、經痛、症狀、吃藥；結束那天按「✅ 今天結束了」，忘了按的話 3 天沒記會問你是不是結束了；月曆點哪天就記哪天，有記的日子有小圓點；歷次紀錄點開看每一天 ②選單和器官圖示換新：肝、胃、腎、膽、胰、大腸、小腸、膀胱、食道、子宮、皮膚、血脂改用看得懂的器官圖（以前是豆子、咖啡色圓點、大肚子），每台手機電腦看起來都一樣"], ["2.8", "①填寫頁每一列的 💰 拿掉，自費只從「⑥ 💰 新增自費項目」新增（以前標過的仍在「💰 自費健檢紀錄」）②「其他檢驗」不再出現「刪除」（那是報告上的項目，不是自費）③電腦版輸入框貼近項目名稱 ④辨色力改下拉（正常／色弱／色盲）；聽力、B 肝表面抗體、尿糖、尿潛血改下拉；尿糖、尿潛血的微量、1+ 以上照報告顯示、請依醫師判讀（沒有官方判讀標準，不標紅）；γ-GT、尿比重、尿液酸鹼值預設帶入馬偕報告的參考值，可以改 ⑤匯入的報告原文另外放在「④ 醫師意見」下面的「📄 健檢報告原文」，醫師意見欄只留你自己寫的"], ["2.7", "⑥ 新增自費項目可寫原因／數據，會顯示在「💰 自費健檢紀錄」；左側選單拿掉「燈號說明」（首頁上方已有）"], ["2.6", "①上方新增「🎨 外觀」：7 套主題色（竹建藍、櫻花粉、薄荷綠、薰衣草紫、暖陽橘、大地棕、海軍藍）＋6 套特別主題（童話夢境、海洋冒險、森林小屋、星空晚安、糖果樂園、毛孩派對），還有大字模式；點一下先預覽，滿意再套用；每個家人可以各自選；紅黃綠燈號顏色不會變"], ["2.5", "①新增大頭照：到「👤 個人檔案」選卡通頭像，或上傳自己的照片（可拖動、放大裁切），會顯示在上方名字旁、切換家人清單、首頁問候；頭像外圈顏色代表健康狀態（綠＝全部正常、黃＝有要注意、紅＝有紅燈）；照片只存在這台裝置，看診摘要和列印不會出現"], ["2.4", "①女性新增「🌸 月經紀錄」（左側「日常紀錄與管理」→ 居家紀錄下面）：記開始／結束日、經血量、經痛 0～10、症狀和處理方式（休息、熱敷、吃藥要記藥名、時段、有沒有改善），自動算週期、預測下次、月曆，異常照國際 FIGO 2018 和國健署標準提醒 ②居家血壓、居家血糖多了「💊 今天用藥」：記藥名、時段、有沒有吃，算最近 7 天有吃幾次，看診摘要會帶入 ③健康問答可以問 FIGO 2018、月經週期、經血量、經痛"], ["2.3", "①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②新增「💰 自費項目」：記下每一年自己加錢驗的項目、是否正常、費用，左側選單多了「💰 自費健檢紀錄」按年份列出和合計；填寫頁拿掉維生素 D；報告上有、系統原本沒有的項目放在「其他檢驗」；用「新增自費項目」加的放在「💰 我的自費項目」，結果用下拉選「正常、不正常、陰性、陽性」；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③匯入 Excel 更完整：尿潛血「(H)1+」、左右耳聽力、骨密度（沒有 T 值時照報告結論判斷，③ 新增「骨密度結論」）、肝內鈣化點、睡眠時數都會帶進來；Excel 其他內容（理學檢查、工作經歷、自覺症狀、FRS 風險…）全部照原文寫進「醫師意見・其他發現」，異常的標 ⚠；FRS 分數不再被當成新項目"], ["2.2", "外食 265 道、自動標籤、器官卡片影片位置修正"]];
+const WHATS_OLD = [["2.24", "🔴 ①總覽的「報告紅字」點一下，就會列出是哪幾項，還能直接跳到那一格 ②修正手機按了「立即更新」還一直跳提醒 ③手機上方看得到版本號"], ["2.23", "🛟 ①沒存成功會跳提醒，剛填的資料會留著，請先匯出備份，不要清除瀏覽器資料 ②匯入備份時，空白不會蓋掉原本的數值 ③空腹血糖低於 70 會亮紅燈（低血糖）④沒填完的項目顯示灰色「沒填完」：部分綠燈變灰色是正常的，補填就會重新判斷 ⑤確認視窗出錯時一律當作取消 ⑥匯入 Excel、CSV 更完整，聽力、B 肝表面抗體也會帶入 ⑦左邊選單和首頁四大類一打開先收合，點標題就展開 ⑧左邊選單的小圓燈不會再消失"], ["2.21", "🤖 「問 AI」說明寫清楚：問 Gemini、Claude 時，問題已經複製好，手機長按輸入框選「貼上」，電腦按 Ctrl+V"], ["2.20", "🔎 健康問答的「問 AI」多一顆「問 Perplexity」：問題會自動帶過去，答案會附網路出處，比較好查證"], ["2.19", "📺「暴瘦30斤」「熬夜猝死」這兩支影片的標題後面加上「⚠️ 身體狀況以醫師建議為準」"], ["2.18", "🤖 健康問答每個答案下面多了「問 ChatGPT／問 Claude／問 Gemini」：用你自己的帳號另開新分頁問，只帶你打的那一句（不帶健檢數值），要不要用你自己決定"], ["2.17", "🌸 月經紀錄可以選哪一天結束：按「✅ 結束了」選今天／昨天／前天／其他天；記每天狀況時也能勾「🏁 這天是最後一天」；歷次紀錄每一次都有「✏️ 改結束日」，最近一次還能按「↩️ 還沒結束」"], ["2.16", "👨👩 男生不會再看到月經、懷孕、停經的項目；⌨️ 用鍵盤 Tab 也能點首頁按鈕和卡片；📱 手機上問答、儲存按鈕不再蓋字，頂端看得到現在是誰的資料；🔠 小字放大、灰字加深；🆕 出生年會提示民國西元換算，填完健檢數值有「下一步」按鈕"], ["2.15", "🏃 運動管理頁最上面新增「運動帶給你的好處」：這週到 90、150 分鐘各換到什麼（衛福部資料）、你健檢哪幾項運動幫得上忙、最近 8 週運動量和血壓體重的變化；📺 衛教影片新增 9 支（新分類「代謝」「給家人看」），簡體標題都轉成繁體"], ["2.14", "📢 更新通知變簡單：只顯示這一版改了什麼；想看以前的更新，點通知裡的灰色小字「看以前的更新」"], ["2.13", "📢 更新通知只顯示這一版的內容，不再把以前每一版都列出來；以前的更新收在通知裡的「📜 以前的更新」，點開才看得到。如果你跳過好幾版沒開，會列出你錯過的那幾版"], ["2.12", "🌸 修正手機、電腦互傳備份時月經紀錄會變成兩筆的問題：同一次經期（同一個第 1 天）會併成一筆、每一天的紀錄合在一起；之前已經重複的，打開月經頁會自動併好"], ["2.11", "🏠 居家紀錄的血壓、血糖卡改成「上面今天、下面近 7 天平均」：今天量了哪幾次、正不正常一眼看到，還會提醒下一個該量的時段；7 天平均縮到下面的灰色小區，血糖另有 7 天小長條"], ["2.10", "🩸 居家血糖每一格下面加了色條（低血糖／正常／偏高／高），你填的數字落在哪一段會框起來，並寫「你的 122 在『正常』這段」；睡前寫明一般人沒有官方標準、只記錄。判斷標準沒有改"], ["2.9", "①🌸 月經紀錄改成「每天記」：來的那天按「🩸 今天來了」，之後每天按「✍️ 記今天的狀況」記經血量（點狀／少／中／多）、經痛、症狀、吃藥；結束那天按「✅ 今天結束了」，忘了按的話 3 天沒記會問你是不是結束了；月曆點哪天就記哪天，有記的日子有小圓點；歷次紀錄點開看每一天 ②選單和器官圖示換新：肝、胃、腎、膽、胰、大腸、小腸、膀胱、食道、子宮、皮膚、血脂改用看得懂的器官圖（以前是豆子、咖啡色圓點、大肚子），每台手機電腦看起來都一樣"], ["2.8", "①填寫頁每一列的 💰 拿掉，自費只從「⑥ 💰 新增自費項目」新增（以前標過的仍在「💰 自費健檢紀錄」）②「其他檢驗」不再出現「刪除」（那是報告上的項目，不是自費）③電腦版輸入框貼近項目名稱 ④辨色力改下拉（正常／色弱／色盲）；聽力、B 肝表面抗體、尿糖、尿潛血改下拉；尿糖、尿潛血的微量、1+ 以上照報告顯示、請依醫師判讀（沒有官方判讀標準，不標紅）；γ-GT、尿比重、尿液酸鹼值預設帶入馬偕報告的參考值，可以改 ⑤匯入的報告原文另外放在「④ 醫師意見」下面的「📄 健檢報告原文」，醫師意見欄只留你自己寫的"], ["2.7", "⑥ 新增自費項目可寫原因／數據，會顯示在「💰 自費健檢紀錄」；左側選單拿掉「燈號說明」（首頁上方已有）"], ["2.6", "①上方新增「🎨 外觀」：7 套主題色（竹建藍、櫻花粉、薄荷綠、薰衣草紫、暖陽橘、大地棕、海軍藍）＋6 套特別主題（童話夢境、海洋冒險、森林小屋、星空晚安、糖果樂園、毛孩派對），還有大字模式；點一下先預覽，滿意再套用；每個家人可以各自選；紅黃綠燈號顏色不會變"], ["2.5", "①新增大頭照：到「👤 個人檔案」選卡通頭像，或上傳自己的照片（可拖動、放大裁切），會顯示在上方名字旁、切換家人清單、首頁問候；頭像外圈顏色代表健康狀態（綠＝全部正常、黃＝有要注意、紅＝有紅燈）；照片只存在這台裝置，看診摘要和列印不會出現"], ["2.4", "①女性新增「🌸 月經紀錄」（左側「日常紀錄與管理」→ 居家紀錄下面）：記開始／結束日、經血量、經痛 0～10、症狀和處理方式（休息、熱敷、吃藥要記藥名、時段、有沒有改善），自動算週期、預測下次、月曆，異常照國際 FIGO 2018 和國健署標準提醒 ②居家血壓、居家血糖多了「💊 今天用藥」：記藥名、時段、有沒有吃，算最近 7 天有吃幾次，看診摘要會帶入 ③健康問答可以問 FIGO 2018、月經週期、經血量、經痛"], ["2.3", "①心臟新增 7 支高血壓衛教影片（總覽心臟卡片「📺 看影片」、衛教影片頁「❤️ 心臟・血管」）②新增「💰 自費項目」：記下每一年自己加錢驗的項目、是否正常、費用，左側選單多了「💰 自費健檢紀錄」按年份列出和合計；填寫頁拿掉維生素 D；報告上有、系統原本沒有的項目放在「其他檢驗」；用「新增自費項目」加的放在「💰 我的自費項目」，結果用下拉選「正常、不正常、陰性、陽性」；打字的舊資料「不正常」「疑似」也會判成異常，看不懂的字顯示「？請確認」；陽性、異常改標紅底「⚠」，不再寫偏高或 ↑；歷年彙整也看得到陰陽、正常異常的結果 ③匯入 Excel 更完整：尿潛血「(H)1+」、左右耳聽力、骨密度（沒有 T 值時照報告結論判斷，③ 新增「骨密度結論」）、肝內鈣化點、睡眠時數都會帶進來；Excel 其他內容（理學檢查、工作經歷、自覺症狀、FRS 風險…）全部照原文寫進「醫師意見・其他發現」，異常的標 ⚠；FRS 分數不再被當成新項目"], ["2.2", "外食 265 道、自動標籤、器官卡片影片位置修正"]];
 const LS_DB = 'zjHealth_v2';
 const LS_OLD = 'zjHealth_v1';
 
@@ -387,10 +388,11 @@ let svDraft = null, svRestored = false;
 function svBad(){ return Object.keys(lsBad).length > 0; }
 function svHash(s){ let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ':' + h; }
 function lsSet(k, v){
-  const w = LS_WATCH.test(k), was = svBad(); let ok = true;
-  try{ localStorage.setItem(k, JSON.stringify(v)); delete lsBad[k]; }catch(e){ ok = false; if (w) lsBad[k] = v; }
+  const w = LS_WATCH.test(k), was = svBad(); let ok = true; if (/^zjHealth/.test(k) && cabOff()){ barPaint(); return false; }   // 存檔前比對清除記號：清除中、或記號和開頁時不同，什麼都不寫
+  try{ localStorage.setItem(k, JSON.stringify(k === LS_DB ? dbOut(v) : v)); delete lsBad[k]; }catch(e){ ok = false; if (w) lsBad[k] = v; }
   if (k === LS_DB){ try{ // 沒存成功：另外在這個分頁留一份草稿，重新整理也救得回來
-    if (!ok) sessionStorage.setItem(SV_DRAFT, JSON.stringify({h: svHash(localStorage.getItem(LS_DB) || ''), db: v})); else if (!svDraft) sessionStorage.removeItem(SV_DRAFT); }catch(e){} }
+    if (!ok && cabOff()){ delete lsBad[k]; barPaint(); return false; }   // 存草稿前再比對一次；c＝這份草稿屬於哪一次清除之後
+    if (!ok) sessionStorage.setItem(SV_DRAFT, JSON.stringify({h: svHash(localStorage.getItem(LS_DB) || ''), db: dbOut(v), t: Date.now(), c: dbClr})); else if (!svDraft) sessionStorage.removeItem(SV_DRAFT); }catch(e){} }
   if (w && (was || !ok)) svShow(!was && !ok);
   return ok;
 }
@@ -398,7 +400,7 @@ function svShow(pop){ // 下方紅色提醒條：存成功才會消失
   if (!document.body) return; let b = document.getElementById('svFail');
   if (!svBad()){ if (b) b.remove(); svDlgClose(); document.body.classList.remove('svOn'); return; }
   if (!b){ b = document.createElement('div'); b.id = 'svFail'; b.setAttribute('role', 'alert');
-    b.innerHTML = '<span>⚠️ <b>剛填的資料還沒有存成功。先匯出備份，不要清除瀏覽器資料</b>，也不要關掉這一頁<small style="display:block;font-size:15px">備份不含報告櫃的 PDF、照片</small></span><span class="svBt"><button type="button" onclick="svRetry()">🔄 重新儲存</button><button type="button" onclick="exportData()">⬇️ 匯出備份</button></span>'; document.body.appendChild(b); }
+    b.innerHTML = '<span>⚠️ <b>剛填的資料還沒有存成功。先匯出備份，不要清除瀏覽器資料</b>，也不要關掉這一頁<small style="display:block;font-size:15px">備份不含報告櫃的 PDF、照片、Excel</small></span><span class="svBt"><button type="button" onclick="svRetry()">🔄 重新儲存</button><button type="button" onclick="exportData()">⬇️ 匯出備份（含全家）</button><small style="align-self:center;font-size:15px;font-weight:700">含所有家人資料，勿轉傳</small></span>'; document.body.appendChild(b); }
   document.body.classList.add('svOn'); document.documentElement.style.setProperty('--svh', b.offsetHeight + 'px');
   if (pop) svDlg();
 }
@@ -406,28 +408,93 @@ function svDlgClose(){ const d = document.getElementById('svFailDlg'); if (d) d.
 function svDlg(again){ svDlgClose();
   document.body.insertAdjacentHTML('beforeend', '<div id="svFailDlg" role="alertdialog" aria-modal="true"><div class="svBox"><div class="svT">⚠️ ' + (again ? '還是沒有存成功' : '剛剛沒有存成功') + '</div>'
     + '<p>別擔心，你剛填的資料<b>還在這一頁上</b>。<b>先匯出備份，不要清除瀏覽器資料</b>，也不要關掉或重新整理：</p>'
-    + '<button type="button" class="btn" onclick="svRetry()">🔄 重新儲存</button><button type="button" class="btn" onclick="exportData()">⬇️ 匯出備份（下載成檔案）</button><button type="button" class="btn ghost" onclick="svDlgClose()">先關掉這個提醒</button>'
-    + '<p class="svS">常見原因：用無痕模式、瀏覽器的儲存空間滿了，或瀏覽器設定不准網站存資料。一直存不進去，就先按「匯出備份」，之後到「💾 備份・還原」匯入回來。<br>⚠️ 備份<b>不含報告櫃的 PDF、照片</b>，請自己另外保管。</p></div></div>'); }
-function svRetry(){ Object.keys(lsBad).forEach(k => { if (k !== LS_DB) lsSet(k, lsBad[k]); }); saveDB();
+    + '<button type="button" class="btn" onclick="svRetry()">🔄 重新儲存</button><button type="button" class="btn" onclick="exportData()">⬇️ 匯出備份（含全家）</button><small style="display:block;text-align:center;font-size:15px;font-weight:700;color:#b3261e;margin-top:4px">含所有家人資料，勿轉傳</small><button type="button" class="btn ghost" onclick="svDlgClose()">先關掉這個提醒</button>'
+    + '<p class="svS">常見原因：用無痕模式、瀏覽器的儲存空間滿了，或瀏覽器設定不准網站存資料。一直存不進去，就先按「匯出備份」，之後到「💾 備份・還原」匯入回來。<br>⚠️ 備份<b>不含報告櫃的 PDF、照片、Excel</b>，請自己另外保管。</p></div></div>'); }
+function svRetry(){ if (cabOff()){ tabDlg(); return; } Object.keys(lsBad).forEach(k => { if (k !== LS_DB) lsSet(k, lsBad[k]); }); saveDB();
   if (svBad()) svDlg(true); else if (typeof saveFx === 'function') saveFx('剛剛沒存到的資料已經補存好了'); }
 function svDraftDone(){ svDraft = null; try{ sessionStorage.removeItem(SV_DRAFT); }catch(e){} const d = document.getElementById('svDraftDlg'); if (d) d.remove(); }
 window.addEventListener('beforeunload', e => { if (svBad()){ e.preventDefault(); e.returnValue = ''; } });
-let DB = lsGet(LS_DB, null) || {active:'', profiles:{}};
-function saveDB(){ return lsSet(LS_DB, DB); }
+// 兩個分頁：記住「這一頁上次讀到／存進去的內容」，存檔前先比對；不一樣＝別的分頁改過，就不存、提醒重新整理
+// LS_CLR：清除記號，每次全部清除都換一個新的，永久留著，用來擋舊分頁和舊草稿
+// LS_PEND：「清除中」，本機資料和報告櫃都確認刪完才拿掉；有它的時候，所有分頁都不能存
+const LS_CLR = 'zjHealth_clr', LS_PEND = 'zjHealth_clrPend';
+function clrPend(){ try{ return !!localStorage.getItem(LS_PEND); }catch(e){ return false; } }
+function clrBar(){ if (!document.body || document.getElementById('clrBar')) return; const b = document.createElement('div'); b.id = 'clrBar'; b.setAttribute('role', 'alert');
+  b.innerHTML = '<span>⚠️ <b>清除未完成</b>，刪完之前，現在填的不會存。</span><button type="button" onclick="clrGo(1)">🔄 繼續清除</button>'; document.body.prepend(b); }
+function barPaint(){ ['tabBar', 'clrBar'].forEach(i => { const d = document.getElementById(i); if (d) d.remove(); }); svCut(); if (clrPend()) clrBar(); else if (tabStale()) tabBar(); }
+function svCut(){ // 清除中：草稿留著，但收起「重新儲存、匯出、下載草稿」；已經清除完：這一頁沒存到的和舊草稿都丟掉
+  if (!cabOff()){ if (svBad()) svShow(); return; }
+  if (!clrPend()){ Object.keys(lsBad).forEach(k => delete lsBad[k]); svDraftDone(); }
+  ['svFail', 'svFailDlg', 'svDraftDlg'].forEach(i => { const d = document.getElementById(i); if (d) d.remove(); }); if (document.body) document.body.classList.remove('svOn'); }
+let dbBase = null, dbClr = null; try{ dbBase = localStorage.getItem(LS_DB); dbClr = localStorage.getItem(LS_CLR); }catch(e){}
+function tabCleared(){ try{ return localStorage.getItem(LS_CLR) !== dbClr; }catch(e){ return false; } }
+function dbCore(s){ // 比對用：改成 0、取消勾選、清空都算有改。只有系統開頁時自動補的空格子不算：空的清單、整天都沒記的那一天（喝水 0）
+  const f = v => { if (Array.isArray(v)) return v.length ? v.map(x => { const y = f(x); return y === undefined ? null : y; }) : undefined; if (v && typeof v === 'object'){ const o = {}; Object.keys(v).sort().forEach(q => { const y = f(v[q]); if (y !== undefined) o[q] = y; }); const n = Object.keys(o); return !n.length || (n.length === 1 && o.water === 0) ? undefined : o; } return v; };
+  return JSON.stringify(f(JSON.parse(s || 'null'))); }
+function tabStale(){ try{ if (cabOff()) return true; const cur = localStorage.getItem(LS_DB); if (cur === dbBase) return false; if (cur === null || dbBase === null || dbCore(cur) !== dbCore(dbBase)) return true; dbBase = cur; return false; }catch(e){ return false; } }
+function tabBar(){ if (!document.body || document.getElementById('tabBar')) return; const b = document.createElement('div'); b.id = 'tabBar'; b.setAttribute('role', 'alert');
+  b.innerHTML = '<span>⚠️ <b>' + (tabCleared() ? '資料已經在另一個分頁全部清除' : '另一個分頁改過資料了') + '</b>，這一頁是舊的，現在填的不會存。</span><button type="button" onclick="location.reload()">🔄 重新整理</button>'; document.body.prepend(b); }
+function tabDlgClose(){ const d = document.getElementById('tabDlg'); if (d) d.remove(); }
+function tabDlg(){ if (clrPend()){ barPaint(); if (!document.getElementById('clrDlg')) clrDlg(clrBusy ? clrAt : clrTail ? 'tail' : clrLeft() ? 'part' : 'cab'); return; } tabBar(); if (!document.body) return; tabDlgClose(); const c = tabCleared();
+  document.body.insertAdjacentHTML('beforeend', '<div id="tabDlg" role="alertdialog" aria-modal="true"><div class="svBox"><div class="svT">⚠️ ' + (c ? '資料已經全部清除' : '另一個分頁改過資料了') + '</div>'
+    + (c ? '<p>你在另一個分頁按了「清除」，所以這一頁的舊資料<b>不會再存回去</b>。請重新整理。</p>' : '<p>為了不蓋掉另一個分頁的資料，<b>剛剛這一步沒有存</b>。請重新整理，看到最新的資料後再填一次。</p>')
+    + '<button type="button" class="btn" onclick="location.reload()">🔄 重新整理</button>'
+    + (c ? '' : '<button type="button" class="btn ghost" onclick="exportData()">⬇️ 先匯出這一頁的資料（含全家）</button><small style="display:block;text-align:center;font-size:15px;font-weight:700;color:#b3261e;margin-top:4px">含所有家人資料，勿轉傳</small>')
+    + '<button type="button" class="btn ghost" onclick="tabDlgClose()">先關掉這個提醒</button></div></div>'); }
+window.addEventListener('storage', e => { if (![LS_DB, LS_CLR, LS_PEND, null].includes(e.key)) return; barPaint(); const cd = document.getElementById('clrDlg'); if (cd && !clrPend() && ['run', 'part', 'wait', 'cab', 'tail'].includes(cd.dataset.st)) clrOver(); if (cabOff()) renderCab(); if (document.getElementById('tabDlg')){ tabDlgClose(); if (tabStale()) tabDlg(); } });   // 舊報告清單也馬上收掉
+// 以前就存在這台的壞年份、壞運動紀錄：開頁先收到 oldBad，畫面和計算都碰不到；存檔、匯出時由 dbOut 照原樣放回原位，不刪
+let oldBad = [], dbHold = 0;   // dbHold：Excel 帶入做到一半時先不存，全部做完才存一次
+const isO = v => !!v && typeof v === 'object' && !Array.isArray(v), OWN = (o, k) => Object.prototype.hasOwnProperty.call(o, k), putOwn = (o, k, v) => Object.defineProperty(o, k, {value:v, enumerable:true, configurable:true, writable:true});
+function dbIn(D){ oldBad = []; if (!isO(D.profiles)) return D;
+  Object.keys(D.profiles).forEach(id => { const p = D.profiles[id]; if (!isO(p)) return; const no = (at, k, v, x) => oldBad.push(Object.assign({id, at, k, v, w:'年份'}, x));
+    if (!mgNil(p.cur) && !ckYear(p.cur)){ const v = p.cur, ok = isO(p.years) ? Object.keys(p.years).filter(y => ckYear(y) && isO(p.years[y])).map(Number) : []; p.cur = ok.length ? Math.max(...ok) : rocYear(); no([], 'cur', v, {rep:p.cur}); }
+    ['years', 'habHist', 'paid'].forEach(k => { if (!mgNil(p[k]) && !isO(p[k])){ no([], k, p[k]); p[k] = {}; } if (mgNil(p[k])){ if (k === 'years') p.years = {}; return; }
+      Object.keys(p[k]).forEach(y => { const v = p[k][y]; if (!ckYear(y) || !isO(v)){ no([k], y, v); delete p[k][y]; return; }
+        if (k === 'paid') Object.keys(v).forEach(q => { if (!isO(v[q])){ no([k, y], q, v[q], {w:'自費紀錄'}); delete v[q]; } }); }); }); });
+  return D; }
+function mgNil(v){ return v === undefined || v === null; }
+function exOk(e){ return isO(e) && typeof e.t === 'string' && ['L','M','V','S','F'].includes(e.lv) && (mgNil(e.m) || ((typeof e.m === 'number' || typeof e.m === 'string') && isFinite(Number(e.m)))) && (!window.EX_IDS || OWN(window.EX_IDS, e.t)); }
+function dbInEx(D){ // 運動代號表準備好才檢查
+  Object.keys(D.profiles || {}).forEach(id => { const g = (D.profiles[id] || {}).diary; if (isO(g)) Object.keys(g).forEach(d => { const x = g[d]; if (!isO(x) || mgNil(x.exLog)) return;
+    if (!Array.isArray(x.exLog)){ oldBad.push({id, at:['diary', d], k:'exLog', v:x.exLog, w:'運動'}); delete x.exLog; return; }
+    if (x.exLog.every(exOk)) return; x.exLog.forEach((e, i) => { if (!exOk(e)) oldBad.push({id, at:['diary', d], k:'exLog', i, v:e, w:'運動'}); }); x.exLog = x.exLog.filter(exOk); }); }); }
+function dbOut(D){ // 要存、要匯出時：另做一份，把壞的放回原位；原位已經填了新的，就改放 oldBad 欄，兩個都留
+  const L = D && isO(D.profiles) ? oldBad.filter(b => OWN(D.profiles, b.id)) : []; if (!L.length) return D; const o = JSON.parse(JSON.stringify(D)), nul = v => mgNil(v) || (isO(v) && !Object.keys(v).length);
+  L.forEach(b => { const p = o.profiles[b.id]; let t = p; b.at.forEach(a => { t = isO(t) && OWN(t, a) ? t[a] : null; });
+    if (b.i !== undefined){ if (t && (mgNil(t.exLog) || Array.isArray(t.exLog))){ t.exLog = t.exLog || []; t.exLog.splice(Math.min(b.i, t.exLog.length), 0, b.v); return; } }
+    else if (b.rep !== undefined){ if (p.cur === b.rep){ p.cur = b.v; return; } }
+    else if (t && (!OWN(t, b.k) || nul(t[b.k]))){ putOwn(t, b.k, b.v); return; }
+    if (!isO(p.oldBad)) p.oldBad = {}; putOwn(p.oldBad, b.at.concat(b.k, b.i === undefined ? [] : b.i).join('.'), b.v); });
+  return o; }
+const badSeen = {};
+function badNote(){ // 頁面最上面的提示：只講現在看的這個人
+  const m = document.getElementById('main'), old = document.getElementById('badBar'); if (old) old.remove(); const L = oldBad.filter(b => b.id === DB.active && OWN(DB.profiles, b.id)); if (!m || !L.length || badSeen[DB.active]) return;
+  const nm = b => b.w === '運動' ? '運動 ' + b.at[1] + (isO(b.v) && typeof b.v.t === 'string' ? '「' + b.v.t.slice(0, 20) + '」' : '') : b.w + '「' + String(b.k === 'cur' ? b.v : b.k).slice(0, 20) + '」';
+  m.insertAdjacentHTML('afterbegin', '<div id="badBar" class="noPrint" role="status" style="background:#fff4e0;border:1px solid #e9b44c;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:16px">⚠️ <b>有 ' + L.length + ' 筆舊資料格式不對，先略過不顯示</b>：' + esc(L.slice(0, 5).map(nm).join('、')) + (L.length > 5 ? '…' : '') + '。<br>原始資料還留在這台裝置，沒有刪除，也不列入計算。 <button type="button" class="btn ghost" onclick="badSeen[DB.active]=1;badNote()">知道了</button></div>'); }
+let DB = dbIn((clrPend() ? null : lsGet(LS_DB, null)) || {active:'', profiles:{}});   // 清除中：剩下的舊資料不再讀進來
+// 待刪除：DB.del = {人員代號: 時間}。標了就當作這個人不存在；報告刪完才真的把人移除
+function isDel(id, D){ D = D || DB; return !!(D.del && Object.prototype.hasOwnProperty.call(D.del, id)); }
+function liveIds(D){ D = D || DB; return Object.keys(D.profiles || {}).filter(id => !isDel(id, D)); }
+function dbTry(next){ // 直接存一份；失敗就回傳 false，畫面上的資料不變
+  if (tabStale()){ tabDlg(); return false; }
+  try{ localStorage.setItem(LS_DB, JSON.stringify(dbOut(next))); dbBase = localStorage.getItem(LS_DB); }catch(e){ return false; }
+  if (lsBad[LS_DB]){ delete lsBad[LS_DB]; svShow(); } if (!svDraft) try{ sessionStorage.removeItem(SV_DRAFT); }catch(e){} return true; }
+function saveDB(){ if (dbHold) return true; if (tabStale()){ tabDlg(); return false; } const r = lsSet(LS_DB, DB); if (r) try{ dbBase = localStorage.getItem(LS_DB); }catch(e){} return r; }
 // 上次沒存成功就重新整理：草稿還在就補回來；如果這段時間資料已被別的分頁改過，不自動蓋，改成讓同仁下載
-(function(){ try{ const s = sessionStorage.getItem(SV_DRAFT); if (!s) return; const o = JSON.parse(s); if (!o || !o.db || !o.db.profiles) return;
-  if (o.h === svHash(localStorage.getItem(LS_DB) || '')){ DB = o.db; svRestored = true; saveDB(); } else svDraft = o.db; }catch(e){} })();
+(function(){ try{ const s = sessionStorage.getItem(SV_DRAFT); if (!s) return; const o = JSON.parse(s); if (!o || !o.db || !o.db.profiles) return; if (clrPend()) return;   // 清除中：草稿留著，但不復原、不給下載
+  if ((o.c === undefined ? null : o.c) !== dbClr){ sessionStorage.removeItem(SV_DRAFT); return; }   // 清除記號不同＝清除前的草稿：丟掉（舊版的草稿沒有記號，只有從沒清除過才算相同）
+  if (o.h === svHash(localStorage.getItem(LS_DB) || '')){ DB = dbIn(o.db); svRestored = true; saveDB(); } else svDraft = o.db; }catch(e){} })();
 setTimeout(() => {
   if (svRestored && !svBad() && typeof saveFx === 'function') saveFx('上次沒存成功的資料，已經補存好了');
-  if (svDraft) document.body.insertAdjacentHTML('beforeend', '<div id="svDraftDlg" role="alertdialog" aria-modal="true"><div class="svBox"><div class="svT">📄 有一份上次沒存成功的資料</div><p>後來這台裝置的資料又改過，所以<b>沒有自動蓋上去</b>。你可以先下載，再到「💾 備份・還原」匯入。（不含報告櫃的 PDF、照片）</p><button type="button" class="btn" onclick="exportData(svDraft)">⬇️ 下載那份資料</button><button type="button" class="btn ghost" onclick="svDraftDone()">不用了，關掉</button></div></div>');
+  if (svDraft) document.body.insertAdjacentHTML('beforeend', '<div id="svDraftDlg" role="alertdialog" aria-modal="true"><div class="svBox"><div class="svT">📄 有一份上次沒存成功的資料</div><p>後來這台裝置的資料又改過，所以<b>沒有自動蓋上去</b>。你可以先下載，再到「💾 備份・還原」匯入。（不含報告櫃的 PDF、照片、Excel）</p><button type="button" class="btn" onclick="exportData(svDraft)">⬇️ 下載那份資料（含全家）</button><small style="display:block;text-align:center;font-size:15px;font-weight:700;color:#b3261e;margin-top:4px">含所有家人資料，勿轉傳</small><button type="button" class="btn ghost" onclick="svDraftDone()">不用了，關掉</button></div></div>');
 }, 900);
 function rocYear(){ return new Date().getFullYear() - 1911; }
-function prof(){ return DB.profiles[DB.active] || null; }
+function prof(){ if (isDel(DB.active)) DB.active = liveIds()[0] || ''; const p = DB.profiles[DB.active] || null; if (p && typeof p.cur !== 'number') p.cur = ckYear(p.cur) ? Number(p.cur) : rocYear(); return p; }
 function curVals(){ const p = prof(); if (!p) return null; if (!p.years[p.cur]) p.years[p.cur] = {}; return p.years[p.cur]; }
 // 舊版 v1 資料搬家
 (function migrate(){
   const old = lsGet(LS_OLD, null);
-  if (old && Object.keys(old).length && !Object.keys(DB.profiles).length){
+  if (!clrPend() && old && Object.keys(old).length && !Object.keys(DB.profiles).length){
     const id = 'p' + Date.now(); const y = rocYear();
     const v = Object.assign({}, old); const sex = v.sex || ''; delete v.sex; delete v.age;
     DB.profiles[id] = {nick:'我', by:'', blood:'', sex, years:{[y]: v}, cur:y};
@@ -876,12 +943,13 @@ function buildSide(){
   });
   document.getElementById('side').innerHTML = h;
 }
+function idk(s){ return String(s === undefined || s === null ? '' : s).replace(/[^\w:.\-]/g, ''); }   // 日期、代號要放進按鈕指令時用：引號、括號一律拿掉
 function esc(s){ return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fieldHtml(k){
   if (k === 'sex') return '<div><label>性別</label><div style="padding:8px 0">' + (S.sex === 'm' ? '男' : S.sex === 'f' ? '女' : '<a href="javascript:go(\'profile\')">到個人檔案設定</a>') + '</div></div>';
   const it = ITEM[k];
   if (k === 'uprot') return '<div><label>尿蛋白</label><select data-k="uprot"><option value="">未填</option><option value="neg">Negative 陰性</option><option value="tr">Trace 微量</option><option value="pos">+ 以上（陽性）</option></select></div>';
-  return '<div><label>' + it[1] + ' <span class="unit">' + it[3] + '</span></label><input data-k="' + k + '" inputmode="decimal" autocomplete="off"></div>';
+  return '<div><label>' + esc(it[1]) + ' <span class="unit">' + esc(it[3]) + '</span></label><input data-k="' + esc(k) + '" inputmode="decimal" autocomplete="off"></div>';
 }
 function buildMods(){
   let h = '';
@@ -907,8 +975,8 @@ function buildItemForm(){
     const k = it[0];
     const inp = k === 'uprot'
       ? '<select data-k="uprot"><option value="">未填</option><option value="neg">Negative 陰性</option><option value="tr">Trace 微量</option><option value="pos">+ 以上（陽性）</option></select>'
-      : '<input data-k="' + k + '" inputmode="decimal" autocomplete="off">';
-    h += '<div class="itemrow"><div class="lb">' + it[1] + ' <small>' + it[2] + (it[3] ? '（' + it[3] + '）' : '') + '</small></div><div>' + inp + '</div><div class="ref">' + refTxt(it, S.sex) + '</div><div class="hl" id="hl-' + k + '"></div></div>';
+      : '<input data-k="' + esc(k) + '" inputmode="decimal" autocomplete="off">';
+    h += '<div class="itemrow"><div class="lb">' + esc(it[1]) + ' <small>' + esc(it[2]) + (it[3] ? '（' + esc(it[3]) + '）' : '') + '</small></div><div>' + inp + '</div><div class="ref">' + refTxt(it, S.sex) + '</div><div class="hl" id="hl-' + esc(k) + '"></div></div>';
   });
   document.getElementById('itemForm').innerHTML = h;
 }
@@ -930,14 +998,14 @@ function addYear(){
 /* ---------- 個人檔案 ---------- */
 let editingId = null;
 function renderProfiles(){
-  const ids = Object.keys(DB.profiles);
-  document.getElementById('profList').innerHTML = ids.length ? ids.map(id => {
+  const ids = liveIds();
+  document.getElementById('profList').innerHTML = Object.keys(DB.del || {}).map(id => '<div class="res y">🗑 「' + esc((DB.profiles[id] || {}).nick || '') + '」還沒刪完　<button class="btn" onclick="delRun(\'' + idk(id) + '\')">🔄 繼續刪除</button></div>').join('') + (ids.length ? ids.map(id => {
     const p = DB.profiles[id]; const ys = Object.keys(p.years).length;
     return '<div class="prof' + (id === DB.active ? ' on' : '') + '"><div class="av">' + esc((p.nick || '?').slice(0,1)) + '</div><div style="flex:1"><b>' + esc(p.nick) + '</b>' + (id === DB.active ? '　<span class="tag g">使用中</span>' : '')
       + '<div style="font-size:15px;color:var(--sub)">' + (p.by ? '民國 ' + esc(p.by) + ' 年' + (p.bm ? esc(p.bm) + ' 月' + (p.bd ? esc(p.bd) + ' 日' : '') : '') + '生・現在 ' + ageNow(p) + ' 歲' : '未填出生年') + '・' + (p.blood ? esc(p.blood) + ' 型' : '血型未填') + '・' + (p.sex === 'm' ? '男' : p.sex === 'f' ? '女' : '性別未填') + '・' + ys + ' 個年度</div></div>'
       + (id === DB.active ? '' : '<button class="btn" onclick="useProfile(\'' + id + '\')">切換</button>')
       + '<button class="btn ghost" onclick="editProfile(\'' + id + '\')">編輯</button><button class="btn ghost" onclick="delProfile(\'' + id + '\')">刪除</button></div>';
-  }).join('') : '<div class="res n">還沒有個人檔案，先在下面建一個。</div>';
+  }).join('') : '<div class="res n">還沒有個人檔案，先在下面建一個。</div>');
 }
 function editProfile(id){
   editingId = id; const p = id ? DB.profiles[id] : {nick:'', by:'', blood:'', sex:'', act:'l', stone:false, docLimit:false};
@@ -961,11 +1029,32 @@ function saveProfile(){
   const isNew = !editingId; saveDB(); editProfile(null); refreshAll(); go(isNew ? 'input' : 'home');
 }
 function useProfile(id){ DB.active = id; saveDB(); refreshAll(); go('home'); }
+/* 刪除家人，分 3 步，每一步都存好才做下一步；中途關掉，下次開啟會接著刪
+   ① 先存「待刪除」 ② 用同一個交易把這個人的報告刪光 ③ 最後才移除這個人 */
 function delProfile(id){
-  if (!confirmBox('確定刪除「' + DB.profiles[id].nick + '」的所有資料？（無法復原）')) return;
-  delete DB.profiles[id]; if (DB.active === id) DB.active = Object.keys(DB.profiles)[0] || '';
-  saveDB(); cabDeleteProfile(id); refreshAll();
+  const p = DB.profiles[id]; if (!p || isDel(id)) return; if (tabStale()){ tabDlg(); return; }
+  if (!confirmBox('確定刪除「' + p.nick + '」的所有資料和報告？（無法復原）')) return;
+  const next = Object.assign({}, DB, {del: Object.assign({}, DB.del, {[id]: Date.now()})}); if (next.active === id) next.active = liveIds(next)[0] || '';
+  if (!dbTry(next)){ if (!tabStale()) delDlg(id, 'mark'); return; }
+  DB.del = next.del; DB.active = next.active; refreshAll(); return delRun(id);
 }
+const delBusy = {};
+async function delRun(id){
+  if (!isDel(id) || delBusy[id]) return; if (tabStale()){ tabDlg(); return; } delBusy[id] = 1; delDlgClose();
+  try{
+    try{ await idbDelPid(id); }catch(e){ delDlg(id, 'file'); return; }
+    const next = Object.assign({}, DB, {profiles: Object.assign({}, DB.profiles), del: Object.assign({}, DB.del)}), nick = (DB.profiles[id] || {}).nick || '';
+    delete next.profiles[id]; delete next.del[id]; if (!Object.keys(next.del).length) delete next.del;
+    if (!dbTry(next)){ if (!tabStale()) delDlg(id, 'person'); return; }
+    delete DB.profiles[id]; if (next.del) DB.del = next.del; else delete DB.del;
+    refreshAll(); if (typeof saveFx === 'function') saveFx('「' + nick + '」的資料和報告都刪完了', '已刪除 ✓');
+  }finally{ delete delBusy[id]; }
+}
+function delDlgClose(){ const d = document.getElementById('delDlg'); if (d) d.remove(); }
+function delDlg(id, at){ delDlgClose(); const nk = esc((DB.profiles[id] || {}).nick || '');
+  const tx = at === 'mark' ? '這台裝置存不進去，所以<b>還沒有刪除任何東西</b>，資料都還在。' : at === 'file' ? '報告櫃裡的報告沒有刪成功。這個人先標成「待刪除」，<b>其他家人不受影響</b>。' : '報告已經刪完，但最後一步沒有存成功。這個人先標成「待刪除」，<b>其他家人不受影響</b>。';
+  document.body.insertAdjacentHTML('beforeend', '<div id="delDlg" role="alertdialog" aria-modal="true"><div class="svBox"><div class="svT">⚠️ 「' + nk + '」還沒刪完</div><p>' + tx + '</p><button type="button" class="btn" onclick="delDlgClose();' + (at === 'mark' ? 'delProfile' : 'delRun') + '(\'' + idk(id) + '\')">🔄 再試一次</button><button type="button" class="btn ghost" onclick="delDlgClose()">先關掉</button>' + (at === 'mark' ? '' : '<p class="svS">現在關掉也沒關係，下次打開系統會自動接著刪。</p>') + '</div></div>'); }
+setTimeout(() => { if (!tabCleared()) Object.keys(DB.del || {}).forEach(id => delRun(id)); }, 700);   // 上次刪到一半：接著刪
 
 /* ---------- 判斷結果與總覽 ---------- */
 function resHtml(arr){
@@ -1005,7 +1094,7 @@ function render(){
   document.getElementById('cntR').textContent = cR;
   document.getElementById('cntH').textContent = reds.length; redDraw();
   Object.keys(ITEM).forEach(k => { const el = document.getElementById('hl-' + k); if (!el) return; const f = flagOf(k, vals[k], S.sex); el.className = 'hl ' + f; el.textContent = isQ(k) ? (f === 'H' ? '⚠ 異常' : f === '?' ? '？請確認' : f === 'D' ? String(vals[k]).trim() + '，請依醫師判讀' : f === 'ok' ? '✓' : '') : f === 'H' ? 'H 偏高' : f === 'L' ? 'L 偏低' : f === 'ok' ? '✓' : ''; });
-  document.getElementById('redList').innerHTML = '<b>🔴 報告紅字（超出參考值）：</b>' + (reds.length ? '<ul style="margin:6px 0 0">' + reds.map(r => '<li>' + ITEM[r.k][1] + (ITEM[r.k][2] ? '（' + ITEM[r.k][2] + '）' : '') + '<b style="color:' + (r.f === 'H' ? 'var(--r)' : '#1d5fa8') + '">' + esc(r.v) + ' ' + (isQ(r.k) ? qWord(r.k, r.f) : r.f === 'H' ? '偏高' : '偏低') + '</b>　參考值 ' + refTxt(ITEM[r.k], S.sex) + '</li>').join('') + '</ul>' : '　無');
+  document.getElementById('redList').innerHTML = '<b>🔴 報告紅字（超出參考值）：</b>' + (reds.length ? '<ul style="margin:6px 0 0">' + reds.map(r => '<li>' + esc(ITEM[r.k][1]) + (ITEM[r.k][2] ? '（' + esc(ITEM[r.k][2]) + '）' : '') + '<b style="color:' + (r.f === 'H' ? 'var(--r)' : '#1d5fa8') + '">' + esc(r.v) + ' ' + (isQ(r.k) ? qWord(r.k, r.f) : r.f === 'H' ? '偏高' : '偏低') + '</b>　參考值 ' + refTxt(ITEM[r.k], S.sex) + '</li>').join('') + '</ul>' : '　無');
   document.getElementById('ovList').innerHTML = MODS.map(m => { const {r, part, miss} = mds[m.id]; const lv = lvs[m.id]; return '<div class="ovc ' + lv + '" onclick="go(\'' + m.id + '\')"><div class="t">' + m.ic + ' ' + m.name + '</div><span class="tag ' + lv + '">' + (part ? '沒填完' : LV_TXT[lv]) + '</span><div style="font-size:15px;color:var(--sub);margin-top:4px">' + (part ? '還差：' + miss.join('、') : r.length ? r.filter(x => x.lv === lv)[0].h : '尚未填寫') + '</div></div>'; }).join('');
   const pr = MODS.filter(m => lvs[m.id] === 'r').concat(MODS.filter(m => lvs[m.id] === 'y')).slice(0, 3);
   document.getElementById('prio').innerHTML = !p ? '<b>👉 先到「👤 個人檔案」建立你的 ID。</b>'
@@ -1060,8 +1149,8 @@ function renderTrend(){
     if (it[0] === 'g' || it[0] === 'uprot') return; const k = it[0];
     const q = isQ(k); if (!ys.some(y => isFinite(pv(y, k)) || (q && String(p.years[y][k] ?? '').trim()))) return;
     const fl = ys.map(y => flagOf(k, p.years[y][k], p.sex));
-    const n = fl.length; if (n >= 2 && (fl[n-1] === 'H' || fl[n-1] === 'L') && fl[n-1] === fl[n-2]) alerts.push(it[1] + '（連續 2 年' + (q ? '異常' : fl[n-1] === 'H' ? '偏高' : '偏低') + '）');
-    rows.push('<tr><td class="nm">' + it[1] + ' <small style="color:var(--n)">' + it[2] + '</small></td>'
+    const n = fl.length; if (n >= 2 && (fl[n-1] === 'H' || fl[n-1] === 'L') && fl[n-1] === fl[n-2]) alerts.push(esc(it[1]) + '（連續 2 年' + (q ? '異常' : fl[n-1] === 'H' ? '偏高' : '偏低') + '）');
+    rows.push('<tr><td class="nm">' + esc(it[1]) + ' <small style="color:var(--n)">' + esc(it[2]) + '</small></td>'
       + ys.map((y, j) => { const s = p.years[y][k]; return '<td data-l="' + y + ' 年" class="' + (fl[j] === 'H' || fl[j] === 'L' ? fl[j] : '') + '">' + (s !== undefined && s !== '' ? esc(s) + (q ? qArr(k, fl[j]) : fl[j] === 'H' ? ' ▲' : fl[j] === 'L' ? ' ▼' : '') + (paidOf(y, k) ? ' 💰' : '') : '—') + '</td>'; }).join('')
       + '<td data-l="參考值">' + refTxt(it, p.sex) + '</td><td data-l="趨勢">' + (q ? '—' : (sparkline(ys.map(y => pv(y, k))) || '—')) + '</td></tr>');
   });
@@ -1080,15 +1169,34 @@ function openIDB(){
     if (idb) return ok(idb);
     let req; try{ req = indexedDB.open('zjHealthFiles', 1); }catch(e){ return no(e); }
     req.onupgradeneeded = () => { const s = req.result.createObjectStore('files', {keyPath:'id'}); s.createIndex('pid', 'pid'); };
-    req.onsuccess = () => { idb = req.result; ok(idb); };
+    req.onsuccess = () => { const c = req.result; if (idb){ c.close(); return ok(idb); }   // 同時開了兩條：只留一條，多的馬上關
+      idb = c; c.onversionchange = () => { c.close(); if (idb === c) idb = null; }; c.onclose = () => { if (idb === c) idb = null; }; ok(c); };   // 別的分頁要清除：關掉連線並設 idb = null
     req.onerror = () => no(req.error);
   });
 }
 function idbAll(pid){ return openIDB().then(db => new Promise((ok, no) => { const r = db.transaction('files').objectStore('files').index('pid').getAll(pid); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); })); }
 function idbPut(o){ return openIDB().then(db => new Promise((ok, no) => { const t = db.transaction('files', 'readwrite'); t.objectStore('files').put(o); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); })); }
 function idbDel(id){ return openIDB().then(db => new Promise((ok, no) => { const t = db.transaction('files', 'readwrite'); t.objectStore('files').delete(id); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); })); }
-function cabDeleteProfile(pid){ idbAll(pid).then(fs => Promise.all(fs.map(f => idbDel(f.id)))).catch(() => {}); }
+// 一個人的報告：查清單、刪除、確認剩 0 份，全在同一個交易裡；有一份失敗就整批退回，不會刪一半
+function idbDelPid(pid){ if (!window.indexedDB) return Promise.resolve(0);
+  return openIDB().then(db => new Promise((ok, no) => { const tx = db.transaction('files', 'readwrite'), st = tx.objectStore('files'), ix = st.index('pid'); let n = 0, left = -1;
+    tx.oncomplete = () => left === 0 ? ok(n) : no(new Error('還有報告沒刪掉')); tx.onerror = tx.onabort = () => no(tx.error || new Error('報告沒有刪成功'));
+    const q = ix.getAllKeys(pid); q.onsuccess = () => { try{ q.result.forEach(k => { st.delete(k); n++; }); const c = ix.count(pid); c.onsuccess = () => { left = c.result; }; }catch(e){ try{ tx.abort(); }catch(x){} no(e); } }; })); }
+// 直接重讀本機存的資料，確認這個人還在（待刪除、已清除都算不在）
+function cabWho(pid){ try{ if (tabCleared() || clrPend()) return false; const o = JSON.parse(localStorage.getItem(LS_DB) || 'null'); return !!(o && o.profiles && Object.prototype.hasOwnProperty.call(o.profiles, pid) && !isDel(pid, o)); }catch(e){ return false; } }
+// 報告櫃只收這幾種；開啟時副檔名和檔案類型要對得起來，否則只能下載（舊檔也一樣）
+const CAB_VIEW = {pdf:['application/pdf'], jpg:['image/jpeg','image/jpg'], jpeg:['image/jpeg','image/jpg'], png:['image/png'], webp:['image/webp']};
+function cabExt(n){ const m = /\.([a-z0-9]+)$/i.exec(String(n || '').trim()); return m ? m[1].toLowerCase() : ''; }
+function cabCanView(f){ const ok = Object.prototype.hasOwnProperty.call(CAB_VIEW, cabExt(f && f.name)) ? CAB_VIEW[cabExt(f.name)] : null; return !!(ok && f.blob && ok.includes(String(f.blob.type || '').toLowerCase())); }
+function cabCanAdd(f){ const e = cabExt(f.name), ty = String(f.type || '').toLowerCase(); if (e === 'xls' || e === 'xlsx') return !/^(image|text\/html|application\/(pdf|xhtml|xml|javascript))/.test(ty); return Object.prototype.hasOwnProperty.call(CAB_VIEW, e) && CAB_VIEW[e].includes(ty); }
+// 再看檔案開頭：真的是 PDF／JPG／PNG／WebP／Excel 才算（改副檔名騙不過）
+async function cabMagic(name, blob){ try{ const u = new Uint8Array(await blob.slice(0, 1024).arrayBuffer()), at = (i, ...b) => b.every((x, j) => u[i + j] === x), e = cabExt(name);
+  if (e === 'pdf'){ for (let i = 0; i < u.length - 4; i++) if (at(i, 0x25, 0x50, 0x44, 0x46, 0x2D)) return true; return false; }
+  if (e === 'jpg' || e === 'jpeg') return at(0, 0xFF, 0xD8, 0xFF); if (e === 'png') return at(0, 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A); if (e === 'webp') return at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50);
+  if (e === 'xlsx' || e === 'xls') return at(0, 0x50, 0x4B, 0x03, 0x04) || at(0, 0xD0, 0xCF, 0x11, 0xE0); return false; }catch(x){ return false; } }
+function cabOff(){ return tabCleared() || !!clrPend(); }   // 已全部清除、或清除未完成：這一頁不能再碰報告櫃
 async function renderCab(){
+  if (cabOff()){ const b = document.getElementById('cabList'); if (b) b.innerHTML = '<div class="res y">' + (clrPend() ? '清除未完成，請先按上方的「🔄 繼續清除」。' : '資料已經全部清除，請重新整理。　<button class="btn" onclick="location.reload()">🔄 重新整理</button>') + '</div>'; return; }
   const p = prof(); if (!p) return;
   const sel = document.getElementById('cabYear');
   const ys = Object.keys(p.years).map(Number).sort((a,b) => b - a);
@@ -1098,36 +1206,78 @@ async function renderCab(){
     const fs = (await idbAll(DB.active)).sort((a,b) => b.year - a.year || b.added - a.added);
     let est = '';
     try{ if (navigator.storage && navigator.storage.estimate){ const e = await navigator.storage.estimate(); est = '（這台裝置已用 ' + (e.usage/1048576).toFixed(1) + ' MB）'; } }catch(e){}
-    box.innerHTML = '<h3 style="margin-top:0">' + esc(p.nick) + ' 的報告 ' + fs.length + ' 份' + est + '</h3>' + (fs.length ? fs.map(f => '<div class="file"><span class="tag g">' + f.year + ' 年</span><span class="fn">' + (f.type.indexOf('pdf') >= 0 ? '📄 ' : '🖼 ') + esc(f.name) + ' <small style="color:var(--n)">' + (f.size/1048576).toFixed(2) + ' MB</small></span><button class="btn" onclick="cabOpen(\'' + f.id + '\')">開啟</button><button class="btn ghost" onclick="cabDel(\'' + f.id + '\')">刪除</button></div>').join('') : '<div class="res n">還沒有放任何報告。</div>');
+    box.innerHTML = '<h3 style="margin-top:0">' + esc(p.nick) + ' 的報告 ' + fs.length + ' 份' + est + '</h3>' + (fs.length ? fs.map(f => '<div class="file"><span class="tag g">' + esc(f.year) + ' 年</span><span class="fn">' + (!cabCanView(f) ? '📎 ' : cabExt(f.name) === 'pdf' ? '📄 ' : '🖼 ') + esc(f.name) + ' <small style="color:var(--n)">' + (f.size/1048576).toFixed(2) + ' MB' + (cabCanView(f) ? '' : '（只能下載）') + '</small></span><button class="btn" onclick="cabOpen(\'' + idk(f.id) + '\'' + (cabCanView(f) ? ',1' : '') + ')">' + (cabCanView(f) ? '開啟' : '⬇️ 下載') + '</button><button class="btn ghost" onclick="cabDel(\'' + idk(f.id) + '\')">刪除</button></div>').join('') : '<div class="res n">還沒有放任何報告。</div>');
   }catch(e){ box.innerHTML = '<div class="res y">這個瀏覽器不支援報告櫃（可能是無痕模式）。數值功能仍可正常使用。</div>'; }
 }
+// 鎖：同一台裝置的所有分頁，「全部清除」和「存報告」一次只能有一個在做，其他的排隊；分頁關掉會自動放開
+const LK = 'zjHealth_lock';
+function lkOk(){ try{ return !!(navigator.locks && typeof navigator.locks.request === 'function'); }catch(e){ return false; } }
+async function lkRun(fn, onWait){ const tm = setTimeout(onWait, 600); try{ return await navigator.locks.request(LK, () => { clearTimeout(tm); return fn(); }); }finally{ clearTimeout(tm); } }
 async function cabAdd(){
   const fi = document.getElementById('cabFile'), msg = document.getElementById('cabMsg');
   if (!fi.files.length){ msg.innerHTML = '<span style="color:var(--r)">請先選擇檔案。</span>'; return; }
-  const y = Number(document.getElementById('cabYear').value);
-  try{
-    let nOk = 0; const big = [];
-    for (const f of fi.files){
+  const y = Number(document.getElementById('cabYear').value), pid = DB.active, who = (prof() || {}).nick || '', list = Array.from(fi.files); // 按下當時的人，存到一半換人也不會存錯
+  const gone = n => { msg.innerHTML = '<span style="color:var(--r)">⚠️ ' + (n ? '放到一半停止了：' : '沒有放進去：') + (clrPend() ? '清除未完成，請先按「繼續清除」。' : '「' + esc(who) + '」已經不在這台裝置（可能在別的分頁被刪除，或還沒存成功）。請重新整理再試。') + '</span>'; if (tabStale()) tabBar(); };
+  if (!cabWho(pid)){ gone(0); return; } if (tabStale()){ tabDlg(); return; }
+  const put = async () => {
+    let nOk = 0; const big = [], bad = [], odd = [];
+    for (const f of list){
+      if (!cabCanAdd(f)){ bad.push(f.name); continue; }
       if (f.size > 30 * 1048576){ big.push(f.name); continue; }
-      await idbPut({id:'f' + Date.now() + Math.random().toString(36).slice(2,7), pid:DB.active, year:y, name:f.name, type:f.type || '', size:f.size, blob:f, added:Date.now()}); nOk++;
+      if (!(await cabMagic(f.name, f))){ odd.push(f.name); continue; }
+      if (!cabWho(pid)){ gone(nOk); return; }   // 每一份放之前都重讀一次
+      const fid = 'f' + Date.now() + Math.random().toString(36).slice(2,7);
+      await idbPut({id:fid, pid:pid, year:y, name:f.name, type:f.type || '', size:f.size, blob:f, added:Date.now()});
+      if (!cabWho(pid)){ await idbDel(fid); gone(0); renderCab(); return; }   // 放的同時剛好被刪除：把這一份也收回
+      nOk++;
     }
-    fi.value = ''; msg.innerHTML = (nOk ? '<span style="color:var(--g)">✔ 已放進報告櫃 ' + nOk + ' 份（只存在這台裝置）</span>' : '') + (big.length ? '<div style="color:var(--r)">⚠️ 沒有存：' + big.map(esc).join('、') + ' 超過 30 MB，請先壓縮。</div>' : ''); renderCab();
+    fi.value = ''; msg.innerHTML = (nOk ? '<span style="color:var(--g)">✔ 已放進 ' + esc(who) + ' 的報告櫃 ' + nOk + ' 份（只存在這台裝置）</span>' : '') + (big.length ? '<div style="color:var(--r)">⚠️ 沒有存：' + big.map(esc).join('、') + ' 超過 30 MB，請先壓縮。</div>' : '') + (bad.length ? '<div style="color:var(--r)">⚠️ 沒有存：' + bad.map(esc).join('、') + '。報告櫃只收 PDF、JPG、PNG、WebP、Excel。' + (bad.some(n => /^hei[cf]$/.test(cabExt(n))) ? '<br>📱 <b>這是 HEIC 照片，請改存成 JPG 再放。</b>iPhone 到「設定 → 相機 → 格式」選「最相容」，之後拍的就是 JPG；已經拍好的，打開照片截圖，再放截圖就可以。' : '') + '</div>' : '') + (odd.length ? '<div style="color:var(--r)">⚠️ 沒有存：' + odd.map(esc).join('、') + '。檔案內容和副檔名對不起來，可能壞了或被改過檔名；請重新下載一次，或打開後另存成 PDF、JPG、Excel 再放。</div>' : ''); renderCab();
+  };
+  try{ if (lkOk()) await lkRun(put, () => { msg.innerHTML = '⏳ 另一個分頁正在清除或存報告，好了會自動接著放。'; }); else await put();   // 不支援鎖的舊機已停用清除，直接放
   }catch(e){ msg.innerHTML = '<span style="color:var(--r)">存檔失敗：' + esc(e && e.message || e) + '</span>'; }
 }
-async function cabOpen(id){
-  const db = await openIDB();
-  const r = db.transaction('files').objectStore('files').get(id);
-  r.onsuccess = () => { const f = r.result; if (!f) return; const url = URL.createObjectURL(f.blob); const w = window.open(url, '_blank'); if (!w){ const a = document.createElement('a'); a.href = url; a.download = f.name; a.click(); } setTimeout(() => URL.revokeObjectURL(url), 60000); };
+// 按下去就先開空白頁（手機才不會擋），檢查通過才放報告；不過就關掉。只給下載的（Excel、對不起來的）不開空白頁
+async function cabOpen(id, canView){
+  if (cabOff()){ renderCab(); return; }
+  const w = canView ? window.open('', '_blank') : null, msg = document.getElementById('cabMsg'), shut = () => { if (w) try{ w.close(); }catch(e){} }, say = h => { if (msg) msg.innerHTML = '<span style="color:var(--r)">⚠️ ' + h + '</span>'; };
+  if (w) try{ w.opener = null; w.document.title = '報告檢查中'; w.document.body.textContent = '報告檢查中，請稍候…'; }catch(e){}
+  let f = null; try{ const db = await openIDB(); f = await new Promise((ok, no) => { const q = db.transaction('files').objectStore('files').get(id); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }catch(e){}
+  if (!f || !f.blob){ shut(); say('這份報告打不開，可能已經被刪除。請重新整理再試。'); return; }
+  const good = cabCanView(f) && await cabMagic(f.name, f.blob), url = URL.createObjectURL(good ? f.blob : new Blob([f.blob], {type:'application/octet-stream'}));
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  if (good && w){ try{ w.location.replace(url); return; }catch(e){ shut(); } }
+  if (!good){ shut(); if (canView) say('「' + esc(f.name) + '」的內容和副檔名對不起來，所以沒有打開，改成下載。'); }
+  const a = document.createElement('a'); a.href = url; a.download = f.name; a.click();
 }
-async function cabDel(id){ if (!confirmBox('確定從報告櫃刪除這份檔案？')) return; await idbDel(id); renderCab(); }
+async function cabDel(id){ if (cabOff()){ renderCab(); return; } if (!confirmBox('確定從報告櫃刪除這份檔案？')) return; await idbDel(id); renderCab(); }
 
 /* ---------- 備份 ---------- */
-function exportData(db){
-  const blob = new Blob([JSON.stringify({app:'zjHealth', ver:2, exported:new Date().toISOString(), db:db || DB}, null, 1)], {type:'application/json'});
+// 沒給 ids＝匯出全部人員（存檔失敗、草稿用）；給 ids＝只匯出選到的人
+function exportData(db, ids){
+  if (cabOff()){ tabDlg(); return false; }   // 清除中或已清除：舊資料、舊草稿都不能下載
+  const D = db || dbOut(DB), all = liveIds(D), pick = ids ? all.filter(id => ids.includes(id)) : all;
+  if (ids && !pick.length) return false;
+  const full = pick.length === all.length, out = full && !D.del ? D : {active: pick.includes(D.active) ? D.active : pick[0], profiles: {}};
+  if (out !== D) pick.forEach(id => { out.profiles[id] = D.profiles[id]; });
+  const blob = new Blob([JSON.stringify({app:'zjHealth', ver:2, exported:new Date().toISOString(), scope: full ? '全部' : '部分', count: pick.length + '／' + all.length + ' 人', db: out}, null, 1)], {type:'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = '健康資料備份_' + new Date().toISOString().slice(0,10) + '.json'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  a.download = '健康資料備份_' + (full ? '全部' : '部分') + pick.length + '人_' + new Date().toISOString().slice(0,10) + '.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000); return true;
 }
+// 備份頁：先選人，預設只勾現在看的這個人
+function exportPickClose(){ const d = document.getElementById('expDlg'); if (d) d.remove(); }
+function exportPick(){ exportPickClose(); const ids = liveIds();
+  const row = (at, tx) => '<label style="display:flex;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid #e3e9ee;cursor:pointer"><input type="checkbox" style="width:22px;height:22px;flex:none" ' + at + '><span>' + tx + '</span></label>';
+  document.body.insertAdjacentHTML('beforeend', '<div id="expDlg" role="dialog" aria-modal="true" aria-label="選擇要備份的人"><div class="svBox" style="border-top-color:#0f6e8c"><div class="svT" style="color:#0f6e8c">⬇️ 要備份誰的資料？</div>'
+    + (ids.length ? '<p>預設只有你現在看的人，要加家人再勾。</p>' + ids.map(id => row('class="expP" value="' + esc(id) + '"' + (id === DB.active ? ' checked' : '') + ' onchange="exportPickUpd()"', '<b>' + esc(DB.profiles[id].nick || '（沒有暱稱）') + '</b>' + (id === DB.active ? '（現在看的人）' : ''))).join('')
+      + (ids.length > 1 ? row('id="expAll" onchange="exportPickAll(this.checked)"', '<b>全部 ' + ids.length + ' 人</b>（換手機請選這個）') : '') + '<button type="button" class="btn" id="expGo" onclick="exportPickGo()"></button>' : '<p>還沒有個人檔案，沒有資料可以備份。</p>')
+    + '<button type="button" class="btn ghost" onclick="exportPickClose()">取消</button></div></div>');
+  exportPickUpd(); }
+function exportPickIds(){ return [...document.querySelectorAll('#expDlg .expP:checked')].map(x => x.value); }
+function exportPickAll(on){ document.querySelectorAll('#expDlg .expP').forEach(x => { x.checked = on; }); exportPickUpd(); }
+function exportPickUpd(){ const go = document.getElementById('expGo'); if (!go) return; const n = exportPickIds().length, all = document.querySelectorAll('#expDlg .expP').length, c = document.getElementById('expAll');
+  if (c) c.checked = n === all; go.disabled = !n; go.textContent = !n ? '請先勾選要備份的人' : '⬇️ 下載（' + (n === all ? '全部' : '部分') + '，' + n + ' 人）'; }
+function exportPickGo(){ if (exportData(null, exportPickIds())) exportPickClose(); }
 /* v1.8.1：一餐一餐合併（兩台裝置交叉匯入不會掉資料、重複匯入不會變兩份） */
 const mgIsObj = v => v && typeof v === 'object' && !Array.isArray(v);
 const mgEmpty = v => v === undefined || v === null || (typeof v === 'string' && !v.trim());
@@ -1157,10 +1307,85 @@ function mgDay(a, b){
   return o;
 }
 function mgDayHasMeal(d){ return mgIsObj(d) && mgIsObj(d.m) && Object.keys(d.m).some(x => Array.isArray(d.m[x]) && d.m[x].length); }
-function mergePreview(inc){ // 回傳兩邊同一天都有記飲食的日期
+/* ---------- 匯入檢查：先整份檢查，合格的才合併；不合格的略過並算筆數 ---------- */
+function ckKey(k){ return typeof k === 'string' && /^[A-Za-z0-9_]{1,40}$/.test(k) && !/^(__proto__|constructor|prototype)$/.test(k); }   // 項目代號：只收英數和底線
+function ckYear(y){ return /^[1-9]\d{0,2}$/.test(String(y)); }   // 年份（民國）：只收 1～999 的數字，前面不能多 0
+function ckDate(d){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof d === 'string' ? d : ''); if (!m) return false; const x = new Date(+m[1], m[2] - 1, +m[3]); return x.getMonth() === m[2] - 1 && x.getDate() === +m[3]; }
+function ckMonth(d){ return typeof d === 'string' && /^\d{2,4}([-\/.年]\d{1,2}([-\/.月]\d{1,2}日?|月)?)?$/.test(d.trim()); }   // 檢查年月：有些瀏覽器只能自己打字，斜線、年月也收
+const AV_MEMO = {s:null, ok:false};
+function avOk(d){ // 頭像：只收完整的 PNG、JPEG、WebP（開頭、結尾都要對）
+  if (typeof d !== 'string' || d.length > 3000000) return false; if (AV_MEMO.s === d) return AV_MEMO.ok; let ok = false;
+  try{ const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+\/]+={0,2})$/.exec(d); if (m && m[2].length % 4 === 0){ const b = atob(m[2]), n = b.length;
+    ok = m[1] === 'png' ? b.slice(0, 8) === '\x89PNG\r\n\x1a\n' && b.slice(12, 16) === 'IHDR' && b.slice(-8, -4) === 'IEND' : m[1] === 'jpeg' ? b.slice(0, 3) === '\xff\xd8\xff' && b.slice(-2) === '\xff\xd9'
+      : b.slice(0, 4) === 'RIFF' && b.slice(8, 12) === 'WEBP' && (b.charCodeAt(4) | b.charCodeAt(5) << 8 | b.charCodeAt(6) << 16) + b.charCodeAt(7) * 16777216 + 8 <= n; } }catch(e){ ok = false; }
+  AV_MEMO.s = d; AV_MEMO.ok = ok; return ok; }
+function impClean(src){ // 回傳 {db, n:略過筆數, by:{種類:筆數}, bad:[人]}
+  const by = {}, no = w => { by[w] = (by[w] || 0) + 1; }, prim = v => v === null || ['string','number','boolean'].includes(typeof v), numOk = v => mgEmpty(v) || (prim(v) && typeof v !== 'boolean' && isFinite(Number(v)));
+  const map = (o, okK, wK, f) => { const r = {}; if (o === undefined || o === null) return r; if (!mgIsObj(o)){ no('格式不對的內容'); return r; } Object.keys(o).forEach(k => { if (!okK(k)){ no(wK); return; } const v = f(o[k], k); if (v !== undefined) r[k] = v; }); return r; };
+  const any = (v, d) => { d = d || 0; if (v === undefined || prim(v)) return v; if (d > 8 || typeof v !== 'object'){ no('格式不對的內容'); return undefined; } if (Array.isArray(v)) return v.map(x => any(x, d + 1)).filter(x => x !== undefined);
+    return map(v, k => k.length <= 60 && /^[\w:.\-\u4e00-\u9fff]+$/.test(k) && !/^(__proto__|constructor|prototype)$/.test(k), '項目代號', x => any(x, d + 1)); };
+  const flat = v => map(v, ckKey, '項目代號', x => { if (prim(x)) return x; no('格式不對的內容'); }), nums = (o, ks) => { ks.forEach(k => { if (o[k] !== undefined && !numOk(o[k])){ no('不是數字的紀錄'); delete o[k]; } }); return o; };
+  const dt = (o, k) => { if (o && !mgEmpty(o[k]) && !ckDate(o[k])){ no('日期'); delete o[k]; } return o; };
+  const dmap = (o, f) => map(o, ckDate, '日期', x => mgIsObj(x) || Array.isArray(x) ? f(x) : (no('格式不對的內容'), undefined));
+  const arr = (v, f) => { if (v === undefined || v === null) return []; if (!Array.isArray(v)){ no('格式不對的內容'); return []; } return v.map(f).filter(x => x !== undefined); };
+  const YM = {}; try{ EXAM.concat([['cdrc_d','','m']]).forEach(x => { if (x[2] === 'm') YM[x[0]] = 1; }); }catch(e){}
+  const year = v => { if (!mgIsObj(v)){ no('格式不對的內容'); return {}; } return map(v, ckKey, '項目代號', (x, k) => { if (k === 'pre') return flat(x); if (!prim(x)){ no('格式不對的內容'); return undefined; }
+    if (k === 'exd' && !mgEmpty(x) && !ckDate(x)){ no('日期'); return undefined; } if (YM[k] && !mgEmpty(x) && !ckMonth(x)){ no('日期'); return undefined; } return x; }); };
+  const drugs = o => { if (o.drugs !== undefined) o.drugs = arr(o.drugs, d => mgIsObj(d) ? dt(any(d), 'day') : (no('格式不對的內容'), undefined)); ['sym','care'].forEach(k => { if (o[k] !== undefined) o[k] = arr(o[k], s => ckKey(s) ? s : (no('項目代號'), undefined)); }); return o; };
+  const one = ip => { const p = {};
+    Object.keys(ip).forEach(k => { const v = ip[k]; if (!ckKey(k)){ no('項目代號'); return; }
+      if (k === 'years') p.years = map(v, ckYear, '年份', year);
+      else if (k === 'habHist') p.habHist = map(v, ckYear, '年份', x => any(x));
+      else if (k === 'paid') p.paid = map(v, ckYear, '年份', x => map(x, ckKey, '項目代號', y => mgIsObj(y) ? any(y) : (no('格式不對的內容'), undefined)));
+      else if (k === 'custom') p.custom = arr(v, c => { if (!mgIsObj(c) || typeof c.nm !== 'string' || !c.nm.trim()){ no('自訂項目'); return undefined; } if (!ckKey(c.k) || (ITEM[c.k] && !/^u_/.test(c.k))){ no('項目代號'); return undefined; } const o = flat(c); ['en','unit'].forEach(x => { if (o[x] !== undefined && typeof o[x] !== 'string') o[x] = String(o[x] === null ? '' : o[x]); }); return o; });
+      else if (k === 'xref') p.xref = map(v, ckKey, '項目代號', x => { const o = flat(x); ['lo','hi'].forEach(z => { if (!mgEmpty(o[z]) && !/^[\d.\s<>≦≧≤≥~～\-]{1,20}$/.test(String(o[z]))){ no('參考值'); delete o[z]; } }); return o; });
+      else if (k === 'risk') p.risk = map(v, ckKey, '項目代號', x => any(x));
+      else if (k === 'diary') p.diary = dmap(v, x => { const o = nums(any(x), ['water','steps','exMod','exVig','sleep']); if (o.m !== undefined) o.m = mgIsObj(o.m) ? Object.fromEntries(Object.keys(o.m).map(z => [z, arr(o.m[z], e => mgIsObj(e) ? nums(Object.assign(e, {v: mgIsObj(e.v) ? e.v : {}}), ['g','qty']) : (no('格式不對的內容'), undefined))])) : {b:[],l:[],d:[],n:[]};
+        if (o.exLog !== undefined) o.exLog = arr(o.exLog, e => exOk(e) ? Object.assign(e, {m: Number(e.m) || 0}) : (no('運動紀錄'), undefined)); return o; });
+      else if (k === 'bp722' || k === 'bgLog') p[k] = dmap(v, flat);
+      else if (k === 'wtLog') p.wtLog = dmap(v, x => nums(flat(x), ['w','waist']));
+      else if (k === 'medLog') p.medLog = map(v, ckKey, '項目代號', x => dmap(x, y => arr(y, z => mgIsObj(z) ? flat(z) : (no('格式不對的內容'), undefined))));
+      else if (k === 'medNm') p.medNm = map(v, ckKey, '項目代號', x => arr(x, z => typeof z === 'string' ? z : (no('格式不對的內容'), undefined)));
+      else if (k === 'mens'){ if (!mgIsObj(v)){ no('格式不對的內容'); return; } const m = any(Object.assign({}, v, {list: []})); m.names = arr(v.names, z => typeof z === 'string' ? z : (no('格式不對的內容'), undefined));
+        m.list = arr(v.list, r => { if (!mgIsObj(r) || !ckDate(r.s)){ no('月經日期'); return undefined; } const days = r.days, o = drugs(any(Object.assign({}, r, {days: undefined}))); delete o.days; ['e','askNo'].forEach(z => { if (!mgEmpty(o[z]) && !ckDate(o[z])){ no('月經日期'); o[z] = ''; } }); if (days !== undefined) o.days = map(days, ckDate, '月經日期', d => mgIsObj(d) ? drugs(any(d)) : (no('格式不對的內容'), undefined)); return o; }); p.mens = m; }
+      else if (k === 'av'){ const a = mgIsObj(v) ? v : {}, e = typeof a.e === 'string' && a.e.length <= 16 ? a.e : undefined; if (a.t === 'img' && avOk(a.d)) p.av = e ? {t:'img', d:a.d, e} : {t:'img', d:a.d}; else { if (a.t === 'img' || a.d) no('頭像'); if (e) p.av = {t:'e', e}; } }
+      else if (k === 'reSet') p.reSet = map(v, ckKey, '項目代號', x => dt(flat(x), 'd'));
+      else if (k === 'ach') p.ach = map(v, z => /^[A-Za-z0-9]{1,12}(:\d{4}-\d{2}-\d{2})?$/.test(z), '項目代號', x => ckDate(x) ? x : (no('日期'), undefined));
+      else if (k === 'plan'){ if (!mgIsObj(v)){ no('格式不對的內容'); return; } const o = any(Object.assign({}, v, {day: undefined})); delete o.day; if (!mgEmpty(o.start) && !ckDate(o.start)){ no('日期'); p.plan = {}; return; } if (v.day !== undefined) o.day = dmap(v.day, flat);
+        if (mgIsObj(o.base)) nums(o.base, Object.keys(o.base)); if (mgIsObj(o.log)) Object.keys(o.log).forEach(w => { if (mgIsObj(o.log[w])) nums(o.log[w], ['w','waist']); });
+        if (o.broken !== undefined && !(mgIsObj(o.broken) && ckDate(o.broken.from) && numOk(o.broken.n))){ no('日期'); delete o.broken; }
+        if (o.items !== undefined) o.items = arr(o.items, z => ckKey(z) ? z : (no('項目代號'), undefined)); if (o.tries !== undefined) o.tries = arr(o.tries, z => mgIsObj(z) && ckDate(z.start) && ckDate(z.end) ? z : (no('日期'), undefined)); p.plan = o; }
+      else if (k === 'cur'){ if (ckYear(v)) p.cur = Number(v); else if (!mgEmpty(v)) no('年份'); }
+      else if (k === 'by' || k === 'bm' || k === 'bd'){ if (mgEmpty(v) || /^\d{1,3}$/.test(String(v))) p[k] = v; else no('日期'); }
+      else if (k === 'sex' || k === 'act' || k === 'blood'){ if (mgEmpty(v) || {sex:/^[mf]$/, act:/^[lmh]$/, blood:/^(A|B|O|AB)$/}[k].test(String(v))) p[k] = v; else no('基本資料'); }
+      else { const x = any(v); if (x !== undefined) p[k] = x; } });
+    return p; };
+  const db = {active:'', profiles:{}}, ps = mgIsObj(src) && mgIsObj(src.profiles) ? src.profiles : {};
+  Object.keys(ps).forEach(id => { const ip = ps[id]; if (!ckKey(id) || !mgIsObj(ip) || typeof ip.nick !== 'string' || !ip.nick.trim()){ no('沒有暱稱或代號不對的人'); return; } db.profiles[id] = one(ip); });
+  return {db, by, n: Object.values(by).reduce((a, b) => a + b, 0)};
+}
+function impSkipHtml(c){ return c.n ? '<div style="color:#8a5a00;font-weight:700">⚠️ 略過 ' + c.n + ' 筆不合格的內容（' + Object.keys(c.by).map(k => esc(k) + ' ' + c.by[k] + ' 筆').join('、') + '），其他都照常匯入。</div>' : ''; }
+// 同暱稱：找本機是不是已經有這個人（代號一樣的優先）
+function dupHit(id, nick){ return DB.profiles[id] && !isDel(id) && DB.profiles[id].nick === nick ? id : liveIds().find(x => DB.profiles[x].nick === nick); }
+function dupDiff(a, b){ // 合併時會被改成備份檔內容的格數：健檢數值、習慣調查、基本資料（和 mergeDB 的規則一致）
+  const cnt = (x, y) => { if (mgEmpty(x) || mgEmpty(y)) return 0; if (mgIsObj(x) && mgIsObj(y)) return Object.keys(y).reduce((s, k) => s + cnt(x[k], y[k]), 0); return JSON.stringify(x) === JSON.stringify(y) || String(x) === String(y) ? 0 : 1; };
+  return cnt(a.years || {}, b.years || {}) + cnt(a.risk || {}, b.risk || {}) + ['by','bm','bd','blood','sex','act'].reduce((s, k) => s + cnt(a[k], b[k]), 0); }
+function dupAsk(db, done){ // 有同名就先問：合併、另建一位；沒選完不能繼續
+  const L = []; Object.keys(db.profiles).forEach(id => { const nk = db.profiles[id].nick, h = dupHit(id, nk); if (h) L.push({id, nk, n: dupDiff(DB.profiles[h], db.profiles[id])}); });
+  if (!L.length){ done({}); return; } dupClose(null); dupClose.cb = done;
+  document.body.insertAdjacentHTML('beforeend', '<div id="dupDlg" role="dialog" aria-modal="true" aria-label="同名要合併還是另建"><div class="svBox" style="border-top-color:#0f6e8c"><div class="svT" style="color:#0f6e8c">👥 這台已經有同名的人</div><p>請先選，選完才會匯入：</p><div style="background:#fff4e0;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:16px">⚠️ <b>選「合併」之前，請先匯出備份</b>。合併後不能還原。<button type="button" class="btn ghost" onclick="exportData()">⬇️ 先匯出備份（含全家）</button><small style="display:block;text-align:center;font-size:15px;font-weight:700;color:#b3261e;margin-top:4px">含所有家人資料，勿轉傳</small></div>'
+    + L.map((x, i) => '<div class="dupP" data-id="' + esc(x.id) + '" style="border-top:1px solid #e3e9ee;padding:8px 0"><b>' + esc(x.nk) + '</b>'
+      + '<label style="display:flex;gap:10px;padding:8px 4px;cursor:pointer"><input type="radio" name="dup' + i + '" value="merge" style="width:22px;height:22px;flex:none" onchange="dupUpd()"><span><b>是同一個人，合併</b><br><small style="font-size:15px">' + (x.n ? '有 ' + x.n + ' 格兩邊不一樣（健檢數值、習慣調查或基本資料），<b>會改成備份檔的內容</b>；其他紀錄以這台為準，缺的才補' : '健檢數值沒有衝突；其他紀錄以這台為準，缺的才補') + '</small></span></label>'
+      + '<label style="display:flex;gap:10px;padding:8px 4px;cursor:pointer"><input type="radio" name="dup' + i + '" value="new" style="width:22px;height:22px;flex:none" onchange="dupUpd()"><span><b>不是同一個人，另建一位</b><br><small style="font-size:15px">原本那位完全不動</small></span></label></div>').join('')
+    + '<button type="button" class="btn" id="dupGo" disabled onclick="dupGo()">請先選好每一位</button><button type="button" class="btn ghost" onclick="dupClose(null)">取消匯入</button></div></div>'); }
+function dupUpd(){ const ps = document.querySelectorAll('#dupDlg .dupP'), n = document.querySelectorAll('#dupDlg input:checked').length, g = document.getElementById('dupGo'); g.disabled = n < ps.length; g.textContent = n < ps.length ? '請先選好每一位' : '✅ 開始匯入'; }
+function dupGo(){ const r = {}; document.querySelectorAll('#dupDlg .dupP').forEach(d => { const c = d.querySelector('input:checked'); if (c) r[d.dataset.id] = c.value; }); if (Object.keys(r).length === document.querySelectorAll('#dupDlg .dupP').length) dupClose(r); }
+function dupClose(r){ const d = document.getElementById('dupDlg'), cb = dupClose.cb; dupClose.cb = null; if (d) d.remove(); if (cb) cb(r); }
+function dupName(nk){ const has = x => liveIds().some(id => DB.profiles[id].nick === x); if (!has(nk)) return nk; let i = 2; while (has(nk + '（' + i + '）')) i++; return nk + '（' + i + '）'; }
+function mergePreview(inc, how){ // 回傳兩邊同一天都有記飲食的日期
   const days = [];
   Object.keys(inc.profiles || {}).forEach(id => { const ip = inc.profiles[id]; if (!ip || !ip.nick) return;
-    const hit = Object.keys(DB.profiles).find(x => DB.profiles[x].nick === ip.nick); if (!hit) return;
+    const hit = how && how[id] === 'new' ? null : dupHit(id, ip.nick); if (!hit) return;
     const la = DB.profiles[hit].diary || {}; Object.keys(ip.diary || {}).forEach(d => { if (mgDayHasMeal(la[d]) && mgDayHasMeal(ip.diary[d]) && JSON.stringify(mgDay(la[d], ip.diary[d]).m) !== JSON.stringify(la[d].m)) days.push(d); }); });
   return days.sort();
 }
@@ -1178,11 +1403,14 @@ function mensMerge(a, b){
 }
 function mensMergeObj(a, b){ a = mgIsObj(a) ? a : {}; b = mgIsObj(b) ? b : {}; const o = Object.assign({}, b, a);
   o.list = mensMerge(a.list, b.list); o.names = mgArr(a.names, b.names).filter((x, i, arr) => arr.indexOf(x) === i); return o; }
-function mergeDB(inc){
+function mergeDB(inc, how){ // 中途出錯：整份退回匯入前，不會只改一半
+  const keep = JSON.stringify(DB); try{ return mergeDo(inc, how); }catch(e){ DB = JSON.parse(keep); throw new Error('中途出錯，已退回匯入前，資料沒有變動（' + e.message + '）'); } }
+function mergeDo(inc, how){ // how[代號]＝'merge' 合併、'new' 另建一位（同名時由使用者先選）
+  const hits = {}, used = {}; Object.keys(inc.profiles || {}).forEach(id => { const ip = inc.profiles[id]; if (!ip || !ip.nick || (how && how[id] === 'new')) return; const h = dupHit(id, ip.nick); if (h && !used[h]){ hits[id] = h; used[h] = 1; } });
   let n = 0, first = '';
   Object.keys(inc.profiles || {}).forEach(id => {
     const ip = inc.profiles[id]; if (!ip || !ip.nick) return;
-    const hit = Object.keys(DB.profiles).find(x => DB.profiles[x].nick === ip.nick);
+    const hit = hits[id];
     if (hit){
       const p = DB.profiles[hit];
       ['by','bm','bd','blood','sex','act','stone','docLimit'].forEach(k => { if (!mgEmpty(ip[k]) && !((k === 'stone' || k === 'docLimit') && !ip[k] && p[k])) p[k] = ip[k]; });
@@ -1199,7 +1427,7 @@ function mergeDB(inc){
       first = first || hit;
     }
     else { const nid = 'p' + Date.now() + n; const np = JSON.parse(JSON.stringify(ip));
-      DB.profiles[nid] = Object.assign(np, {nick:ip.nick, by:ip.by || '', bm:ip.bm || '', bd:ip.bd || '', blood:ip.blood || '', sex:ip.sex || '', act:ip.act || 'l', stone:!!ip.stone, docLimit:!!ip.docLimit, years:ip.years || {}, diary:ip.diary || {}, risk:ip.risk || {}, cur:Number(ip.cur) || rocYear()}); Object.keys(DB.profiles[nid].years).forEach(y => { if (!mgIsObj(DB.profiles[nid].years[y])) DB.profiles[nid].years[y] = {}; }); first = first || nid; }
+      DB.profiles[nid] = Object.assign(np, {nick:dupName(ip.nick), by:ip.by || '', bm:ip.bm || '', bd:ip.bd || '', blood:ip.blood || '', sex:ip.sex || '', act:ip.act || 'l', stone:!!ip.stone, docLimit:!!ip.docLimit, years:ip.years || {}, diary:ip.diary || {}, risk:ip.risk || {}, cur:Number(ip.cur) || rocYear()}); Object.keys(DB.profiles[nid].years).forEach(y => { if (!mgIsObj(DB.profiles[nid].years[y])) DB.profiles[nid].years[y] = {}; }); first = first || nid; }
     n++;
   });
   if (first) DB.active = first;
@@ -1207,26 +1435,86 @@ function mergeDB(inc){
 }
 function importData(){
   const fi = document.getElementById('impFile'), msg = document.getElementById('impMsg');
+  if (tabStale()){ tabDlg(); return; }
   if (!fi.files.length){ msg.innerHTML = '<span style="color:var(--r)">請先選擇備份檔。</span>'; return; }
   const rd = new FileReader();
   rd.onload = () => {
     try{
       const o = JSON.parse(rd.result); if (!o || o.app !== 'zjHealth' || !o.db) throw new Error('不是這個系統的備份檔');
-      const both = mergePreview(o.db);
+      const c = impClean(o.db); if (!Object.keys(c.db.profiles).length) throw new Error('檔案裡沒有可以匯入的人' + (c.n ? '（略過 ' + c.n + ' 筆不合格的內容）' : ''));
+      dupAsk(c.db, how => { try{ if (!how){ msg.innerHTML = '已取消匯入，資料沒有變動。'; fi.value = ''; return; } if (tabStale()){ tabDlg(); return; }
+      const both = mergePreview(c.db, how);
       if (both.length && !confirmBox('這 ' + both.length + ' 天兩台裝置都有飲食紀錄：\n' + both.slice(0, 8).map(d => d.slice(5).replace('-', '/')).join('、') + (both.length > 8 ? '…' : '') + '\n\n會一餐一餐合併（兩邊的都保留，完全一樣的不會變兩份）。要繼續嗎？')){ msg.innerHTML = '已取消匯入，資料沒有變動。'; fi.value = ''; return; }
-      const n = mergeDB(o.db); fi.value = '';
-      msg.innerHTML = svBad() ? '<span style="color:var(--r)">⚠️ 已讀進 ' + n + ' 個人的資料，但還沒有存成功，請看下方紅色提醒。</span>' : '<span style="color:var(--g)">✔ 匯入 ' + n + ' 個人的資料' + (both.length ? '（' + both.length + ' 天的飲食已合併）' : '') + '</span>'; refreshAll();
+      const n = mergeDB(c.db, how); fi.value = '';
+      msg.innerHTML = svBad() ? '<span style="color:var(--r)">⚠️ 已讀進 ' + n + ' 個人的資料，但還沒有存成功，請看下方紅色提醒。</span>' : '<span style="color:var(--g)">✔ 匯入 ' + n + ' 個人的資料' + (both.length ? '（' + both.length + ' 天的飲食已合併）' : '') + '</span>'; msg.insertAdjacentHTML('beforeend', impSkipHtml(c)); try{ refreshAll(); }catch(e){ console.error(e); }   // 已經存好了，畫面重畫出錯不算匯入失敗
+      }catch(e){ msg.innerHTML = '<span style="color:var(--r)">匯入失敗：' + esc(e.message) + '</span>'; } });
     }catch(e){ msg.innerHTML = '<span style="color:var(--r)">匯入失敗：' + esc(e.message) + '</span>'; }
   };
   rd.readAsText(fi.files[0]);
 }
+/* 全部清除：① 使用者確認 ② 寫「清除中」和新的清除記號，讀回確認；寫不進去就停，資料不動
+   ③ 逐項刪本機資料，讀回檢查 ④ 刪報告櫃 ⑤ 兩邊再確認一次都沒了，才丟掉舊草稿、拿掉「清除中」、顯示完成
+   中途關頁或失敗，下次開啟從 ③ 接著做 */
 function clearAll(){
-  if (!confirmBox('確定清除這台裝置上所有健康資料和報告櫃？（無法復原）')) return;
-  try{ localStorage.removeItem(LS_DB); localStorage.removeItem(LS_OLD); localStorage.removeItem('zjHealthRec_v1'); }catch(e){}
-  try{ if (idb){ idb.close(); idb = null; } indexedDB.deleteDatabase('zjHealthFiles'); }catch(e){}
-  Object.keys(lsBad).forEach(k => delete lsBad[k]); svDraftDone(); svShow();
-  DB = {active:'', profiles:{}}; refreshAll(); go('profile');
+  if (!lkOk()){ clrDlg('nolock'); return; }
+  if (!confirmBox('確定清除這台裝置上所有健康資料和報告櫃？（無法復原）\n\n請先關掉這個系統的其他分頁。')) return;
+  return clrGo();
 }
+function clrLeft(){ try{ return clrKeys().length > 0; }catch(e){ return true; } }   // 本機還有沒刪掉的嗎
+function clrKeys(){ return Object.keys(localStorage).filter(k => /^zjHealth/.test(k) && ![LS_CLR, LS_PEND, 'zjHealth_seenVer'].includes(k)); }
+function clrMark(clr, pend){ // 寫記號並讀回確認；null＝拿掉
+  [[LS_PEND, pend], [LS_CLR, clr]].forEach(([k, v]) => { try{ if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} });
+  try{ return localStorage.getItem(LS_CLR) === clr && localStorage.getItem(LS_PEND) === pend; }catch(e){ return false; } }
+// 第 ③ 步。old＝這次才寫的記號，原本的值；接著刪的時候沒有 old，不會退回。回傳 ok 刪完／none 什麼都沒變、已退回／part 清除未完成
+function clrLocal(old){
+  let had = null, left = null; try{ had = {}; clrKeys().forEach(k => { had[k] = localStorage.getItem(k); }); }catch(e){ had = null; }
+  try{ clrKeys().forEach(k => { try{ localStorage.removeItem(k); }catch(e){} }); }catch(e){}
+  try{ left = {}; clrKeys().forEach(k => { left[k] = localStorage.getItem(k); }); }catch(e){ left = null; }   // 讀回檢查
+  if (left && !Object.keys(left).length) return 'ok';
+  const same = had && left && Object.keys(had).length === Object.keys(left).length && Object.keys(had).every(k => had[k] === left[k]);
+  return same && old && clrMark(old.clr, old.pend) ? 'none' : 'part';
+}
+function clrCab(onWait){ // 刪整個報告櫃；瀏覽器回報成功，再確認清單裡沒有了才算
+  return new Promise((ok, no) => { if (!window.indexedDB) return ok(); let q; try{ if (idb){ idb.close(); idb = null; } q = indexedDB.deleteDatabase('zjHealthFiles'); }catch(e){ return no(e); }
+    const tm = setTimeout(onWait, 6000); q.onblocked = () => onWait(); q.onerror = () => { clearTimeout(tm); no(q.error); };
+    q.onsuccess = async () => { clearTimeout(tm); try{ if (indexedDB.databases && (await indexedDB.databases()).some(d => d.name === 'zjHealthFiles')) return no(new Error('還在')); }catch(e){} ok(); }; }); }
+let clrNo = 0, clrTail = false, clrBusy = false, clrAt = 'run';   // clrBusy：這一頁正在清除或排隊；clrTail：資料都刪完了，只剩收尾沒完成
+function clrOver(){ clrNo++; clrDlgClose(); barPaint(); if (tabStale()) tabDlg(); }
+async function clrGo(re){ // re＝接著刪。先拿到鎖，再重新確認還需不需要刪；整個清除做完才放開鎖
+  if (re && !clrPend()){ clrOver(); return; }   // 別的分頁已經清完：不能再刪，免得刪到新資料
+  if (!lkOk()){ clrDlg('nolock'); return; }
+  if (clrBusy){ clrDlg(clrAt); return; }
+  let seen = null, ran = false; try{ seen = localStorage.getItem(LS_CLR); }catch(e){} re = re || clrPend(); clrBusy = true; clrAt = 'run';
+  try{ await lkRun(() => { ran = true; if (!clrPend() && (re || localStorage.getItem(LS_CLR) !== seen)){ clrOver(); return; } return clrRun(); }, () => clrDlg('hold')); }   // 排隊時別的分頁已清完：不再刪
+  catch(e){ barPaint(); clrDlg(!ran ? 'nolock' : clrPend() ? (clrLeft() ? 'part' : 'cab') : 'none'); }
+  finally{ clrBusy = false; }
+}
+async function clrRun(){ // 已經拿到鎖。沒有「清除中」就從 ② 開始；有的話從 ③ 接著做，而且不再退回
+  const no = ++clrNo, mine = () => no === clrNo, from = clrPend(); let old = null; clrTail = false; clrDlg('run', from);
+  if (!from){
+    try{ old = {clr: localStorage.getItem(LS_CLR), pend: null}; }catch(e){ clrDlg('mark'); return; }
+    const now = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    if (!clrMark(now, now)){ const back = clrMark(old.clr, null); barPaint(); clrDlg(back ? 'mark' : 'part'); return; }
+  }
+  const res = clrLocal(old); if (res === 'none'){ barPaint(); clrDlg('none'); return; }
+  Object.keys(lsBad).forEach(k => delete lsBad[k]); DB = {active:'', profiles:{}}; oldBad = []; tabDlgClose(); barPaint(); try{ refreshAll(); go('profile'); }catch(e){}   // 畫面重畫出錯也要繼續刪。已經有刪掉的：這一頁記得的舊資料也丟掉
+  if (res === 'part'){ clrDlg('part'); return; }
+  try{ await clrCab(() => { if (mine()) clrDlg('wait'); }); }catch(e){ if (mine()){ barPaint(); clrDlg('cab'); } return; }
+  if (!mine()) return;
+  if (!clrPend()){ clrOver(); return; }   // 等的時候別的分頁先清完了
+  if (clrLeft() && clrLocal(null) !== 'ok'){ barPaint(); clrDlg('part'); return; }   // 等的時候若有舊版分頁寫回來，再刪一次
+  clrTail = true;   // 收尾：丟掉舊草稿、拿掉「清除中」，讀回確認真的拿掉才算完成；中間出錯或沒拿掉，都算收尾未完成
+  try{ svDraftDone(); dbBase = localStorage.getItem(LS_DB); dbClr = localStorage.getItem(LS_CLR); localStorage.removeItem(LS_PEND); clrTail = localStorage.getItem(LS_PEND) !== null; }catch(e){}
+  barPaint(); clrDlg(clrTail ? 'tail' : 'done');
+}
+function clrDlgClose(){ const d = document.getElementById('clrDlg'); if (d) d.remove(); }
+function clrDlg(st, from){ clrDlgClose(); if (['run', 'wait', 'hold'].includes(st)) clrAt = st; const lo = {hold:'⏳ 排隊中', nolock:'沒有動',none:'沒有刪，都還在', mark:'沒有刪，都還在', part:'✘ 還沒刪完', run:'⏳ 刪除中'}[st] || '✔ 已刪完', ca = {hold:'⏳ 排隊中', nolock:'沒有動', run:'⏳ 刪除中', none:'沒有刪，都還在', mark:'沒有刪，都還在', part:'還沒開始刪', wait:'⏳ 被別的分頁擋住', cab:'✘ 沒有刪成功', tail:'✔ 已刪完', done:'✔ 已刪完'}[st];
+  const T = {hold:'⏳ 等其他分頁做完', nolock:'⚠️ 這裡不能用「全部清除」', run: from ? '⏳ 清除未完成，正在接著刪…' : '⏳ 正在清除…', none:'⚠️ 沒有清除', mark:'⚠️ 清除未完成', part:'⚠️ 清除未完成', wait:'⚠️ 清除未完成，請關掉其他分頁', cab:'⚠️ 清除未完成', tail:'⚠️ 清除未完成', done:'✅ 全部清除完成'}[st];
+  const tx = {hold:'另一個分頁正在清除或存報告，好了會自動接著做。<b>等很久都沒動，請關掉其他分頁。</b>', nolock:'瀏覽器太舊，或網址不是 https:// 開頭。為了不誤刪新報告，這裡停用，<b>什麼都沒有刪</b>。請先更新瀏覽器；急著刪，可以到「個人檔案」把人一個一個刪除。', run:'請不要關掉這一頁。', none:'瀏覽器不讓系統刪除，所以<b>什麼都沒有刪</b>，資料都還在。可以再試一次。', mark:'「清除中」的記號寫不進去，所以先停下來，<b>什麼都沒有刪</b>，資料都還在。可以再試一次。', part:'有些本機資料還沒刪掉，請再試一次，會接著刪完。<b>刪完之前，現在填的不會存。</b>', wait:'另一個分頁（或視窗）還開著這個系統，所以報告櫃刪不掉。<b>請關掉其他分頁</b>，關掉後會自動刪完。', cab:'報告櫃沒有刪掉，請再試一次。', tail:'<b>資料已刪完，收尾未完成</b>，請再試一次。完成之前，現在填的不會存。', done:'這台裝置上的健康資料和報告櫃都確認刪完了。'}[st];
+  document.body.insertAdjacentHTML('beforeend', '<div id="clrDlg" data-st="' + st + '" role="alertdialog" aria-modal="true"><div class="svBox"' + (st === 'done' ? ' style="border-top-color:#1f9d55"' : '') + '><div class="svT"' + (st === 'done' ? ' style="color:#1a7f45"' : '') + '>' + T + '</div><p>' + tx + '</p><p>本機資料：<b>' + lo + '</b><br>報告櫃：<b>' + ca + '</b></p>'
+    + (st === 'run' ? '' : st === 'done' ? '<button type="button" class="btn" onclick="clrDlgClose()">知道了</button>' : st === 'nolock' || st === 'hold' ? '<button type="button" class="btn" onclick="clrDlgClose()">' + (st === 'hold' ? '先關掉' : '知道了') + '</button>' : '<button type="button" class="btn" onclick="' + (st === 'none' || st === 'mark' ? 'clearAll()' : 'clrGo(1)') + '">🔄 再試一次</button><button type="button" class="btn ghost" onclick="clrDlgClose()">先關掉</button>' + (st === 'none' || st === 'mark' ? '' : '<p class="svS">現在關掉也沒關係，下次打開系統會接著刪完。</p>')) + '</div></div>'); }
+if (!lkOk()){ const b = document.getElementById('clrAllBtn'); if (b){ b.disabled = true; b.style.opacity = '.5'; b.insertAdjacentHTML('afterend', '<div class="res y" id="clrOff" style="margin-top:8px">這裡不能用「全部清除」：瀏覽器太舊，或網址不是 https:// 開頭。請先更新瀏覽器；急著刪，可以到「個人檔案」把人一個一個刪除。</div>'); } }   // 不支援鎖：停用按鈕
+if (clrPend()) setTimeout(() => { if (clrPend()) clrGo(1); }, 300);   // 上次清除到一半：開頁就接著做
 function confirmBox(m){ try{ return window.confirm(m) === true; }catch(e){ return false; } }
 
 /* ---------- 版本檢查 ---------- */
@@ -1773,25 +2061,25 @@ function renderDiet(){
   if (!p){ box.innerHTML = '<div class="res n">先建立個人檔案，才能記錄飲食。</div>'; return; }
   const day = diary(); const T = targets(); const {t, missing} = dayTotals(day);
   const logged = Object.keys(p.diary || {}).filter(k => { const x = p.diary[k]; return x && (allEntries(x).length || x.water || x.steps); }).sort().reverse().slice(0, 7);
-  let h = '<div class="dNote" style="margin:0 0 4px">📅 記錄日期（補記前幾天的也可以，選日期或按 ◀）</div><div class="dHead"><button class="dBtn" onclick="shiftDay(-1)">◀</button><input type="date" id="dDate" value="' + dietDate + '" onchange="dietDate=this.value||todayStr();addMeal=null;renderDiet();refreshSum()"><button class="dBtn" onclick="shiftDay(1)">▶</button>'
+  let h = '<div class="dNote" style="margin:0 0 4px">📅 記錄日期（補記前幾天的也可以，選日期或按 ◀）</div><div class="dHead"><button class="dBtn" onclick="shiftDay(-1)">◀</button><input type="date" id="dDate" value="' + esc(dietDate) + '" onchange="dietDate=this.value||todayStr();addMeal=null;renderDiet();refreshSum()"><button class="dBtn" onclick="shiftDay(1)">▶</button>'
     + (dietDate !== todayStr() ? '<button class="dBtn" onclick="dietDate=todayStr();addMeal=null;renderDiet();refreshSum()">今天</button>' : '') + '</div>'
     + (dietDate !== todayStr() ? '<div class="res y" style="font-size:15px;padding:6px 10px">你正在記錄 <b>' + dietDate + '</b> 的資料（不是今天）</div>' : '')
-    + (logged.length ? '<div class="dNote">已記錄：' + logged.map(k => '<a href="javascript:void(0)" onclick="dietDate=\'' + k + '\';addMeal=null;renderDiet();refreshSum()">' + k.slice(5) + '</a>').join('、') + '</div>' : '');
+    + (logged.length ? '<div class="dNote">已記錄：' + logged.map(k => '<a href="javascript:void(0)" onclick="dietDate=\'' + idk(k) + '\';addMeal=null;renderDiet();refreshSum()">' + esc(k.slice(5)) + '</a>').join('、') + '</div>' : '');
   if (!p.stone && hasStoneNote()) h += '<div class="res y" style="font-size:15px">🪨 你的健檢紀錄有「結石」，要開啟<b>結石模式</b>（喝水目標提高到 3000 cc）嗎？ <button class="btn" style="padding:3px 10px;font-size:15px" onclick="setStone(true)">開啟</button></div>';
   // 喝水
   const wt = T.water; const wv = day.water || 0; const pct = wt ? Math.min(100, Math.round(wv / wt.lo * 100)) : 0;
-  h += '<div class="dCard"><div class="dTitle">💧 喝水 <span style="float:right">' + wv + (wt ? ' / ' + wt.lo + ' cc' : ' cc') + '</span></div>'
+  h += '<div class="dCard"><div class="dTitle">💧 喝水 <span style="float:right">' + esc(wv) + (wt ? ' / ' + wt.lo + ' cc' : ' cc') + '</span></div>'
     + (wt ? '<div class="bar"><div style="width:' + pct + '%;background:' + (pct >= 100 ? 'var(--g)' : pct >= 60 ? '#4aa3df' : 'var(--y)') + '"></div></div><div class="dNote">' + wt.basis + '</div>' : '<div class="dNote">你勾選了「醫師有限水」，請依醫師指示的水量。</div>')
     + '<div class="wBtns">' + [150,250,350,500].map(c => '<button class="dBtn" onclick="addWater(' + c + ')">＋' + c + '</button>').join('') + '<button class="dBtn" onclick="addWater(-250)">－250</button></div>'
     + (wt && wv < wt.lo ? '<div class="dNote">還差 <b>' + (wt.lo - wv) + ' cc</b>，約 ' + Math.ceil((wt.lo - wv) / 250) + ' 杯（250cc）。分散在一整天喝，不要一次灌。</div>' : '') + '</div>';
   // 活動
   const wk = weekExercise(); const st = +day.steps || 0;
   h += '<div class="dCard"><div class="dTitle">🚶 活動</div>'
-    + '<div class="actRow"><label>今天步數</label><input type="number" inputmode="numeric" value="' + (day.steps || '') + '" placeholder="例：6500" onchange="setAct2(\'steps\',this.value)"><span>步</span></div>'
+    + '<div class="actRow"><label>今天步數</label><input type="number" inputmode="numeric" value="' + esc(day.steps || '') + '" placeholder="例：6500" onchange="setAct2(\'steps\',this.value)"><span>步</span></div>'
     + '<div class="bar sm"><div style="width:' + Math.min(100, Math.round(st / T.steps.lo * 100)) + '%;background:' + (st >= T.steps.lo ? 'var(--g)' : 'var(--y)') + '"></div></div>'
     + '<div class="dNote">' + (st >= T.steps.lo ? '✓ 達到 7000 步' : '目標 7000 步，還差 ' + Math.max(0, T.steps.lo - st) + ' 步（約快走 ' + Math.ceil(Math.max(0, T.steps.lo - st) / 100) + ' 分鐘）') + '，最佳 ' + T.steps.best + ' 步</div>'
-    + '<div class="actRow"><label>中等強度運動</label><input type="number" inputmode="numeric" value="' + (day.exMod || '') + '" placeholder="分鐘" onchange="setAct2(\'exMod\',this.value)"><span>分</span></div>'
-    + '<div class="actRow"><label>高強度運動</label><input type="number" inputmode="numeric" value="' + (day.exVig || '') + '" placeholder="分鐘" onchange="setAct2(\'exVig\',this.value)"><span>分</span></div>'
+    + '<div class="actRow"><label>中等強度運動</label><input type="number" inputmode="numeric" value="' + esc(day.exMod || '') + '" placeholder="分鐘" onchange="setAct2(\'exMod\',this.value)"><span>分</span></div>'
+    + '<div class="actRow"><label>高強度運動</label><input type="number" inputmode="numeric" value="' + esc(day.exVig || '') + '" placeholder="分鐘" onchange="setAct2(\'exVig\',this.value)"><span>分</span></div>'
     + '<div class="bar sm"><div style="width:' + Math.min(100, Math.round(wk.eq / 150 * 100)) + '%;background:' + (wk.eq >= 150 ? 'var(--g)' : 'var(--y)') + '"></div></div>'
     + '<div class="dNote">近 7 天：中等 ' + wk.mod + ' 分＋高強度 ' + wk.vig + ' 分（×2）＝ <b>' + wk.eq + ' / 150</b> 分' + (wk.eq >= 150 ? ' ✓ 達標' : '') + '<br>中等強度＝會喘但還能講話（快走、騎車）；高強度＝喘到講不完一句話（跑步、球類）。有運動手錶就照手錶填。</div></div>';
   // 四餐
@@ -1800,7 +2088,7 @@ function renderDiet(){
     h += '<div class="dCard"><div class="dTitle">' + m[1] + ' <span style="float:right;color:var(--sub);font-weight:400">' + Math.round(kc) + ' 大卡</span></div>';
     list.forEach((e, i) => {
       h += '<div class="fItem"><div class="fName">' + (e.grp ? '<span class="tag y" style="font-size:12px">' + esc(e.grp) + '</span>' : '') + esc(e.n)
-        + '<div class="fMeta">' + (e.src === 'label' ? e.qty + ' 份（包裝標示）' : '<input class="gIn" type="number" inputmode="decimal" value="' + e.g + '" onchange="editGram(\'' + m[0] + '\',' + i + ',this.value)"> g') + '・' + fmt(e.v.kcal,'大卡') + ' 大卡・蛋白質 ' + fmt(e.v.prot,'g') + 'g・醣 ' + fmt(e.v.carb,'g') + 'g・鈉 ' + fmt(e.v.na,'mg') + 'mg</div></div>'
+        + '<div class="fMeta">' + (e.src === 'label' ? esc(e.qty) + ' 份（包裝標示）' : '<input class="gIn" type="number" inputmode="decimal" value="' + esc(e.g) + '" onchange="editGram(\'' + m[0] + '\',' + i + ',this.value)"> g') + '・' + fmt(e.v.kcal,'大卡') + ' 大卡・蛋白質 ' + fmt(e.v.prot,'g') + 'g・醣 ' + fmt(e.v.carb,'g') + 'g・鈉 ' + fmt(e.v.na,'mg') + 'mg</div></div>'
         + '<button class="xBtn" onclick="delFood(\'' + m[0] + '\',' + i + ')">✕</button></div>';
     });
     h += (addMeal === m[0] ? addBoxHtml() : '<button class="dBtn add" onclick="openAdd(\'' + m[0] + '\')">＋ 新增' + mealName(m[1]) + '</button>') + '</div>';
@@ -2022,7 +2310,7 @@ function renderSymptom(){
   const el = document.getElementById('symBox'); const p = prof(); if (!el || !p) return;
   refreshS(); const day = diary(); const sel = day.sym || [];
   let h = '<div class="card" style="border-left:6px solid var(--r)"><b>🚨 中風口訣（國健署）：臉歪、手垂、大舌頭，記下時間快送醫</b><br>F 臉歪（微笑兩邊不對稱）・A 手垂（雙手平舉一邊垂下）・S 大舌頭（說話不清）・T 記下時間，立刻打 119。黃金治療時間 3 小時。</div>';
-  h += '<div class="card"><b>' + dietDate + '</b>　昨晚睡了 <input type="number" inputmode="decimal" step="0.5" style="width:80px;padding:6px;border:1px solid #c5d0da;border-radius:8px;font-size:17px" value="' + (day.sleep || '') + '" onchange="setSleep(this.value)"> 小時'
+  h += '<div class="card"><b>' + esc(dietDate) + '</b>　昨晚睡了 <input type="number" inputmode="decimal" step="0.5" style="width:80px;padding:6px;border:1px solid #c5d0da;border-radius:8px;font-size:17px" value="' + esc(day.sleep || '') + '" onchange="setSleep(this.value)"> 小時'
     + '<div style="margin-top:10px">最近幾天有這些感覺嗎？（可複選）</div><div class="symGrid">' + SYMS.map(s => '<label class="symChip' + (sel.indexOf(s[0]) >= 0 ? ' on' : '') + '"><input type="checkbox" ' + (sel.indexOf(s[0]) >= 0 ? 'checked' : '') + ' onchange="toggleSym(\'' + s[0] + '\',this.checked)"> ' + s[1] + '</label>').join('') + '</div></div>';
   sel.forEach(k => {
     const s = SYMS.find(x => x[0] === k); if (!s) return; const mine = symData(k);
@@ -2463,7 +2751,7 @@ function renderLab(){
   const rows = [], norm = [];
   ITEMS.forEach(it => { if (it[0] === 'g') return; const k = it[0], L = LAB[k]; if (!L) return;
     const f = flagOf(k, v[k], S.sex), val = v[k] === undefined || v[k] === '' ? '' : v[k];
-    const head = '<div class="labH"><b>' + it[1] + '</b> <span class="sub">' + it[2] + '</span>' + (val !== '' ? '　你：<b>' + esc(val) + '</b> ' + it[3] : '') + (f === 'H' ? ' <span class="tag r">偏高</span>' : f === 'L' ? ' <span class="tag y">偏低</span>' : f === 'ok' ? ' <span class="tag g">正常</span>' : '') + '<span class="sub">　參考值 ' + refTxt(it, S.sex) + '</span></div>';
+    const head = '<div class="labH"><b>' + esc(it[1]) + '</b> <span class="sub">' + esc(it[2]) + '</span>' + (val !== '' ? '　你：<b>' + esc(val) + '</b> ' + esc(it[3]) : '') + (f === 'H' ? ' <span class="tag r">偏高</span>' : f === 'L' ? ' <span class="tag y">偏低</span>' : f === 'ok' ? ' <span class="tag g">正常</span>' : '') + '<span class="sub">　參考值 ' + refTxt(it, S.sex) + '</span></div>';
     const body = '<div class="labB"><div>📘 ' + L[0] + '</div><div class="' + (f === 'H' ? 'hit' : '') + '">⬆️ <b>偏高：</b>' + L[1] + '</div><div class="' + (f === 'L' ? 'hit' : '') + '">⬇️ <b>偏低：</b>' + L[2] + '</div><div>✅ <b>怎麼辦：</b>' + L[3] + '</div></div>';
     (f === 'H' || f === 'L' ? rows : norm).push('<div class="card labC" id="lab-' + k + '">' + head + body + '</div>');
   });
@@ -2532,7 +2820,7 @@ function otherFind(){
   const _rd = render; render = function(){ _rd(); renderKidStone();
     const p = prof(), rl = document.getElementById('redList');
     if (p && rl){ const reds = redItems(p.years[p.cur] || {}, S.sex);
-      rl.innerHTML = '<b>🔴 報告紅字（超出參考值）：</b>' + (reds.length ? '<ul style="margin:6px 0 0">' + reds.map(r => '<li style="margin-bottom:6px">' + ITEM[r.k][1] + (ITEM[r.k][2] ? '（' + ITEM[r.k][2] + '）' : '') + '<b style="color:' + (r.f === 'H' ? 'var(--r)' : 'var(--y)') + '">' + esc(r.v) + ' ' + (isQ(r.k) ? qWord(r.k, r.f) : r.f === 'H' ? '偏高' : '偏低') + '</b><div style="color:var(--sub);font-size:15px">' + labMeaning(r.k, r.f) + ' <a href="javascript:go(\'lab\')">看說明</a></div></li>').join('') + '</ul>' : ' 沒有 👍'); } const pg = document.querySelector('.page.on'); if (pg && pg.id === 'p-lab') renderLab(); };
+      rl.innerHTML = '<b>🔴 報告紅字（超出參考值）：</b>' + (reds.length ? '<ul style="margin:6px 0 0">' + reds.map(r => '<li style="margin-bottom:6px">' + esc(ITEM[r.k][1]) + (ITEM[r.k][2] ? '（' + esc(ITEM[r.k][2]) + '）' : '') + '<b style="color:' + (r.f === 'H' ? 'var(--r)' : 'var(--y)') + '">' + esc(r.v) + ' ' + (isQ(r.k) ? qWord(r.k, r.f) : r.f === 'H' ? '偏高' : '偏低') + '</b><div style="color:var(--sub);font-size:15px">' + labMeaning(r.k, r.f) + ' <a href="javascript:go(\'lab\')">看說明</a></div></li>').join('') + '</ul>' : ' 沒有 👍'); } const pg = document.querySelector('.page.on'); if (pg && pg.id === 'p-lab') renderLab(); };
 })();
 
 /* ---------- 抽血前狀況（暫時影響數值） ---------- */
@@ -3161,7 +3449,7 @@ function bloodCard(){
   const rows = grp.map(g => { const ks = g[3].filter(k => v[k] !== undefined && v[k] !== ''), bad = ks.filter(k => fl(k) === 'H' || fl(k) === 'L');
     const lv = !ks.length ? 'n' : bad.length ? (bad.length >= 2 ? 'r' : 'y') : 'g';
     return '<div class="bdRow" onclick="' + (bad.length ? 'document.getElementById(\'lab-' + bad[0] + '\').scrollIntoView({behavior:\'smooth\'})' : '') + '"><span class="bdDot" style="background:' + g[0] + '"></span><div><b>' + g[1] + '</b> <span class="tag ' + lv + '">' + (lv === 'n' ? '未填' : bad.length ? bad.length + ' 項超出' : '正常') + '</span><div class="bdSub">' + g[2] + '</div>'
-      + (bad.length ? '<div class="bdBad">' + bad.map(k => ITEM[k][1] + ' ' + v[k] + qArr(k, fl(k))).join('、') + '</div>' : '') + '</div></div>'; }).join('');
+      + (bad.length ? '<div class="bdBad">' + bad.map(k => esc(ITEM[k][1]) + ' ' + esc(v[k]) + qArr(k, fl(k))).join('、') + '</div>' : '') + '</div></div>'; }).join('');
   return '<div class="card bdCard"><img src="' + BLOOD_IMG + '" alt="血液成分"><div class="bdInfo"><h3 style="margin-top:0">🩸 抽一管血，驗的是這 4 種東西</h3>' + rows
     + '<div class="dNote">抽出來的血靜置或離心後會分層：上面黃色是血漿，下面紅色是血球。點有紅字的那一列可以跳到說明。</div></div></div>'; }
 (function(){
@@ -3398,8 +3686,8 @@ function impExtras(rec){
   const sl = get(/睡眠/); const sh = /(\d+(?:\.\d+)?)\s*小時/.exec(sl);
   if (sh){ const h = +sh[1], b = h < 5 ? 'lt5' : h < 6 ? '5' : h < 7 ? '6' : h < 8 ? '7' : h < 9 ? '8' : '9'; add('r?:slpH', '睡眠時數（生活習慣沒填才帶）', b, h + ' 小時', sl); }
   // v2.3：Excel 有的內容全部照原文保留（v2.8 起存在 v.rpt，顯示在「📄 健檢報告原文」；個資除外），一欄一行，看得到原文
-  const PRIV = /姓名|名字|^Name|身分|身份|證號|生日|出生|性別|Sex|年齡|Age|電話|手機|地址|病歷|員工|工號|部門/i;
-  const lines = rec.filter(([h, val]) => { const t = String(val ?? '').trim(); return h && t && t !== '-' && !PRIV.test(h) && !impMatchLabel(h) && !/^血壓|血壓 BP|健檢日期|檢查日期/.test(h); })
+  const PRIV = /姓名|名字|^Name|身分|身份|證號|生日|出生|性別|Sex|年齡|Age|電話|手機|地址|病歷|員工|工號|部門|E[\s-]?mail|\bmail\b|電子郵件|信箱|[聯連][絡繫]人|通訊處/i, MAILV = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
+  const lines = rec.filter(([h, val]) => { const t = String(val ?? '').trim(); return h && t && t !== '-' && !PRIV.test(h) && !MAILV.test(t) && !impMatchLabel(h) && !/^血壓|血壓 BP|健檢日期|檢查日期/.test(h); })
     .map(([h, val]) => { const t = String(val).trim().replace(/\n+/g, '；'), nm = String(h).replace(/\s*\n\s*/g, ' ').trim(); const warn = /\(H\)|\(L\)|異常|疑似|陽性|結石|結節|腫大|下降|骨質缺乏|骨質疏鬆/.test(t) && !/^無|無明顯異常|無異常/.test(t); return (warn ? '⚠ ' : '') + nm + '：' + t; });
   const note = lines.length ? '【健檢報告原文】\n' + lines.join('\n') : '';
   if (note) add('note', '報告其他內容（照原文放進「📄 健檢報告原文」）', note, lines.length + ' 項，其中 ⚠ ' + lines.filter(l => /^⚠/.test(l)).length + ' 項', '');
@@ -3553,13 +3841,13 @@ function impShow(found, from, extras, pi){
   const who = impPeople && impPeople.length > 1 ? '<div class="impWho">這個檔案有 <b>' + impPeople.length + '</b> 個人，選要帶入的是誰：<select onchange="impPick(+this.value)">' + impPeople.map((q, i) => '<option value="' + i + '"' + (i === pi ? ' selected' : '') + '>' + esc(q.name || ('第 ' + (i + 1) + ' 筆')) + '</option>').join('') + '</select></div>' : '';
   box.innerHTML = who + '<div class="impHead">從「' + esc(from) + '」' + (impPeople && impPeople[pi] && impPeople[pi].name ? '（' + esc(impPeople[pi].name) + '）' : '') + '對到 <b>' + keys.length + '</b> 項數值' + (impX.length ? '＋ <b>' + impX.length + '</b> 項其他資料' : '') + '。</div>' + impYearBox(ty, fy, v) + impAllBtns()
     + '<div class="impTbl" onchange="impCount()">' + keys.map(k => { const it = ITEM[k], nv = found[k].v, old = v[k] === undefined ? '' : String(v[k]), same = old === nv, f = k === 'uprot' ? '' : flagOf(k, nv, S.sex);
-      return '<label class="impRow' + (same ? ' same' : '') + '"><input type="checkbox" data-ik="' + k + '" ' + (same ? '' : 'checked') + '><span class="nm">' + it[1] + '<small>' + it[2] + '</small></span><span class="nv">' + esc(k === 'uprot' ? UP[nv] : nv) + ' <small>' + (it[3] || '') + '</small>' + (f === 'H' ? ' <span class="tag r">H</span>' : f === 'L' ? ' <span class="tag y">L</span>' : '') + '</span><span class="old">' + (old ? (same ? '相同' : '原本 ' + esc(k === 'uprot' ? (UP[old] || old) : old)) : '原本空白') + '</span><span class="src">' + esc(String(found[k].src).slice(0, 60)) + '</span></label>'; }).join('')
-    + impX.map((x, i) => '<label class="impRow xrow"><input type="checkbox" data-ix="' + i + '" checked><span class="nm">' + x.label + '<small>檢查／問卷</small></span><span class="nv">' + esc(x.show) + '</span><span class="old"></span><span class="src">' + esc(String(x.key === 'note' ? x.val : x.src).slice(0, 90)) + '</span></label>').join('') + '</div>'
-    + '<div class="impMiss">沒對到（維持原樣）：' + Object.keys(ITEM).filter(k => !found[k]).map(k => ITEM[k][1]).join('、') + '</div>'
+      return '<label class="impRow' + (same ? ' same' : '') + '"><input type="checkbox" data-ik="' + esc(k) + '" ' + (same ? '' : 'checked') + '><span class="nm">' + esc(it[1]) + '<small>' + esc(it[2]) + '</small></span><span class="nv">' + esc(k === 'uprot' ? UP[nv] : nv) + ' <small>' + esc(it[3] || '') + '</small>' + (f === 'H' ? ' <span class="tag r">H</span>' : f === 'L' ? ' <span class="tag y">L</span>' : '') + '</span><span class="old">' + (old ? (same ? '相同' : '原本 ' + esc(k === 'uprot' ? (UP[old] || old) : old)) : '原本空白') + '</span><span class="src">' + esc(String(found[k].src).slice(0, 60)) + '</span></label>'; }).join('')
+    + impX.map((x, i) => '<label class="impRow xrow"><input type="checkbox" data-ix="' + i + '" checked><span class="nm">' + esc(x.label) + '<small>檢查／問卷</small></span><span class="nv">' + esc(x.show) + '</span><span class="old"></span><span class="src">' + esc(String(x.key === 'note' ? x.val : x.src).slice(0, 90)) + '</span></label>').join('') + '</div>'
+    + '<div class="impMiss">沒對到（維持原樣）：' + Object.keys(ITEM).filter(k => !found[k]).map(k => esc(ITEM[k][1])).join('、') + '</div>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="impApply()">✅ 帶入勾選的項目</button><button class="btn ghost" onclick="impCancel()">取消</button></div>';
 }
 function impApply(){
-  const p = prof(); if (!p || !impFound) return; let n = 0;
+  const p = prof(); if (!p || !impFound) return; if (tabStale()){ tabDlg(); return; } let n = 0;
   const useX = i => { const cb = document.querySelector('#impRes input[data-ix="' + i + '"]'); return cb && cb.checked; };
   const y = +impTY; if (!y){ document.getElementById('impMsg').textContent = '請先選要帶入哪一年。'; return; }
   if (!p.years[y]) p.years[y] = {}; p.cur = y;
@@ -4236,7 +4524,7 @@ function bpBand(x, isS){ const l = isS ? sLvl(x) : dLvl(x); return '<b class="st
       if (isFinite(s) && isFinite(d) && sLvl(s) !== dLvl(d)) why.push('⚖️ 上下兩個數字落在不同格 → <b>取比較嚴重的那一格</b>，所以健檢這次是「' + BP_NM[i] + '」。');
       const w = hbpWin(), full = !!(w && w.days >= 7), eff = full ? w.i : i;
       if (w){
-        why.push('🏠 居家血壓 722（' + w.start.slice(5).replace('-', '/') + '–' + w.end.slice(5).replace('-', '/') + '，記了 ' + w.days + '/7 天、' + w.n + ' 次）平均 <b>' + w.s + '/' + w.d + '</b> → ' + '<b class="st' + (BP_CL[w.i] === 'g' ? 'G' : BP_CL[w.i] === 'y' ? 'Y' : 'R') + '">' + BP_NM[w.i] + '</b>' + (full ? '' : '（未滿 7 天，先當參考）'));
+        why.push('🏠 居家血壓 722（' + esc(w.start.slice(5).replace('-', '/')) + '–' + esc(w.end.slice(5).replace('-', '/')) + '，記了 ' + w.days + '/7 天、' + w.n + ' 次）平均 <b>' + w.s + '/' + w.d + '</b> → ' + '<b class="st' + (BP_CL[w.i] === 'g' ? 'G' : BP_CL[w.i] === 'y' ? 'Y' : 'R') + '">' + BP_NM[w.i] + '</b>' + (full ? '' : '（未滿 7 天，先當參考）'));
         if (w.i >= 2 && i >= 2){ conf = full ? 'ok' : 'est'; why.push(full ? '✔ 健檢＋居家平均<b>兩邊都在高血壓範圍</b> → 已符合確診條件，請帶紀錄給醫師。' : '健檢與居家目前都偏高，記滿 7 天就能確認。'); }
         else if (w.i < 2 && i >= 2){ conf = full ? 'fine' : 'est'; why.push('🥼 健檢高、在家正常 → 可能是<b>白袍效應</b>（看到醫護就緊張）。' + (full ? '依 2022 指引以居家為準，目前不算高血壓，但每年要再量。' : '記滿 7 天再判斷。')); }
         else if (w.i >= 2 && i < 2){ conf = full ? 'ok' : 'est'; why.push('⚠️ 健檢正常、在家反而高 → 稱為<b>隱藏性高血壓</b>，容易被漏掉，請把居家紀錄給醫師看。'); }
@@ -4306,7 +4594,7 @@ function renderHbp(full){
   let res = '<div class="card"><b>📊 最近一次 722 結果</b>';
   if (!w) res += '<div class="stSm">還沒有紀錄。連續 7 天、每天早晚各量 2 次，這裡會自動算一週平均並判斷分期。</div>';
   else {
-    res += '<div style="margin:6px 0">' + w.start + ' ～ ' + w.end + '：已記 <b>' + w.days + ' / 7 天</b>、共 ' + w.n + ' 次　平均 <b style="font-size:22px">' + w.s + '/' + w.d + '</b> mmHg</div>'
+    res += '<div style="margin:6px 0">' + esc(w.start) + ' ～ ' + esc(w.end) + '：已記 <b>' + w.days + ' / 7 天</b>、共 ' + w.n + ' 次　平均 <b style="font-size:22px">' + w.s + '/' + w.d + '</b> mmHg</div>'
       + '<div class="hbpBar"><i style="width:' + Math.min(100, w.days / 7 * 100) + '%"></i></div>' + stLadder(STG.find(x => x.id === 'bp').steps.map(x => [x[0].replace('・立即就醫',''), x[1]]), w.i)
       + '<div class="stSm">' + (w.days >= 7 ? '✔ 已滿 7 天，可以當作確認依據（分期頁、血壓頁會自動帶入）。' : '還差 ' + (7 - w.days) + ' 天，滿 7 天結果才算數。') + '居家平均 ≥130/80 即為高血壓（2022 台灣指引）。</div>';
   }
@@ -4316,8 +4604,8 @@ function renderHbp(full){
   if (ks.length){
     tb = '<div class="card"><b>🗓 最近 14 天</b><table class="stTbl hbpT"><thead><tr><th>日期</th><th>早上</th><th>晚上</th><th>當天平均</th></tr></thead><tbody>'
       + ks.map(k => { const d = h[k], rs = hbpReads(d), av = rs.length ? [Math.round(rs.reduce((a, r) => a + r[0], 0) / rs.length), Math.round(rs.reduce((a, r) => a + r[1], 0) / rs.length)] : null, li = av ? bpLvl(av[0], av[1]) : 0;
-        const f = p => [p + '1', p + '2'].map(x => d[x + 's'] && d[x + 'd'] ? d[x + 's'] + '/' + d[x + 'd'] : '').filter(Boolean).join('、') || '—';
-        return '<tr onclick="hbpDate=\'' + k + '\';renderHbp(true)"><td data-l="日期">' + k.slice(5).replace('-', '/') + '</td><td data-l="早上">' + f('a') + '</td><td data-l="晚上">' + f('p') + '</td><td data-l="平均"><span class="tag ' + BP_CL[li] + '">' + av[0] + '/' + av[1] + '</span></td></tr>'; }).join('')
+        const f = p => [p + '1', p + '2'].map(x => d[x + 's'] && d[x + 'd'] ? esc(d[x + 's']) + '/' + esc(d[x + 'd']) : '').filter(Boolean).join('、') || '—';
+        return '<tr onclick="hbpDate=\'' + idk(k) + '\';renderHbp(true)"><td data-l="日期">' + esc(k.slice(5).replace('-', '/')) + '</td><td data-l="早上">' + f('a') + '</td><td data-l="晚上">' + f('p') + '</td><td data-l="平均"><span class="tag ' + BP_CL[li] + '">' + av[0] + '/' + av[1] + '</span></td></tr>'; }).join('')
       + '</tbody></table><div class="stSm">點某一天可以回去修改。</div></div>';
   }
   if (full) el.innerHTML = top + '<div id="hbpRes">' + res + tb + '</div>' + srcHtml(['st722','bp']);
@@ -4487,7 +4775,7 @@ const PLAN_ACT = [
     c => { const w = c.n('w'); return isFinite(w) ? '12 週減原本體重 5%：' + w + ' → <b>' + Math.round(w * 0.95 * 10) / 10 + ' kg</b>（約 −' + Math.round(w * 0.05 * 10) / 10 + ' kg，每週約 0.3–0.5 kg）' : '12 週減原本體重 5%'; },
     ['每天少吃約 500 大卡（例：少一杯手搖飲＋少半碗飯），每週固定同一天早上量體重、腰圍','晚餐飯量減半、多一份青菜；外食選蒸煮滷，少炸','穩住新體重；達 5% 後可再訂下一個 5%（最終 BMI <24）'],
     w => { const pl = planOf(), lg = (pl.log || {})[w], b0 = (pl.base || {}).w; if (!(lg && lg.w)) return {t:'本週還沒量體重（下方「本週紀錄」填）', ok:false};
-      const df = b0 ? Math.round((lg.w - b0) * 10) / 10 : NaN; return {t:'本週體重 ' + lg.w + ' kg' + (isFinite(df) ? '（比起點 ' + (df > 0 ? '+' : '') + df + ' kg）' : '') + (lg.waist ? '、腰圍 ' + lg.waist + ' cm' : ''), ok: !b0 || lg.w < b0}; }, ['plDpp','stDmMayo','stObe']],
+      const df = b0 ? Math.round((lg.w - b0) * 10) / 10 : NaN; return {t:'本週體重 ' + esc(lg.w) + ' kg' + (isFinite(df) ? '（比起點 ' + (df > 0 ? '+' : '') + df + ' kg）' : '') + (lg.waist ? '、腰圍 ' + esc(lg.waist) + ' cm' : ''), ok: !b0 || lg.w < b0}; }, ['plDpp','stDmMayo','stObe']],
   ['move','🏃','每週運動 150 分鐘', c => { const ex = c.ex; let s = 0; const why = [];
       if (c.lv.dm >= 1){ s += 2; why.push('肌肉動起來不靠胰島素也能把血糖吃掉'); } if (c.hdlLow){ s += 2; why.push('HDL 偏低：運動是少數能把好膽固醇拉高的方法'); }
       if (c.lv.bp >= 2){ s += 1; why.push('規律運動能降血壓'); } if (c.lv.lip >= 1 && !c.hdlLow){ s += 1; why.push('血脂異常'); } if (c.lv.obe >= 2){ s += 1; why.push('配合減重'); }
@@ -4549,10 +4837,12 @@ function planCurWeek(){ const pl = planOf(); const ms = new Date(todayStr() + 'T
 function planReDate(){ const pl = planOf(); let d = addDays(pl.start, 84); const wd = new Date(d + 'T00:00:00').getDay(); if (wd === 6) d = addDays(d, 2); if (wd === 0) d = addDays(d, 1); return d; }
 function icsFold(line){ const enc = new TextEncoder(); const out = []; let cur = '', lim = 75;
   for (const ch of line){ if (enc.encode(cur + ch).length > lim){ out.push(cur); cur = ' ' + ch; lim = 75; } else cur += ch; } out.push(cur); return out.join('\r\n'); }
+// 行事曆別人也看得到：標題和代碼都不寫病名、科別、檢查項目，內容回系統看。[編號, 標題]
+const ICS_T = {dm2:[1,'回診複驗'], dmgo:[2,'回診'], dm1:[3,'回診複驗'], bp1:[4,'開始居家量測'], bp2:[5,'看居家量測結果'], bpgo:[6,'回診'], ckd:[7,'回診複驗'], ckdgo:[8,'回診'], visit:[9,'回診，帶看診摘要'], plan:[10,'計畫滿三個月，回診複驗'], yearly:[11,'年度健康檢查']}, ICS_END = '（打開「健康管理」看內容）';
+const ICS_NOTE = '<div class="stSm">🔒 行事曆上的標題不寫病名和檢查項目，免得別人看到；要做什麼，回來看這一頁。</div>';
 function planIcs(){
   const pl = planOf(), d = planReDate(), d2 = addDays(d, 1), f = s => s.replace(/-/g, '');
-  const med = planMed().map(m => m.nm).join('、');
-  const sum = '三個月改善計畫：回診複驗' + (med ? '（' + med + '）' : '') + '＋帶計畫前後比較';
+  const sum = '健康提醒：' + ICS_T.plan[1] + ICS_END;
   const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//zjHealth//plan//ZH','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:zjplan-' + f(pl.start) + '@zjhealth','DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''),
     'DTSTART;VALUE=DATE:' + f(d), 'DTEND;VALUE=DATE:' + f(d2), 'SUMMARY:' + sum.replace(/([,;\\])/g, '\\$1'), 'DESCRIPTION:', 'END:VEVENT','END:VCALENDAR'];
   const txt = lines.map(icsFold).join('\r\n') + '\r\n';
@@ -4577,7 +4867,7 @@ function renderPlan(){
   // 進行中
   const cw = planCurWeek(), w = planWk === null ? Math.min(cw, 12) : planWk, mon = w <= 4 ? 0 : w <= 8 ? 1 : 2;
   const acts = pl.items.map(id => PLAN_ACT.find(a => a[0] === id)).filter(Boolean), c = planCtx();
-  let h = '<div class="card plTop"><div><b>🎯 三個月改善計畫</b>　' + pl.start + ' 開始・今天第 <b>' + Math.min(cw, 12) + '</b> / 12 週' + (cw > 12 ? '（<b>已完成</b>）' : '') + '</div>'
+  let h = '<div class="card plTop"><div><b>🎯 三個月改善計畫</b>　' + esc(pl.start) + ' 開始・今天第 <b>' + Math.min(cw, 12) + '</b> / 12 週' + (cw > 12 ? '（<b>已完成</b>）' : '') + '</div>'
     + '<div class="hbpBar"><i style="width:' + Math.min(100, (cw - 1) / 12 * 100 + 100 / 12) + '%"></i></div>'
     + '<div class="plWks">' + Array.from({length:12}, (_, i) => i + 1).map(k => { const done = acts.filter(a => planDone(k, a)).length;
         return '<button class="plWk' + (k === w ? ' on' : '') + (k > cw ? ' fut' : '') + '" onclick="planWk=' + k + ';renderPlan()">W' + k + (k <= cw && acts.length ? '<small>' + done + '/' + acts.length + '</small>' : '') + '</button>'; }).join('') + '</div>'
@@ -4589,10 +4879,10 @@ function renderPlan(){
       + (m ? '<div class="plMeas">📊 自動追蹤：' + m.t + (m.ok ? ' ✓' : '') + '</div>' : '<label class="plMan"><input type="checkbox"' + (chk ? ' checked' : '') + ' onchange="planChk(' + w + ',\'' + a[0] + '\')"> 這週有做到（自己打勾）</label>')
       + (a[7].length ? srcHtml(a[7]) : '') + '</div>'; }).join('');
   const lg = (pl.log || {})[w] || {};
-  h += '<div class="card"><b>⚖️ 本週紀錄</b>（每週固定同一天早上量）<div class="slpRow"><label>體重 <input type="number" inputmode="decimal" step="0.1" style="width:90px" value="' + (lg.w || '') + '" onchange="planLog(' + w + ',\'w\',this.value)"> kg</label><label>腰圍 <input type="number" inputmode="decimal" step="0.5" style="width:90px" value="' + (lg.waist || '') + '" onchange="planLog(' + w + ',\'waist\',this.value)"> cm</label></div>' + planChart() + '</div>';
+  h += '<div class="card"><b>⚖️ 本週紀錄</b>（每週固定同一天早上量）<div class="slpRow"><label>體重 <input type="number" inputmode="decimal" step="0.1" style="width:90px" value="' + esc(lg.w || '') + '" onchange="planLog(' + w + ',\'w\',this.value)"> kg</label><label>腰圍 <input type="number" inputmode="decimal" step="0.5" style="width:90px" value="' + esc(lg.waist || '') + '" onchange="planLog(' + w + ',\'waist\',this.value)"> cm</label></div>' + planChart() + '</div>';
   const med = planMed();
   if (med.length) h += '<div class="card"><b>🏥 醫療待辦</b>（從分期頁「要更確定」來的，做完打勾）' + med.map(m => '<label class="plMan" style="display:block"><input type="checkbox"' + ((pl.med || {})[m.id] ? ' checked' : '') + ' onchange="planMedChk(\'' + m.id + '\')"> ' + m.ic + ' ' + m.nm + '（' + m.st + '）：' + m.todo + '</label>').join('') + '</div>';
-  h += '<div class="card"><b>📅 第 12 週回診複驗：' + planReDate() + '</b>（遇週末自動挪到週一）<br><button class="btn" style="margin-top:8px" onclick="planIcs()">📥 下載複驗提醒（Google 日曆 .ics）</button>'
+  h += '<div class="card"><b>📅 第 12 週回診複驗：' + planReDate() + '</b>（遇週末自動挪到週一）<br><button class="btn" style="margin-top:8px" onclick="planIcs()">📥 下載複驗提醒（Google 日曆 .ics）</button>' + ICS_NOTE
     + '<div class="stSm">匯入方式：電腦開 Google 日曆 → 右上 ⚙ 設定 → 左側「匯入及匯出」→「從電腦選取檔案」選這個 .ics →「新增至日曆」選一個日曆 →「匯入」。</div></div>';
   h += planCompare();
   h += '<div class="card">' + (planReset ? '<b>確定要結束並清除這個計畫？</b>（紀錄會刪掉，健檢數值不受影響）　<button class="btn" style="background:var(--r)" onclick="planStop()">確定清除</button> <button class="btn ghost" onclick="planReset=false;renderPlan()">取消</button>' : '<button class="btn ghost" onclick="planReset=true;renderPlan()">結束／重新規劃</button>') + '</div>';
@@ -4602,11 +4892,11 @@ function planDone(w, a){ const pl = planOf(); if (a[6]){ const m = a[6](w); retu
 function planChart(){
   const pl = planOf(), lg = pl.log || {}, b = pl.base || {}; const pts = [];
   if (b.w) pts.push([0, b.w]); for (let k = 1; k <= 12; k++) if (lg[k] && lg[k].w) pts.push([k, lg[k].w]);
-  if (pts.length < 2) return '<div class="stSm">填 2 週以上就會出現體重折線圖。' + (b.w ? '起點：' + b.w + ' kg（' + b.y + ' 年健檢）' : '') + '</div>';
+  if (pts.length < 2) return '<div class="stSm">填 2 週以上就會出現體重折線圖。' + (b.w ? '起點：' + esc(b.w) + ' kg（' + esc(b.y) + ' 年健檢）' : '') + '</div>';
   const ys = pts.map(x => x[1]), goal = b.w ? Math.round(b.w * 0.95 * 10) / 10 : NaN, lo = Math.min(...ys, isFinite(goal) ? goal : Infinity) - 1, hi = Math.max(...ys) + 1;
   const X = k => 30 + k * 25, Y = v => 10 + (hi - v) / (hi - lo) * 100;
   return '<svg viewBox="0 0 340 135" style="width:100%;max-width:460px;display:block;margin-top:8px">' + (isFinite(goal) ? '<line x1="30" x2="330" y1="' + Y(goal) + '" y2="' + Y(goal) + '" stroke="#1f9d55" stroke-dasharray="4 3"/><text x="332" y="' + (Y(goal) + 4) + '" font-size="10" fill="#1f9d55" text-anchor="end">目標 ' + goal + '</text>' : '')
-    + '<polyline fill="none" stroke="#4a90e2" stroke-width="2.5" points="' + pts.map(x => X(x[0]) + ',' + Y(x[1])).join(' ') + '"/>' + pts.map(x => '<circle cx="' + X(x[0]) + '" cy="' + Y(x[1]) + '" r="4" fill="#4a90e2"/><text x="' + X(x[0]) + '" y="' + (Y(x[1]) - 7) + '" font-size="10" text-anchor="middle" fill="#1f2d3a">' + x[1] + '</text>').join('')
+    + '<polyline fill="none" stroke="#4a90e2" stroke-width="2.5" points="' + pts.map(x => X(x[0]) + ',' + Y(x[1])).join(' ') + '"/>' + pts.map(x => '<circle cx="' + X(x[0]) + '" cy="' + Y(x[1]) + '" r="4" fill="#4a90e2"/><text x="' + X(x[0]) + '" y="' + (Y(x[1]) - 7) + '" font-size="10" text-anchor="middle" fill="#1f2d3a">' + esc(x[1]) + '</text>').join('')
     + '<text x="' + X(0) + '" y="130" font-size="10" fill="#8a97a3" text-anchor="middle">起點</text>' + [4,8,12].map(k => '<text x="' + X(k) + '" y="130" font-size="10" fill="#8a97a3" text-anchor="middle">W' + k + '</text>').join('') + '</svg>';
 }
 function planCompare(){
@@ -4621,8 +4911,8 @@ function planCompare(){
     if (ny && isFinite(stN(nv, k))){ now = stN(nv, k); from = ny + ' 年'; }
     if ((k === 'sbp' || k === 'dbp') && w && w.days >= 7 && w.end >= pl.start){ now = k === 'sbp' ? w.s : w.d; from = '居家 722'; }
     const df = now === null ? null : Math.round((now - b[k]) * 10) / 10, good = df === null ? null : df * dir > 0 ? true : df === 0 ? null : false;
-    return '<tr><td data-l="項目">' + nm + '</td><td data-l="計畫前">' + b[k] + ' ' + u + '</td><td data-l="現在">' + (now === null ? '<span style="color:var(--n)">還沒有新數字</span>' : now + ' ' + u + ' <small>(' + from + ')</small>') + '</td><td data-l="變化">' + (df === null ? '—' : '<b style="color:' + (good ? '#13703b' : good === false ? 'var(--r)' : 'inherit') + '">' + (df > 0 ? '+' : '') + df + (good ? ' ✓' : '') + '</b>') + '</td></tr>'; }).join('');
-  return '<div class="card"><b>📈 計畫前 → 現在</b>（計畫前＝' + b.y + ' 年健檢；體重腰圍讀每週紀錄；血壓讀居家 722；抽血數字要第 12 週複驗後，到「✍️ 填寫健檢數值」新增年度填入）<table class="stTbl" style="margin-top:8px"><thead><tr><th>項目</th><th>計畫前</th><th>現在</th><th>變化</th></tr></thead><tbody>' + tr + '</tbody></table></div>';
+    return '<tr><td data-l="項目">' + nm + '</td><td data-l="計畫前">' + esc(b[k]) + ' ' + u + '</td><td data-l="現在">' + (now === null ? '<span style="color:var(--n)">還沒有新數字</span>' : esc(now) + ' ' + u + ' <small>(' + from + ')</small>') + '</td><td data-l="變化">' + (df === null ? '—' : '<b style="color:' + (good ? '#13703b' : good === false ? 'var(--r)' : 'inherit') + '">' + (df > 0 ? '+' : '') + df + (good ? ' ✓' : '') + '</b>') + '</td></tr>'; }).join('');
+  return '<div class="card"><b>📈 計畫前 → 現在</b>（計畫前＝' + esc(b.y) + ' 年健檢；體重腰圍讀每週紀錄；血壓讀居家 722；抽血數字要第 12 週複驗後，到「✍️ 填寫健檢數值」新增年度填入）<table class="stTbl" style="margin-top:8px"><thead><tr><th>項目</th><th>計畫前</th><th>現在</th><th>變化</th></tr></thead><tbody>' + tr + '</tbody></table></div>';
 }
 (function(){
   const st = document.createElement('style');
@@ -4676,16 +4966,16 @@ function renderVisit(){
   let h = '<div class="noPrint card vsYr"><b>📅 要看哪一年的健檢？</b> ' + yrbarHtml().replace('<span style="color:var(--sub)">年度：</span>', '') + '<div class="dNote" style="margin-top:4px">選哪一年，紅字和分期就照那一年判斷；下面「歷年」會把所有年份並排（最多 5 年，粗框是你選的那年）。</div></div>'
     + '<div class="noPrint card" style="border-left:6px solid var(--pri)"><b>📋 看診時把這頁給醫師看</b>　按下面按鈕 → 選「另存為 PDF」或直接列印（手機：分享 → 列印，或存成 PDF）。<br><button class="btn" style="margin-top:8px" onclick="window.print()">🖨 列印／存 PDF</button> <a href="#vsRe" style="margin-left:10px;white-space:nowrap">📅 跳到複驗提醒</a></div>';
   h += '<div class="vsSheet"><div class="vsHead"><div><b style="font-size:22px">健康檢查看診摘要</b></div><div>' + esc(p.nick || '') + '・' + ({m:'男',f:'女'}[p.sex] || '性別未填') + (isFinite(age) ? '・' + age + ' 歲' : '') + (p.blood ? '・' + esc(p.blood) + ' 型' : '')
-    + '　健檢：' + p.cur + ' 年' + (v.exd ? '（' + v.exd + '）' : '') + '　製表：' + todayStr() + '</div></div>';
+    + '　健檢：' + esc(p.cur) + ' 年' + (v.exd ? '（' + esc(v.exd) + '）' : '') + '　製表：' + todayStr() + '</div></div>';
   h += '<h4>① 目前分期（依國健署／醫學會標準自動判讀，僅供參考）</h4>';
   h += ab.length ? '<table class="vsT"><tr><th>項目</th><th>分期</th><th>確定程度</th><th>依據</th></tr>' + ab.map(r => '<tr><td>' + r.d.ic + ' ' + r.d.nm + '</td><td><b>' + r.d.steps[r.i][0] + '</b></td><td>' + (ST_CONF[r.conf] || ST_CONF.na)[0] + '</td><td>' + vsKey(r.d.id, v) + '</td></tr>').join('') + '</table>' : rs.some(r => r.i !== null) ? '<div>已填完的項目沒有看到異常。</div>' : '<div>還沒有可以判斷的數值。</div>';
   const pt = rs.filter(r => r.i === null && r.part && r.part.length); if (pt.length) h += '<div>✍️ 沒填完、還不能判斷：' + pt.map(r => r.d.nm + '（還差 ' + r.part.join('、') + '）').join('；') + '</div>';
   if (reds.length){
     h += '<h4>② 報告紅字＋歷年</h4><table class="vsT"><tr><th>項目</th><th>參考值</th>' + ys.map(y => '<th' + (y === p.cur ? ' class="vsCur"' : '') + '>' + y + ' 年' + (y === p.cur ? '（本次）' : '') + '</th>').join('') + '</tr>'
-      + reds.map(r => '<tr><td>' + ITEM[r.k][1] + ' <small>' + ITEM[r.k][2] + '</small></td><td>' + refTxt(ITEM[r.k], p.sex) + '</td>' + ys.map(y => { const x = (p.years[y] || {})[r.k], f = flagOf(r.k, x, p.sex); return '<td class="' + (f === 'H' || f === 'L' ? 'vsHL' : '') + (y === p.cur ? ' vsCur' : '') + '">' + (x === undefined || x === '' ? '—' : esc(x) + qArr(r.k, f)) + '</td>'; }).join('') + '</tr>').join('') + '</table>';
+      + reds.map(r => '<tr><td>' + esc(ITEM[r.k][1]) + ' <small>' + esc(ITEM[r.k][2]) + '</small></td><td>' + refTxt(ITEM[r.k], p.sex) + '</td>' + ys.map(y => { const x = (p.years[y] || {})[r.k], f = flagOf(r.k, x, p.sex); return '<td class="' + (f === 'H' || f === 'L' ? 'vsHL' : '') + (y === p.cur ? ' vsCur' : '') + '">' + (x === undefined || x === '' ? '—' : esc(x) + qArr(r.k, f)) + '</td>'; }).join('') + '</tr>').join('') + '</table>';
   }
   const ex = [], w = hbpWin(), s7 = slpAvg(7), ew = exWeek();
-  if (w) ex.push('居家血壓 722：' + w.start + '～' + w.end + '，' + w.days + ' 天 ' + w.n + ' 次，平均 <b>' + w.s + '/' + w.d + '</b>');
+  if (w) ex.push('居家血壓 722：' + esc(w.start) + '～' + esc(w.end) + '，' + w.days + ' 天 ' + w.n + ' 次，平均 <b>' + w.s + '/' + w.d + '</b>');
   if (isFinite(s7.avg)) ex.push('近 7 天平均睡眠 ' + s7.avg + ' 小時');
   if (isFinite(ew)) ex.push('近 7 天運動 ' + ew + ' 分鐘');
   const pr = v.pre || {}, pre = Object.keys(pr).filter(k => pr[k] && PRE_SHORT[k]).map(k => PRE_SHORT[k]);
@@ -4696,7 +4986,7 @@ function renderVisit(){
   if (life.length) ex.push('生活習慣：' + life.join('、')); if (fam.length) ex.push('家族史：' + fam.join('、'));
   if (v.note) ex.push('健檢醫師意見：' + esc(v.note).replace(/\n/g, '；'));
   { const rw = String(v.rpt || '').split('\n').filter(l => /^⚠/.test(l.trim())).map(l => l.trim().replace(/^⚠\s*/, '')); if (rw.length) ex.push('健檢報告原文要注意：' + esc(rw.join('；'))); }
-  const pl = planOf(); if (pl && pl.start) ex.push('進行中改善計畫：' + pl.start + ' 開始，第 ' + Math.min(planCurWeek(), 12) + '/12 週（' + pl.items.map(id => (PLAN_ACT.find(a => a[0] === id) || [])[2]).filter(Boolean).join('、') + '）');
+  const pl = planOf(); if (pl && pl.start) ex.push('進行中改善計畫：' + esc(pl.start) + ' 開始，第 ' + Math.min(planCurWeek(), 12) + '/12 週（' + pl.items.map(id => (PLAN_ACT.find(a => a[0] === id) || [])[2]).filter(Boolean).join('、') + '）');
   if (ex.length) h += '<h4>③ 居家紀錄・生活・病史</h4><ul class="vsL">' + ex.map(x => '<li>' + x + '</li>').join('') + '</ul>';
   const qs = vsQ(rs);
   h += '<h4>④ 想問醫師</h4><ol class="vsL">' + qs.map(x => '<li>' + x + '</li>').join('') + '</ol>'
@@ -4733,15 +5023,15 @@ function reHtml(){
   if (!it.length) return '<div class="card"><b>📅 複驗提醒</b><div class="stSm">目前沒有需要複驗的項目。</div></div>';
   return '<div class="card"><b>📅 複驗提醒（依你的分期自動排日期）</b><div class="stSm">日期可以改；不要的取消勾選。遇週末自動挪到週一。</div>'
     + '<table class="stTbl" style="margin-top:6px"><thead><tr><th></th><th>日期</th><th>要做什麼</th><th>為什麼</th></tr></thead><tbody>'
-    + it.map(x => '<tr><td data-l="加入"><input type="checkbox" style="width:20px;height:20px"' + (x.on ? ' checked' : '') + ' onchange="reSet(\'' + x.id + '\',\'off\',this.checked)"></td><td data-l="日期"><input type="date" value="' + x.d + '" onchange="reSet(\'' + x.id + '\',\'d\',this.value)" style="font-size:16px;padding:4px"></td><td data-l="要做什麼">' + x.title + '</td><td data-l="為什麼"><small>' + x.why + '</small></td></tr>').join('')
-    + '</tbody></table><button class="btn" style="margin-top:10px" onclick="reIcs()">📥 下載全部提醒（Google 日曆 .ics，' + it.filter(x => x.on).length + ' 個）</button>'
+    + it.map(x => '<tr><td data-l="加入"><input type="checkbox" style="width:20px;height:20px"' + (x.on ? ' checked' : '') + ' onchange="reSet(\'' + x.id + '\',\'off\',this.checked)"></td><td data-l="日期"><input type="date" value="' + esc(x.d) + '" onchange="reSet(\'' + x.id + '\',\'d\',this.value)" style="font-size:16px;padding:4px"></td><td data-l="要做什麼">' + x.title + '</td><td data-l="為什麼"><small>' + x.why + '</small></td></tr>').join('')
+    + '</tbody></table><button class="btn" style="margin-top:10px" onclick="reIcs()">📥 下載全部提醒（Google 日曆 .ics，' + it.filter(x => x.on).length + ' 個）</button>' + ICS_NOTE
     + '<div class="stSm">匯入：電腦開 Google 日曆 → 右上 ⚙ 設定 → 左側「匯入及匯出」→「從電腦選取檔案」選這個 .ics →「新增至日曆」選日曆 →「匯入」。<b>重新下載前，先把上次匯入的舊提醒刪掉</b>，以免重複。</div></div>';
 }
 function reIcs(){
   const it = reItems().filter(x => x.on); if (!it.length) return;
   const f = s => s.replace(/-/g, ''), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//zjHealth//recheck//ZH','CALSCALE:GREGORIAN'];
-  it.forEach(x => L.push('BEGIN:VEVENT','UID:zjre-' + x.id + '-' + f(x.d) + '@zjhealth','DTSTAMP:' + stamp,'DTSTART;VALUE=DATE:' + f(x.d),'DTEND;VALUE=DATE:' + f(addDays(x.d, 1)),'SUMMARY:' + ('健康：' + x.title).replace(/([,;\\])/g, '\\$1'),'DESCRIPTION:','END:VEVENT'));
+  it.forEach(x => L.push('BEGIN:VEVENT','UID:zjre-' + (ICS_T[x.id] || [0])[0] + '-' + f(x.d) + '@zjhealth','DTSTAMP:' + stamp,'DTSTART;VALUE=DATE:' + f(x.d),'DTEND;VALUE=DATE:' + f(addDays(x.d, 1)),'SUMMARY:' + ('健康提醒：' + (ICS_T[x.id] || [0, '回診'])[1] + ICS_END).replace(/([,;\\])/g, '\\$1'),'DESCRIPTION:','END:VEVENT'));
   L.push('END:VCALENDAR');
   const txt = L.map(icsFold).join('\r\n') + '\r\n';
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'text/calendar;charset=utf-8'})); a.download = '健康_複驗提醒_' + todayStr() + '.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -5009,8 +5299,8 @@ function habSet(cat, k, val){
   if (k === 'bet') r.betel = val === 'now' || val === 'quit';
   r.habT = r.habT || {}; r.habT[cat] = 1; habSnap(); saveDB(); renderHabit();
 }
-function habOptTxt(k, val){ const it = HQ_ALL.find(x => x.k === k); if (!it) return String(val); const q = it.q;
-  if (q[2] === 'c') return val ? '✔' : ''; if (q[2] === 'n') return val + (q[4] && q[4].unit ? ' ' + q[4].unit : ''); const o = (q[3] || []).find(x => x[0] === val); return o ? o[1] : String(val); }
+function habOptTxt(k, val){ const it = HQ_ALL.find(x => x.k === k); if (!it) return esc(val); const q = it.q;
+  if (q[2] === 'c') return val ? '✔' : ''; if (q[2] === 'n') return esc(val) + (q[4] && q[4].unit ? ' ' + q[4].unit : ''); const o = (q[3] || []).find(x => x[0] === val); return o ? o[1] : esc(val); }
 function hqHtml(c){
   const p = prof(), r = rk();
   let h = '<div class="card hqCat" id="hq-' + c.id + '"><h3 style="margin-top:0">' + c.ic + ' ' + c.nm + (hTouched(c.id) ? ' <span class="tag g">已填</span>' : '') + '</h3>';
@@ -5239,7 +5529,7 @@ function mfRow(k){
   const it = ITEM[k]; if (!it) return '';
   if (k === 'uprot') return '<div class="mfR"><span>尿蛋白</span><b>' + ({neg:'陰性', tr:'微量', pos:'陽性'}[S.uprot] || '<i class="hsNone">未填</i>') + '</b></div>';
   const raw = rawStr(k), f = flagOf(k, raw, S.sex);
-  return '<div class="mfR"><span>' + it[1] + ' <small>' + it[3] + '</small></span><b' + (f === 'H' ? ' class="mfH"' : f === 'L' ? ' class="mfL"' : '') + '>' + (raw ? esc(raw) + qArr(k, f) : '<i class="hsNone">未填</i>') + '</b></div>';
+  return '<div class="mfR"><span>' + esc(it[1]) + ' <small>' + esc(it[3]) + '</small></span><b' + (f === 'H' ? ' class="mfH"' : f === 'L' ? ' class="mfL"' : '') + '>' + (raw ? esc(raw) + qArr(k, f) : '<i class="hsNone">未填</i>') + '</b></div>';
 }
 buildModForms = function(){
   document.querySelectorAll('.modform').forEach(el => { const m = MODS.find(x => x.id === el.dataset.m); if (!m) return;
@@ -5450,14 +5740,14 @@ function renderRisk10(){
     ['低密度膽固醇 LDL', isFinite(n('ldl')) ? n('ldl') + ' mg/dL' : ''], ['三酸甘油酯', isFinite(n('tg')) ? n('tg') + ' mg/dL' : ''], ['吸菸', sm], ['已罹患糖尿病？', cdrcDx('dm')], ['已罹患高血壓？', cdrcDx('bp')]];
   let h = '<div class="dmInfo"><b>📌 這是什麼：</b>國健署委託國衛院用台灣人的資料，建立「未來 10 年得冠心病、腦中風、糖尿病、高血壓、心血管不良事件」的風險模型，結果分<b>低、中、高</b>三級（綠黃紅燈）。<b>計算公式沒有公開</b>，所以這裡幫你把要填的數字整理好，到國健署平台按一按，再把結果記回來。</div>';
   h += '<div class="card" style="border-left:6px solid ' + (ok ? 'var(--g)' : 'var(--y)') + '"><b>' + (ok ? '✅ 你 ' + a + ' 歲，符合平台年齡（35–70 歲）' : isFinite(a) ? '⚠️ 你 ' + a + ' 歲，平台只算 35–70 歲' + (a < 35 ? '（' + (35 - a) + ' 年後就能算；現在可以先看「疾病風險地圖」）' : '') : '先到個人檔案填出生年') + '</b></div>';
-  h += '<div class="card"><b>① 要填的數字（取自 ' + y + ' 年健檢' + (v.exd ? '，' + v.exd : '') + '）</b><div class="stSm">每種病要填的欄位不一樣，平台會列出來（例：女性冠心病填 6 項、男性糖尿病填 7 項），照下表抄就好。</div>'
+  h += '<div class="card"><b>① 要填的數字（取自 ' + y + ' 年健檢' + (v.exd ? '，' + esc(v.exd) : '') + '）</b><div class="stSm">每種病要填的欄位不一樣，平台會列出來（例：女性冠心病填 6 項、男性糖尿病填 7 項），照下表抄就好。</div>'
     + '<table class="tr" style="margin-top:6px"><tbody>' + rows.map(x => '<tr><td class="nm" data-l="">' + x[0] + '</td><td data-l="' + x[0] + '"><b>' + (x[1] || '<span class="hsNone">這次沒有，到「填寫健檢數值」補</span>') + '</b></td></tr>').join('') + '</tbody></table></div>';
   h += '<div class="card"><b>② 到平台算</b><ol style="margin:6px 0 0"><li>點下面按鈕開「慢性疾病風險評估平台」</li><li>選一種病 → 「馬上分析」</li><li>照上表填數字 → 按「計算」，看是低、中、高</li><li>5 種病都算一次</li></ol>'
     + '<a class="btn" style="display:inline-block;margin-top:8px;text-decoration:none" href="https://cdrc.hpa.gov.tw/index.jsp" target="_blank" rel="noopener">🏛 開國健署慢性疾病風險評估平台</a></div>';
   // ③ 結果（存在各年度 years[年].cdrc_*）
   const ys = Object.keys(p.years).map(Number).sort((x, z) => x - z).filter(yy => CDRC.some(c => (p.years[yy] || {})[c[0]]));
   h += '<div class="card"><b>③ 平台算出來的結果</b>' + (ys.length
-    ? '<table class="tr" style="margin-top:6px"><thead><tr><th>疾病</th>' + ys.map(yy => '<th>' + yy + ' 年' + (p.years[yy].cdrc_d ? '<br><small>' + p.years[yy].cdrc_d + '</small>' : '') + '</th>').join('') + '</tr></thead><tbody>'
+    ? '<table class="tr" style="margin-top:6px"><thead><tr><th>疾病</th>' + ys.map(yy => '<th>' + yy + ' 年' + (p.years[yy].cdrc_d ? '<br><small>' + esc(p.years[yy].cdrc_d) + '</small>' : '') + '</th>').join('') + '</tr></thead><tbody>'
       + CDRC.map(c => '<tr><td class="nm" data-l="">' + c[1] + ' ' + c[2] + '</td>' + ys.map(yy => { const t = CDRC_T[(p.years[yy] || {})[c[0]]]; return '<td data-l="' + yy + ' 年">' + (t ? '<span class="tag ' + t[0] + '">' + t[1] + '風險</span>' : '—') + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table>'
       + (CDRC.some(c => (p.years[ys[ys.length - 1]] || {})[c[0]] === 'high' || (p.years[ys[ys.length - 1]] || {})[c[0]] === 'mid') ? '<div class="preHit">有中、高風險：可以找「代謝症候群防治計畫」的診所，醫師、護理師、營養師會依結果給你個別指導；也可以到「🎯 三個月改善計畫」開始改。</div>' : '')
     : '<div class="hsNone" style="margin:6px 0">還沒記錄。算完到「填寫健檢數值」的「🏛 國健署 10 年慢性病風險」那一組記下來，每年可以比較。</div>')
@@ -5482,7 +5772,7 @@ function renderRisk10(){
   // 看診摘要：有平台結果就列出
   const _rv = renderVisit; renderVisit = function(){ _rv(); const p = prof(); if (!p) return; const v = p.years[latestYear(p)] || {}, got = CDRC.filter(c => v[c[0]]);
     if (!got.length) return; const ul = document.querySelector('#visitBody .vsSheet ul.vsL'); if (!ul) return;
-    ul.insertAdjacentHTML('beforeend', '<li>國健署 10 年慢性病風險' + (v.cdrc_d ? '（' + v.cdrc_d + ' 評估）' : '') + '：' + got.map(c => c[2] + ' ' + CDRC_T[v[c[0]]][1]).join('、') + '</li>'); };
+    ul.insertAdjacentHTML('beforeend', '<li>國健署 10 年慢性病風險' + (v.cdrc_d ? '（' + esc(v.cdrc_d) + ' 評估）' : '') + '：' + got.map(c => c[2] + ' ' + (CDRC_T[v[c[0]]] || ['', '（看不懂的代號）'])[1]).join('、') + '</li>'); };
 })();
 
 /* ---------- v6.2 器官插畫（YU 2026-12-01 生成，統一手繪風格）：肝（換新）、膽、胃、大腸、胰 → 肝膽腸胃肺卡片＋身體地圖卡片 ---------- */
@@ -5577,7 +5867,7 @@ const PD_ADVICE = [
 function pdBrokenHtml(){
   const pl = planOf(), b = pl.broken, k = (pl.tries || []).length + 1, acts = (pl.items || []).map(id => PLAN_ACT.find(a => a[0] === id)).filter(Boolean);
   return '<div class="card pdBroke"><h3 style="margin-top:0">🔁 這次計畫中斷了</h3>'
-    + '<p>你從 <b>' + b.from.slice(5).replace('-', '/') + '</b> 起，連續 <b>' + b.n + ' 天</b>沒有回報。依規則（連續 ' + PD.broke + ' 天沒回報），這次計畫<b>要從頭算</b>。</p>'
+    + '<p>你從 <b>' + esc(String(b.from || '').slice(5).replace('-', '/')) + '</b> 起，連續 <b>' + esc(b.n) + ' 天</b>沒有回報。依規則（連續 ' + PD.broke + ' 天沒回報），這次計畫<b>要從頭算</b>。</p>'
     + '<p>這不是處罰：沒有紀錄的日子，系統不知道你有沒有做，12 週後的數字就不能算是這個計畫的成果。</p>'
     + '<div class="pdAdv"><b>💬 給重新開始的你</b><ul>' + PD_ADVICE.map(x => '<li>' + x + '</li>').join('')
     + '<li>三個做法：① <b>沒做到也要按 ❌</b>，誠實回報比假裝全勾有用；② 真的很忙，用每週 <b>2 次「請假」</b>；③ 目標太大就切小（例：運動先 10 分鐘、手搖飲先改半糖）。</li></ul></div>'
@@ -5586,7 +5876,7 @@ function pdBrokenHtml(){
     + srcHtml(['whatHell','habMiss','hab66']) + '</div>' + pdTriesHtml();
 }
 function pdTriesHtml(){ const t = (planOf().tries || []); if (!t.length) return '';
-  return '<div class="card"><b>📜 之前的嘗試</b><ul style="margin:6px 0 0">' + t.map((x, i) => '<li>第 ' + (i + 1) + ' 次：' + x.start.slice(5).replace('-', '/') + '–' + x.end.slice(5).replace('-', '/') + '，' + x.days + ' 天中回報 ' + x.rep + ' 天' + (x.rate !== null && x.rate !== undefined ? '、做到率 ' + x.rate + '%' : '') + '（' + x.why + '）</li>').join('') + '</ul></div>'; }
+  return '<div class="card"><b>📜 之前的嘗試</b><ul style="margin:6px 0 0">' + t.map((x, i) => '<li>第 ' + (i + 1) + ' 次：' + esc(x.start.slice(5).replace('-', '/')) + '–' + esc(x.end.slice(5).replace('-', '/')) + '，' + esc(x.days) + ' 天中回報 ' + esc(x.rep) + ' 天' + (x.rate !== null && x.rate !== undefined ? '、做到率 ' + esc(x.rate) + '%' : '') + '（' + esc(x.why) + '）</li>').join('') + '</ul></div>'; }
 function pdTodayHtml(acts, w, mon){
   const t = todayStr(), y = addDays(t, -1), pl = planOf(); if (!pdDate || (pdDate !== t && pdDate !== y) || pdDate < pl.start) pdDate = t;
   const d = pdDate, dd = pdDay()[d] || {}, off = !!dd._off, left = pdOffLeft(d);
@@ -5642,7 +5932,7 @@ function pdWeekGrid(acts, w){
   };
   // 總覽、看診摘要：中斷時也提醒
   const _rd = render; render = function(){ _rd(); const c = document.getElementById('habHome'); const p = prof(); if (!c || !p || !p.plan || !p.plan.start) return; pdCheckBreak(); const pl = p.plan;
-    const m = pl.broken ? '<div class="pdBar r" style="margin-top:8px">🔁 三個月改善計畫已中斷（連續 ' + pl.broken.n + ' 天沒回報）→ <a href="javascript:go(\'plan\')">重新開始</a></div>' : (!pdReported(todayStr()) ? '<div class="pdBar ' + (pdMiss() >= PD.warn ? 'r' : 'y') + '" style="margin-top:8px">🎯 今天還沒回報改善計畫' + (pdMiss() >= PD.warn ? '（已連續 ' + pdMiss() + ' 天，再漏 1 天就要重來）' : '') + ' → <a href="javascript:go(\'plan\')">去回報</a></div>' : '');
+    const m = pl.broken ? '<div class="pdBar r" style="margin-top:8px">🔁 三個月改善計畫已中斷（連續 ' + esc(pl.broken.n) + ' 天沒回報）→ <a href="javascript:go(\'plan\')">重新開始</a></div>' : (!pdReported(todayStr()) ? '<div class="pdBar ' + (pdMiss() >= PD.warn ? 'r' : 'y') + '" style="margin-top:8px">🎯 今天還沒回報改善計畫' + (pdMiss() >= PD.warn ? '（已連續 ' + pdMiss() + ' 天，再漏 1 天就要重來）' : '') + ' → <a href="javascript:go(\'plan\')">去回報</a></div>' : '');
     if (m){ c.style.display = ''; c.insertAdjacentHTML('beforeend', m); } };
 })();
 
@@ -5751,7 +6041,7 @@ function xSync(){
   }
   if (p && rptMig(p)) saveDB();
   if (p && cvisMig(p)) saveDB();
-  const cs = (p && p.custom) || [];
+  const cs = ((p && Array.isArray(p.custom) && p.custom) || []).filter(c => c && ckKey(c.k) && typeof c.nm === 'string');
   // v2.3：報告上的項目（匯入或以前加的）放「其他檢驗」；用 ⑥ 新增自費的才放「💰 我的自費項目」
   const isPaidC = c => c.src === 'paid' || Object.keys((p && p.paid) || {}).some(y => (p.paid[y] || {})[c.k]);
   const csO = cs.filter(c => !isPaidC(c)), csP = cs.filter(isPaidC);
@@ -5846,10 +6136,10 @@ function renderPaid(){ const el = document.getElementById('paidBody'), p = prof(
   let tot = 0, rows = '';
   ys.forEach(y => { const o = p.paid[y], sm = paidSum(y); tot += sm.sum;
     Object.keys(o).forEach(k => { const it = ITEM[k], raw = ((p.years[y] || {})[k]) ?? '', f = it ? flagOf(k, raw, p.sex) : '', c = parseFloat(o[k].c);
-      rows += '<tr><td data-l="年度">' + y + ' 年</td><td data-l="自費項目">' + (it ? esc(it[1]) : '<span style="color:var(--n)">（已刪除的項目）</span>') + '</td>'
+      rows += '<tr><td data-l="年度">' + esc(y) + ' 年</td><td data-l="自費項目">' + (it ? esc(it[1]) : '<span style="color:var(--n)">（已刪除的項目）</span>') + '</td>'
         + '<td data-l="結果" class="' + (f === 'H' || f === 'L' ? f : '') + '">' + (raw !== '' ? esc(raw) + (it && it[3] && !isQ(k) ? ' ' + esc(it[3]) : '') + qArr(k, f) : '—') + (o[k].n ? '<div style="font-size:15px;color:var(--ink);font-weight:400">' + esc(o[k].n) + '</div>' : '') + '</td>'
         + '<td data-l="費用" style="text-align:right">' + (isFinite(c) ? c.toLocaleString() + ' 元' : '—') + '</td></tr>'; });
-    rows += '<tr style="background:var(--pri2)"><td data-l="" colspan="3"><b>' + y + ' 年小計（' + sm.n + ' 項）</b></td><td data-l="小計" style="text-align:right"><b>' + sm.sum.toLocaleString() + ' 元</b></td></tr>'; });
+    rows += '<tr style="background:var(--pri2)"><td data-l="" colspan="3"><b>' + esc(y) + ' 年小計（' + sm.n + ' 項）</b></td><td data-l="小計" style="text-align:right"><b>' + sm.sum.toLocaleString() + ' 元</b></td></tr>'; });
   el.innerHTML = '<table class="tr"><thead><tr><th>年度</th><th>自費項目</th><th>結果</th><th>費用</th></tr></thead><tbody>' + rows + '</tbody></table>'
     + '<div class="card" style="margin-top:10px"><b>全部合計：' + tot.toLocaleString() + ' 元</b>（' + ys.length + ' 個年度）</div>'; }
 /* v2.3：選陰陽、正常異常時，藏起單位和上下限（用不到），改顯示自動判斷說明 */
@@ -5931,7 +6221,7 @@ function renderGi(){
   const co = [];
   if (v.fobt === 'pos') co.push(['r','糞便潛血<b>陽性</b> → 一定要做大腸鏡，不要只是再驗一次潛血']);
   else if (v.fobt === 'neg') co.push(['g','糞便潛血陰性']);
-  if (v.colo_res) co.push([{ok:'g', hyper:'g', adeno:'y', susp:'r'}[v.colo_res] || 'n', '大腸鏡：' + ({ok:'正常', hyper:'增生性息肉（多數不會變癌）', adeno:'腺瘤性息肉（會變癌，依醫師安排追蹤）', susp:'疑似腫瘤，一定要回診看切片'}[v.colo_res] || v.colo_res)]);
+  if (v.colo_res) co.push([{ok:'g', hyper:'g', adeno:'y', susp:'r'}[v.colo_res] || 'n', '大腸鏡：' + ({ok:'正常', hyper:'增生性息肉（多數不會變癌）', adeno:'腺瘤性息肉（會變癌，依醫師安排追蹤）', susp:'疑似腫瘤，一定要回診看切片'}[v.colo_res] || esc(v.colo_res))]);
   if (r.famColon) co.push(['y','家人有大腸癌 → 40 歲起就符合公費糞便潛血']);
   if (r.polyp) co.push(['y','曾切過大腸息肉 → 依醫師安排定期大腸鏡']);
   if (r.cured) co.push(['y','常吃醃燻、加工肉']);
@@ -5971,7 +6261,7 @@ function renderGi(){
         let txt = '未填', lv = 'n';
         if (filled(val) && val !== false){
           const o = q && q.q[3] ? q.q[3].find(o => o[0] === val) : null;
-          txt = o ? o[1] : (val === true ? '是' : String(val));
+          txt = o ? o[1] : (val === true ? '是' : esc2(val));
           lv = RISK_OK[val] ? 'g' : 'y';
         }
         out.push({nm: q ? q.q[1] : x, val: txt, ref: '生活習慣', lv, edit: "bmEditHab('" + (q ? q.cat : '') + "')"});
@@ -5982,7 +6272,7 @@ function renderGi(){
         const raw = v[k];
         if (k === 'uprot'){
           const m = {neg:['陰性','g'], tr:['微量','y'], pos:['陽性','y']}[raw];
-          out.push({nm: it[1], val: m ? m[0] : '未填', ref: '陰性', lv: m ? m[1] : 'n', edit: "bmEditK('uprot')"});
+          out.push({nm: esc2(it[1]), val: m ? m[0] : '未填', ref: '陰性', lv: m ? m[1] : 'n', edit: "bmEditK('uprot')"});
           return;
         }
         const BPC = {sbp:[130,140,'< 130（2022 台灣高血壓指引）'], dbp:[80,90,'< 80（2022 台灣高血壓指引）']}[k];
@@ -5990,14 +6280,14 @@ function renderGi(){
         if (BPC && filled(raw)){ const n = parseFloat(raw); f = n >= BPC[0] ? 'H' : 'ok'; lv = n >= BPC[1] ? 'r' : n >= BPC[0] ? 'y' : 'g'; }
         else lv = !filled(raw) ? 'n' : (f === 'H' || f === 'L') ? 'y' : f === 'ok' ? 'g' : 'i';
         if (BPC) ref = BPC[2];
-        out.push({nm: it[1], val: filled(raw) ? esc2(raw) + (it[3] ? ' ' + it[3] : '') + (XQ[k] ? '' : f === 'H' ? ' ↑偏高' : f === 'L' ? ' ↓偏低' : '') : '未填', ref, lv, edit: "bmEditK('" + k + "')"});
+        out.push({nm: esc2(it[1]), val: filled(raw) ? esc2(raw) + (it[3] ? ' ' + esc2(it[3]) : '') + (XQ[k] ? '' : f === 'H' ? ' ↑偏高' : f === 'L' ? ' ↓偏低' : '') : '未填', ref, lv, edit: "bmEditK('" + k + "')"});
         return;
       }
       const ex = exOf(k);
       if (ex){
         const raw = v[k]; let txt = '未填', lv = 'n';
         if (filled(raw)){
-          if (ex[2] === 's'){ const o = ex[3].find(o => o[0] === raw); txt = o ? o[1] : raw; lv = EX_OK[raw] ? 'g' : 'y'; }
+          if (ex[2] === 's'){ const o = ex[3].find(o => o[0] === raw); txt = o ? o[1] : esc2(raw); lv = EX_OK[raw] ? 'g' : 'y'; }
           else if (k === 'bmd_t'){ const t = parseFloat(raw); txt = 'T = ' + esc2(raw); lv = !isFinite(t) ? 'n' : t <= -2.5 ? 'r' : t < -1 ? 'y' : 'g'; }
           else { txt = esc2(raw); lv = 'g'; }
         }
@@ -6430,7 +6720,8 @@ Object.assign(SRC, {
   function filledN(v){ return Object.keys(v || {}).filter(k => v[k] !== '' && v[k] !== undefined && v[k] !== null && k !== 'exd' && typeof v[k] !== 'object').length; }
 
   // 存檔動畫
-  window.saveFx = function(msg, title){
+  window.saveFx = function(msg, title){ if (!title && tabStale()) return;   // 沒有存進去，就不顯示「已儲存」
+   
     if (!title && svBad()){ svDlg(); return; }   // 沒存成功就不可以說「已儲存」
     let o = document.getElementById('saveOv');
     if (!o){ o = document.createElement('div'); o.id = 'saveOv'; document.body.appendChild(o); o.onclick = () => o.classList.remove('on'); }
@@ -7063,7 +7354,7 @@ Object.assign(SRC, {
 
 /* ---------- v6.30：匯入時「報告上有、系統沒有」的項目 → 列出來，勾了自動變成自訂項目並帶入數值（下次匯入自動對上） ---------- */
 (function(){
-  const SKIP = /FRS|理想體重|覆測|姓名|名字|Name|身分|身份|證號|ID|生日|出生|性別|Sex|Gender|年齡|Age|電話|手機|地址|編號|序號|病歷|員工|工號|部門|單位名稱|公司|套餐|方案|日期|Date|時間|參考值|參考範圍|Ref|單位|Unit|項目|檢驗結果|結果|備註|說明|建議|結論|總評|醫師|醫生|簽名|頁|超音波|X\s*光|心電圖|ECG|EKG|幽門|潛血|吸菸|抽菸|喝酒|飲酒|檳榔|眼科|ABI|骨質|自覺|病史|家族|身高|體重|BMI|腰圍|血壓|脈搏|心跳/i;
+  const SKIP = /E[\s-]?mail|\bmail\b|電子郵件|信箱|[聯連][絡繫]人|通訊處|@|FRS|理想體重|覆測|姓名|名字|Name|身分|身份|證號|ID|生日|出生|性別|Sex|Gender|年齡|Age|電話|手機|地址|編號|序號|病歷|員工|工號|部門|單位名稱|公司|套餐|方案|日期|Date|時間|參考值|參考範圍|Ref|單位|Unit|項目|檢驗結果|結果|備註|說明|建議|結論|總評|醫師|醫生|簽名|頁|超音波|X\s*光|心電圖|ECG|EKG|幽門|潛血|吸菸|抽菸|喝酒|飲酒|檳榔|眼科|ABI|骨質|自覺|病史|家族|身高|體重|BMI|腰圍|血壓|脈搏|心跳/i;
   const QUAL = /^(陰性|陽性|negative|positive|neg|pos|正常|異常|\(?[-+±]\)?|\+{1,4}|[1-4]\+|trace|微量)$/i;
   const unitLike = s => { s = String(s || '').trim(); return s.length <= 14 && /[a-zA-Zμµ%]/.test(s) && /^[a-zA-Zμµ%\/\^0-9.·×\s\-()]+$/.test(s) && !/^(H|L|N|neg|pos)$/i.test(s); };
   function refOf(s){ s = String(s === undefined || s === null ? '' : s).normalize('NFKC').trim();
@@ -7085,10 +7376,10 @@ Object.assign(SRC, {
 
   // 直式報告（一列一個項目）
   function scanUnk(rows){
-    const out = [], seen = {};
+    const out = [], seen = {}; let hd = null;   // hd：項目名稱那一列；下面同一欄是姓名、信箱的，不當成檢驗項目
     rows.forEach(r => {
-      if (r.some(c => impMatchLabel(c))) return;
-      const i = r.findIndex(c => isLabel(c)); if (i < 0) return;
+      if (r.some(c => impMatchLabel(c))){ if (r.some(c => /^(姓名|名字|Name)$/i.test(String(c).trim()))) hd = r; return; }
+      const i = r.findIndex(c => isLabel(c)); if (i < 0 || (hd && SKIP.test(String(hd[i] || '')))) return;
       let nm = String(r[i]).trim(); if (SKIP.test(nm) || seen[nm]) return;
       let val = null, q = false, unit = '', ref = null, j = i + 1;
       if (j < r.length && isLabel(r[j]) && /[A-Za-z]/.test(String(r[j])) && !/[A-Za-z]/.test(nm)) { nm += ' ' + String(r[j]).trim(); j++; }
@@ -7147,8 +7438,13 @@ Object.assign(SRC, {
   const _apply = impApply;
   impApply = function(){
     const pick = [...document.querySelectorAll('#impRes input[data-iu]')].filter(cb => cb.checked).map(cb => unkNow[+cb.dataset.iu]).filter(Boolean);
-    const before = impFound;
-    const r = _apply.apply(this, arguments);
+    const before = impFound, keep = JSON.stringify(DB); let r;
+    dbHold++; try{ r = applyDo(pick, before, arguments); }catch(e){ dbHold--; DB = JSON.parse(keep); document.getElementById('impMsg').textContent = '帶入時中途出錯，已退回帶入前，資料沒有變動。請重新選檔再試一次。（' + e.message + '）'; try{ refreshAll(); }catch(x){} return; }
+    dbHold--; if (impFound === before) return r;   // 沒有帶入（例如沒選年份）
+    saveDB(); const m = document.getElementById('impMsg'); if (svBad() && m) m.innerHTML = m.innerHTML.replace('並已存好', '<b style="color:var(--r)">但還沒有存成功</b>（請看下方紅色提醒）'); return r;
+  };
+  function applyDo(pick, before, args){ // 數值和新項目都改好，才由上面一次存
+    const r = _apply.apply(this, args);
     if (!pick.length || impFound === before) return r;   // 沒有成功帶入（例如沒選年份）就不動
     const p = prof(); if (!p) return r;
     const v = curVals(); p.custom = p.custom || []; const xr = xref(); let n = 0;
@@ -7158,12 +7454,12 @@ Object.assign(SRC, {
       if (u.ref && !c.q){ xr[c.k] = xr[c.k] || {}; if (u.ref.lo !== '') xr[c.k].lo = u.ref.lo; if (u.ref.hi !== '') xr[c.k].hi = u.ref.hi; }
       v[c.k] = c.q ? u.v : cleanV(u.v); n++;
     });
-    saveDB(); refreshAll();
+    refreshAll();
     const m = document.getElementById('impMsg'); if (m){ m.innerHTML = m.innerHTML.replace(/已帶入 <b>(\d+)<\/b> 項/, (x, k) => '已帶入 <b>' + (+k + n) + '</b> 項'); m.insertAdjacentHTML('beforeend', '<br>📋 其中 <b>' + n + '</b> 項是報告上有、系統原本沒有的，已自動新增在「其他檢驗」。'); }
     if (typeof saveFx === 'function') saveFx('已新增 ' + n + ' 個項目到「其他檢驗」');
     unkNow = [];
     return r;
-  };
+  }
 })();
 
 /* ---------- v1.0：燈號說明（紅黃綠代表什麼）：左側選單、總覽人體圖、首頁目錄 ---------- */
@@ -7250,7 +7546,7 @@ Object.assign(SRC, {
     + Q('📺 看衛教影片', '<ol><li>到「<b>總覽</b>」，點人體圖上的器官</li><li>右邊說明卡最下面有粉紅色「<b>📺 看影片</b>」，點了會另開 YouTube</li></ol><div class="tip">目前有影片的器官（點下面直接看）：</div>' + gdVidList() + B('去總覽', "gdGo('home')"))
     + Q('📋 看醫生時列印給醫師', '<ol><li>到「<b>看診摘要・複驗提醒</b>」</li><li>上方可以選要比較哪幾年</li><li>按頁面上的列印按鈕 → 選「<b>另存為 PDF</b>」或直接列印（手機用分享）</li></ol><div class="tip">一頁 A4，醫師一眼看到你的紅字、歷年變化、用藥和家族史。也可以一次下載複驗提醒到手機行事曆。</div>' + B('帶我去', "gdGo('visit')"))
     + Q('🧬 填家族史、病史、用藥', '<ol><li>到「<b>生活習慣調查</b>」</li><li>點「🧬 家族史」「🏥 病史」「💊 用藥」展開勾選</li></ol><div class="tip">家族史會自動算進疾病風險地圖、癌症篩檢建議；用藥會影響判斷（例如有吃降血壓藥，血壓正常也不會說你沒事）。</div>' + B('帶我去', "gdGo('habit')"))
-    + Q('📱 換手機／換電腦，把資料搬過去', '<ol><li>在<b>舊</b>裝置：左側「<b>備份・還原</b>」→ 按「<b>⬇️ 下載備份檔</b>」</li><li>把這個檔案傳到新裝置（LINE 傳給自己、Email、雲端硬碟都可以）</li><li>在<b>新</b>裝置打開系統 → 「備份・還原」→ 選那個檔案 → 按「<b>⬆️ 匯入</b>」</li></ol><div class="tip">⚠️ 備份檔<b>不含報告櫃裡的 PDF／照片</b>，那些要自己另外存。建議每年填完健檢就備份一次。</div>' + B('帶我去', "gdGo('backup')"))
+    + Q('📱 換手機／換電腦，把資料搬過去', '<ol><li>在<b>舊</b>裝置：左側「<b>備份・還原</b>」→ 按「<b>⬇️ 下載備份檔</b>」→ 勾「<b>全部</b>」（只勾自己的話，家人的資料不會過去）</li><li>把這個檔案傳到新裝置（LINE 傳給自己、Email、雲端硬碟都可以）</li><li>在<b>新</b>裝置打開系統 → 「備份・還原」→ 選那個檔案 → 按「<b>⬆️ 匯入</b>」</li></ol><div class="tip">⚠️ 備份檔<b>不含報告櫃裡的 PDF／照片／Excel</b>，那些要自己另外存。建議每年填完健檢就備份一次。</div>' + B('帶我去', "gdGo('backup')"))
     + Q('📲 把系統放到手機桌面（像 App 一樣）', pwa)
     + Q('👨‍👩‍👧 幫家人一起記', '<ol><li>到「<b>個人檔案</b>」，用「新增一個人」再建一個（例如爸爸）</li><li>上方會列出所有人，按名字旁的「<b>切換</b>」就換成那個人</li><li>每個人的資料分開，不會混在一起</li></ol>' + B('帶我去', "gdGo('profile')"))
 
@@ -7461,7 +7757,7 @@ Object.assign(SRC, {
     let tbl = '';
     if (ks.length){
       tbl = '<div class="card"><b>🗓 最近 14 天</b><div style="overflow-x:auto"><table class="stTbl bgT"><thead><tr><th>日期</th>' + SLOTS.map(s => '<th>' + s[1].replace(/^[^一-鿿]+/, '') + '</th>').join('') + '</tr></thead><tbody>'
-        + ks.map(k => '<tr onclick="bgPick(\'' + k + '\')" style="cursor:pointer"><td data-l="日期">' + k.slice(5).replace('-', '/') + '</td>' + SLOTS.map(s => { const v = h[k][s[0]], lv = bgLv(v, s[3]); return '<td data-l="' + s[1].replace(/^[^一-鿿]+/, '') + '" class="' + (lv ? lv[0] : '') + '">' + (v ? esc(v) : '—') + '</td>'; }).join('') + '</tr>').join('')
+        + ks.map(k => '<tr onclick="bgPick(\'' + idk(k) + '\')" style="cursor:pointer"><td data-l="日期">' + esc(k.slice(5).replace('-', '/')) + '</td>' + SLOTS.map(s => { const v = h[k][s[0]], lv = bgLv(v, s[3]); return '<td data-l="' + s[1].replace(/^[^一-鿿]+/, '') + '" class="' + (lv ? lv[0] : '') + '">' + (v ? esc(v) : '—') + '</td>'; }).join('') + '</tr>').join('')
         + '</tbody></table></div><div class="stSm">點某一天可以回去修改。看醫生時可以把這頁截圖給醫師看。</div></div>';
     }
     el.innerHTML = top + sum + tbl + remCardHtml(true)
@@ -7481,7 +7777,7 @@ Object.assign(SRC, {
   /* ===== ⏰ 記錄提醒：下載到手機行事曆（.ics，每天重複，時間到會跳通知） ===== */
   const REM_KEY = 'zjHealth_rem';
   const REM_DEF = {b:['08:30',1,'🌅 記早餐'], l:['12:45',1,'☀️ 記午餐'], d:['19:30',1,'🌙 記晚餐'], s:['21:30',0,'📊 看今日飲食總結'], g:['07:00',0,'🩸 量空腹血糖']};
-  const remGet = () => { let o = {}; try { o = JSON.parse(localStorage.getItem(REM_KEY) || '{}') || {}; } catch(e){} const r = {}; Object.keys(REM_DEF).forEach(k => r[k] = Array.isArray(o[k]) ? [o[k][0] || REM_DEF[k][0], o[k][1] ? 1 : 0] : [REM_DEF[k][0], REM_DEF[k][1]]); return r; };
+  const remGet = () => { let o = {}; try { o = JSON.parse(localStorage.getItem(REM_KEY) || '{}') || {}; } catch(e){} const r = {}; Object.keys(REM_DEF).forEach(k => r[k] = Array.isArray(o[k]) ? [/^\d{2}:\d{2}$/.test(o[k][0]) ? o[k][0] : REM_DEF[k][0], o[k][1] ? 1 : 0] : [REM_DEF[k][0], REM_DEF[k][1]]); return r; };
   const remPut = r => lsSet(REM_KEY, r);
   window.remSet = function(k, i, v){ const r = remGet(); r[k][i] = i === 1 ? (v ? 1 : 0) : v; remPut(r); };
   function remCardHtml(withBg){
@@ -7520,6 +7816,7 @@ Object.assign(SRC, {
       const p = prof(); if (!p) return; const now = new Date(); if (now.getHours() < 20) return;
       const k = 'zjHealth_nudge', today = dayKey(now); if (localStorage.getItem(k) === today) return;
       const d = (p.diary || {})[today]; const n = d && d.m ? Object.values(d.m).reduce((a, x) => a + (x ? x.length : 0), 0) : 0; if (n) return;
+      if (cabOff()){ barPaint(); return; }   // 寫日期前也比對清除記號
       localStorage.setItem(k, today);
       const el = document.createElement('div'); el.id = 'nudge';
       el.innerHTML = '<span style="flex:1">🍽 今天還沒記飲食喔，現在花 1 分鐘補記？</span><button class="btn" style="background:#fff;color:#0f6a8b">去記錄</button><button class="btn ghost" style="background:transparent;color:#fff;border-color:#fff">晚點</button>';
@@ -7594,10 +7891,11 @@ Object.assign(SRC, {
     ['生活也算', '🏠', [['mop','🧹 拖地・打掃','M',null],['car','🚗 洗車','M',null],['garden','🌱 整理庭院','M',null],['carry','📦 搬 10 公斤以上重物','V',null],['shovel','⛏️ 鏟土','V',null]]]
   ];
   const EXM = {}; EX.forEach(g => g[2].forEach(x => EXM[x[0]] = {id:x[0], nm:x[1], lv:x[2], k:x[3], g:g[0]}));
+  window.EX_IDS = EXM; dbInEx(DB);
   const LVN = {L:['輕度','n','不算進每週 150 分鐘'], M:['中等','b','有點喘、還能說話'], V:['費力','r','喘到沒辦法輕鬆說話，1 分鐘算 2 分鐘'], S:['肌力','g','算「肌力訓練天數」'], F:['伸展・平衡','g','柔軟度、平衡']};
   let exSel = 'fastwalk', exLvSel = null, exDate = todayStr();
   const dayOfD = d => dayOf(d);
-  function exSync(day){ const L = day.exLog || []; day.exMod = L.filter(e => e.lv === 'M').reduce((a, e) => a + e.m, 0); day.exVig = L.filter(e => e.lv === 'V').reduce((a, e) => a + e.m, 0); }
+  function exSync(day){ const L = day.exLog || []; day.exMod = L.filter(e => e.lv === 'M').reduce((a, e) => a + (Number(e.m) || 0), 0); day.exVig = L.filter(e => e.lv === 'V').reduce((a, e) => a + (Number(e.m) || 0), 0); }
   window.exPick = function(id){ exSel = id; exLvSel = null; renderEx(); };
   window.exLv = function(lv){ exLvSel = lv; renderEx(); };
   window.exAddNow = function(){
@@ -7631,7 +7929,7 @@ Object.assign(SRC, {
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="margin-top:6px"><rect x="' + l + '" y="' + t + '" width="' + (W - l - r) + '" height="' + (H - t - b) + '" fill="#fafcfd" stroke="#e3e9ee"/>';
     for (let v = lo; v <= hi; v++) s += '<line x1="' + l + '" y1="' + y(v) + '" x2="' + (W - r) + '" y2="' + y(v) + '" stroke="#eef2f5"/><text x="' + (l - 6) + '" y="' + (y(v) + 4) + '" font-size="13" text-anchor="end" fill="#6b7a86">' + v + '</text>';
     s += '<polyline fill="none" stroke="#0f6a8b" stroke-width="3" points="' + vs.map((v, i) => x(i).toFixed(0) + ',' + y(v).toFixed(0)).join(' ') + '"/>';
-    vs.forEach((v, i) => { s += '<circle cx="' + x(i).toFixed(0) + '" cy="' + y(v).toFixed(0) + '" r="5" fill="#0f6a8b"/>'; if (i === 0 || i === vs.length - 1 || ks.length <= 8) s += '<text x="' + x(i).toFixed(0) + '" y="' + (H - b + 20) + '" font-size="13" text-anchor="middle" fill="#6b7a86">' + ks[i].slice(5).replace('-', '/') + '</text>'; });
+    vs.forEach((v, i) => { s += '<circle cx="' + x(i).toFixed(0) + '" cy="' + y(v).toFixed(0) + '" r="5" fill="#0f6a8b"/>'; if (i === 0 || i === vs.length - 1 || ks.length <= 8) s += '<text x="' + x(i).toFixed(0) + '" y="' + (H - b + 20) + '" font-size="13" text-anchor="middle" fill="#6b7a86">' + esc(ks[i].slice(5).replace('-', '/')) + '</text>'; });
     return s + '</svg>'; }
   /* v2.15：運動帶給你的好處 */
   function exBenefit(p, ws){
@@ -7672,7 +7970,7 @@ Object.assign(SRC, {
     const rows = [];
     if (bw.length >= 2){ const f = bw[0], l = bw[bw.length - 1]; rows.push(['🩺 居家血壓（每週平均）', f.a.slice(5).replace('-', '/') + ' 那週 <b>' + f.bp[0] + '/' + f.bp[1] + '</b> → ' + l.a.slice(5).replace('-', '/') + ' 那週 <b>' + l.bp[0] + '/' + l.bp[1] + '</b>' + tr(f.bp[0], l.bp[0])]); }
     const W = wtOf(), wk = Object.keys(W).filter(k => W[k].w && k >= wks[0].a && k <= exDate).sort();
-    if (wk.length >= 2) rows.push(['⚖️ 體重', wk[0].slice(5).replace('-', '/') + ' <b>' + W[wk[0]].w + ' kg</b> → ' + wk[wk.length - 1].slice(5).replace('-', '/') + ' <b>' + W[wk[wk.length - 1]].w + ' kg</b>' + tr(W[wk[0]].w, W[wk[wk.length - 1]].w)]);
+    if (wk.length >= 2) rows.push(['⚖️ 體重', esc(wk[0].slice(5).replace('-', '/')) + ' <b>' + esc(W[wk[0]].w) + ' kg</b> → ' + esc(wk[wk.length - 1].slice(5).replace('-', '/')) + ' <b>' + esc(W[wk[wk.length - 1]].w) + ' kg</b>' + tr(W[wk[0]].w, W[wk[wk.length - 1]].w)]);
     h += rows.length ? '<table class="ebT">' + rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>'
       : '<div class="stSm">有記「居家血壓」或下面的「體重」（8 週內 2 次以上），這裡會寫出運動前後的變化。</div>';
     h += '<div class="ebH">📺 運動相關影片</div>' + (window.V15 ? [window.V15.belly, window.V15.fat].map(x => '<a class="bmVid" href="' + x[1] + '" target="_blank" rel="noopener">📺 ' + esc(x[0]) + '<small>' + esc(x[2]) + '</small></a>').join('') : '')
@@ -7699,8 +7997,8 @@ Object.assign(SRC, {
       + '<button class="btn" onclick="exAddNow()">＋ 加入</button></div>'
       + '<div class="stSm">強度：' + LVN[lv][0] + '（' + LVN[lv][2] + '）。系統先依衛福部的分類幫你選好，實際比較累或比較輕鬆可以自己改。' + (it.k !== null ? '　熱量：每 30 分鐘約 ' + Math.round(it.k * ((curWeight() || 60) / 60)) + ' 大卡（依你的體重換算）。' : '') + '</div></div></details>';
     const L = d.exLog || [];
-    h += '<details class="k6"' + (L.length ? ' open' : '') + '><summary><span>📋 ' + (exDate === today ? '今天' : '這天') + '的紀錄</span>' + T(L.length ? 'g' : 'n', L.length ? L.length + ' 筆・' + L.reduce((a, e) => a + e.m, 0) + ' 分鐘' : '還沒記') + '</summary><div class="k6b">'
-      + (L.length ? L.map((e, i) => { const x = EXM[e.t] || {nm:e.t}, kc = kcalOf(e); return '<div class="exItem">' + x.nm + '　<b>' + e.m + ' 分鐘</b>' + T(LVN[e.lv][1], LVN[e.lv][0]) + (kc ? '<span class="stSm">≈ ' + kc + ' 大卡</span>' : '') + '<span class="x" onclick="exDel(' + i + ')">刪除</span></div>'; }).join('') : '<div class="stSm">上面點運動種類、填分鐘，按「＋ 加入」。</div>')
+    h += '<details class="k6"' + (L.length ? ' open' : '') + '><summary><span>📋 ' + (exDate === today ? '今天' : '這天') + '的紀錄</span>' + T(L.length ? 'g' : 'n', L.length ? L.length + ' 筆・' + L.reduce((a, e) => a + (Number(e.m) || 0), 0) + ' 分鐘' : '還沒記') + '</summary><div class="k6b">'
+      + (L.length ? L.map((e, i) => { const x = EXM[e.t] || {nm:e.t}, kc = kcalOf(e); return '<div class="exItem">' + esc(x.nm) + '　<b>' + esc(e.m) + ' 分鐘</b>' + T(LVN[e.lv][1], LVN[e.lv][0]) + (kc ? '<span class="stSm">≈ ' + kc + ' 大卡</span>' : '') + '<span class="x" onclick="exDel(' + i + ')">刪除</span></div>'; }).join('') : '<div class="stSm">上面點運動種類、填分鐘，按「＋ 加入」。</div>')
       + ((+d.exMod || +d.exVig) && !L.length ? '<div class="stSm">（舊紀錄：中等 ' + (+d.exMod || 0) + ' 分、費力 ' + (+d.exVig || 0) + ' 分）</div>' : '') + '</div></details>';
     // 最近 4 週
     let wkH = ''; for (let w = 3; w >= 0; w--){ let eq = 0, sdy = 0; for (let i = 0; i < 7; i++){ const k = addDays(exDate, -(w * 7 + i)), dd = p.diary && p.diary[k]; if (dd){ eq += (+dd.exMod || 0) + 2 * (+dd.exVig || 0); if ((dd.exLog || []).some(e => e.lv === 'S')) sdy++; } }
@@ -7712,11 +8010,11 @@ Object.assign(SRC, {
     const h0 = parseFloat((curVals() || {}).h) || null, bmi = last && last.w && h0 ? +(last.w / Math.pow(h0 / 100, 2)).toFixed(1) : null;
     const wl = p.sex === 'm' ? 90 : p.sex === 'f' ? 80 : null;
     h += '<details class="k6" open><summary><span>⚖️ 體重・腰圍（運動的成果）</span>' + (chg !== null ? T(chg <= 0 ? 'g' : 'y', (chg <= 0 ? '' : '+') + chg + ' kg') : '') + '</summary><div class="k6b">'
-      + (last ? '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">最新 ' + wk2[wk2.length - 1].slice(5).replace('-', '/') + (last.w ? '<span class="big6">' + last.w + ' kg</span>' : '') + (bmi ? T(bmi < 18.5 ? 'y' : bmi < 24 ? 'g' : 'y', 'BMI ' + bmi) : '') + (last.waist ? '<span class="big6">' + last.waist + ' cm</span>' + (wl ? T(last.waist >= wl ? 'y' : 'g', last.waist >= wl ? '腰圍 ≥' + wl + ' 還要再降' : '腰圍 OK') : '') : '') + '</div>' : '')
+      + (last ? '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">最新 ' + esc(wk2[wk2.length - 1].slice(5).replace('-', '/')) + (last.w ? '<span class="big6">' + esc(last.w) + ' kg</span>' : '') + (bmi ? T(bmi < 18.5 ? 'y' : bmi < 24 ? 'g' : 'y', 'BMI ' + bmi) : '') + (last.waist ? '<span class="big6">' + esc(last.waist) + ' cm</span>' + (wl ? T(last.waist >= wl ? 'y' : 'g', last.waist >= wl ? '腰圍 ≥' + wl + ' 還要再降' : '腰圍 OK') : '') : '') + '</div>' : '')
       + '<div class="wtIn"><b>＋ 記一筆</b><input id="wtD" type="date" value="' + todayStr() + '" style="width:auto">體重 <input id="wtW" inputmode="decimal" placeholder="kg"> 腰圍 <input id="wtWa" inputmode="decimal" placeholder="cm"><button class="btn" onclick="wtSave()">記下來</button></div>'
       + '<div class="stSm">一週量一次就好，早上起床、上完廁所、吃早餐前量最準。這裡只放自己量的；健檢報告的數字在「體位」頁。</div>'
       + wtChart(W)
-      + (wk2.length ? '<details class="k6"><summary><span>📋 全部紀錄</span>' + T('n', wk2.length + ' 筆') + '</summary><div class="k6b">' + wk2.slice().reverse().map(k => '<div class="exItem">' + k + '　' + (W[k].w ? W[k].w + ' kg　' : '') + (W[k].waist ? W[k].waist + ' cm' : '') + '<span class="x" onclick="wtDel(\'' + k + '\')">刪除</span></div>').join('') + '</div></details>' : '')
+      + (wk2.length ? '<details class="k6"><summary><span>📋 全部紀錄</span>' + T('n', wk2.length + ' 筆') + '</summary><div class="k6b">' + wk2.slice().reverse().map(k => '<div class="exItem">' + esc(k) + '　' + (W[k].w ? esc(W[k].w) + ' kg　' : '') + (W[k].waist ? esc(W[k].waist) + ' cm' : '') + '<span class="x" onclick="wtDel(\'' + idk(k) + '\')">刪除</span></div>').join('') + '</div></details>' : '')
       + '</div></details>';
     h += '<div class="src">📚 資料來源：<a href="https://netreg.pntn.mohw.gov.tw/he/268%E8%AA%8D%E8%AD%98%E8%BA%AB%E9%AB%94%E6%B4%BB%E5%8B%95%E5%8B%95%E5%8B%95150.pdf" target="_blank" rel="noopener">衛福部：認識身體活動 動動 150（中等費力／費力活動分類、每週 150 分鐘、肌力每週 2 天）</a>；<a href="https://www.cw.com.tw/article/5125658" target="_blank" rel="noopener">天下雜誌：世界衛生組織 2020 身體活動指引（150–300 分鐘、肌力每週至少 2 次）</a>；<a href="https://www.edh.tw/article/16745" target="_blank" rel="noopener">早安健康轉載國健署運動消耗熱量表（60 公斤、30 分鐘）</a></div>';
     el.innerHTML = h;
@@ -7773,7 +8071,7 @@ Object.assign(SRC, {
         : '近 7 天沒有紀錄（有血糖機才需要記）') + '</div>'
       + '<div class="rcGo">✍️ 點這張卡去記錄 ▸</div></div>';
     el.innerHTML = '<div class="recG">' + cBP + cBG
-      + '<div class="recC" onclick="go(\'exer\')"><b>⚖️ 體重・腰圍</b>' + (last ? '<div class="v">' + last.w + ' kg</div>' + (chg !== null ? T(chg <= 0 ? 'g' : 'y', '比 4 週前 ' + (chg > 0 ? '+' : '') + chg) : '') + '<small>' + ks[ks.length - 1] + (last.waist ? '・腰圍 ' + last.waist + ' cm' : '') + '</small>' : '<div class="v" style="color:var(--sub)">—</div><small>在「運動管理」記，點我去記</small>') + '</div>'
+      + '<div class="recC" onclick="go(\'exer\')"><b>⚖️ 體重・腰圍</b>' + (last ? '<div class="v">' + esc(last.w) + ' kg</div>' + (chg !== null ? T(chg <= 0 ? 'g' : 'y', '比 4 週前 ' + (chg > 0 ? '+' : '') + chg) : '') + '<small>' + esc(ks[ks.length - 1]) + (last.waist ? '・腰圍 ' + esc(last.waist) + ' cm' : '') + '</small>' : '<div class="v" style="color:var(--sub)">—</div><small>在「運動管理」記，點我去記</small>') + '</div>'
       + '</div><div class="stSm" style="margin-top:10px">看醫生時打開這頁給醫師看。點任一張卡可以到那個紀錄頁。</div>';
   };
   const secRec = document.createElement('section'); secRec.className = 'page'; secRec.id = 'p-rec';
@@ -7830,7 +8128,7 @@ Object.assign(SRC, {
       const ok = Object.keys(ITEM).filter(k => { const x = v[k]; if (x === undefined || x === '') return false; const f = flagOf(k, x, p.sex); if (f === 'H' || f === 'L') return false; return ys.some(y => y !== +p.cur && (f2 => f2 === 'H' || f2 === 'L')(flagOf(k, (p.years[y] || {})[k], p.sex))); });
       if (ok.length){
         let h = '<tr class="vsSec"><td colspan="' + (2 + ys.length) + '">✅ 往年紅、今年已正常（改善中）</td></tr>';
-        h += ok.map(k => '<tr class="vsOk"><td>' + ITEM[k][1] + ' <small>' + (ITEM[k][2] || '') + '</small></td><td>' + refTxt(ITEM[k], p.sex) + '</td>' + ys.map(y => { const x = (p.years[y] || {})[k], f = flagOf(k, x, p.sex); return '<td class="' + (f === 'H' || f === 'L' ? 'vsHL' : '') + (y === +p.cur ? ' vsCur' : '') + '">' + (x === undefined || x === '' ? '—' : esc(x) + qArr(k, f)) + '</td>'; }).join('') + '</tr>').join('');
+        h += ok.map(k => '<tr class="vsOk"><td>' + esc(ITEM[k][1]) + ' <small>' + esc(ITEM[k][2] || '') + '</small></td><td>' + refTxt(ITEM[k], p.sex) + '</td>' + ys.map(y => { const x = (p.years[y] || {})[k], f = flagOf(k, x, p.sex); return '<td class="' + (f === 'H' || f === 'L' ? 'vsHL' : '') + (y === +p.cur ? ' vsCur' : '') + '">' + (x === undefined || x === '' ? '—' : esc(x) + qArr(k, f)) + '</td>'; }).join('') + '</tr>').join('');
         (tb.tBodies[0] || tb).insertAdjacentHTML('beforeend', h);
       }
     } catch(e){}
@@ -7893,7 +8191,7 @@ Object.assign(SRC, {
     try { const p = prof(), v = curVals() || {}; const reds = p ? redItems(v, p.sex) : [];
       document.querySelectorAll('#k6pre .symChip').forEach(lb => { const cb = lb.querySelector('input'); if (!cb || !cb.checked) return; const m = /setPre\('([^']+)'/.exec(cb.getAttribute('onchange') || ''); if (!m) return;
         const x = PRE.find(z => z[0] === m[1]); if (!x) return; const hit = reds.filter(rr => x[2][rr.k] && x[2][rr.k].indexOf(rr.f) >= 0);
-        lb.insertAdjacentHTML('beforeend', hit.length ? '<span class="preEff">⏳ 影響到你的：<b>' + hit.map(rr => ITEM[rr.k][1] + ' ' + esc(rr.v) + qArr(rr.k, rr.f)).join('、') + '</b> → 可能只是暫時的，狀況好轉 2–4 週後再驗一次。</span>' : '<span class="preEff no">✓ 你這次的紅字跟它無關。</span>'); });
+        lb.insertAdjacentHTML('beforeend', hit.length ? '<span class="preEff">⏳ 影響到你的：<b>' + hit.map(rr => esc(ITEM[rr.k][1]) + ' ' + esc(rr.v) + qArr(rr.k, rr.f)).join('、') + '</b> → 可能只是暫時的，狀況好轉 2–4 週後再驗一次。</span>' : '<span class="preEff no">✓ 你這次的紅字跟它無關。</span>'); });
     } catch(e){}
     inputTags(); return r; };
   let tmr = null; const later = () => { clearTimeout(tmr); tmr = setTimeout(inputTags, 150); };
@@ -8145,12 +8443,12 @@ Object.assign(SRC, {
     const cnt = {}, last = {}; Object.keys(A).forEach(id => { const k = id.split(':')[0]; cnt[k] = (cnt[k] || 0) + 1; if (!last[k] || A[id] > last[k]) last[k] = A[id]; });
     const got = ORDER.filter(k => cnt[k]).length;
     el.insertAdjacentHTML('beforeend', '<details class="k6 achWall"><summary><span>🏅 我的成就</span><span class="k6t ' + (got ? 'g' : 'n') + '">' + got + ' / ' + ORDER.length + '</span></summary><div class="k6b">'
-      + ORDER.map(k => { const d = DEF[k]; return '<div class="achI' + (cnt[k] ? '' : ' no') + '"><span class="i">' + (cnt[k] ? d[0] : '🔒') + '</span><div><b>' + d[1].replace(/！$/, '') + '</b>' + (cnt[k] > 1 ? '　×' + cnt[k] : '') + '<small>' + (cnt[k] ? '最近一次：' + last[k] : '還沒達成') + '</small></div></div>'; }).join('')
+      + ORDER.map(k => { const d = DEF[k]; return '<div class="achI' + (cnt[k] ? '' : ' no') + '"><span class="i">' + (cnt[k] ? d[0] : '🔒') + '</span><div><b>' + d[1].replace(/！$/, '') + '</b>' + (cnt[k] > 1 ? '　×' + cnt[k] : '') + '<small>' + (cnt[k] ? '最近一次：' + esc(last[k]) : '還沒達成') + '</small></div></div>'; }).join('')
       + '<div class="stSm" style="margin-top:10px">記運動、量體重、記飲食時，達到階段就會跳出鼓勵。鼓勵裡的健康效果都有出處，寫的是「有機會」，實際以醫師判讀為準。<br>📚 ' + Object.keys(SRC).map(k => SRC[k]).join('<br>📚 ') + '</div></div></details>'); }
   const _re = renderEx; renderEx = function(){ const r = _re.apply(this, arguments); wall(); return r; };
 
   (function(){ const g = document.getElementById('p-guide'); if (!g) return; const q = [...g.querySelectorAll('details.gdQ')].find(d => /記運動、體重腰圍/.test(d.querySelector('summary').textContent)); if (!q) return;
-    q.insertAdjacentHTML('afterend', '<details class="gdQ"><summary>🏅 跳出來的鼓勵、我的成就是什麼</summary><div class="gdB">記運動、量體重、記飲食時，達到階段（本週運動 150 分鐘、連續 4 週、體重少 5%、連續記飲食 7 天…）會跳出一張鼓勵卡，同一個成就只跳一次。拿過的都收在「運動管理」最下面的「🏅 我的成就」。<div class="tip">每次存檔，畫面下方會閃一下「✓ 已儲存」，資料都是自動存在你的裝置，不用按存檔。萬一沒存成功，下面會出現紅色提醒，剛填的資料會留著：<b>先匯出備份，不要清除瀏覽器資料</b>，再按「重新儲存」。備份不含報告櫃的 PDF、照片。</div><button class="gdGo" onclick="gdGo(\'exer\')">帶我去 →</button></div></details>'); })();
+    q.insertAdjacentHTML('afterend', '<details class="gdQ"><summary>🏅 跳出來的鼓勵、我的成就是什麼</summary><div class="gdB">記運動、量體重、記飲食時，達到階段（本週運動 150 分鐘、連續 4 週、體重少 5%、連續記飲食 7 天…）會跳出一張鼓勵卡，同一個成就只跳一次。拿過的都收在「運動管理」最下面的「🏅 我的成就」。<div class="tip">每次存檔，畫面下方會閃一下「✓ 已儲存」，資料都是自動存在你的裝置，不用按存檔。萬一沒存成功，下面會出現紅色提醒，剛填的資料會留著：<b>先匯出備份，不要清除瀏覽器資料</b>，再按「重新儲存」。備份不含報告櫃的 PDF、照片、Excel。</div><button class="gdGo" onclick="gdGo(\'exer\')">帶我去 →</button></div></details>'); })();
   // ③ 更新完成通知（開到新版時跳一次）
   setTimeout(() => { const seen = lsGet('zjHealth_seenVer', null); lsSet('zjHealth_seenVer', APP_VER); if (!seen || seen === APP_VER) return;
     const vb = document.getElementById('verBanner'); if (!vb) return;
@@ -8457,7 +8755,7 @@ window.QA_FAQ = [
   function build(){ KB = [];
     // ① 健檢項目（檢驗項目說明）
     ITEMS.forEach(it => { if (it[0] === 'g' || typeof LAB === 'undefined' || !LAB[it[0]]) return; const k = it[0], L = LAB[it[0]];
-      KB.push({type:'lab', k, t:'🧪 ' + it[1] + '（' + it[2] + '）', kw:it[1] + ' ' + it[2] + ' ' + k, body:L[0] + ' ' + L[1] + ' ' + L[2] + ' ' + L[3], L, it}); });
+      KB.push({type:'lab', k, t:'🧪 ' + esc(it[1]) + '（' + esc(it[2]) + '）', kw:it[1] + ' ' + it[2] + ' ' + k, body:L[0] + ' ' + L[1] + ' ' + L[2] + ' ' + L[3], L, it}); });
     // ② 營養素：太多／太少會怎樣
     if (typeof NUT !== 'undefined' && typeof EFFECT !== 'undefined') NUT.forEach(n => { const e = EFFECT[n[0]]; if (!e) return;
       KB.push({type:'nut', t:'🍽 ' + n[1] + '：太多、太少會怎樣', kw:n[1] + ' 營養素', body:'吃太多：' + e.over + ' 吃太少：' + e.under, html:'⬆️ <b>吃太多：</b>' + e.over + '<br>⬇️ <b>吃太少：</b>' + e.under, go:[['看今日飲食總結','dietsum']], src:'國人膳食營養素參考攝取量第八版等（見「今日飲食總結」卡片出處）'}); });
@@ -8494,7 +8792,7 @@ window.QA_FAQ = [
 
   function mine(d){ if (d.type !== 'lab') return ''; const v = curVals() || {}, p = prof(); const val = v[d.k]; if (val === undefined || val === '') return '';
     const f = flagOf(d.k, val, p && p.sex); const yr = p ? p.cur : '';
-    return '<div class="mine">📋 你 ' + yr + ' 年：<b>' + esc(val) + '</b> ' + d.it[3] + (f === 'H' ? '　🔴 偏高' : f === 'L' ? '　🟡 偏低' : f === 'ok' ? '　🟢 正常' : '') + '</div>'; }
+    return '<div class="mine">📋 你 ' + yr + ' 年：<b>' + esc(val) + '</b> ' + esc(d.it[3]) + (f === 'H' ? '　🔴 偏高' : f === 'L' ? '　🟡 偏低' : f === 'ok' ? '　🟢 正常' : '') + '</div>'; }
   function ans(d){ let h = '<div class="qaA"><h4>' + d.t + '</h4>';
     if (d.type === 'lab'){ const p = prof(), v = curVals() || {}, f = flagOf(d.k, v[d.k], p && p.sex);
       h += mine(d) + '<div>' + cut(d.L[0], 90) + '</div>' + (f === 'L' ? '<div>⬇️ <b>偏低：</b>' + cut(d.L[2], 110) + '</div>' : '<div>⬆️ <b>偏高：</b>' + cut(d.L[1], 110) + '</div>') + '<div>✅ <b>怎麼辦：</b>' + cut(d.L[3], 120) + '</div>'
@@ -8527,7 +8825,7 @@ window.QA_FAQ = [
   const AI = [['gpt','💬 問 ChatGPT','https://chatgpt.com/?q='],['claude','✳️ 問 Claude','https://claude.ai/new?q='],['gemini','✨ 問 Gemini','https://gemini.google.com/app'],['ppx','🔎 問 Perplexity','https://www.perplexity.ai/search?q=']];
   function aiBar(q){ return '<div class="qaAI"><b>🤖 想問得更深？用你自己的帳號問 AI</b><div class="go">' + AI.map(a => '<button type="button" onclick="qaAI(\'' + a[0] + '\',this)" data-q="' + esc(q) + '">' + a[1] + '</button>').join('') + '</div>'
     + '<div class="sm">會開新分頁，問題也會先幫你複製起來。<br>💬 ChatGPT、🔎 Perplexity：問題會自動填好，按送出就好（Perplexity 的答案會附網路出處）。<br>✨ Gemini、✳️ Claude：打開後在輸入框<b>貼上</b>——<b>手機</b>長按輸入框選「貼上」，<b>電腦</b>按 Ctrl+V，再按送出。<br>看完點回這個分頁，就回到健康系統。</div>'
-    + '<div class="aw">⚠️ 只會帶這一句問題，不會帶你的健檢數值。不要在問題裡打姓名、數值等個人資料。AI 的回答不一定正確，以醫師判讀為準。</div></div>'; }
+    + '<div class="aw">⚠️ 只會帶這一句問題，不會帶你的健檢數值。<b>問題會留在網址</b>（瀏覽紀錄看得到），不要在問題裡打姓名、數值等個人資料。AI 的回答不一定正確，以醫師判讀為準。</div></div>'; }
   function qaCopy(t){ try{ if (navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).catch(() => qaCopy2(t)); return; } }catch(e){} qaCopy2(t); }
   function qaCopy2(t){ try{ const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }catch(e){} }
   window.qaAI = function(k, b){ const a = AI.find(x => x[0] === k); if (!a) return; const q = (b && b.getAttribute('data-q')) || '';
@@ -9465,7 +9763,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
         chips.push(d > today ? '<div class="px">' + md(d) + '</div>' : '<div class="' + (d === today ? 'p0' : lg ? 'p1' : 'p2') + '" onclick="msOpenDay(' + ii + ',\'' + d + '\')">' + md(d) + (lg && d !== today ? ' ✓' : '') + '</div>'); }
       h = '<div class="card msNow"><div class="big">🩸 經期第 ' + n + ' 天</div><div class="sub">' + md(on.s) + WK(on.s) + ' 開始・今天 ' + md(today) + WK(today) + '</div><div class="msProg">' + chips.join('') + '</div>'
         + '<div class="msBtns" style="margin-top:0"><button class="btn msBig msPink" onclick="msToday()">✍️ 記今天的狀況</button><button class="btn msBig msGrn" onclick="msEndTgl()">✅ 結束了</button></div>'
-        + (msEndUI ? '<div class="msEndBox"><b>哪一天是最後一天？</b><div class="msBtns" style="margin-top:6px">' + [[0,'今天'],[1,'昨天'],[2,'前天']].filter(x => addD(today, -x[0]) >= on.s).map(x => { const d = addD(today, -x[0]); return '<button class="btn ghost" onclick="msEndPick(\'' + d + '\')">' + x[1] + ' ' + md(d) + '</button>'; }).join('') + '<label class="btn ghost msEndDt">📅 選其他天<input type="date" min="' + on.s + '" max="' + today + '" onchange="msEndPick(this.value)"></label></div><div class="stSm">按了馬上記好，不用再按存檔。</div></div>' : '')
+        + (msEndUI ? '<div class="msEndBox"><b>哪一天是最後一天？</b><div class="msBtns" style="margin-top:6px">' + [[0,'今天'],[1,'昨天'],[2,'前天']].filter(x => addD(today, -x[0]) >= on.s).map(x => { const d = addD(today, -x[0]); return '<button class="btn ghost" onclick="msEndPick(\'' + d + '\')">' + x[1] + ' ' + md(d) + '</button>'; }).join('') + '<label class="btn ghost msEndDt">📅 選其他天<input type="date" min="' + esc(on.s) + '" max="' + today + '" onchange="msEndPick(this.value)"></label></div><div class="stSm">按了馬上記好，不用再按存檔。</div></div>' : '')
         + '<div class="stSm">深粉紅＝那天有記；淺粉紅＝那天沒記（點一下可以補記）。</div></div>' + h;
       if (msNeedAsk(on)){ const ll = lastLog(on); h = h.replace('<div class="card" id="msTop">', '<div class="card msAsk"><b>🤔 是不是 ' + md(ll) + ' 就結束了？</b><div class="stSm" style="margin:4px 0 8px">' + md(ll) + ' 之後已經 ' + dd(ll, today) + ' 天沒記（系統自訂：3 天沒記就問一次；你沒按就不會自動結束）</div><div class="msBtns" style="margin-top:0"><button class="btn msGrn" onclick="msEndOn(\'' + ll + '\')">對，' + md(ll) + ' 結束</button><button class="btn ghost" onclick="msAskNo()">還沒</button></div></div><div class="card" id="msTop">'); }
     }
@@ -9482,8 +9780,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
           const ca = (r.care || []).map(x => x === 'other' ? (r.careO || '其他') : x === 'drug' ? '吃藥' + ((r.drugs || []).length ? ' ' + r.drugs.length + ' 次' : '') : lb(CARE, x)).join('、') || '—';
           const ds = Object.keys(r.days || {}).sort(), op = !!msExp[r.s];
           const sub = !r.days ? '' : (op ? ds.map(k => { const d = r.days[k], sy2 = (d.sym || []).map(x => x === 'other' ? (d.symO || '其他') : lb(SYM, x)).join('、') || '—', dr = (d.drugs || []).map(x => (x.n || '藥') + (x.at ? ' ' + x.at : '') + (x.eff === 'y' ? ' 👍' : x.eff === 'n' ? ' 👎' : '')).join('、');
-            return '<tr class="msDayT" style="cursor:pointer" onclick="msOpenDay(' + i + ',\'' + k + '\')"><td data-l="日期">　' + md(k) + WK(k) + '</td><td data-l="第幾天">第 ' + (dd(r.s, k) + 1) + ' 天</td><td data-l=""></td><td data-l=""></td><td data-l="經血量">' + (lb(FLOW, d.flow) || '—') + (d.soak || d.clot ? ' ⚠' : '') + '</td><td data-l="經痛">' + (Number(d.pain) || 0) + '</td><td data-l="症狀">' + esc(sy2) + '</td><td data-l="吃藥">' + esc(dr || '—') + '</td></tr>'; }).join('') + '<tr><td colspan="8" data-l=""><button class="btn ghost" onclick="event.stopPropagation();msOpen(' + i + ')">✏️ 改這次的日期／刪除</button></td></tr>' : '');
-          return '<tr class="' + (r.days ? 'msPer' : '') + '" style="cursor:pointer" onclick="' + (r.days ? 'msTgl(\'' + r.s + '\')' : 'msOpen(' + i + ')') + '"><td data-l="開始">' + (r.days ? (op ? '▾ ' : '▸ ') : '') + r.s.slice(5).replace('-', '/') + '</td><td data-l="結束">' + (r.e ? r.e.slice(5).replace('-', '/') : '還在來') + '<div class="msHB"><button class="btn ghost" onclick="event.stopPropagation();msOpen(' + i + ')">✏️ 改結束日</button>' + (r.e && j === 0 ? '<button class="btn ghost" onclick="event.stopPropagation();msReopen(' + i + ')">↩️ 還沒結束</button>' : '') + '</div></td>'
+            return '<tr class="msDayT" style="cursor:pointer" onclick="msOpenDay(' + i + ',\'' + idk(k) + '\')"><td data-l="日期">　' + md(k) + WK(k) + '</td><td data-l="第幾天">第 ' + (dd(r.s, k) + 1) + ' 天</td><td data-l=""></td><td data-l=""></td><td data-l="經血量">' + (lb(FLOW, d.flow) || '—') + (d.soak || d.clot ? ' ⚠' : '') + '</td><td data-l="經痛">' + (Number(d.pain) || 0) + '</td><td data-l="症狀">' + esc(sy2) + '</td><td data-l="吃藥">' + esc(dr || '—') + '</td></tr>'; }).join('') + '<tr><td colspan="8" data-l=""><button class="btn ghost" onclick="event.stopPropagation();msOpen(' + i + ')">✏️ 改這次的日期／刪除</button></td></tr>' : '');
+          return '<tr class="' + (r.days ? 'msPer' : '') + '" style="cursor:pointer" onclick="' + (r.days ? 'msTgl(\'' + idk(r.s) + '\')' : 'msOpen(' + i + ')') + '"><td data-l="開始">' + (r.days ? (op ? '▾ ' : '▸ ') : '') + esc(r.s.slice(5).replace('-', '/')) + '</td><td data-l="結束">' + (r.e ? esc(r.e.slice(5).replace('-', '/')) : '還在來') + '<div class="msHB"><button class="btn ghost" onclick="event.stopPropagation();msOpen(' + i + ')">✏️ 改結束日</button>' + (r.e && j === 0 ? '<button class="btn ghost" onclick="event.stopPropagation();msReopen(' + i + ')">↩️ 還沒結束</button>' : '') + '</div></td>'
             + '<td data-l="天數" class="' + (du > 10 ? 'r' : du > 8 ? 'y' : '') + '">' + (du || '—') + '</td><td data-l="週期" class="' + (cy !== null && (cy < 24 || cy > 38) ? 'y' : '') + '">' + (cy !== null ? cy + ' 天' : '—') + '</td>'
             + '<td data-l="經血量">' + (lb(FLOW, r.flow) || '—') + (r.soak || r.clot ? ' ⚠' : '') + '</td><td data-l="經痛">' + (Number(r.pain) || 0) + '</td><td data-l="症狀">' + esc(sy) + '</td><td data-l="處理方式">' + esc(ca) + (r.eff ? '（' + lb(EFF, r.eff) + '）' : '') + (r.days ? '' : '<div class="stSm">整次記錄</div>') + '</td></tr>' + sub; }).join('')
         + '</tbody></table></div><div class="stSm">每天記的經期：點一列展開每一天，再點那一天修改；舊的「整次記錄」點一下直接修改。週期＝這次第 1 天到上次第 1 天的天數；經血量取最多的那天、經痛取最痛的那天。</div></div>';
@@ -9547,8 +9845,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   if (typeof renderVisit === 'function'){
     const _rv = renderVisit; renderVisit = function(){ const r = _rv.apply(this, arguments); try{
       const add = [], nm = {bp:'降血壓藥', bg:'降血糖藥'};
-      ['bp','bg'].forEach(k => { const s = mdStat(k); if (s.n){ const ns = []; Object.values(mdOf(k)).forEach(a => a.forEach(x => { if (x.n && !ns.includes(x.n)) ns.push(x.n); })); add.push('居家' + (k === 'bp' ? '血壓' : '血糖') + '用藥（' + (ns.join('、') || nm[k]) + '）：最近 7 天記 ' + s.n + ' 次，有吃 ' + s.ok + ' 次（' + s.pct + '%）'); } });
-      if (isF()){ const st = msStat(); if (st.last){ const al = msAlerts().filter(a => a[0] !== 'g'); add.push('月經：最近一次 ' + st.last.s + (st.avgC ? '，平均週期 ' + st.avgC + ' 天' : '') + (st.avgD ? '、經期 ' + st.avgD + ' 天' : '') + (al.length ? '；⚠ ' + al.map(a => a[1].replace(/<[^>]+>/g, '').split('。')[0]).join('；') : '')); } }
+      ['bp','bg'].forEach(k => { const s = mdStat(k); if (s.n){ const ns = []; Object.values(mdOf(k)).forEach(a => a.forEach(x => { if (x.n && !ns.includes(x.n)) ns.push(x.n); })); add.push('居家' + (k === 'bp' ? '血壓' : '血糖') + '用藥（' + (esc(ns.join('、')) || nm[k]) + '）：最近 7 天記 ' + s.n + ' 次，有吃 ' + s.ok + ' 次（' + s.pct + '%）'); } });
+      if (isF()){ const st = msStat(); if (st.last){ const al = msAlerts().filter(a => a[0] !== 'g'); add.push('月經：最近一次 ' + esc(st.last.s) + (st.avgC ? '，平均週期 ' + st.avgC + ' 天' : '') + (st.avgD ? '、經期 ' + st.avgD + ' 天' : '') + (al.length ? '；⚠ ' + al.map(a => a[1].replace(/<[^>]+>/g, '').split('。')[0]).join('；') : '')); } }
       const sh = document.querySelector('#visitBody .vsSheet'); if (!sh || !add.length) return r;
       let ul = sh.querySelector('ul.vsL');
       if (!ul){ const h4 = Array.from(sh.querySelectorAll('h4')).find(x => /④/.test(x.textContent)); if (!h4) return r; h4.insertAdjacentHTML('beforebegin', '<h4>③ 居家紀錄・生活・病史</h4><ul class="vsL"></ul>'); ul = sh.querySelector('ul.vsL'); }
@@ -9609,15 +9907,15 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   window.avLv = function(){ try{ if (!prof()) return 'n'; refreshS(); const ls = MODS.map(m => modLv(m.id).lv), w = worst(ls); return w === 'g' && ls.includes('n') ? 'n' : w; }catch(e){ return 'n'; } };
   window.avHtml = function(p, lv){
     const a = (p && p.av) || {}, ring = lv ? ' style="border-color:' + RING[lv] + '" title="' + RTXT[lv] + '"' : '';
-    if (a.t === 'img' && a.d) return '<span class="avt"' + ring + '><img src="' + a.d + '" alt=""></span>';
-    return '<span class="avt"' + ring + '>' + esc(a.e || defEmo(p)) + '</span>';
+    if (a.t === 'img' && avOk(a.d)) return '<span class="avt"' + ring + '><img src="' + esc(a.d) + '" alt=""></span>';
+    return '<span class="avt"' + ring + '>' + esc(String(a.e || defEmo(p)).slice(0, 16)) + '</span>';
   };
 
   // 上方「👤 暱稱」按鈕
   const _r = render; render = function(){ const r = _r.apply(this, arguments); try{ const p = prof(), w = document.getElementById('who'); if (p && w) w.innerHTML = avHtml(p, avLv()) + '<span>' + esc(p.nick) + '（' + esc(p.cur) + ' 年）</span>'; }catch(e){} return r; };
   // 個人檔案清單（切換家人）
   const _rp = renderProfiles; renderProfiles = function(){ const r = _rp.apply(this, arguments); try{
-    const ids = Object.keys(DB.profiles), lv = avLv();
+    const ids = liveIds(), lv = avLv();
     document.querySelectorAll('#profList .prof').forEach((el, i) => { const id = ids[i], p = DB.profiles[id], av = el.querySelector('.av'); if (!av || !p) return; av.classList.add('avW'); av.innerHTML = avHtml(p, id === DB.active ? lv : null); });
     renderAvCard(); }catch(e){} return r; };
   // 首頁問候
@@ -9633,8 +9931,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   window.avSetEmo = function(e){ const p = prof(); if (!p) return; p.av = {t:'e', e}; crop = null; saveDB(); refreshAll(); };
   window.avDelImg = function(){ const p = prof(); if (!p) return; if (!confirmBox('確定刪除照片？刪除後改回卡通頭像。')) return; p.av = {t:'e', e:(p.av && p.av.e) || defEmo(p)}; saveDB(); refreshAll(); };
   window.avPick = function(inp){ const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
-    if (!/^image\//.test(f.type)){ alert('請選照片檔（JPG、PNG…）'); return; }
-    const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { const s = 240 / Math.min(im.width, im.height); crop = {src:rd.result, w:im.width, h:im.height, s0:s, s, x:(240 - im.width * s) / 2, y:(240 - im.height * s) / 2}; renderAvCard(); }; im.onerror = () => alert('這張照片讀不出來，換一張試試（iPhone 的 HEIC 請先改成 JPG）'); im.src = rd.result; }; rd.readAsDataURL(f); };
+    if (!['image/jpeg','image/png','image/webp'].includes(f.type)){ alert(/\.hei[cf]$/i.test(f.name) || /hei[cf]/i.test(f.type) ? '這是 HEIC 照片，請改存成 JPG 再選。\niPhone：設定 → 相機 → 格式 → 最相容，之後拍的就是 JPG；已經拍好的，打開照片截圖，再選截圖。' : '請選 JPG、PNG 或 WebP 照片。'); return; }
+    const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { const s = 240 / Math.min(im.width, im.height); crop = {src:rd.result, w:im.width, h:im.height, s0:s, s, x:(240 - im.width * s) / 2, y:(240 - im.height * s) / 2}; renderAvCard(); }; im.onerror = () => alert('這張照片讀不出來，換一張試試（iPhone 的 HEIC 請改存成 JPG）'); im.src = rd.result; }; rd.readAsDataURL(f); };
   const clampC = () => { const mw = crop.w * crop.s, mh = crop.h * crop.s; crop.x = Math.min(0, Math.max(240 - mw, crop.x)); crop.y = Math.min(0, Math.max(240 - mh, crop.y)); };
   const applyC = () => { const im = document.querySelector('#avCropBox img'); if (im) im.style.transform = 'translate(' + crop.x + 'px,' + crop.y + 'px) scale(' + crop.s + ')'; };
   window.avZoom = function(v){ if (!crop) return; const cx = 120, cy = 120, ns = crop.s0 * Number(v); crop.x = cx - (cx - crop.x) * ns / crop.s; crop.y = cy - (cy - crop.y) * ns / crop.s; crop.s = ns; clampC(); applyC(); };
@@ -9656,12 +9954,12 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
     const lv = avLv(), a = p.av || {}, cur = a.t === 'img' ? '' : (a.e || defEmo(p));
     let h = '<h3 style="margin-top:0">🖼 我的頭像（' + esc(p.nick) + '）</h3><div class="avCard"><div class="avBig">' + avHtml(p, lv) + '<div class="avRingT">外圈顏色＝' + RTXT[lv].replace('健康狀態：', '') + '</div></div><div style="flex:1;min-width:260px">';
     if (crop){
-      h += '<b>📐 拖動照片調整位置，拉桿放大縮小</b><div class="avCrop" id="avCropBox"><img src="' + crop.src + '" alt="" draggable="false" style="width:' + crop.w + 'px;height:' + crop.h + 'px;transform:translate(' + crop.x + 'px,' + crop.y + 'px) scale(' + crop.s + ')"></div>'
+      h += '<b>📐 拖動照片調整位置，拉桿放大縮小</b><div class="avCrop" id="avCropBox"><img src="' + esc(crop.src) + '" alt="" draggable="false" style="width:' + crop.w + 'px;height:' + crop.h + 'px;transform:translate(' + crop.x + 'px,' + crop.y + 'px) scale(' + crop.s + ')"></div>'
         + '<div style="display:flex;align-items:center;gap:8px;max-width:260px">🔍<input id="avZoomR" type="range" min="1" max="4" step="0.05" value="' + (crop.s / crop.s0) + '" oninput="avZoom(this.value)" style="flex:1"></div>'
         + '<div class="msBtns" style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="avUse()">✔ 使用這張</button><button class="btn ghost" onclick="avCancel()">取消</button></div>';
     } else {
       h += '<b>選一個卡通頭像</b><div class="avGrid">' + EMO.map(e => '<button class="' + (e === cur ? 'on' : '') + '" onclick="avSetEmo(\'' + e + '\')">' + e + '</button>').join('') + '</div>'
-        + '<b>或用自己的照片</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><label class="btn" style="cursor:pointer">📷 上傳照片<input type="file" accept="image/*" style="display:none" onchange="avPick(this)"></label>'
+        + '<b>或用自己的照片</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><label class="btn" style="cursor:pointer">📷 上傳照片<input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" style="display:none" onchange="avPick(this)"></label>'
         + (a.t === 'img' ? '<button class="btn ghost" style="color:#c62828" onclick="avDelImg()">🗑 刪除照片</button>' : '') + '</div>';
     }
     h += '<div class="stSm" style="margin-top:8px">🔒 照片會自動縮小（約 200×200），只存在這台裝置，不會上傳；「匯出備份」時會一起帶走。看診摘要和列印不會出現照片。</div></div></div>';
@@ -9819,7 +10117,7 @@ body.sx-m .onlyF{display:none!important}
     const p = prof(); w.textContent = p ? '👤 現在是：' + p.nick + '（' + p.cur + ' 年）' : '👤 還沒建立個人檔案';
     w.insertAdjacentHTML('beforeend', '<span style="float:right;font-weight:400">v' + APP_VER + '</span>');
   }
-  const _ra216 = refreshAll; refreshAll = function(){ const r = _ra216.apply(this, arguments); whoStrip(); return r; };
+  const _ra216 = refreshAll; refreshAll = function(){ const r = _ra216.apply(this, arguments); whoStrip(); badNote(); return r; }; setTimeout(badNote, 0);
   const _go216 = go; go = function(pg){ const r = _go216.apply(this, arguments); whoStrip(); return r; };
 
   // 出生年：民國／西元提示，填成西元自動換算
